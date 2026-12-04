@@ -421,6 +421,270 @@
         .komplike-min-btn.tt { background: #000; border: 1px solid #00f2fe; }
         .komplike-min-btn.tw { background: #000; border: 1px solid #555; }
         .komplike-min-btn:hover { transform: scale(1.05); }
+
+        /* 🎬 HANGİ HİKAYE LANSMAN BANNERI (GİRİŞ TANITIMI) */
+        .hh-promo-wrap {
+            max-width: 1360px;
+            margin: 22px auto 8px;
+            padding: 0 24px;
+            position: relative;
+            z-index: 5;
+        }
+        .hh-promo-card {
+            position: relative;
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            align-items: center;
+            gap: 26px;
+            padding: 22px 28px;
+            border-radius: 22px;
+            background: linear-gradient(135deg, rgba(20, 21, 30, 0.94) 0%, rgba(14, 15, 22, 0.96) 55%, rgba(36, 18, 22, 0.92) 100%);
+            border: 1px solid rgba(255, 214, 10, 0.38);
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55), 0 0 32px rgba(255, 214, 10, 0.1);
+            overflow: hidden;
+            animation: hhFadeSlide 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        .hh-promo-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #ffd60a, #ff3b30, #ffd60a, transparent);
+            background-size: 200% 100%;
+            animation: hhShimmer 3.8s linear infinite;
+        }
+        .hh-promo-card::after {
+            content: '';
+            position: absolute;
+            width: 280px;
+            height: 280px;
+            right: -60px;
+            top: -90px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 59, 48, 0.22), transparent 70%);
+            pointer-events: none;
+        }
+        @keyframes hhFadeSlide {
+            from { opacity: 0; transform: translateY(-14px) scale(0.985); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes hhShimmer {
+            0% { background-position: 0% 0%; }
+            100% { background-position: 200% 0%; }
+        }
+        @keyframes hhSpin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        @keyframes hhFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+        @keyframes hhPulseDot {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.45); opacity: 0.5; }
+        }
+        .hh-logo-box {
+            position: relative;
+            width: 88px;
+            height: 88px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .hh-logo-ring {
+            position: absolute;
+            inset: -5px;
+            border-radius: 50%;
+            background: conic-gradient(from 0deg, #ffd60a, #ff3b30, transparent 50%, #ffd60a);
+            animation: hhSpin 5.5s linear infinite;
+        }
+        .hh-logo-img {
+            position: relative;
+            z-index: 2;
+            width: 82px;
+            height: 82px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #111216;
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.7);
+            animation: hhFloat 3.6s ease-in-out infinite;
+        }
+        .hh-promo-body {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            z-index: 2;
+        }
+        .hh-promo-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            width: fit-content;
+            padding: 4px 12px;
+            border-radius: 999px;
+            background: rgba(255, 59, 48, 0.16);
+            border: 1px solid rgba(255, 59, 48, 0.45);
+            color: #ff8a80;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.7px;
+            text-transform: uppercase;
+        }
+        .hh-live-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #ff3b30;
+            box-shadow: 0 0 8px #ff3b30;
+            animation: hhPulseDot 1.3s infinite;
+        }
+        .hh-promo-title {
+            font-size: clamp(18px, 2.3vw, 24px);
+            font-weight: 900;
+            color: #fff;
+            letter-spacing: -0.3px;
+            margin: 0;
+        }
+        .hh-promo-title span {
+            color: #ffd60a;
+        }
+        .hh-promo-desc {
+            font-size: 13.5px;
+            color: #cbd5e1;
+            line-height: 1.45;
+            margin: 0;
+        }
+        .hh-promo-stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 4px;
+        }
+        .hh-stat-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 11px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            font-size: 12px;
+            color: #e2e8f0;
+            font-weight: 600;
+        }
+        .hh-stat-pill b {
+            color: #ffd60a;
+            font-weight: 800;
+        }
+        .hh-promo-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            z-index: 2;
+            min-width: 195px;
+        }
+        .hh-btn-watch {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 20px;
+            border-radius: 13px;
+            background: linear-gradient(135deg, #ffd60a, #f59e0b);
+            color: #111216;
+            font-size: 13.5px;
+            font-weight: 900;
+            text-decoration: none;
+            box-shadow: 0 8px 22px rgba(255, 214, 10, 0.32);
+            transition: all 0.25s ease;
+        }
+        .hh-btn-watch:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(255, 214, 10, 0.5);
+        }
+        .hh-btn-sub {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 10px 18px;
+            border-radius: 13px;
+            background: rgba(255, 59, 48, 0.16);
+            border: 1px solid rgba(255, 59, 48, 0.5);
+            color: #ff8a80;
+            font-size: 12.5px;
+            font-weight: 800;
+            text-decoration: none;
+            transition: all 0.25s ease;
+        }
+        .hh-btn-sub:hover {
+            background: #ff3b30;
+            color: #fff;
+            transform: translateY(-2px);
+        }
+
+        /* Sidebar Hangi Hikaye Özel Sekmesi */
+        .sidebar-link-hh {
+            display: flex !important;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: linear-gradient(135deg, rgba(255, 214, 10, 0.12), rgba(255, 59, 48, 0.12)) !important;
+            border: 1px solid rgba(255, 214, 10, 0.35) !important;
+            color: #ffd60a !important;
+            font-weight: 800 !important;
+        }
+        .sidebar-link-hh:hover {
+            background: linear-gradient(135deg, rgba(255, 214, 10, 0.22), rgba(255, 59, 48, 0.22)) !important;
+            transform: translateX(4px);
+        }
+        .sidebar-hh-left {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+        .sidebar-hh-left img {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 1.5px solid #ffd60a;
+        }
+        .sidebar-hh-new {
+            font-size: 9.5px;
+            font-weight: 900;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: #ff3b30;
+            color: #fff;
+            letter-spacing: 0.5px;
+        }
+
+        @media (max-width: 860px) {
+            .hh-promo-card {
+                grid-template-columns: 1fr;
+                text-align: center;
+                justify-items: center;
+                gap: 16px;
+                padding: 22px 18px;
+            }
+            .hh-promo-badge, .hh-promo-stats {
+                justify-content: center;
+                margin-left: auto;
+                margin-right: auto;
+            }
+            .hh-promo-actions {
+                width: 100%;
+                flex-direction: row;
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+            .hh-btn-watch, .hh-btn-sub {
+                flex: 1;
+                min-width: 150px;
+            }
+        }
     </style>
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4362078981934571" crossorigin="anonymous"></script>
@@ -481,6 +745,17 @@
         </div>
         {% endif %}
         
+        <div class="sidebar-bolum">
+            <div class="sidebar-bolum-baslik">🎬 Resmi YouTube Kanalımız</div>
+            <a href="/hangi-hikaye" class="sidebar-link sidebar-link-hh">
+                <span class="sidebar-hh-left">
+                    <img src="{{ url_for('static', filename='img/hangi_hikaye_logo.png') }}" alt="Hangi Hikaye">
+                    <span>Hangi Hikaye</span>
+                </span>
+                <span class="sidebar-hh-new">YENİ</span>
+            </a>
+        </div>
+
         <div class="sidebar-bolum">
             <div class="sidebar-bolum-baslik">📂 Katolog & Filtreler</div>
             <div class="sidebar-link aktif-kat" onclick="kategoriFiltrele('Hepsi', this)">🌍 Tüm Tesis (Hepsi)</div>
@@ -575,6 +850,35 @@
 
 
 
+
+    <!-- 🎬 HANGİ HİKAYE LANSMAN TANITIM BANNERI -->
+    <section class="hh-promo-wrap" aria-label="Hangi Hikaye YouTube Kanalı Tanıtımı">
+        <div class="hh-promo-card">
+            <a href="/hangi-hikaye" class="hh-logo-box" title="Hangi Hikaye Sayfasına Git">
+                <div class="hh-logo-ring"></div>
+                <img src="{{ url_for('static', filename='img/hangi_hikaye_logo.png') }}" alt="Hangi Hikaye Logo" class="hh-logo-img">
+            </a>
+
+            <div class="hh-promo-body">
+                <div class="hh-promo-badge">
+                    <span class="hh-live-dot"></span>
+                    <span>YENİ YOUTUBE KANALIMIZ AÇILDI!</span>
+                </div>
+                <h2 class="hh-promo-title">HANGİ <span>HİKAYE</span> Artık Yayında! 🎬</h2>
+                <p class="hh-promo-desc">"Ya olsaydı?" dedirten özgün animasyon hikâyeleri, bilim kurgu ve psikolojik gerilim serileri! YouTube'a yüklenen her yeni bölüm otomatik olarak sitemizde.</p>
+                <div class="hh-promo-stats">
+                    <span class="hh-stat-pill">👥 Abone: <b id="hhBannerSubs">...</b></span>
+                    <span class="hh-stat-pill">🎬 Hikaye: <b id="hhBannerVideos">...</b></span>
+                    <span class="hh-stat-pill" id="hhBannerLatestWrap" style="display:none;">🔥 Son Bölüm: <b id="hhBannerLatest"></b></span>
+                </div>
+            </div>
+
+            <div class="hh-promo-actions">
+                <a href="/hangi-hikaye" class="hh-btn-watch">▶ Hikayeleri İzle</a>
+                <a href="https://www.youtube.com/@HangiHikaye0?sub_confirmation=1" target="_blank" rel="noopener" class="hh-btn-sub">🔔 YouTube'da Abone Ol</a>
+            </div>
+        </div>
+    </section>
 
     <!-- SLIDER / GURUR TABLOSU -->
     {% set trend_oyunlar = oyunlar[:3] %}
@@ -1281,6 +1585,38 @@
             localStorage.setItem('cookieConsent', 'true');
             document.getElementById('cookie-banner').style.display = 'none';
         }
+
+        // 🎬 Hangi Hikaye Canlı Banner Verisi (Asenkron & Animasyonlu)
+        (function loadHangiHikayeBanner() {
+            function countUp(el, target) {
+                if (!el) return;
+                const end = parseInt(target, 10) || 0;
+                const start = performance.now();
+                function step(now) {
+                    const p = Math.min((now - start) / 700, 1);
+                    el.textContent = Math.round(end * (1 - Math.pow(1 - p, 3))).toLocaleString('tr-TR');
+                    if (p < 1) requestAnimationFrame(step);
+                }
+                requestAnimationFrame(step);
+            }
+            fetch('/api/hangi-hikaye')
+                .then(r => r.ok ? r.json() : null)
+                .then(data => {
+                    if (!data) return;
+                    countUp(document.getElementById('hhBannerSubs'), data.subscriber_count);
+                    countUp(document.getElementById('hhBannerVideos'), data.video_count);
+                    if (data.latest_video && data.latest_video.title) {
+                        const wrap = document.getElementById('hhBannerLatestWrap');
+                        const latestEl = document.getElementById('hhBannerLatest');
+                        const shortTitle = data.latest_video.title.length > 34
+                            ? data.latest_video.title.slice(0, 34) + '…'
+                            : data.latest_video.title;
+                        latestEl.textContent = shortTitle;
+                        wrap.style.display = 'inline-flex';
+                    }
+                })
+                .catch(() => {});
+        })();
     </script>
 </body>
 </html>
