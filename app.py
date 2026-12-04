@@ -1118,7 +1118,7 @@ def get_hangi_hikaye_data(force_refresh=False):
     except Exception as e:
         print(f"⚠️ Hangi Hikaye RSS hatası: {e}")
 
-    # 2) Kanal Hakkında sayfasından canlı abone, video ve görüntülenme verilerini çek
+    # 2) Canlı abone, video ve görüntülenme verilerini çek (3 katmanlı: API -> InnerTube JSON -> HTML SOCS)
     subscriber_text = "Canlı"
     subscriber_num = 0
     video_count_text = f"{len(videos)} video"
@@ -1127,42 +1127,113 @@ def get_hangi_hikaye_data(force_refresh=False):
     channel_desc = 'Burada "ya olsaydı?" dedirten özgün animasyon hikâyeleri, sürükleyici bilim kurgu ve psikolojik gerilim serileri paylaşıyoruz.'
     joined_date = "3 Ara 2026"
 
-    try:
-        about_resp = requests.get(f"{HANGI_HIKAYE_CHANNEL_URL}/about", headers=headers, timeout=8)
-        if about_resp.status_code == 200 and about_resp.text:
-            html = about_resp.text
-            sub_m = re.search(r'"subscriberCountText"\s*:\s*"([^"]+)"', html)
-            if sub_m:
-                subscriber_text = sub_m.group(1)
-                subscriber_num = _parse_tr_count(subscriber_text)
+    def _extract_stats_from_text(raw_text):
+        nonlocal subscriber_text, subscriber_num, video_count_text, video_count_num, view_count_num, joined_date, channel_desc
+        if not raw_text:
+            return
+        # Abone sayısı (hem aboutChannelViewModel hem metadataParts formatı)
+        sub_m = (
+            re.search(r'"subscriberCountText"\s*:\s*"([^"]+)"', raw_text)
+            or re.search(r'"content"\s*:\s*"(\d[\d.,\s]*(?:B|K|Mn|M)?\s*(?:abone|subscribers?))"', raw_text, re.I)
+            or re.search(r'"subscriberCountText"\s*:\s*\{"simpleText"\s*:\s*"([^"]+)"', raw_text)
+        )
+        if sub_m:
+            subscriber_text = sub_m.group(1)
+            subscriber_num = _parse_tr_count(subscriber_text)
 
-            vid_m = re.search(r'"videoCountText"\s*:\s*"([^"]+)"', html)
-            if vid_m:
-                video_count_text = vid_m.group(1)
-                video_count_num = max(_parse_tr_count(video_count_text), len(videos))
+        vid_m = (
+            re.search(r'"videoCountText"\s*:\s*"([^"]+)"', raw_text)
+            or re.search(r'"content"\s*:\s*"(\d[\d.,\s]*(?:B|K)?\s*videos?)"', raw_text, re.I)
+        )
+        if vid_m:
+            video_count_text = vid_m.group(1)
+            video_count_num = max(_parse_tr_count(video_count_text), len(videos))
 
-            view_m = re.search(r'"viewCountText"\s*:\s*"([^"]+)"', html)
-            if view_m:
-                parsed_views = _parse_tr_count(view_m.group(1))
-                if parsed_views > view_count_num:
-                    view_count_num = parsed_views
+        view_m = re.search(r'"viewCountText"\s*:\s*"([^"]+)"', raw_text)
+        if view_m:
+            parsed_views = _parse_tr_count(view_m.group(1))
+            if parsed_views > view_count_num:
+                view_count_num = parsed_views
 
-            join_m = re.search(r'"joinedDateText"\s*:\s*\{"content"\s*:\s*"([^"]+)"', html)
-            if join_m:
-                joined_date = join_m.group(1)
+        join_m = re.search(r'"joinedDateText"\s*:\s*\{"content"\s*:\s*"([^"]+)"', raw_text)
+        if join_m:
+            joined_date = join_m.group(1)
 
-            desc_m = re.search(r'"aboutChannelViewModel"\s*:\s*\{"description"\s*:\s*"((?:[^"\\]|\\.)*)"', html)
-            if desc_m:
-                try:
-                    channel_desc = json.loads(f'"{desc_m.group(1)}"')
-                except Exception:
-                    pass
-    except Exception as e:
-        print(f"⚠️ Hangi Hikaye kanal istatistik hatası: {e}")
+        desc_m = re.search(r'"aboutChannelViewModel"\s*:\s*\{"description"\s*:\s*"((?:[^"\\]|\\.)*)"', raw_text)
+        if desc_m:
+            try:
+                channel_desc = json.loads(f'"{desc_m.group(1)}"')
+            except Exception:
+                pass
+
+    # Katman 1: Eğer YOUTUBE_API_KEY tanımlıysa resmi YouTube Data API v3 kullan
+    yt_api_key = os.getenv('YOUTUBE_API_KEY')
+    if yt_api_key:
+        try:
+            api_url = f"https://www.googleapis.com/youtube/v3/channels?part=statistics,snippet&id={HANGI_HIKAYE_CHANNEL_ID}&key={yt_api_key}"
+            api_resp = requests.get(api_url, timeout=8)
+            if api_resp.status_code == 200:
+                items = api_resp.json().get("items", [])
+                if items:
+                    st = items[0].get("statistics", {})
+                    sn = items[0].get("snippet", {})
+                    subscriber_num = int(st.get("subscriberCount", 0))
+                    subscriber_text = f"{subscriber_num:,}".replace(",", ".") + " abone"
+                    video_count_num = max(int(st.get("videoCount", 0)), len(videos))
+                    video_count_text = f"{video_count_num} video"
+                    view_count_num = max(int(st.get("viewCount", 0)), view_count_num)
+                    if sn.get("description"):
+                        channel_desc = sn["description"]
+        except Exception as e:
+            print(f"⚠️ Hangi Hikaye YouTube API hatası: {e}")
+
+    # Katman 2: YouTube InnerTube JSON API (Avrupa/GDPR onay duvarına takılmaz!)
+    if subscriber_num == 0:
+        try:
+            innertube_payload = {
+                "context": {
+                    "client": {
+                        "clientName": "WEB",
+                        "clientVersion": "2.20240726.00.00",
+                        "hl": "tr",
+                        "gl": "TR"
+                    }
+                },
+                "browseId": HANGI_HIKAYE_CHANNEL_ID,
+                "params": "EgVhYm91dPIGBAoCEgA%3D"
+            }
+            it_resp = requests.post(
+                "https://www.youtube.com/youtubei/v1/browse",
+                json=innertube_payload,
+                headers={"User-Agent": headers["User-Agent"], "Accept-Language": "tr-TR,tr;q=0.9"},
+                timeout=8
+            )
+            if it_resp.status_code == 200 and it_resp.text:
+                _extract_stats_from_text(it_resp.text)
+        except Exception as e:
+            print(f"⚠️ Hangi Hikaye InnerTube hatası: {e}")
+
+    # Katman 3: Modern SOCS çerezli HTML fallback
+    if subscriber_num == 0:
+        try:
+            socs_headers = dict(headers)
+            socs_headers["Cookie"] = "SOCS=CAISNQgDEitib3FfaWRlbnRpdHlmcm9udGVuZHVpc2VydmVyXzIwMjMwODI5LjA3X3AxGgJlbiACGgYIgJnOlwY; CONSENT=YES+cb.20210328-17-p0.en+FX+667"
+            about_resp = requests.get(f"https://www.youtube.com/channel/{HANGI_HIKAYE_CHANNEL_ID}/about?hl=tr", headers=socs_headers, timeout=8)
+            if about_resp.status_code == 200 and about_resp.text:
+                _extract_stats_from_text(about_resp.text)
+        except Exception as e:
+            print(f"⚠️ Hangi Hikaye HTML fallback hatası: {e}")
+
+    # Eğer abone çekilemediyse ve eski cache'te geçerli abone sayısı varsa koru
+    if subscriber_num == 0 and cached and cached.get("subscriber_count", 0) > 0:
+        subscriber_num = cached["subscriber_count"]
+        subscriber_text = cached["subscriber_text"]
 
     # Eğer ağ hatası yüzünden boş geldiyse ve eski cache varsa eskisini koru
     if not videos and cached:
         return cached
+
+    tr_now = datetime.utcnow() + timedelta(hours=3)
 
     data = {
         "channel_name": "Hangi Hikaye",
@@ -1179,7 +1250,7 @@ def get_hangi_hikaye_data(force_refresh=False):
         "total_views": view_count_num,
         "videos": videos,
         "latest_video": videos[0] if videos else None,
-        "synced_at": datetime.now().strftime("%H:%M")
+        "synced_at": tr_now.strftime("%H:%M")
     }
 
     _HANGI_HIKAYE_CACHE["data"] = data
