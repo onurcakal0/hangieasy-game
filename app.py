@@ -996,7 +996,7 @@ HANGI_HIKAYE_CHANNEL_ID = "UCtsJsiBVIv3mZsfO1q-WHfA"
 HANGI_HIKAYE_HANDLE = "@HangiHikaye0"
 HANGI_HIKAYE_CHANNEL_URL = "https://www.youtube.com/@HangiHikaye0"
 _HANGI_HIKAYE_CACHE = {"data": None, "updated_at": 0}
-_HANGI_HIKAYE_CACHE_TTL = 300  # 5 dakikada bir otomatik güncelleme
+_HANGI_HIKAYE_CACHE_TTL = 60  # 1 dakikada bir otomatik güncelleme
 
 
 def _parse_tr_count(text):
@@ -1058,7 +1058,7 @@ def get_hangi_hikaye_data(force_refresh=False):
 
     if cached and not force_refresh and age < _HANGI_HIKAYE_CACHE_TTL:
         return cached
-    if cached and force_refresh and age < 20:
+    if cached and force_refresh and age < 5:
         return cached
 
     headers = {
@@ -1117,6 +1117,105 @@ def get_hangi_hikaye_data(force_refresh=False):
                 })
     except Exception as e:
         print(f"⚠️ Hangi Hikaye RSS hatası: {e}")
+
+    # 1.5) InnerTube Shorts + Videolar sekmelerinden GECİKMESİZ (anlık) videoları çekip birleştir
+    rss_by_id = {v["id"]: v for v in videos}
+    instant_new_videos = []
+    it_headers = {"User-Agent": headers["User-Agent"], "Accept-Language": "tr-TR,tr;q=0.9"}
+
+    def _walk_innertube_videos(obj, is_shorts_tab):
+        if isinstance(obj, dict):
+            # Shorts kartı (shortsLockupViewModel)
+            if "shortsLockupViewModel" in obj:
+                vm = obj["shortsLockupViewModel"]
+                eid = vm.get("entityId", "")
+                vid = eid.replace("shorts-shelf-item-", "") if eid.startswith("shorts-shelf-item-") else ""
+                if not vid:
+                    vid = vm.get("onTap", {}).get("innertubeCommand", {}).get("reelWatchEndpoint", {}).get("videoId", "")
+                if vid and len(vid) == 11:
+                    overlay = vm.get("overlayMetadata", {})
+                    title = overlay.get("primaryText", {}).get("content", "")
+                    views_txt = overlay.get("secondaryText", {}).get("content", "")
+                    acc = vm.get("accessibilityText", "")
+                    if not title and acc:
+                        title = acc.split(",")[0].strip()
+                    views_num = _parse_tr_count(views_txt or acc)
+                    if vid in rss_by_id:
+                        if views_num > rss_by_id[vid]["views"]:
+                            rss_by_id[vid]["views"] = views_num
+                        rss_by_id[vid]["is_short"] = True
+                    elif not any(x["id"] == vid for x in instant_new_videos):
+                        instant_new_videos.append({
+                            "id": vid,
+                            "title": title or "Yeni Shorts Hikayesi",
+                            "description": "Yeni bölüm yayında! Hemen site içinden kesintisiz izle.",
+                            "published": "",
+                            "date_display": "Bugün",
+                            "relative_date": "Az önce",
+                            "views": views_num,
+                            "is_short": True,
+                            "url": f"https://www.youtube.com/shorts/{vid}",
+                            "embed_url": f"https://www.youtube.com/embed/{vid}?autoplay=1&rel=0",
+                            "thumbnail": f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg",
+                            "thumbnail_hd": f"https://i.ytimg.com/vi/{vid}/maxresdefault.jpg"
+                        })
+            # Uzun video kartı (videoRenderer)
+            if "videoRenderer" in obj:
+                vr = obj["videoRenderer"]
+                vid = vr.get("videoId", "")
+                if vid and len(vid) == 11:
+                    title = "".join(r.get("text", "") for r in vr.get("title", {}).get("runs", []))
+                    views_txt = vr.get("viewCountText", {}).get("simpleText", "") or vr.get("shortViewCountText", {}).get("simpleText", "")
+                    pub_txt = vr.get("publishedTimeText", {}).get("simpleText", "") or "Yeni"
+                    views_num = _parse_tr_count(views_txt)
+                    if vid in rss_by_id:
+                        if views_num > rss_by_id[vid]["views"]:
+                            rss_by_id[vid]["views"] = views_num
+                    elif not any(x["id"] == vid for x in instant_new_videos):
+                        instant_new_videos.append({
+                            "id": vid,
+                            "title": title or "Yeni Hikaye",
+                            "description": "Yeni bölüm yayında! Hemen site içinden kesintisiz izle.",
+                            "published": "",
+                            "date_display": pub_txt,
+                            "relative_date": pub_txt,
+                            "views": views_num,
+                            "is_short": is_shorts_tab,
+                            "url": f"https://www.youtube.com/watch?v={vid}",
+                            "embed_url": f"https://www.youtube.com/embed/{vid}?autoplay=1&rel=0",
+                            "thumbnail": f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg",
+                            "thumbnail_hd": f"https://i.ytimg.com/vi/{vid}/maxresdefault.jpg"
+                        })
+            for v in obj.values():
+                _walk_innertube_videos(v, is_shorts_tab)
+        elif isinstance(obj, list):
+            for v in obj:
+                _walk_innertube_videos(v, is_shorts_tab)
+
+    for is_shorts_tab, tab_params in [(True, "EgZzaG9ydHPyBgUKA5oBAA=="), (False, "EgZ2aWRlb3PyBgQKAjoA")]:
+        try:
+            tab_payload = {
+                "context": {
+                    "client": {
+                        "clientName": "WEB",
+                        "clientVersion": "2.20240726.00.00",
+                        "hl": "tr",
+                        "gl": "TR"
+                    }
+                },
+                "browseId": HANGI_HIKAYE_CHANNEL_ID,
+                "params": tab_params
+            }
+            tr_resp = requests.post("https://www.youtube.com/youtubei/v1/browse", json=tab_payload, headers=it_headers, timeout=8)
+            if tr_resp.status_code == 200:
+                _walk_innertube_videos(tr_resp.json(), is_shorts_tab)
+        except Exception as e:
+            print(f"⚠️ Hangi Hikaye InnerTube sekme hatası: {e}")
+
+    if instant_new_videos:
+        videos = instant_new_videos + videos
+
+    total_rss_views = sum(v.get("views", 0) for v in videos)
 
     # 2) Canlı abone, video ve görüntülenme verilerini çek (3 katmanlı: API -> InnerTube JSON -> HTML SOCS)
     subscriber_text = "Canlı"
