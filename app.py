@@ -991,6 +991,216 @@ def passaparola():
     return render_template('passaparola.html')
 
 
+# --- 🎬 HANGİ HİKAYE YOUTUBE OTOMATİK SENKRONİZASYON ---
+HANGI_HIKAYE_CHANNEL_ID = "UCtsJsiBVIv3mZsfO1q-WHfA"
+HANGI_HIKAYE_HANDLE = "@HangiHikaye0"
+HANGI_HIKAYE_CHANNEL_URL = "https://www.youtube.com/@HangiHikaye0"
+_HANGI_HIKAYE_CACHE = {"data": None, "updated_at": 0}
+_HANGI_HIKAYE_CACHE_TTL = 300  # 5 dakikada bir otomatik güncelleme
+
+
+def _parse_tr_count(text):
+    """'7 abone', '1,2 B abone', '198 görüntüleme' gibi metinlerden sayısal değer çıkarır."""
+    import re
+    if not text:
+        return 0
+    cleaned = text.strip().lower()
+    m = re.search(r'([\d.,]+)\s*(b|k|mn|m)?', cleaned)
+    if not m:
+        return 0
+    num_str = m.group(1)
+    suffix = m.group(2) or ''
+    if suffix in ('b', 'k', 'mn', 'm'):
+        num_str = num_str.replace(',', '.')
+    else:
+        num_str = num_str.replace('.', '').replace(',', '')
+    try:
+        val = float(num_str)
+    except ValueError:
+        return 0
+    if suffix in ('b', 'k'):
+        val *= 1000
+    elif suffix in ('mn', 'm'):
+        val *= 1000000
+    return int(val)
+
+
+def _format_tr_date(iso_str):
+    """ISO tarihini okunabilir Türkçe tarihe çevirir."""
+    aylar = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara']
+    try:
+        dt = datetime.fromisoformat(iso_str.replace('Z', '+00:00'))
+        now = datetime.now(dt.tzinfo)
+        diff_days = (now.date() - dt.date()).days
+        tarih_str = f"{dt.day} {aylar[dt.month - 1]} {dt.year}"
+        if diff_days == 0:
+            goreli = "Bugün"
+        elif diff_days == 1:
+            goreli = "Dün"
+        elif diff_days < 7:
+            goreli = f"{diff_days} gün önce"
+        elif diff_days < 30:
+            goreli = f"{diff_days // 7} hafta önce"
+        else:
+            goreli = tarih_str
+        return tarih_str, goreli
+    except Exception:
+        return "", "Yeni"
+
+
+def get_hangi_hikaye_data(force_refresh=False):
+    import re
+    import xml.etree.ElementTree as ET
+
+    now = time.time()
+    cached = _HANGI_HIKAYE_CACHE["data"]
+    age = now - _HANGI_HIKAYE_CACHE["updated_at"]
+
+    if cached and not force_refresh and age < _HANGI_HIKAYE_CACHE_TTL:
+        return cached
+    if cached and force_refresh and age < 20:
+        return cached
+
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+        "Accept-Language": "tr-TR,tr;q=0.9,en;q=0.8",
+        "Cookie": "CONSENT=YES+cb.20210328-17-p0.en+FX+667"
+    }
+
+    videos = []
+    total_rss_views = 0
+
+    # 1) YouTube RSS akışından tüm yeni videoları otomatik çek
+    try:
+        rss_url = f"https://www.youtube.com/feeds/videos.xml?channel_id={HANGI_HIKAYE_CHANNEL_ID}"
+        resp = requests.get(rss_url, headers=headers, timeout=8)
+        if resp.status_code == 200 and resp.text:
+            root = ET.fromstring(resp.text)
+            ns = {
+                'atom': 'http://www.w3.org/2005/Atom',
+                'yt': 'http://www.youtube.com/xml/schemas/2015',
+                'media': 'http://search.yahoo.com/mrss/'
+            }
+            for entry in root.findall('atom:entry', ns):
+                vid_el = entry.find('yt:videoId', ns)
+                title_el = entry.find('atom:title', ns)
+                pub_el = entry.find('atom:published', ns)
+                link_el = entry.find("atom:link[@rel='alternate']", ns)
+                desc_el = entry.find('.//media:description', ns)
+                stats_el = entry.find('.//media:statistics', ns)
+
+                if vid_el is None or not vid_el.text:
+                    continue
+                vid = vid_el.text.strip()
+                title = (title_el.text or "Yeni Hikaye").strip() if title_el is not None else "Yeni Hikaye"
+                pub_raw = (pub_el.text or "").strip() if pub_el is not None else ""
+                link_href = link_el.attrib.get('href', f"https://www.youtube.com/watch?v={vid}") if link_el is not None else f"https://www.youtube.com/watch?v={vid}"
+                desc = (desc_el.text or "").strip() if desc_el is not None else ""
+                views = int(stats_el.attrib.get('views', '0')) if stats_el is not None else 0
+                total_rss_views += views
+                tarih_str, goreli = _format_tr_date(pub_raw)
+                is_short = '/shorts/' in link_href
+
+                videos.append({
+                    "id": vid,
+                    "title": title,
+                    "description": desc,
+                    "published": pub_raw,
+                    "date_display": tarih_str,
+                    "relative_date": goreli,
+                    "views": views,
+                    "is_short": is_short,
+                    "url": link_href,
+                    "embed_url": f"https://www.youtube.com/embed/{vid}?autoplay=1&rel=0",
+                    "thumbnail": f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg",
+                    "thumbnail_hd": f"https://i.ytimg.com/vi/{vid}/maxresdefault.jpg"
+                })
+    except Exception as e:
+        print(f"⚠️ Hangi Hikaye RSS hatası: {e}")
+
+    # 2) Kanal Hakkında sayfasından canlı abone, video ve görüntülenme verilerini çek
+    subscriber_text = "Canlı"
+    subscriber_num = 0
+    video_count_text = f"{len(videos)} video"
+    video_count_num = len(videos)
+    view_count_num = total_rss_views
+    channel_desc = 'Burada "ya olsaydı?" dedirten özgün animasyon hikâyeleri, sürükleyici bilim kurgu ve psikolojik gerilim serileri paylaşıyoruz.'
+    joined_date = "3 Ara 2026"
+
+    try:
+        about_resp = requests.get(f"{HANGI_HIKAYE_CHANNEL_URL}/about", headers=headers, timeout=8)
+        if about_resp.status_code == 200 and about_resp.text:
+            html = about_resp.text
+            sub_m = re.search(r'"subscriberCountText"\s*:\s*"([^"]+)"', html)
+            if sub_m:
+                subscriber_text = sub_m.group(1)
+                subscriber_num = _parse_tr_count(subscriber_text)
+
+            vid_m = re.search(r'"videoCountText"\s*:\s*"([^"]+)"', html)
+            if vid_m:
+                video_count_text = vid_m.group(1)
+                video_count_num = max(_parse_tr_count(video_count_text), len(videos))
+
+            view_m = re.search(r'"viewCountText"\s*:\s*"([^"]+)"', html)
+            if view_m:
+                parsed_views = _parse_tr_count(view_m.group(1))
+                if parsed_views > view_count_num:
+                    view_count_num = parsed_views
+
+            join_m = re.search(r'"joinedDateText"\s*:\s*\{"content"\s*:\s*"([^"]+)"', html)
+            if join_m:
+                joined_date = join_m.group(1)
+
+            desc_m = re.search(r'"aboutChannelViewModel"\s*:\s*\{"description"\s*:\s*"((?:[^"\\]|\\.)*)"', html)
+            if desc_m:
+                try:
+                    channel_desc = json.loads(f'"{desc_m.group(1)}"')
+                except Exception:
+                    pass
+    except Exception as e:
+        print(f"⚠️ Hangi Hikaye kanal istatistik hatası: {e}")
+
+    # Eğer ağ hatası yüzünden boş geldiyse ve eski cache varsa eskisini koru
+    if not videos and cached:
+        return cached
+
+    data = {
+        "channel_name": "Hangi Hikaye",
+        "handle": HANGI_HIKAYE_HANDLE,
+        "channel_id": HANGI_HIKAYE_CHANNEL_ID,
+        "channel_url": HANGI_HIKAYE_CHANNEL_URL,
+        "subscribe_url": f"{HANGI_HIKAYE_CHANNEL_URL}?sub_confirmation=1",
+        "description": channel_desc,
+        "joined_date": joined_date,
+        "subscriber_text": subscriber_text,
+        "subscriber_count": subscriber_num,
+        "video_count_text": video_count_text,
+        "video_count": video_count_num,
+        "total_views": view_count_num,
+        "videos": videos,
+        "latest_video": videos[0] if videos else None,
+        "synced_at": datetime.now().strftime("%H:%M")
+    }
+
+    _HANGI_HIKAYE_CACHE["data"] = data
+    _HANGI_HIKAYE_CACHE["updated_at"] = now
+    return data
+
+
+@app.route('/hangi-hikaye')
+def hangi_hikaye():
+    kanal = get_hangi_hikaye_data()
+    return render_template('hangi_hikaye.html', kanal=kanal)
+
+
+@app.route('/api/hangi-hikaye')
+def api_hangi_hikaye():
+    force = request.args.get('refresh') == '1'
+    kanal = get_hangi_hikaye_data(force_refresh=force)
+    return jsonify(kanal)
+
+
+
 
 @app.route('/test-olustur', methods=['GET', 'POST'])
 def test_olustur():
@@ -2179,7 +2389,7 @@ def sitemap_xml():
     xml += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     
     # Statik sayfalar
-    sayfalar = ['/', '/blog', '/hakkimizda', '/iletisim', '/veri-gizlilik', '/kullanici-sozlesmesi', '/aydinlatma-metni', '/magaza']
+    sayfalar = ['/', '/hangi-hikaye', '/blog', '/hakkimizda', '/iletisim', '/veri-gizlilik', '/kullanici-sozlesmesi', '/aydinlatma-metni', '/magaza']
     for sayfa in sayfalar:
         xml += '  <url>\n'
         xml += f'    <loc>https://hangieasy.com{sayfa}</loc>\n'
