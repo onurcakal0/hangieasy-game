@@ -422,10 +422,10 @@
         .komplike-min-btn.tw { background: #000; border: 1px solid #555; }
         .komplike-min-btn:hover { transform: scale(1.05); }
 
-        /* 🎬 HANGİ HİKAYE LANSMAN BANNERI (GİRİŞ TANITIMI) */
+        /* 🎬 HANGİEASY × HANGİ HİKAYE SON MODEL LANSMAN VİTRİNİ */
         .hh-promo-wrap {
             max-width: 1360px;
-            margin: 22px auto 8px;
+            margin: 24px auto 16px;
             padding: 0 24px;
             position: relative;
             z-index: 5;
@@ -433,100 +433,247 @@
         .hh-promo-card {
             position: relative;
             display: grid;
-            grid-template-columns: auto 1fr auto;
+            grid-template-columns: 185px 1fr 290px;
             align-items: center;
-            gap: 26px;
-            padding: 22px 28px;
-            border-radius: 22px;
-            background: linear-gradient(135deg, rgba(20, 21, 30, 0.94) 0%, rgba(14, 15, 22, 0.96) 55%, rgba(36, 18, 22, 0.92) 100%);
-            border: 1px solid rgba(255, 214, 10, 0.38);
-            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55), 0 0 32px rgba(255, 214, 10, 0.1);
+            gap: 30px;
+            padding: 30px 32px;
+            border-radius: 28px;
+            background:
+                radial-gradient(circle at 12% 50%, rgba(255, 214, 10, 0.14), transparent 42%),
+                radial-gradient(circle at 88% 25%, rgba(255, 59, 48, 0.2), transparent 45%),
+                radial-gradient(circle at 50% 100%, rgba(255, 0, 122, 0.12), transparent 50%),
+                linear-gradient(135deg, rgba(16, 17, 26, 0.96) 0%, rgba(11, 12, 18, 0.98) 55%, rgba(26, 14, 20, 0.95) 100%);
+            border: 1.5px solid rgba(255, 214, 10, 0.42);
+            box-shadow:
+                0 24px 60px rgba(0, 0, 0, 0.68),
+                0 0 45px rgba(255, 214, 10, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.12);
             overflow: hidden;
-            animation: hhFadeSlide 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+            animation: hhFadeSlide 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
+        /* Üst Işık Şeridi */
         .hh-promo-card::before {
             content: '';
             position: absolute;
             top: 0; left: 0; right: 0;
-            height: 3px;
-            background: linear-gradient(90deg, transparent, #ffd60a, #ff3b30, #ffd60a, transparent);
-            background-size: 200% 100%;
-            animation: hhShimmer 3.8s linear infinite;
+            height: 3.5px;
+            background: linear-gradient(90deg, transparent, #ff8a00, #ff007a, #ffd60a, #ff3b30, #ffd60a, transparent);
+            background-size: 250% 100%;
+            animation: hhShimmer 4.5s linear infinite;
+            z-index: 3;
         }
-        .hh-promo-card::after {
-            content: '';
+        /* Kart İçinden Geçen Sinematik Işık Hüzmesi */
+        .hh-promo-sheen {
             position: absolute;
-            width: 280px;
-            height: 280px;
-            right: -60px;
-            top: -90px;
-            border-radius: 50%;
-            background: radial-gradient(circle, rgba(255, 59, 48, 0.22), transparent 70%);
+            inset: 0;
+            background: linear-gradient(115deg, transparent 35%, rgba(255, 214, 10, 0.06) 48%, rgba(255, 255, 255, 0.09) 50%, rgba(255, 59, 48, 0.05) 52%, transparent 65%);
+            transform: translateX(-100%);
+            animation: hhSheenSweep 7s ease-in-out infinite;
             pointer-events: none;
+            z-index: 1;
+        }
+        /* Arka Plan İnce Izgara Dokusu */
+        .hh-promo-grid-bg {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+            background-size: 32px 32px;
+            mask-image: radial-gradient(ellipse at center, black 35%, transparent 80%);
+            -webkit-mask-image: radial-gradient(ellipse at center, black 35%, transparent 80%);
+            pointer-events: none;
+            z-index: 0;
         }
         @keyframes hhFadeSlide {
-            from { opacity: 0; transform: translateY(-14px) scale(0.985); }
+            from { opacity: 0; transform: translateY(-18px) scale(0.98); }
             to { opacity: 1; transform: translateY(0) scale(1); }
         }
         @keyframes hhShimmer {
             0% { background-position: 0% 0%; }
-            100% { background-position: 200% 0%; }
+            100% { background-position: 250% 0%; }
+        }
+        @keyframes hhSheenSweep {
+            0%, 60% { transform: translateX(-120%); }
+            100% { transform: translateX(120%); }
         }
         @keyframes hhSpin {
             0% { transform: rotate(0deg); }
             100% { transform: rotate(360deg); }
         }
+        @keyframes hhSpinRev {
+            0% { transform: rotate(360deg); }
+            100% { transform: rotate(0deg); }
+        }
         @keyframes hhFloat {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-4px); }
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-7px) scale(1.03); }
+        }
+        @keyframes hhAuraPulse {
+            0%, 100% { opacity: 0.55; transform: scale(0.94); }
+            50% { opacity: 0.95; transform: scale(1.08); }
         }
         @keyframes hhPulseDot {
             0%, 100% { transform: scale(1); opacity: 1; }
-            50% { transform: scale(1.45); opacity: 0.5; }
+            50% { transform: scale(1.5); opacity: 0.45; }
+        }
+        @keyframes hhCollabX {
+            0%, 100% { transform: scale(1) rotate(0deg); box-shadow: 0 0 14px rgba(255, 214, 10, 0.45); }
+            50% { transform: scale(1.14) rotate(8deg); box-shadow: 0 0 26px rgba(255, 59, 48, 0.75); }
+        }
+        @keyframes hhTextFlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        @keyframes hhSparkFloat {
+            0%, 100% { transform: translateY(0) scale(1); opacity: 0.9; }
+            50% { transform: translateY(-10px) scale(1.4); opacity: 0.35; }
+        }
+
+        /* SOL KOLON: DEV ÇOK KATMANLI ANİMASYONLU LOGO */
+        .hh-logo-stage {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
         }
         .hh-logo-box {
             position: relative;
-            width: 88px;
-            height: 88px;
+            width: 156px;
+            height: 156px;
             display: flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
+            text-decoration: none;
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .hh-logo-box:hover {
+            transform: scale(1.07);
+        }
+        .hh-logo-aura {
+            position: absolute;
+            inset: -16px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 214, 10, 0.38) 0%, rgba(255, 59, 48, 0.22) 50%, transparent 72%);
+            filter: blur(12px);
+            animation: hhAuraPulse 3.2s ease-in-out infinite;
+            pointer-events: none;
+        }
+        .hh-logo-orbit-outer {
+            position: absolute;
+            inset: -13px;
+            border-radius: 50%;
+            border: 1.5px dashed rgba(255, 214, 10, 0.45);
+            animation: hhSpinRev 18s linear infinite;
+            pointer-events: none;
         }
         .hh-logo-ring {
             position: absolute;
             inset: -5px;
             border-radius: 50%;
-            background: conic-gradient(from 0deg, #ffd60a, #ff3b30, transparent 50%, #ffd60a);
-            animation: hhSpin 5.5s linear infinite;
+            background: conic-gradient(from 0deg, #ffd60a, #ff3b30, #ff007a, transparent 48%, #ffd60a);
+            animation: hhSpin 4.5s linear infinite;
+            box-shadow: 0 0 22px rgba(255, 214, 10, 0.35);
+        }
+        .hh-logo-inner-mask {
+            position: absolute;
+            inset: 1px;
+            border-radius: 50%;
+            background: #111216;
+            z-index: 1;
         }
         .hh-logo-img {
             position: relative;
             z-index: 2;
-            width: 82px;
-            height: 82px;
+            width: 146px;
+            height: 146px;
             border-radius: 50%;
             object-fit: cover;
-            border: 2px solid #111216;
-            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.7);
-            animation: hhFloat 3.6s ease-in-out infinite;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.8);
+            animation: hhFloat 3.8s ease-in-out infinite;
         }
+        .hh-spark {
+            position: absolute;
+            border-radius: 50%;
+            z-index: 3;
+            pointer-events: none;
+        }
+        .hh-spark-1 {
+            width: 8px; height: 8px;
+            background: #ffd60a;
+            box-shadow: 0 0 12px #ffd60a;
+            top: 4px; right: 6px;
+            animation: hhSparkFloat 2.6s ease-in-out infinite;
+        }
+        .hh-spark-2 {
+            width: 6px; height: 6px;
+            background: #ff3b30;
+            box-shadow: 0 0 10px #ff3b30;
+            bottom: 10px; left: 2px;
+            animation: hhSparkFloat 3.1s ease-in-out 0.8s infinite;
+        }
+        .hh-spark-3 {
+            width: 5px; height: 5px;
+            background: #fff;
+            box-shadow: 0 0 10px #fff;
+            top: 22px; left: -6px;
+            animation: hhSparkFloat 2.9s ease-in-out 1.4s infinite;
+        }
+        .hh-yt-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            border-radius: 999px;
+            background: rgba(255, 59, 48, 0.18);
+            border: 1px solid rgba(255, 59, 48, 0.45);
+            color: #ff9e98;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.6px;
+        }
+
+        /* ORTA KOLON: HANGİEASY × HANGİ HİKAYE İŞ BİRLİĞİ VİTRİNİ */
         .hh-promo-body {
             display: flex;
             flex-direction: column;
-            gap: 6px;
+            gap: 12px;
             z-index: 2;
+        }
+        .hh-promo-top-row {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
         }
         .hh-promo-badge {
             display: inline-flex;
             align-items: center;
             gap: 7px;
             width: fit-content;
-            padding: 4px 12px;
+            padding: 5px 14px;
             border-radius: 999px;
             background: rgba(255, 59, 48, 0.16);
-            border: 1px solid rgba(255, 59, 48, 0.45);
-            color: #ff8a80;
+            border: 1px solid rgba(255, 59, 48, 0.5);
+            color: #ff948d;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+        }
+        .hh-collab-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: rgba(255, 214, 10, 0.12);
+            border: 1px solid rgba(255, 214, 10, 0.38);
+            color: #ffd60a;
             font-size: 11px;
             font-weight: 800;
             letter-spacing: 0.7px;
@@ -537,92 +684,289 @@
             height: 7px;
             border-radius: 50%;
             background: #ff3b30;
-            box-shadow: 0 0 8px #ff3b30;
+            box-shadow: 0 0 10px #ff3b30;
             animation: hhPulseDot 1.3s infinite;
         }
-        .hh-promo-title {
-            font-size: clamp(18px, 2.3vw, 24px);
+
+        /* SÜPER HANGİEASY × HANGİ HİKAYE BAŞLIK TİPOGRAFİSİ */
+        .hh-collab-lockup {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 2px 0;
+        }
+        .hh-brand-he {
+            font-family: 'Outfit', 'Poppins', sans-serif;
+            font-size: clamp(24px, 3vw, 36px);
             font-weight: 900;
+            letter-spacing: -0.8px;
+            background: linear-gradient(120deg, #ff9a00, #ff007a, #ffd60a, #ff9a00);
+            background-size: 240% 240%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: hhTextFlow 5s ease infinite;
+            filter: drop-shadow(0 4px 16px rgba(255, 0, 122, 0.3));
+        }
+        .hh-collab-x {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, rgba(255, 214, 10, 0.22), rgba(255, 59, 48, 0.25));
+            border: 1.5px solid rgba(255, 214, 10, 0.65);
             color: #fff;
-            letter-spacing: -0.3px;
-            margin: 0;
+            font-family: 'Outfit', sans-serif;
+            font-size: 18px;
+            font-weight: 900;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            animation: hhCollabX 3s ease-in-out infinite;
         }
-        .hh-promo-title span {
-            color: #ffd60a;
+        .hh-brand-hh {
+            font-family: 'Outfit', 'Poppins', sans-serif;
+            font-size: clamp(24px, 3vw, 36px);
+            font-weight: 900;
+            letter-spacing: -0.6px;
+            color: #fff;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
         }
+        .hh-brand-hh span {
+            background: linear-gradient(120deg, #fff5b8, #ffd60a, #ff9f0a, #ffd60a);
+            background-size: 220% 220%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: hhTextFlow 4s ease infinite;
+            filter: drop-shadow(0 0 18px rgba(255, 214, 10, 0.4));
+        }
+
         .hh-promo-desc {
-            font-size: 13.5px;
+            font-size: 14px;
             color: #cbd5e1;
-            line-height: 1.45;
+            line-height: 1.55;
             margin: 0;
+            max-width: 600px;
         }
-        .hh-promo-stats {
+        .hh-genre-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .hh-genre-chip {
+            padding: 4px 11px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #e2e8f0;
+            font-size: 11.5px;
+            font-weight: 600;
+            transition: all 0.25s ease;
+        }
+        .hh-genre-chip:hover {
+            border-color: rgba(255, 214, 10, 0.5);
+            color: #ffd60a;
+            transform: translateY(-2px);
+        }
+
+        /* CANLI İSTATİSTİK KUTULARI + BUTONLAR */
+        .hh-bottom-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 14px;
+            margin-top: 4px;
+        }
+        .hh-mini-stats {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .hh-stat-tile {
+            display: flex;
+            flex-direction: column;
+            padding: 8px 14px;
+            border-radius: 13px;
+            background: rgba(8, 9, 14, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            min-width: 88px;
+            transition: all 0.25s ease;
+        }
+        .hh-stat-tile:hover {
+            border-color: rgba(255, 214, 10, 0.45);
+            transform: translateY(-2px);
+        }
+        .hh-stat-tile small {
+            font-size: 10px;
+            font-weight: 700;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+        .hh-stat-tile b {
+            font-family: 'Outfit', sans-serif;
+            font-size: 20px;
+            font-weight: 900;
+            color: #ffd60a;
+            line-height: 1.2;
+        }
+        .hh-stat-tile.red-tile b {
+            color: #ff6b63;
+        }
+
+        .hh-promo-actions {
             display: flex;
             flex-wrap: wrap;
             gap: 10px;
-            margin-top: 4px;
-        }
-        .hh-stat-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 4px 11px;
-            border-radius: 10px;
-            background: rgba(255, 255, 255, 0.06);
-            border: 1px solid rgba(255, 255, 255, 0.09);
-            font-size: 12px;
-            color: #e2e8f0;
-            font-weight: 600;
-        }
-        .hh-stat-pill b {
-            color: #ffd60a;
-            font-weight: 800;
-        }
-        .hh-promo-actions {
-            display: flex;
-            flex-direction: column;
-            gap: 9px;
-            z-index: 2;
-            min-width: 195px;
         }
         .hh-btn-watch {
+            position: relative;
+            overflow: hidden;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             gap: 8px;
-            padding: 12px 20px;
-            border-radius: 13px;
-            background: linear-gradient(135deg, #ffd60a, #f59e0b);
+            padding: 13px 22px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #ffd60a, #ff9f0a);
             color: #111216;
             font-size: 13.5px;
             font-weight: 900;
             text-decoration: none;
-            box-shadow: 0 8px 22px rgba(255, 214, 10, 0.32);
+            box-shadow: 0 8px 24px rgba(255, 214, 10, 0.35);
             transition: all 0.25s ease;
         }
         .hh-btn-watch:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 12px 28px rgba(255, 214, 10, 0.5);
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 12px 32px rgba(255, 214, 10, 0.55);
         }
         .hh-btn-sub {
             display: inline-flex;
             align-items: center;
             justify-content: center;
             gap: 7px;
-            padding: 10px 18px;
-            border-radius: 13px;
+            padding: 13px 18px;
+            border-radius: 14px;
             background: rgba(255, 59, 48, 0.16);
-            border: 1px solid rgba(255, 59, 48, 0.5);
-            color: #ff8a80;
-            font-size: 12.5px;
+            border: 1px solid rgba(255, 59, 48, 0.55);
+            color: #ff948d;
+            font-size: 13px;
             font-weight: 800;
             text-decoration: none;
             transition: all 0.25s ease;
         }
         .hh-btn-sub:hover {
-            background: #ff3b30;
+            background: linear-gradient(135deg, #ff3b30, #d91c1c);
             color: #fff;
             transform: translateY(-2px);
+            box-shadow: 0 10px 24px rgba(255, 59, 48, 0.45);
+        }
+
+        /* SAĞ KOLON: CANLI SON BÖLÜM VİDEO ÖNİZLEME KARTI */
+        .hh-latest-card {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            border-radius: 18px;
+            overflow: hidden;
+            background: rgba(10, 11, 16, 0.88);
+            border: 1px solid rgba(255, 214, 10, 0.32);
+            text-decoration: none;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6);
+            transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .hh-latest-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            border-color: #ffd60a;
+            box-shadow: 0 20px 44px rgba(0, 0, 0, 0.75), 0 0 28px rgba(255, 214, 10, 0.22);
+        }
+        .hh-latest-thumb-wrap {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background: #14151e;
+            overflow: hidden;
+        }
+        .hh-latest-thumb-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.45s ease;
+        }
+        .hh-latest-card:hover .hh-latest-thumb-wrap img {
+            transform: scale(1.08);
+        }
+        .hh-latest-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(0,0,0,0.12) 0%, rgba(0,0,0,0.68) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .hh-latest-play {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: rgba(255, 59, 48, 0.94);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 26px rgba(255, 59, 48, 0.7);
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .hh-latest-card:hover .hh-latest-play {
+            transform: scale(1.15);
+        }
+        .hh-latest-tag {
+            position: absolute;
+            top: 9px;
+            left: 9px;
+            padding: 3px 9px;
+            border-radius: 7px;
+            background: rgba(255, 214, 10, 0.95);
+            color: #111216;
+            font-size: 10px;
+            font-weight: 900;
+            letter-spacing: 0.5px;
+            z-index: 3;
+        }
+        .hh-latest-views {
+            position: absolute;
+            bottom: 8px;
+            right: 8px;
+            padding: 3px 8px;
+            border-radius: 7px;
+            background: rgba(10, 11, 16, 0.85);
+            color: #f8fafc;
+            font-size: 10.5px;
+            font-weight: 700;
+            backdrop-filter: blur(6px);
+            z-index: 3;
+        }
+        .hh-latest-info {
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .hh-latest-kicker {
+            font-size: 10.5px;
+            font-weight: 700;
+            color: #ffd60a;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+        .hh-latest-title {
+            font-size: 13.5px;
+            font-weight: 800;
+            color: #fff;
+            line-height: 1.35;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
         }
 
         /* Sidebar Hangi Hikaye Özel Sekmesi */
@@ -661,28 +1005,50 @@
             letter-spacing: 0.5px;
         }
 
-        @media (max-width: 860px) {
+        @media (max-width: 1120px) {
+            .hh-promo-card {
+                grid-template-columns: 155px 1fr;
+                gap: 22px;
+            }
+            .hh-latest-card {
+                grid-column: 1 / -1;
+                flex-direction: row;
+                align-items: center;
+            }
+            .hh-latest-thumb-wrap {
+                width: 220px;
+                flex-shrink: 0;
+            }
+        }
+        @media (max-width: 760px) {
+            .hh-promo-wrap {
+                padding: 0 14px;
+            }
             .hh-promo-card {
                 grid-template-columns: 1fr;
                 text-align: center;
                 justify-items: center;
-                gap: 16px;
-                padding: 22px 18px;
+                padding: 24px 18px;
+                gap: 18px;
             }
-            .hh-promo-badge, .hh-promo-stats {
+            .hh-promo-top-row, .hh-collab-lockup, .hh-genre-row, .hh-bottom-row, .hh-mini-stats, .hh-promo-actions {
                 justify-content: center;
-                margin-left: auto;
-                margin-right: auto;
             }
-            .hh-promo-actions {
+            .hh-logo-box {
+                width: 132px;
+                height: 132px;
+            }
+            .hh-logo-img {
+                width: 122px;
+                height: 122px;
+            }
+            .hh-latest-card {
                 width: 100%;
-                flex-direction: row;
-                justify-content: center;
-                flex-wrap: wrap;
+                flex-direction: column;
+                text-align: left;
             }
-            .hh-btn-watch, .hh-btn-sub {
-                flex: 1;
-                min-width: 150px;
+            .hh-latest-thumb-wrap {
+                width: 100%;
             }
         }
     </style>
@@ -851,32 +1217,92 @@
 
 
 
-    <!-- 🎬 HANGİ HİKAYE LANSMAN TANITIM BANNERI -->
-    <section class="hh-promo-wrap" aria-label="Hangi Hikaye YouTube Kanalı Tanıtımı">
+    <!-- 🎬 HANGİEASY × HANGİ HİKAYE SON MODEL LANSMAN VİTRİNİ -->
+    <section class="hh-promo-wrap" aria-label="HangiEasy x Hangi Hikaye Resmi İş Birliği">
         <div class="hh-promo-card">
-            <a href="/hangi-hikaye" class="hh-logo-box" title="Hangi Hikaye Sayfasına Git">
-                <div class="hh-logo-ring"></div>
-                <img src="{{ url_for('static', filename='img/hangi_hikaye_logo.png') }}" alt="Hangi Hikaye Logo" class="hh-logo-img">
-            </a>
+            <div class="hh-promo-grid-bg"></div>
+            <div class="hh-promo-sheen"></div>
 
+            <!-- SOL: DEV ÇOK KATMANLI ANİMASYONLU LOGO -->
+            <div class="hh-logo-stage">
+                <a href="/hangi-hikaye" class="hh-logo-box" title="Hangi Hikaye Sayfasına Git">
+                    <div class="hh-logo-aura"></div>
+                    <div class="hh-logo-orbit-outer"></div>
+                    <div class="hh-logo-ring"></div>
+                    <div class="hh-logo-inner-mask"></div>
+                    <span class="hh-spark hh-spark-1"></span>
+                    <span class="hh-spark hh-spark-2"></span>
+                    <span class="hh-spark hh-spark-3"></span>
+                    <img src="{{ url_for('static', filename='img/hangi_hikaye_logo.png') }}" alt="Hangi Hikaye Logo" class="hh-logo-img">
+                </a>
+                <span class="hh-yt-chip">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>
+                    @HangiHikaye0
+                </span>
+            </div>
+
+            <!-- ORTA: HANGİEASY × HANGİ HİKAYE İŞ BİRLİĞİ & CANLI VERİLER -->
             <div class="hh-promo-body">
-                <div class="hh-promo-badge">
-                    <span class="hh-live-dot"></span>
-                    <span>YENİ YOUTUBE KANALIMIZ AÇILDI!</span>
+                <div class="hh-promo-top-row">
+                    <span class="hh-promo-badge"><span class="hh-live-dot"></span> YENİ YOUTUBE KANALIMIZ AÇILDI</span>
+                    <span class="hh-collab-pill">✨ RESMİ İŞ BİRLİĞİ</span>
                 </div>
-                <h2 class="hh-promo-title">HANGİ <span>HİKAYE</span> Artık Yayında! 🎬</h2>
-                <p class="hh-promo-desc">"Ya olsaydı?" dedirten özgün animasyon hikâyeleri, bilim kurgu ve psikolojik gerilim serileri! YouTube'a yüklenen her yeni bölüm otomatik olarak sitemizde.</p>
-                <div class="hh-promo-stats">
-                    <span class="hh-stat-pill">👥 Abone: <b id="hhBannerSubs">...</b></span>
-                    <span class="hh-stat-pill">🎬 Hikaye: <b id="hhBannerVideos">...</b></span>
-                    <span class="hh-stat-pill" id="hhBannerLatestWrap" style="display:none;">🔥 Son Bölüm: <b id="hhBannerLatest"></b></span>
+
+                <div class="hh-collab-lockup">
+                    <span class="hh-brand-he">HangiEasy</span>
+                    <span class="hh-collab-x">×</span>
+                    <span class="hh-brand-hh">HANGİ <span>HİKAYE</span></span>
+                </div>
+
+                <p class="hh-promo-desc">"Ya olsaydı?" dedirten özgün yapay zekâ animasyon hikâyeleri, ters köşe bilim kurgu ve psikolojik gerilim serileri! YouTube'a yüklenen her yeni bölüm anında burada.</p>
+
+                <div class="hh-genre-row">
+                    <span class="hh-genre-chip">⚡ Bilim Kurgu</span>
+                    <span class="hh-genre-chip">👁️ Psikolojik Gerilim</span>
+                    <span class="hh-genre-chip">🧠 "Ya Olsaydı?"</span>
+                    <span class="hh-genre-chip">🎬 Günlük Shorts</span>
+                </div>
+
+                <div class="hh-bottom-row">
+                    <div class="hh-mini-stats">
+                        <div class="hh-stat-tile red-tile">
+                            <small>Canlı Abone</small>
+                            <b id="hhBannerSubs">...</b>
+                        </div>
+                        <div class="hh-stat-tile">
+                            <small>Hikaye</small>
+                            <b id="hhBannerVideos">...</b>
+                        </div>
+                        <div class="hh-stat-tile">
+                            <small>İzlenme</small>
+                            <b id="hhBannerViews">...</b>
+                        </div>
+                    </div>
+
+                    <div class="hh-promo-actions">
+                        <a href="/hangi-hikaye" class="hh-btn-watch">▶ Tüm Hikayeleri İzle</a>
+                        <a href="https://www.youtube.com/@HangiHikaye0?sub_confirmation=1" target="_blank" rel="noopener" class="hh-btn-sub">🔔 Abone Ol</a>
+                    </div>
                 </div>
             </div>
 
-            <div class="hh-promo-actions">
-                <a href="/hangi-hikaye" class="hh-btn-watch">▶ Hikayeleri İzle</a>
-                <a href="https://www.youtube.com/@HangiHikaye0?sub_confirmation=1" target="_blank" rel="noopener" class="hh-btn-sub">🔔 YouTube'da Abone Ol</a>
-            </div>
+            <!-- SAĞ: CANLI SON BÖLÜM VİDEO ÖNİZLEME KARTI -->
+            <a href="/hangi-hikaye" class="hh-latest-card" id="hhLatestCard">
+                <div class="hh-latest-thumb-wrap">
+                    <span class="hh-latest-tag">🔥 SON BÖLÜM</span>
+                    <span class="hh-latest-views" id="hhLatestViews">👁️ Canlı</span>
+                    <img id="hhLatestThumb" src="{{ url_for('static', filename='img/hangi_hikaye_logo.png') }}" alt="Son Bölüm">
+                    <div class="hh-latest-overlay">
+                        <div class="hh-latest-play">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+                        </div>
+                    </div>
+                </div>
+                <div class="hh-latest-info">
+                    <span class="hh-latest-kicker" id="hhLatestDate">⚡ Yeni Yüklendi</span>
+                    <span class="hh-latest-title" id="hhBannerLatest">En güncel hikaye yükleniyor...</span>
+                </div>
+            </a>
         </div>
     </section>
 
@@ -1605,14 +2031,22 @@
                     if (!data) return;
                     countUp(document.getElementById('hhBannerSubs'), data.subscriber_count);
                     countUp(document.getElementById('hhBannerVideos'), data.video_count);
-                    if (data.latest_video && data.latest_video.title) {
-                        const wrap = document.getElementById('hhBannerLatestWrap');
-                        const latestEl = document.getElementById('hhBannerLatest');
-                        const shortTitle = data.latest_video.title.length > 34
-                            ? data.latest_video.title.slice(0, 34) + '…'
-                            : data.latest_video.title;
-                        latestEl.textContent = shortTitle;
-                        wrap.style.display = 'inline-flex';
+                    countUp(document.getElementById('hhBannerViews'), data.total_views);
+                    if (data.latest_video) {
+                        const lv = data.latest_video;
+                        const card = document.getElementById('hhLatestCard');
+                        const thumb = document.getElementById('hhLatestThumb');
+                        const titleEl = document.getElementById('hhBannerLatest');
+                        const viewsEl = document.getElementById('hhLatestViews');
+                        const dateEl = document.getElementById('hhLatestDate');
+                        if (card && lv.id) card.href = '/hangi-hikaye?play=' + encodeURIComponent(lv.id);
+                        if (thumb && lv.thumbnail_hd) {
+                            thumb.src = lv.thumbnail_hd;
+                            thumb.onerror = () => { thumb.src = lv.thumbnail; };
+                        }
+                        if (titleEl) titleEl.textContent = lv.title || 'Yeni Hikaye Yayında';
+                        if (viewsEl) viewsEl.textContent = '👁️ ' + Number(lv.views || 0).toLocaleString('tr-TR');
+                        if (dateEl) dateEl.textContent = '⚡ ' + (lv.relative_date || 'Yeni Yüklendi');
                     }
                 })
                 .catch(() => {});

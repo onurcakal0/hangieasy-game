@@ -1116,6 +1116,11 @@
 
         document.addEventListener('DOMContentLoaded', () => {
             updateUI(channelData);
+            const params = new URLSearchParams(window.location.search);
+            const autoPlayId = params.get('play');
+            if (autoPlayId) {
+                openVideoModal(autoPlayId);
+            }
             // Her 3 dakikada bir arka planda sessizce canlı verileri yenile
             setInterval(() => syncChannel(false), 180000);
         });
