@@ -444,8 +444,9 @@ SNIPPET = r"""<script>
   fetch('/komplike/api/me').then(r => r.json()).then(m => {
     for (const id of ['makeBtn', 'tts', 'vid', 'video', 'out']) { const e = document.getElementById(id); if (e && e.tagName !== 'INPUT') e.remove(); }
     const b = document.createElement('div');
-    b.style.cssText = 'position:fixed;top:6px;right:10px;font:12px system-ui;color:#8b93a1;z-index:9';
-    b.innerHTML = (m.name + (m.takim ? ' · ' + m.takim : '')) + ' · <a href="/komplike" style="color:#00f5a0">panel</a>';
+    b.className = 'kf-user';
+    const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    b.innerHTML = '<span class="av">' + esc((m.name || '?').charAt(0).toUpperCase()) + '</span><span class="nm">' + esc(m.name) + (m.takim ? ' <span class="tk">· ' + esc(m.takim) + '</span>' : '') + '</span><a href="/komplike">Panel <i>→</i></a>';
     document.body.appendChild(b);
   });
 })();
