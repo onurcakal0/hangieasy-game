@@ -11,13 +11,15 @@
     <meta property="og:url" content="{{ request.url }}">
     <meta name="twitter:card" content="summary_large_image">
     
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800;900&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
     
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Instrument Sans', sans-serif; }
         
         body { 
-            background-color: #0b0c10; color: #ffffff; 
+            background-color: #0f0f0e; color: #ffffff; 
             display: flex; flex-direction: column; align-items: center; 
             min-height: 100vh; padding: 50px 5%; overflow-x: hidden; position: relative;
         }
@@ -29,7 +31,7 @@
             animation: orbFloat 12s infinite alternate ease-in-out;
         }
         body::before { background: rgba(243, 156, 18, 0.15); top: -10%; left: -10%; } /* Altın */
-        body::after { background: rgba(0, 242, 254, 0.12); bottom: -10%; right: -10%; animation-delay: -4s; } /* Mavi */
+        body::after { background: rgba(236, 230, 214, 0.12); bottom: -10%; right: -10%; animation-delay: -4s; } /* Mavi */
         @keyframes orbFloat {
             0% { transform: translate(0, 0) scale(1); }
             100% { transform: translate(30px, 50px) scale(1.1); }
@@ -53,13 +55,13 @@
         /* ŞAMPİYONLAR LİGİ ETKİSİ (Dinamik Tur Başlığı) */
         #tur-basligi { 
             font-size: 42px; font-weight: 900; 
-            background: linear-gradient(90deg, #f39c12, #ff0055); 
+            background: linear-gradient(90deg, #f39c12, #e5484d); 
             -webkit-background-clip: text; -webkit-text-fill-color: transparent; 
             margin-bottom: 5px; letter-spacing: 2px; 
-            text-shadow: 0 0 20px rgba(243, 156, 18, 0.3);
+            text-shadow: none;
             text-transform: uppercase;
         }
-        #mac-sayaci { color: #00f2fe; font-size: 18px; font-weight: 800; letter-spacing: 1px;}
+        #mac-sayaci { color: #ece6d6; font-size: 18px; font-weight: 800; letter-spacing: 1px;}
         
         .kapisma-alani { display: flex; justify-content: center; align-items: stretch; gap: 40px; position: relative;}
         
@@ -87,12 +89,12 @@
         /* ⚔️ NEON VS ROZETİ */
         .vs-rozet { 
             position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); 
-            background: linear-gradient(135deg, #f39c12, #e67e22); color: #000; 
+            background: linear-gradient(135deg, #f39c12, #f39c12); color: #000; 
             width: 80px; height: 80px; border-radius: 50%; 
             display: flex; justify-content: center; align-items: center; 
             font-size: 32px; font-weight: 900; z-index: 10;
             box-shadow: 0 0 30px rgba(243, 156, 18, 0.6);
-            border: 4px solid #0b0c10;
+            border: 4px solid #0f0f0e;
             animation: pulseVS 2s infinite;
         }
         @keyframes pulseVS {
@@ -103,9 +105,9 @@
         
         /* 🟢 SEÇİLEN KART EFEKTİ (Zafer Yeşili) */
         .secildi { 
-            border-color: #00b09b !important; 
-            background: rgba(0, 176, 155, 0.15) !important;
-            box-shadow: 0 0 40px rgba(0, 176, 155, 0.4) !important;
+            border-color: #3a9d63 !important; 
+            background: rgba(58, 157, 99, 0.15) !important;
+            box-shadow: 0 0 40px rgba(58, 157, 99, 0.4) !important;
             transform: scale(1.05) !important;
         }
 
@@ -125,14 +127,14 @@
             text-transform: uppercase; letter-spacing: 1px; border: none; text-decoration: none;
         }
         .btn-anasayfa { background: linear-gradient(45deg, #0f0f13, #1a1a24); color: white; border: 1px solid #333;}
-        .btn-anasayfa:hover { border-color: #00f2fe; box-shadow: 0 0 15px rgba(0, 242, 254, 0.3); transform: translateY(-3px);}
+        .btn-anasayfa:hover { border-color: #ece6d6; box-shadow: 0 0 15px rgba(236, 230, 214, 0.3); transform: translateY(-3px);}
         
-        .btn-global { background: linear-gradient(45deg, #f39c12, #e67e22); color: #000; }
+        .btn-global { background: linear-gradient(45deg, #f39c12, #f39c12); color: #000; }
         .btn-global:hover { box-shadow: 0 10px 25px rgba(243, 156, 18, 0.4); transform: translateY(-3px);}
 /* 🪙 HE-COIN KAZANMA ANİMASYONU */
         #coin-bildirim {
             position: fixed; top: 20px; right: 20px; 
-            background: linear-gradient(45deg, #f1c40f, #f39c12); color: #000; 
+            background: linear-gradient(45deg, #f39c12, #f39c12); color: #000; 
             padding: 15px 25px; border-radius: 50px; font-weight: 900; font-size: 18px;
             box-shadow: 0 10px 30px rgba(243, 156, 18, 0.6); z-index: 9999;
             transform: translateX(150%); opacity: 0; 
@@ -143,6 +145,7 @@
     </style>
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4362078981934571" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
 </head>
 <body>
     <div id="coin-bildirim">🪙 <span>+10 HE-Coin Kazandın!</span></div>
@@ -326,7 +329,7 @@
             let turBasligi = document.getElementById('tur-basligi');
             if(turBasligi) {
                 turBasligi.innerHTML = `👑 ${T.sampiyon} 👑`;
-                turBasligi.style.background = "linear-gradient(90deg, #f1c40f, #f39c12)";
+                turBasligi.style.background = "linear-gradient(90deg, #f39c12, #f39c12)";
                 turBasligi.style.webkitBackgroundClip = "text";
             }
 

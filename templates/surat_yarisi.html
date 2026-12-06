@@ -8,13 +8,15 @@
     <meta property="og:title" content="{{ oyun.baslik }} | Hangieasy Sürat Yarışı">
     <meta property="og:description" content="10 Saniyen var! Hızlı düşün, hızlı seç.">
     
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800;900&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
     
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Instrument Sans', sans-serif; }
         
         body { 
-            background-color: #0b0c10; color: #ffffff; 
+            background-color: #0f0f0e; color: #ffffff; 
             display: flex; flex-direction: column; align-items: center; 
             min-height: 100vh; padding: 40px 5%; overflow-x: hidden; position: relative;
         }
@@ -25,7 +27,7 @@
             border-radius: 50%; filter: blur(120px); z-index: -1;
             animation: orbFloat 8s infinite alternate ease-in-out;
         }
-        body::before { background: rgba(255, 0, 85, 0.15); top: -10%; left: -10%; } 
+        body::before { background: rgba(229, 72, 77, 0.15); top: -10%; left: -10%; } 
         body::after { background: rgba(243, 156, 18, 0.15); bottom: -10%; right: -10%; animation-delay: -2s; }
         @keyframes orbFloat {
             0% { transform: translate(0, 0) scale(1); }
@@ -39,10 +41,10 @@
             width: 100%; max-width: 600px; margin: 0 auto 30px;
             background: rgba(20, 20, 30, 0.8); border-radius: 20px;
             border: 2px solid #333; overflow: hidden; position: relative;
-            box-shadow: 0 0 20px rgba(255,0,85,0.2);
+            box-shadow: 0 0 20px rgba(229, 72, 77, 0.2);
         }
         .sayac-bar {
-            height: 15px; width: 100%; background: linear-gradient(90deg, #00f2fe, #00b09b);
+            height: 15px; width: 100%; background: linear-gradient(90deg, #ece6d6, #ece6d6);
             transition: width 0.1s linear, background 0.3s;
         }
         .sayac-metin {
@@ -66,10 +68,10 @@
         /* 🔥 VS ROZETİ */
         .vs-rozet { 
             position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); 
-            background: #ff0055; color: #fff; width: 60px; height: 60px; border-radius: 50%; 
+            background: #e5484d; color: #fff; width: 60px; height: 60px; border-radius: 50%; 
             display: flex; justify-content: center; align-items: center; 
             font-size: 24px; font-weight: 900; z-index: 10;
-            box-shadow: 0 0 25px rgba(255, 0, 85, 0.8); border: 3px solid #0b0c10;
+            box-shadow: 0 0 25px rgba(229, 72, 77, 0.8); border: 3px solid #0f0f0e;
         }
 
         /* 🚨 GECİKTİN EFEKTİ (Ekran Titremesi) */
@@ -82,7 +84,7 @@
             50% { transform: translate(-1px, 2px) rotate(-1deg); }
             100% { transform: translate(0px, 0px) rotate(0deg); }
         }
-        .geciktin { animation: sarsinti 0.4s; border-color: #ff0055 !important; box-shadow: inset 0 0 50px rgba(255,0,85,0.5); }
+        .geciktin { animation: sarsinti 0.4s; border-color: #e5484d !important; box-shadow: inset 0 0 50px rgba(229, 72, 77, 0.5); }
 
         /* 🎬 SİNEMATİK BAŞLANGIÇ PERDESİ (TÜM EKRANI KAPLAR) */
         #baslangic-ekrani {
@@ -94,18 +96,18 @@
         }
         
         .buton-basla {
-            background: linear-gradient(45deg, #ff0055, #f39c12); color: white; border: none;
+            background: linear-gradient(45deg, #e5484d, #f39c12); color: white; border: none;
             padding: 20px 50px; font-size: 24px; font-weight: 900; border-radius: 15px;
             cursor: pointer; text-transform: uppercase; letter-spacing: 2px;
-            box-shadow: 0 10px 30px rgba(255,0,85,0.5); transition: 0.3s;
+            box-shadow: 0 10px 30px rgba(229, 72, 77, 0.5); transition: 0.3s;
         }
         .buton-basla:hover { transform: scale(1.1); box-shadow: 0 15px 40px rgba(243,156,18,0.6); }
 
-        .buton-mavi { margin-top: 30px; padding:15px 30px; font-size:16px; font-weight:800; background:linear-gradient(45deg, #00f2fe, #4facfe); color:white; border:none; border-radius:12px; cursor:pointer; text-transform:uppercase; }
+        .buton-mavi { margin-top: 30px; padding:15px 30px; font-size:16px; font-weight:800; background:linear-gradient(45deg, #ece6d6, #ece6d6); color:white; border:none; border-radius:12px; cursor:pointer; text-transform:uppercase; }
         /* 🪙 HE-COIN KAZANMA ANİMASYONU */
         #coin-bildirim {
             position: fixed; top: 20px; right: 20px; 
-            background: linear-gradient(45deg, #f1c40f, #f39c12); color: #000; 
+            background: linear-gradient(45deg, #f39c12, #f39c12); color: #000; 
             padding: 15px 25px; border-radius: 50px; font-weight: 900; font-size: 18px;
             box-shadow: 0 10px 30px rgba(243, 156, 18, 0.6); z-index: 9999;
             transform: translateX(150%); opacity: 0; 
@@ -116,6 +118,7 @@
     </style>
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4362078981934571" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
 </head>
 <body>
 <div id="coin-bildirim">🪙 <span>+10 HE-Coin Kazandın!</span></div>
@@ -251,7 +254,7 @@
             let bar = document.getElementById('sayac-bar');
             if(bar) {
                 bar.style.width = "100%";
-                bar.style.background = "linear-gradient(90deg, #00f2fe, #00b09b)";
+                bar.style.background = "linear-gradient(90deg, #ece6d6, #ece6d6)";
             }
 
             sayacInterval = setInterval(() => {
@@ -259,7 +262,7 @@
                 let yuzde = (kalanZaman / timerZamani) * 100;
                 if(bar) bar.style.width = yuzde + "%";
 
-                if (kalanZaman <= 1000 && bar) bar.style.background = "#ff0055";
+                if (kalanZaman <= 1000 && bar) bar.style.background = "#e5484d";
 
                 if (kalanZaman <= 0) {
                     clearInterval(sayacInterval);
@@ -306,10 +309,10 @@
             if(kapismaKutusu) {
                 kapismaKutusu.innerHTML = `
                     <div style="width: 100%; text-align: center; animation: 1s ease-out 0s 1 fadeIn;">
-                        <h2 style="color: #00f2fe; font-size:40px; margin-bottom:20px; font-weight:900; text-transform:uppercase;">⚡ ${T.favorin} ⚡</h2>
-                        <div class="kart" style="max-width: 400px; margin: 0 auto; border-color: #00f2fe; box-shadow: 0 15px 50px rgba(0, 242, 254, 0.4); transform:scale(1.05);">
+                        <h2 style="color: #ece6d6; font-size:40px; margin-bottom:20px; font-weight:900; text-transform:uppercase;">⚡ ${T.favorin} ⚡</h2>
+                        <div class="kart" style="max-width: 400px; margin: 0 auto; border-color: #ece6d6; box-shadow: 0 15px 50px rgba(236, 230, 214, 0.4); transform:scale(1.05);">
                             <img src="${sampiyon.resim}" onerror="this.src='https://via.placeholder.com/400x400/151520/FFFFFF?text=Resim+Yok'" style="height: 350px;">
-                            <h3 style="font-size: 30px; color: #00f2fe; padding: 20px 0;">${sampiyon.isim}</h3>
+                            <h3 style="font-size: 30px; color: #ece6d6; padding: 20px 0;">${sampiyon.isim}</h3>
                         </div>
                         <button class="buton-mavi" style="margin-top:30px;" onclick="location.href='/'">🏠 ANA SAYFAYA DÖN</button>
                     </div>

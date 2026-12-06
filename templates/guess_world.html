@@ -4,11 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Guess The World Country | Hangieasy</title>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;700;900&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
     <script src="https://d3js.org/d3.v7.min.js"></script>
     <style>
         :root {
-            --bg: #0b0c10;
+            --bg: #0f0f0e;
             --card: rgba(20, 21, 30, 0.85);
             --border: rgba(255, 255, 255, 0.08);
             --primary: #3498db;
@@ -18,7 +20,7 @@
             --muted: #64748b;
         }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Instrument Sans', sans-serif; }
         body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; align-items: center; overflow-x: hidden; padding-bottom: 50px; }
 
         /* Arka plan efektleri */
@@ -148,6 +150,7 @@
     </style>
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4362078981934571" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
 </head>
 <body>
     <div class="orb orb1"></div>
@@ -209,7 +212,7 @@
                 <h3 style="color: var(--primary); margin-bottom: 15px; font-size: 20px;">🏆 GÜNÜN LİDERLERİ (DÜNYA)</h3>
                 <table style="width: 100%; text-align: left; color: white; border-collapse: collapse;">
                     <thead>
-                        <tr style="border-bottom: 1px solid rgba(255,255,255,0.2); color: #00f2fe;">
+                        <tr style="border-bottom: 1px solid rgba(255,255,255,0.2); color: #ece6d6;">
                             <th style="padding: 10px;">Sıra</th>
                             <th style="padding: 10px;">Kullanıcı</th>
                             <th style="padding: 10px;">Skor</th>

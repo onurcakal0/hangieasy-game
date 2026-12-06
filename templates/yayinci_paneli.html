@@ -5,10 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>🎥 YAYINCI KONTROL PANELİ | Hangieasy</title>
     <meta name="robots" content="noindex">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800;900&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Instrument Sans', sans-serif; }
         body {
             background-color: #050505; color: #ffffff; min-height: 100vh;
             padding: 20px; display: flex; flex-direction: column; align-items: center; overflow-x: hidden;
@@ -28,10 +30,10 @@
         }
         .yayin-kodu {
             font-size: 60px; font-weight: 900; letter-spacing: 10px;
-            color: #17b978; text-shadow: 0 0 20px rgba(23,185,120,0.8);
+            color: #17b978; text-shadow: none;
         }
         .yayin-uyari { font-size: 16px; color: #aaa; font-weight: 600; text-transform: uppercase; }
-        .kisi-sayisi { margin-top: 10px; color: #00f2fe; font-weight: 800; font-size: 18px; }
+        .kisi-sayisi { margin-top: 10px; color: #ece6d6; font-weight: 800; font-size: 18px; }
 
         /* ── ANA IZGARA ── */
         .kontrol-grid {
@@ -44,7 +46,7 @@
             background: rgba(25,25,35,0.9); padding: 30px;
             border-radius: 20px; border: 1px solid #333; text-align: center;
         }
-        .oyun-baslik { font-size: 22px; color: #00f2fe; margin-bottom: 8px; text-transform: uppercase; font-weight: 800; }
+        .oyun-baslik { font-size: 22px; color: #ece6d6; margin-bottom: 8px; text-transform: uppercase; font-weight: 800; }
         .oyun-mod-rozet {
             display: inline-block; padding: 5px 14px; border-radius: 20px;
             font-size: 12px; font-weight: 800; text-transform: uppercase; margin-bottom: 20px;
@@ -62,12 +64,12 @@
             color: #fff; border: none; border-radius: 15px; cursor: pointer;
             text-transform: uppercase; transition: 0.3s; margin-bottom: 12px;
         }
-        .btn-baslat { background: linear-gradient(45deg,#17b978,#086972); box-shadow: 0 8px 20px rgba(23,185,120,0.4); }
+        .btn-baslat { background: linear-gradient(45deg, #2f7f5f, #2f7f5f); box-shadow: 0 8px 20px rgba(23,185,120,0.4); }
         .btn-baslat:hover { transform: scale(1.02); box-shadow: 0 8px 40px rgba(23,185,120,0.6); }
-        .btn-ileri  { background: linear-gradient(45deg,#f39c12,#e67e22); box-shadow: 0 8px 20px rgba(243,156,18,0.4); display: none; }
+        .btn-ileri  { background: linear-gradient(45deg, #f39c12, #f39c12); box-shadow: 0 8px 20px rgba(243,156,18,0.4); display: none; }
         .btn-ileri:hover  { transform: scale(1.02); box-shadow: 0 8px 40px rgba(243,156,18,0.6); }
-        .btn-bitir  { background: transparent; border: 2px solid #ff0055; color: #ff0055; display: none; }
-        .btn-bitir:hover  { background: #ff0055; color: #fff; }
+        .btn-bitir  { background: transparent; border: 2px solid #e5484d; color: #e5484d; display: none; }
+        .btn-bitir:hover  { background: #e5484d; color: #fff; }
 
         .ilerleme-bar-wrap {
             margin-bottom: 15px; display: none;
@@ -77,7 +79,7 @@
             width: 100%; height: 6px; background: #333; border-radius: 3px; overflow: hidden;
         }
         .ilerleme-bar-ic {
-            height: 100%; background: linear-gradient(90deg, #17b978, #00f2fe);
+            height: 100%; background: linear-gradient(90deg, #17b978, #ece6d6);
             border-radius: 3px; transition: width 0.4s ease;
         }
 
@@ -106,12 +108,12 @@
         }
         .kapısma-secenek.lider { border-color: #17b978; background: rgba(23,185,120,0.1); }
         .kapısma-secenek-isim { font-size: 14px; font-weight: 800; color: #fff; margin-bottom: 8px; }
-        .kapısma-secenek-oy { font-size: 32px; font-weight: 900; color: #00f2fe; }
+        .kapısma-secenek-oy { font-size: 32px; font-weight: 900; color: #ece6d6; }
         .kapısma-secenek-oran { font-size: 12px; color: #aaa; margin-top: 4px; }
         .kapisma-vs-badge {
-            font-size: 20px; font-weight: 900; color: #ff0055;
+            font-size: 20px; font-weight: 900; color: #e5484d;
             width: 45px; height: 45px; border-radius: 50%;
-            background: rgba(255,0,85,0.1); border: 2px solid #ff0055;
+            background: rgba(229, 72, 77, 0.1); border: 2px solid #e5484d;
             display: flex; justify-content: center; align-items: center; margin: 0 auto;
         }
 
@@ -129,13 +131,13 @@
         .izleyici-kart.top2 { border-left-color: #bdc3c7; background: rgba(189,195,199,0.1); }
         .izleyici-kart.top3 { border-left-color: #cd7f32; background: rgba(205,127,50,0.1); }
         .izleyici-isim { color: #fff; }
-        .izleyici-puan { color: #00f2fe; }
+        .izleyici-puan { color: #ece6d6; }
 
         /* SCROLLBAR */
         ::-webkit-scrollbar { width: 6px; }
         ::-webkit-scrollbar-track { background: #111; border-radius: 6px; }
         ::-webkit-scrollbar-thumb { background: #333; border-radius: 6px; }
-        ::-webkit-scrollbar-thumb:hover { background: #00f2fe; }
+        ::-webkit-scrollbar-thumb:hover { background: #ece6d6; }
 
         @media (max-width: 900px) {
             .kontrol-grid { grid-template-columns: 1fr; }
@@ -143,6 +145,7 @@
     </style>
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4362078981934571" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
 </head>
 <body>
 

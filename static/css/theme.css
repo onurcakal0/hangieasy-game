@@ -1,0 +1,154 @@
+/* ==========================================================================
+   HangiEasy — ortak tema katmanı
+   Her sayfanın kendi <style> bloğundan SONRA yüklenir; ortak dili buradan verir.
+   Hangi Hikaye, Komplike Futbol sayfaları ve /komplike paneli bu dosyayı yüklemez.
+   ========================================================================== */
+
+:root {
+    /* Yüzeyler: hafif sıcak, mürekkep siyahı */
+    --he-bg: #0f0f0e;
+    --he-bg-2: #141413;
+    --he-surface: #1a1a18;
+    --he-surface-2: #22221f;
+    --he-line: #2b2a27;
+    --he-line-2: #3a3934;
+
+    /* Yazı */
+    --he-ink: #f3efe6;
+    --he-ink-2: #b8b3a7;
+    --he-ink-3: #827c70;
+
+    /* Marka */
+    --he-accent: #f39c12;
+    --he-accent-hi: #ffb43d;
+    --he-accent-ink: #1a1206;
+    --he-chalk: #ece6d6;
+    --he-good: #3a9d63;
+    --he-bad: #e5484d;
+
+    --he-radius: 10px;
+    --he-radius-lg: 14px;
+
+    --he-f-body: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --he-f-display: 'Archivo', 'Instrument Sans', system-ui, sans-serif;
+}
+
+/* Yazı tipleri: sayfa içi `* { font-family: ... }` kuralını ezer */
+* { font-family: var(--he-f-body); }
+
+h1, h2, h3, h4,
+.logo,
+[class*="baslik"],
+[class*="title"] {
+    font-family: var(--he-f-display);
+    font-stretch: 108%;
+    letter-spacing: -0.01em;
+}
+
+/* Ortak yapımlar (Hangi Hikaye / Komplike vitrinleri, rol paneli) kendi yazı tipinde kalır */
+.hh-promo-wrap, .hh-promo-wrap *,
+.kf-wrap, .kf-wrap *,
+.sidebar-link-hh, .sidebar-link-hh *,
+.sidebar-link-kf, .sidebar-link-kf *,
+.komplike-minimal, .komplike-minimal * {
+    font-family: 'Poppins', sans-serif;
+    font-stretch: normal;
+    letter-spacing: normal;
+}
+
+/* Logo gradyanı marka; yalnızca yazı tipi değişir */
+.logo { letter-spacing: -0.02em !important; font-weight: 800; }
+
+/* Ekran-kodu, sayı ve sayaçlar için sabit genişlikli rakamlar */
+b, strong, [class*="sayac"], [class*="timer"], [class*="skor"], [class*="puan"] {
+    font-variant-numeric: tabular-nums;
+}
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+}
+
+/* Bulanık renk küreleri, parçacıklar, ışıltılar: kapalı */
+.orb-wrap, .orb, .particles, .particles-2, .sparkle,
+.bg-orb, .orb-1, .orb-2, .orb-3 {
+    display: none !important;
+}
+body::before, body::after {
+    display: none !important;
+}
+
+/* Arka plana çok ince bir kağıt dokusu */
+html {
+    background-color: var(--he-bg);
+}
+body {
+    background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .035 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-attachment: fixed;
+}
+
+::selection { background: var(--he-accent); color: var(--he-accent-ink); }
+
+:focus-visible {
+    outline: 2px solid var(--he-accent) !important;
+    outline-offset: 2px;
+}
+
+input, textarea, select { caret-color: var(--he-accent); }
+input::placeholder, textarea::placeholder { color: var(--he-ink-3); opacity: 1; }
+
+/* İnce, sakin kaydırma çubuğu */
+* { scrollbar-width: thin; scrollbar-color: var(--he-line-2) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--he-line-2); border-radius: 10px; border: 2px solid var(--he-bg); }
+::-webkit-scrollbar-thumb:hover { background: #4a4842; }
+
+/* Hareket hassasiyeti olanlar için animasyonları sakinleştir */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   Form kartları (giriş, kayıt, şifre, test oluştur): düz yüzey, ince çizgi
+   -------------------------------------------------------------------------- */
+.form-kutusu {
+    background: var(--he-surface) !important;
+    border: 1px solid var(--he-line) !important;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border-radius: var(--he-radius-lg) !important;
+}
+.form-kutusu input[type="text"],
+.form-kutusu input[type="password"],
+.form-kutusu input[type="email"],
+.form-kutusu input[type="date"],
+.form-kutusu input[type="number"],
+.form-kutusu textarea,
+.form-kutusu select {
+    background-color: var(--he-bg-2) !important;
+    border: 1px solid var(--he-line) !important;
+    border-radius: var(--he-radius) !important;
+}
+.form-kutusu input:focus,
+.form-kutusu textarea:focus,
+.form-kutusu select:focus {
+    border-color: var(--he-accent) !important;
+    box-shadow: none !important;
+}
+.form-kutusu button,
+.form-kutusu [type="submit"] {
+    border-radius: var(--he-radius) !important;
+    letter-spacing: .02em !important;
+}
+.form-kutusu button:hover { transform: none !important; }

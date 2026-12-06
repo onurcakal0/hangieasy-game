@@ -4,11 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>{{ oyun.baslik }} | Hangisi Trivia</title>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800;900&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
     <script src="https://kit.fontawesome.com/131922bbde.js" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Instrument Sans', sans-serif; }
         body { 
             background: #0a0f25; color: #fff; 
             height: 100vh; overflow: hidden; display: flex; flex-direction: column;
@@ -18,11 +20,11 @@
         .top-bar {
             display: flex; justify-content: space-between; align-items: center;
             padding: 15px 20px; background: rgba(0, 31, 63, 0.9);
-            border-bottom: 1px solid rgba(0, 242, 254, 0.2);
+            border-bottom: 1px solid rgba(236, 230, 214, 0.2);
         }
-        .back-btn { color: #00f2fe; text-decoration: none; font-weight: 800; display: flex; align-items: center; gap: 5px; }
+        .back-btn { color: #ece6d6; text-decoration: none; font-weight: 800; display: flex; align-items: center; gap: 5px; }
         .creator-badge {
-            background: rgba(0, 242, 254, 0.1); border: 1px solid rgba(0, 242, 254, 0.3);
+            background: rgba(236, 230, 214, 0.1); border: 1px solid rgba(236, 230, 214, 0.3);
             padding: 5px 12px; border-radius: 20px; font-size: 12px; color: #81d4fa;
         }
         .creator-badge span { color: #fff; font-weight: bold; }
@@ -39,16 +41,16 @@
         }
         
         .progress-bar { width: 100%; max-width: 600px; height: 8px; background: rgba(255,255,255,0.1); border-radius: 10px; margin-bottom: 15px; overflow: hidden; }
-        .progress-fill { height: 100%; background: linear-gradient(90deg, #00f2fe, #4facfe); width: 0%; transition: 0.3s; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, #ece6d6, #ece6d6); width: 0%; transition: 0.3s; }
 
         /* TIMER BAR */
         .timer-bar-container { width: 100%; max-width: 600px; height: 15px; background: rgba(255,255,255,0.05); border-radius: 10px; margin-bottom: 20px; overflow: hidden; position: relative; border: 1px solid rgba(255,255,255,0.1); }
         .timer-fill { height: 100%; background: #2ecc71; width: 100%; transition: width 1s linear, background-color 0.5s; }
-        .timer-text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 900; letter-spacing: 1px; color: #fff; text-shadow: 0 0 5px #000; }
+        .timer-text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 900; letter-spacing: 1px; color: #fff; text-shadow: none; }
 
         .question-box {
             width: 100%; max-width: 800px; background: rgba(10, 20, 50, 0.8);
-            border: 1px solid rgba(0, 242, 254, 0.2); border-radius: 20px;
+            border: 1px solid rgba(236, 230, 214, 0.2); border-radius: 20px;
             padding: 30px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
             backdrop-filter: blur(10px); position: relative;
         }
@@ -67,7 +69,7 @@
             color: #fff; padding: 15px; border-radius: 15px; font-size: 16px; font-weight: 600;
             cursor: pointer; transition: 0.2s;
         }
-        .option-btn:hover { background: rgba(0, 242, 254, 0.1); border-color: #00f2fe; }
+        .option-btn:hover { background: rgba(236, 230, 214, 0.1); border-color: #ece6d6; }
         .option-btn.correct { background: rgba(46, 204, 113, 0.2); border-color: #2ecc71; color: #2ecc71; }
         .option-btn.wrong { background: rgba(231, 76, 60, 0.2); border-color: #e74c3c; color: #e74c3c; }
 
@@ -75,7 +77,7 @@
         .end-screen {
             display: none; width: 100%; max-width: 800px; text-align: center; z-index: 10;
         }
-        .score-display { font-size: 60px; font-weight: 900; color: #00f2fe; text-shadow: 0 0 20px rgba(0,242,254,0.5); margin-bottom: 10px; }
+        .score-display { font-size: 60px; font-weight: 900; color: #ece6d6; text-shadow: none; margin-bottom: 10px; }
         
         /* KAYIT OL BUTONU (MİSAFİR İÇİN) */
         .guest-signup-box {
@@ -83,9 +85,9 @@
             padding: 20px; margin: 20px auto; max-width: 500px;
         }
         .guest-signup-btn {
-            display: inline-block; background: linear-gradient(45deg, #ff0055, #ff5588); color: #fff;
+            display: inline-block; background: linear-gradient(45deg, #e5484d, #ff5588); color: #fff;
             padding: 10px 25px; border-radius: 30px; font-weight: 800; text-decoration: none;
-            margin-top: 10px; box-shadow: 0 5px 15px rgba(255,0,85,0.4); transition: 0.3s;
+            margin-top: 10px; box-shadow: 0 5px 15px rgba(229, 72, 77, 0.4); transition: 0.3s;
         }
         .guest-signup-btn:hover { transform: scale(1.05); }
 
@@ -114,19 +116,19 @@
             border-radius: 10px; padding: 15px; text-decoration: none; color: #fff;
             display: flex; align-items: center; gap: 15px; transition: 0.2s;
         }
-        .related-card:hover { background: rgba(0,242,254,0.1); border-color: #00f2fe; }
+        .related-card:hover { background: rgba(236, 230, 214, 0.1); border-color: #ece6d6; }
         .related-img { width: 60px; height: 60px; border-radius: 8px; object-fit: cover; }
         
         /* RIGHT SIDEBAR - LEADERBOARD */
         .right-sidebar {
-            width: 300px; background: rgba(0, 10, 30, 0.9); border-left: 1px solid rgba(0, 242, 254, 0.2);
+            width: 300px; background: rgba(0, 10, 30, 0.9); border-left: 1px solid rgba(236, 230, 214, 0.2);
             display: flex; flex-direction: column; padding: 20px; z-index: 3;
         }
         @media (max-width: 900px) {
             .right-sidebar { position: absolute; right: -300px; height: 100%; transition: 0.3s; }
             .right-sidebar.open { right: 0; }
         }
-        .lb-title { font-size: 18px; font-weight: 800; color: #00f2fe; margin-bottom: 20px; text-align: center; border-bottom: 1px solid rgba(0,242,254,0.1); padding-bottom: 10px; }
+        .lb-title { font-size: 18px; font-weight: 800; color: #ece6d6; margin-bottom: 20px; text-align: center; border-bottom: 1px solid rgba(236, 230, 214, 0.1); padding-bottom: 10px; }
         .lb-list { flex-grow: 1; overflow-y: auto; }
         .lb-item { display: flex; justify-content: space-between; padding: 10px; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 14px; }
         .lb-item.top-1 { color: #f1c40f; font-weight: bold; }
@@ -135,9 +137,9 @@
 
         .lb-toggle {
             display: none; position: fixed; bottom: 20px; right: 20px;
-            background: #00f2fe; color: #000; width: 50px; height: 50px;
+            background: #ece6d6; color: #000; width: 50px; height: 50px;
             border-radius: 50%; text-align: center; line-height: 50px;
-            font-size: 20px; z-index: 100; box-shadow: 0 5px 15px rgba(0,242,254,0.4);
+            font-size: 20px; z-index: 100; box-shadow: 0 5px 15px rgba(236, 230, 214, 0.4);
             cursor: pointer;
         }
         @media (max-width: 900px) {
@@ -148,16 +150,17 @@
         /* BACKGROUND DECOR */
         .bg-gradient {
             position: absolute; inset: 0; z-index: 0;
-            background: radial-gradient(circle at center, rgba(0,242,254,0.05) 0%, transparent 70%);
+            background: radial-gradient(circle at center, rgba(236, 230, 214, 0.05) 0%, transparent 70%);
         }
         
         .btn-blue {
-            background: rgba(0,242,254,0.1); border: 1px solid #00f2fe; color: #00f2fe;
+            background: rgba(236, 230, 214, 0.1); border: 1px solid #ece6d6; color: #ece6d6;
             padding: 8px 20px; border-radius: 20px; cursor: pointer; font-weight: bold;
             transition: 0.3s; margin-top: 15px;
         }
-        .btn-blue:hover { background: #00f2fe; color: #000; }
+        .btn-blue:hover { background: #ece6d6; color: #000; }
     </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
 </head>
 <body>
 
@@ -206,7 +209,7 @@
                 <button class="btn-blue" onclick="cevaplarimiGoster()">Cevaplarımı Gör</button>
                 
                 <div class="answers-summary" id="answers-summary">
-                    <h3 style="margin-bottom:15px; color:#00f2fe;">Verdiğin Cevaplar:</h3>
+                    <h3 style="margin-bottom:15px; color:#ece6d6;">Verdiğin Cevaplar:</h3>
                     <div class="answers-grid" id="answers-grid"></div>
                 </div>
                 
@@ -230,7 +233,7 @@
                 </div>
                 
                 <div style="margin-top: 30px;">
-                    <a href="/hangisi" style="color: #00f2fe; text-decoration: none; font-weight: bold;">← Diğer Testlere Dön</a>
+                    <a href="/hangisi" style="color: #ece6d6; text-decoration: none; font-weight: bold;">← Diğer Testlere Dön</a>
                 </div>
             </div>
         </div>
@@ -375,7 +378,7 @@
                 // Dinamik Puan: Taban Puan (100) + Hız Bonusu (Kalan saniye * 10)
                 let kazanilanPuan = 100 + (kalanSure * 10);
                 puan += kazanilanPuan;
-                confetti({ particleCount: 50, spread: 60, origin: { y: 0.8 }, colors: ['#00f2fe', '#4facfe'] });
+                confetti({ particleCount: 50, spread: 60, origin: { y: 0.8 }, colors: ['#ece6d6', '#d6cfbd'] });
             } else {
                 document.getElementById('btn-' + secim).classList.add('wrong');
             }

@@ -5,13 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Veri & Gizlilik Politikası | Hangieasy</title>
     
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800;900&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
     
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Instrument Sans', sans-serif; }
         
         body { 
-            background-color: #0b0c10; color: #ffffff; 
+            background-color: #0f0f0e; color: #ffffff; 
             overflow-x: hidden; position: relative; min-height: 100vh;
         }
         
@@ -21,7 +23,7 @@
             border-radius: 50%; filter: blur(120px); z-index: -1;
             animation: orbFloat 15s infinite alternate ease-in-out;
         }
-        body::before { background: rgba(0, 242, 254, 0.15); top: -10%; left: -10%; }
+        body::before { background: rgba(236, 230, 214, 0.15); top: -10%; left: -10%; }
         body::after { background: rgba(139, 92, 246, 0.15); bottom: -10%; right: -10%; animation-delay: -5s; }
         @keyframes orbFloat {
             0% { transform: translate(0, 0) scale(1); }
@@ -44,11 +46,11 @@
         }
 
         .btn-geri {
-            background: rgba(0, 242, 254, 0.1); color: #00f2fe; border: 1px solid rgba(0, 242, 254, 0.3);
+            background: rgba(236, 230, 214, 0.1); color: #ece6d6; border: 1px solid rgba(236, 230, 214, 0.3);
             padding: 8px 20px; border-radius: 30px; text-decoration: none; font-weight: 800;
             font-size: 13px; transition: 0.3s; text-transform: uppercase;
         }
-        .btn-geri:hover { background: #00f2fe; color: #000; box-shadow: 0 0 15px rgba(0, 242, 254, 0.5); }
+        .btn-geri:hover { background: #ece6d6; color: #000; box-shadow: 0 0 15px rgba(236, 230, 214, 0.5); }
 
         /* ---------------- HUKUKİ METİN KUTUSU ---------------- */
         .icerik-kapsayici {
@@ -98,6 +100,7 @@
     </style>
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4362078981934571" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
 </head>
 <body>
 

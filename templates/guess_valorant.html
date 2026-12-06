@@ -4,16 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Guess The Valorant Agent | HangiEasy</title>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;700;900&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0b0c10;--card:rgba(20,21,30,0.85);--border:rgba(255,255,255,0.08);--primary:#ff4655;--cyan:#00f2fe;--green:#22c55e;--yellow:#f59e0b;--red:#ef4444;--text:#e2e8f0;--muted:#64748b;}
-*{margin:0;padding:0;box-sizing:border-box;font-family:'Outfit',sans-serif;}
+:root{--bg:#0f0f0e;--card:rgba(20,21,30,0.85);--border:rgba(255,255,255,0.08);--primary:#ff4655;--cyan:#ece6d6;--green:#22c55e;--yellow:#f59e0b;--red:#ef4444;--text:#e2e8f0;--muted:#64748b;}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Instrument Sans',sans-serif;}
 body{background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
 
 /* ORBS */
 .orb{position:fixed;border-radius:50%;filter:blur(130px);pointer-events:none;z-index:0;}
 .orb1{width:50vw;height:50vw;background:rgba(255,70,85,0.12);top:-10%;left:-10%;animation:of 14s infinite alternate ease-in-out;}
-.orb2{width:45vw;height:45vw;background:rgba(0,242,254,0.1);bottom:-10%;right:-10%;animation:of 18s infinite alternate-reverse ease-in-out;}
+.orb2{width:45vw;height:45vw;background:rgba(236, 230, 214, 0.1);bottom:-10%;right:-10%;animation:of 18s infinite alternate-reverse ease-in-out;}
 @keyframes of{0%{transform:translate(0,0) scale(1);}100%{transform:translate(50px,80px) scale(1.2);}}
 
 /* NAV */
@@ -53,7 +55,7 @@ main{position:relative;z-index:10;max-width:860px;margin:0 auto;padding:30px 20p
 .input-wrap{background:var(--card);backdrop-filter:blur(20px);border:1px solid var(--border);border-radius:20px;padding:24px;margin-bottom:20px;position:relative;}
 .input-label{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;}
 .input-row{display:flex;gap:10px;}
-#agent-input{flex:1;background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:12px;padding:14px 18px;color:#fff;font-size:15px;font-weight:600;outline:none;font-family:'Outfit',sans-serif;transition:.3s;}
+#agent-input{flex:1;background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:12px;padding:14px 18px;color:#fff;font-size:15px;font-weight:600;outline:none;font-family:'Instrument Sans',sans-serif;transition:.3s;}
 #agent-input:focus{border-color:var(--primary);box-shadow:0 0 20px rgba(255,70,85,0.2);}
 #agent-input::placeholder{color:var(--muted);}
 .guess-btn{padding:14px 28px;background:linear-gradient(135deg,var(--primary),#ff8800);color:#fff;border:none;border-radius:12px;font-weight:800;font-size:14px;cursor:pointer;transition:.3s;letter-spacing:1px;white-space:nowrap;}
@@ -76,7 +78,7 @@ main{position:relative;z-index:10;max-width:860px;margin:0 auto;padding:30px 20p
 .lg{background:var(--green);} .ly{background:var(--yellow);} .lr{background:var(--red);}
 
 /* WIN PANEL */
-.win-panel{display:none;text-align:center;background:linear-gradient(135deg,rgba(34,197,94,0.12),rgba(0,242,254,0.08));border:1px solid rgba(34,197,94,0.3);border-radius:24px;padding:40px 30px;margin-top:20px;animation:slideIn .5s ease-out;}
+.win-panel{display:none;text-align:center;background:linear-gradient(135deg,rgba(34,197,94,0.12),rgba(236, 230, 214, 0.08));border:1px solid rgba(34,197,94,0.3);border-radius:24px;padding:40px 30px;margin-top:20px;animation:slideIn .5s ease-out;}
 .win-emoji{font-size:64px;margin-bottom:16px;display:block;}
 .win-title{font-size:2rem;font-weight:900;color:var(--green);margin-bottom:8px;}
 .win-agent{font-size:1.2rem;color:#fff;font-weight:700;margin-bottom:20px;}
@@ -114,6 +116,7 @@ main{position:relative;z-index:10;max-width:860px;margin:0 auto;padding:30px 20p
 </style>
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4362078981934571" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
 </head>
 <body>
 <div class="orb orb1"></div>

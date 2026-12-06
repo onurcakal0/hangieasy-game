@@ -4,14 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ oyun_basligi }} | Sesli Quiz</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800;900&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
-        body { background-color: #0b0c10; color: #ffffff; min-height: 100vh; display: flex; flex-direction: column; align-items: center; overflow-x: hidden;}
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Instrument Sans', sans-serif; }
+        body { background-color: #0f0f0e; color: #ffffff; min-height: 100vh; display: flex; flex-direction: column; align-items: center; overflow-x: hidden;}
         
-        body::before { content: ''; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: radial-gradient(circle at center, #1a0b2e 0%, #0b0c10 80%); z-index: -1; }
+        body::before { content: ''; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: radial-gradient(circle at center, #1a0b2e 0%, #0f0f0e 80%); z-index: -1; }
 
-        .ust-panel { width: 100%; max-width: 800px; padding: 20px; display: flex; justify-content: space-between; align-items: center; background: rgba(20,20,30,0.8); border-bottom: 2px solid #00f2fe; border-radius: 0 0 20px 20px; margin-bottom: 30px;}
+        .ust-panel { width: 100%; max-width: 800px; padding: 20px; display: flex; justify-content: space-between; align-items: center; background: rgba(20,20,30,0.8); border-bottom: 2px solid #ece6d6; border-radius: 0 0 20px 20px; margin-bottom: 30px;}
         .soru-sayaci { font-size: 20px; font-weight: 800; color: #aaa; }
         .skor-tablosu { font-size: 24px; font-weight: 900; color: #f39c12; }
 
@@ -20,18 +22,18 @@
         /* 🎵 OYNATICI (DÖNEN PLAK VE NEON) */
         .ses-oynatici-kutu {
             width: 200px; height: 200px; margin: 0 auto 30px; border-radius: 50%;
-            background: radial-gradient(circle, #222 30%, #000 70%); border: 5px solid #00f2fe;
+            background: radial-gradient(circle, #222 30%, #000 70%); border: 5px solid #ece6d6;
             display: flex; justify-content: center; align-items: center; cursor: pointer;
-            box-shadow: 0 0 40px rgba(0, 242, 254, 0.4); position: relative; transition: 0.3s;
+            box-shadow: 0 0 40px rgba(236, 230, 214, 0.4); position: relative; transition: 0.3s;
         }
         .ses-oynatici-kutu:hover { transform: scale(1.05); }
-        .oynat-ikon { font-size: 60px; text-shadow: 0 0 20px #00f2fe; }
+        .oynat-ikon { font-size: 60px; text-shadow: none; }
         
-        .oynuyor { animation: spin 4s linear infinite, neonPulse 1s alternate infinite; border-color: #ff0055;}
+        .oynuyor { animation: spin 4s linear infinite, neonPulse 1s alternate infinite; border-color: #e5484d;}
         .oynuyor .oynat-ikon { content: "🔊"; filter: hue-rotate(90deg);}
 
         @keyframes spin { 100% { transform: rotate(360deg); } }
-        @keyframes neonPulse { 0% { box-shadow: 0 0 20px rgba(255, 0, 85, 0.4); } 100% { box-shadow: 0 0 60px rgba(255, 0, 85, 0.8); } }
+        @keyframes neonPulse { 0% { box-shadow: 0 0 20px rgba(229, 72, 77, 0.4); } 100% { box-shadow: 0 0 60px rgba(229, 72, 77, 0.8); } }
 
         /* SEÇENEKLER */
         .secenekler-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px;}
@@ -40,18 +42,18 @@
             color: white; font-size: 16px; font-weight: 800; border-radius: 12px; 
             cursor: pointer; transition: 0.2s; text-transform: uppercase;
         }
-        .btn-secenek:hover { background: rgba(0, 242, 254, 0.1); border-color: #00f2fe; transform: translateY(-3px);}
+        .btn-secenek:hover { background: rgba(236, 230, 214, 0.1); border-color: #ece6d6; transform: translateY(-3px);}
         .dogru { background: #2ecc71 !important; border-color: #2ecc71 !important; color: #000 !important; box-shadow: 0 0 20px rgba(46,204,113,0.5);}
         .yanlis { background: #e74c3c !important; border-color: #e74c3c !important; color: #fff !important; box-shadow: 0 0 20px rgba(231,76,60,0.5);}
 
         /* FİNAL EKRANI */
         #final-ekrani { display: none; text-align: center; margin-top: 50px; }
-        .final-skor { font-size: 80px; font-weight: 900; color: #00f2fe; text-shadow: 0 0 30px rgba(0,242,254,0.5); line-height: 1;}
+        .final-skor { font-size: 80px; font-weight: 900; color: #ece6d6; text-shadow: none; line-height: 1;}
         
         /* 🪙 HE-COIN BİLDİRİMİ */
         #coin-bildirim {
             position: fixed; top: 20px; right: 20px; 
-            background: linear-gradient(45deg, #f1c40f, #f39c12); color: #000; 
+            background: linear-gradient(45deg, #f39c12, #f39c12); color: #000; 
             padding: 15px 25px; border-radius: 50px; font-weight: 900; font-size: 18px;
             box-shadow: 0 10px 30px rgba(243, 156, 18, 0.6); z-index: 9999;
             transform: translateX(150%); opacity: 0; transition: all 0.6s;
@@ -61,6 +63,7 @@
     </style>
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4362078981934571" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
 </head>
 <body>
     <!-- SEO İÇERİK KUTUSU (AdSense Botları İçin) -->
@@ -80,7 +83,7 @@
         <!-- Gizli Ses Oynatıcı -->
         <audio id="gizli-ses-motoru" src=""></audio>
 
-        <h2 style="color: #00f2fe; margin-bottom: 20px; text-transform: uppercase;">🎧 Sesi Dinle ve Tahmin Et</h2>
+        <h2 style="color: #ece6d6; margin-bottom: 20px; text-transform: uppercase;">🎧 Sesi Dinle ve Tahmin Et</h2>
 
         <div class="ses-oynatici-kutu" id="oynat-butonu" onclick="sesiAcKapat()">
             <div class="oynat-ikon" id="ikon">▶️</div>
@@ -97,8 +100,8 @@
         <p style="color:#f39c12; font-weight:800; font-size:18px; margin-top:10px;">Doğru Tahmin</p>
         
         <!-- 🧠 AI ANALİZ KUTUSU -->
-        <div id="ai-analiz-konteynir" style="max-width: 600px; margin: 30px auto; background: rgba(0, 242, 254, 0.05); border: 1px dashed #00f2fe; padding: 25px; border-radius: 20px; display: none;">
-            <h3 style="color: #00f2fe; font-size: 20px; margin-bottom: 15px; text-transform: uppercase;">🧠 Yapay Zeka Müzik/Ses Analizin</h3>
+        <div id="ai-analiz-konteynir" style="max-width: 600px; margin: 30px auto; background: rgba(236, 230, 214, 0.05); border: 1px dashed #ece6d6; padding: 25px; border-radius: 20px; display: none;">
+            <h3 style="color: #ece6d6; font-size: 20px; margin-bottom: 15px; text-transform: uppercase;">🧠 Yapay Zeka Müzik/Ses Analizin</h3>
             <p id="ai-analiz-metni" style="font-style: italic; color: #fff; font-size: 16px; line-height: 1.6;"></p>
         </div>
 

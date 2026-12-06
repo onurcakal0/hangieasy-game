@@ -6,12 +6,14 @@
     <title>Süre Bekleniyor - HangiEasy</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
     <style>
         body {
             background: radial-gradient(circle at center, #1b0f36 0%, #080312 100%);
             color: white;
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Instrument Sans', sans-serif;
             min-height: 100vh;
             display: flex;
             align-items: center;
@@ -35,7 +37,7 @@
             font-size: 3rem;
             font-weight: 800;
             color: #f7931a;
-            text-shadow: 0 0 15px rgba(247, 147, 26, 0.5);
+            text-shadow: none;
         }
         .time-label {
             font-size: 1rem;
@@ -44,6 +46,7 @@
             letter-spacing: 2px;
         }
     </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
 </head>
 <body>
 

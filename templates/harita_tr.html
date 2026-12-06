@@ -4,14 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ oyun_basligi }} | QuizHub</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800;900&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
     <script src="https://d3js.org/d3.v7.min.js"></script>
 
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Instrument Sans', sans-serif; }
         
         body { 
-            background-color: #0b0c10; color: #ffffff; 
+            background-color: #0f0f0e; color: #ffffff; 
             min-height: 100vh; position: relative; overflow-x: hidden;
             display: flex; flex-direction: column; align-items: center; padding: 40px 20px;
         }
@@ -21,7 +23,7 @@
             border-radius: 50%; filter: blur(140px); z-index: -1;
             animation: orbFloat 20s infinite alternate ease-in-out;
         }
-        body::before { background: rgba(0, 242, 254, 0.15); top: -20%; left: -20%; }
+        body::before { background: rgba(236, 230, 214, 0.15); top: -20%; left: -20%; }
         body::after { background: rgba(255, 0, 122, 0.15); bottom: -20%; right: -20%; animation-delay: -10s; }
         
         @keyframes orbFloat {
@@ -59,7 +61,7 @@
         .skor-kutusu {
             font-size: 24px;
             font-weight: 900;
-            color: #00f2fe;
+            color: #ece6d6;
             display: flex;
             align-items: center;
             gap: 10px;
@@ -88,8 +90,8 @@
         }
         
         .input-alani input:focus {
-            border-color: #00f2fe;
-            box-shadow: 0 0 15px rgba(0, 242, 254, 0.3);
+            border-color: #ece6d6;
+            box-shadow: 0 0 15px rgba(236, 230, 214, 0.3);
             background: rgba(255,255,255,0.1);
         }
 
@@ -103,7 +105,7 @@
             padding: 10px 20px;
             border-radius: 12px;
             border: 1px solid rgba(250, 204, 21, 0.2);
-            text-shadow: 0 0 10px rgba(250,204,21,0.5);
+            text-shadow: none;
             min-width: 120px;
             text-align: center;
         }
@@ -124,7 +126,7 @@
 
         .il-path {
             fill: #2c3e50; /* Koyu gri/mavi varsayılan renk */
-            stroke: #0b0c10;
+            stroke: #0f0f0e;
             stroke-width: 1px;
             transition: fill 0.4s ease, stroke-width 0.2s ease;
         }
@@ -182,7 +184,7 @@
             background: rgba(46, 204, 113, 0.15);
             border-color: #2ecc71;
             color: #2ecc71;
-            text-shadow: 0 0 10px rgba(46, 204, 113, 0.4);
+            text-shadow: none;
         }
         
         .sehir-kutu.kacirildi {
@@ -199,7 +201,7 @@
         }
         
         .btn-anasayfa {
-            background: linear-gradient(45deg, #00f2fe, #4facfe);
+            background: linear-gradient(45deg, #ece6d6, #ece6d6);
             color: #fff;
             border: none;
             padding: 15px 30px;
@@ -210,16 +212,16 @@
             text-decoration: none;
             display: inline-block;
             margin-top: 20px;
-            box-shadow: 0 10px 25px rgba(0, 242, 254, 0.4);
+            box-shadow: 0 10px 25px rgba(236, 230, 214, 0.4);
             transition: 0.3s;
         }
-        .btn-anasayfa:hover { transform: translateY(-3px); box-shadow: 0 15px 30px rgba(0, 242, 254, 0.6); }
+        .btn-anasayfa:hover { transform: translateY(-3px); box-shadow: 0 15px 30px rgba(236, 230, 214, 0.6); }
 
         #loading {
             position: absolute;
             top: 50%; left: 50%;
             transform: translate(-50%, -50%);
-            color: #00f2fe;
+            color: #ece6d6;
             font-weight: 800;
             font-size: 20px;
         }
@@ -227,6 +229,7 @@
     </style>
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4362078981934571" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
 </head>
 <body>
 
@@ -253,8 +256,8 @@
         </div>
         
         <div id="bitis-ekrani">
-            <h2 style="color: #00f2fe; font-size: 36px; margin-bottom: 20px; font-weight: 900; text-transform: uppercase;" id="bitis-baslik">Süre Doldu!</h2>
-            <div style="font-size: 60px; font-weight: 900; color: #facc15; margin-bottom: 20px; text-shadow: 0 0 30px rgba(250,204,21,0.5);" id="bitis-skor">
+            <h2 style="color: #ece6d6; font-size: 36px; margin-bottom: 20px; font-weight: 900; text-transform: uppercase;" id="bitis-baslik">Süre Doldu!</h2>
+            <div style="font-size: 60px; font-weight: 900; color: #facc15; margin-bottom: 20px; text-shadow: none;" id="bitis-skor">
                 0 / 81
             </div>
             
@@ -262,7 +265,7 @@
                 <p style="color: #aaa; font-size: 14px; margin-bottom: 10px;">Global sıralamaya katılmak için adını gir:</p>
                 <div style="display: flex; gap: 10px; max-width: 400px; margin: 0 auto;">
                     <input type="text" id="oyuncu-ismi" value="{% if session.get('kullanici_adi') and not session['kullanici_adi'].startswith('Misafir') %}{{ session['kullanici_adi'] }}{% endif %}" placeholder="Adın veya Rumuzun" style="flex: 1; padding: 12px; border-radius: 8px; border: none; background: rgba(255,255,255,0.1); color: white; outline: none;">
-                    <button onclick="skoruKaydet()" id="btn-skor-kaydet" style="padding: 12px 25px; border-radius: 8px; border: none; background: #00f2fe; color: black; font-weight: bold; cursor: pointer; transition: 0.3s;">Kaydet</button>
+                    <button onclick="skoruKaydet()" id="btn-skor-kaydet" style="padding: 12px 25px; border-radius: 8px; border: none; background: #ece6d6; color: black; font-weight: bold; cursor: pointer; transition: 0.3s;">Kaydet</button>
                 </div>
             </div>
 
@@ -270,7 +273,7 @@
                 <h3 style="color: #facc15; margin-bottom: 15px; font-size: 20px;">🏆 GÜNÜN LİDERLERİ (TR)</h3>
                 <table style="width: 100%; text-align: left; color: white; border-collapse: collapse;">
                     <thead>
-                        <tr style="border-bottom: 1px solid rgba(255,255,255,0.2); color: #00f2fe;">
+                        <tr style="border-bottom: 1px solid rgba(255,255,255,0.2); color: #ece6d6;">
                             <th style="padding: 10px;">Sıra</th>
                             <th style="padding: 10px;">Kullanıcı</th>
                             <th style="padding: 10px;">Skor</th>

@@ -4,9 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Boss Arenası | Hangieasy</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800;900&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Instrument Sans', sans-serif; }
 
         body {
             background-color: #07050a;
@@ -176,7 +178,7 @@
             background: linear-gradient(90deg, transparent, #f39c12, transparent);
         }
         .odul-label { font-size: 11px; color: #f39c12; font-weight: 800; text-transform: uppercase; letter-spacing: 3px; }
-        .odul-deger { font-size: 40px; font-weight: 900; color: #fff; text-shadow: 0 0 20px rgba(243,156,18,0.5); }
+        .odul-deger { font-size: 40px; font-weight: 900; color: #fff; text-shadow: none; }
         .odul-sub { font-size: 12px; color: #888; margin-top: 2px; }
 
         /* Bildirim kartı */
@@ -199,7 +201,7 @@
             border: 1px solid rgba(255,255,255,0.08);
             border-radius: 12px; color: #fff;
             font-size: 14px; outline: none; transition: 0.3s;
-            font-family: 'Poppins', sans-serif;
+            font-family: 'Instrument Sans', sans-serif;
         }
         .email-input::placeholder { color: #444; }
         .email-input:focus { border-color: #ff4444; box-shadow: 0 0 15px rgba(255,0,0,0.2); }
@@ -248,6 +250,7 @@
     </style>
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4362078981934571" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
 </head>
 <body>
 
@@ -319,12 +322,12 @@
             </div>
         </div>
         <button onclick="biletiKullan()" style="
-            padding: 14px 32px; border: 2px solid rgba(255,0,85,0.5); border-radius: 50px;
-            background: linear-gradient(135deg, rgba(255,0,85,0.12), rgba(180,0,0,0.08));
+            padding: 14px 32px; border: 2px solid rgba(229, 72, 77, 0.5); border-radius: 50px;
+            background: linear-gradient(135deg, rgba(229, 72, 77, 0.12), rgba(180,0,0,0.08));
             color: #ff5577; font-weight: 800; font-size: 14px; cursor: pointer;
             display: inline-flex; align-items: center; gap: 10px; margin-bottom: 25px;
             transition: all 0.3s ease; letter-spacing: 0.5px; backdrop-filter: blur(5px);
-        " onmouseover="this.style.background='linear-gradient(135deg, rgba(255,0,85,0.25), rgba(180,0,0,0.15))'; this.style.boxShadow='0 0 25px rgba(255,0,85,0.3)'; this.style.transform='translateY(-3px)'" onmouseout="this.style.background='linear-gradient(135deg, rgba(255,0,85,0.12), rgba(180,0,0,0.08))'; this.style.boxShadow='none'; this.style.transform='translateY(0)'">
+        " onmouseover="this.style.background='linear-gradient(135deg, rgba(229, 72, 77, 0.25), rgba(180,0,0,0.15))'; this.style.boxShadow='0 0 25px rgba(229, 72, 77, 0.3)'; this.style.transform='translateY(-3px)'" onmouseout="this.style.background='linear-gradient(135deg, rgba(229, 72, 77, 0.12), rgba(180,0,0,0.08))'; this.style.boxShadow='none'; this.style.transform='translateY(0)'">
             🎫 Biletimi Kullan (İade Et)
         </button>
         {% endif %}
@@ -349,7 +352,7 @@
             const btn = document.querySelector('.bildir-btn');
             const val = input.value.trim();
             if (!val || !val.includes('@')) {
-                input.style.borderColor = '#ff0055';
+                input.style.borderColor = '#e5484d';
                 setTimeout(() => { input.style.borderColor = ''; }, 2000);
                 return;
             }
@@ -372,7 +375,7 @@
                     input.style.boxShadow = '0 0 15px rgba(46,204,113,0.3)';
                 } else {
                     alert(data.message || 'Bir hata oluştu!');
-                    input.style.borderColor = '#ff0055';
+                    input.style.borderColor = '#e5484d';
                 }
             } catch (err) {
                 console.error(err);

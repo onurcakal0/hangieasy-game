@@ -11,13 +11,15 @@
     <meta property="og:url" content="{{ request.url }}">
     <meta name="twitter:card" content="summary_large_image">
     
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800;900&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
     
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Instrument Sans', sans-serif; }
         
         body { 
-            background-color: #0b0c10; color: #ffffff; 
+            background-color: #0f0f0e; color: #ffffff; 
             display: flex; flex-direction: column; align-items: center; 
             min-height: 100vh; padding: 50px 5%; position: relative; overflow-x: hidden;
         }
@@ -29,7 +31,7 @@
             animation: orbFloat 10s infinite alternate ease-in-out;
         }
         body::before { background: rgba(243, 156, 18, 0.15); top: -10%; left: -10%; } 
-        body::after { background: rgba(255, 0, 85, 0.1); bottom: -10%; right: -10%; animation-delay: -3s; }
+        body::after { background: rgba(229, 72, 77, 0.1); bottom: -10%; right: -10%; animation-delay: -3s; }
         @keyframes orbFloat {
             0% { transform: translate(0, 0) scale(1); }
             100% { transform: translate(30px, 50px) scale(1.1); }
@@ -45,7 +47,7 @@
         }
         .baslik h2 { 
             font-size: 36px; font-weight: 900;
-            background: linear-gradient(90deg, #f39c12, #f1c40f); 
+            background: linear-gradient(90deg, #f39c12, #f39c12); 
             -webkit-background-clip: text; -webkit-text-fill-color: transparent; 
             margin-bottom: 10px; text-transform: uppercase; letter-spacing: 2px;
         }
@@ -88,7 +90,7 @@
         .siralama-slotu:hover { transform: translateX(10px); border-color: rgba(243, 156, 18, 0.5); }
         
         .sira-no { 
-            background: linear-gradient(135deg, #f39c12, #e67e22); color: #000; 
+            background: linear-gradient(135deg, #f39c12, #f39c12); color: #000; 
             font-weight: 900; font-size: 26px; width: 70px; height: 100%; 
             display: flex; justify-content: center; align-items: center;
         }
@@ -106,12 +108,12 @@
         
         /* 🟢 DOLU SLOT (Neon Yeşil) */
         .dolu-slot { 
-            border-color: #00b09b; background: rgba(0, 176, 155, 0.1); 
-            box-shadow: 0 0 15px rgba(0, 176, 155, 0.2);
+            border-color: #3a9d63; background: rgba(58, 157, 99, 0.1); 
+            box-shadow: 0 0 15px rgba(58, 157, 99, 0.2);
             transform: scale(1.02);
         }
-        .dolu-slot:hover { transform: scale(1.02) translateX(0); border-color: #00b09b; } /* Hover iptal */
-        .dolu-slot .sira-no { background: linear-gradient(135deg, #00b09b, #96c93d); color: white;}
+        .dolu-slot:hover { transform: scale(1.02) translateX(0); border-color: #3a9d63; } /* Hover iptal */
+        .dolu-slot .sira-no { background: linear-gradient(135deg, #3a9d63, #3a9d63); color: white;}
         .dolu-slot .slot-isim { color: #fff; font-weight: 800;}
         
         /* Reklam ve Paylaşım Butonları */
@@ -124,15 +126,15 @@
         .reklam-kare { width: 100%; max-width: 300px; height: 250px; }
         
         .buton-mavi { 
-            background: linear-gradient(45deg, #00f2fe, #4facfe); color: #fff;
+            background: linear-gradient(45deg, #ece6d6, #ece6d6); color: #fff;
             border: none; padding: 15px 30px; border-radius: 12px; font-weight: 800; 
             font-size: 16px; cursor: pointer; transition: 0.3s; text-transform: uppercase;
         }
-        .buton-mavi:hover { box-shadow: 0 10px 20px rgba(0, 242, 254, 0.4); transform: translateY(-3px);}
+        .buton-mavi:hover { box-shadow: 0 10px 20px rgba(236, 230, 214, 0.4); transform: translateY(-3px);}
         /* 🪙 HE-COIN KAZANMA ANİMASYONU */
         #coin-bildirim {
             position: fixed; top: 20px; right: 20px; 
-            background: linear-gradient(45deg, #f1c40f, #f39c12); color: #000; 
+            background: linear-gradient(45deg, #f39c12, #f39c12); color: #000; 
             padding: 15px 25px; border-radius: 50px; font-weight: 900; font-size: 18px;
             box-shadow: 0 10px 30px rgba(243, 156, 18, 0.6); z-index: 9999;
             transform: translateX(150%); opacity: 0; 
@@ -143,6 +145,7 @@
     </style>
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4362078981934571" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
 </head>
 <body>
 <div id="coin-bildirim">🪙 <span>+10 HE-Coin Kazandın!</span></div>
@@ -311,7 +314,7 @@
             let baslik = document.querySelector('.baslik');
             if(baslik) {
                 baslik.innerHTML = `
-                    <h2 style="background: linear-gradient(90deg, #00b09b, #96c93d); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">${T.liste_hazir}</h2>
+                    <h2 style="background: linear-gradient(90deg, #3a9d63, #3a9d63); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">${T.liste_hazir}</h2>
                     
                     <div style="margin-top: 30px; margin-bottom: 20px; display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
                         <a href="${wpLink}" target="_blank" style="background: linear-gradient(45deg, #25D366, #128C7E); color: white; padding: 15px 25px; text-decoration: none; border-radius: 12px; font-weight: 800; display: flex; align-items: center; transition: 0.3s; box-shadow: 0 10px 20px rgba(37, 211, 102, 0.4);">

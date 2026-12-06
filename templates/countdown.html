@@ -6,11 +6,13 @@
     <title>HangiEasy | Yeni Nesil Rekabet Ekosistemi</title>
     <meta name="description" content="Sıkıcı testleri unutun! HangiEasy ile arkadaşlarınla kapış, canlı düellolara katıl, HE-Coin kazan ve zekanı kanıtla.">
     <meta name="keywords" content="test çöz, düello, online yarışma, bilgi yarışması, hangi easy, onur çakal, hangieasy">
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='favicon.png') }}">
     <style>
-        :root{--primary:#f39c12;--secondary:#ff007a;--cyan:#00f2fe;--bg:#06060b;--card:rgba(255,255,255,0.03);}
-        *{margin:0;padding:0;box-sizing:border-box;font-family:'Outfit',sans-serif;}
+        :root{--primary:#f39c12;--secondary:#ff007a;--cyan:#ece6d6;--bg:#06060b;--card:rgba(255,255,255,0.03);}
+        *{margin:0;padding:0;box-sizing:border-box;font-family:'Instrument Sans',sans-serif;}
         html{scroll-behavior:smooth;}
         body{background:var(--bg);color:#fff;overflow-x:hidden;}
 
@@ -18,7 +20,7 @@
         .orb-wrap{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
         .orb{position:absolute;border-radius:50%;filter:blur(120px);animation:orbF 15s infinite alternate ease-in-out;}
         .orb-1{width:55vw;height:55vw;background:rgba(138,35,135,0.18);top:-12%;left:-12%;}
-        .orb-2{width:50vw;height:50vw;background:rgba(0,242,254,0.15);bottom:-12%;right:-12%;animation-delay:-6s;animation-direction:alternate-reverse;}
+        .orb-2{width:50vw;height:50vw;background:rgba(236, 230, 214, 0.15);bottom:-12%;right:-12%;animation-delay:-6s;animation-direction:alternate-reverse;}
         .orb-3{width:35vw;height:35vw;background:rgba(243,156,18,0.08);top:30%;left:30%;animation-delay:-3s;animation-duration:20s;}
         @keyframes orbF{0%{transform:translate(0,0) scale(1);}100%{transform:translate(50px,90px) scale(1.18);}}
 
@@ -148,6 +150,7 @@
     </style>
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4362078981934571" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
 </head>
 <body>
 
@@ -262,7 +265,7 @@
         </div>
         <div class="feat-card reveal" onclick="toggleDemo(this)" data-demo="coin">
             <div class="feat-icon">🏆</div><h3>HE-Coin Ekonomisi</h3><p>Kazan, biriktir, harca. Mağaza seni bekliyor.</p>
-            <div class="feat-demo"><div class="demo-mock"><div style="font-size:28px;font-weight:900;color:var(--primary);">🪙 12,450</div><div style="font-size:11px;color:#888;">HE-Coin Bakiye</div><div style="display:flex;gap:6px;margin-top:10px;justify-content:center;"><span style="background:rgba(0,242,254,0.1);border:1px solid rgba(0,242,254,0.3);padding:4px 10px;border-radius:8px;font-size:10px;color:var(--cyan);">🖼️ Neon Çerçeve</span><span style="background:rgba(243,156,18,0.1);border:1px solid rgba(243,156,18,0.3);padding:4px 10px;border-radius:8px;font-size:10px;color:var(--primary);">🏷️ Oyun İlahı</span></div></div></div>
+            <div class="feat-demo"><div class="demo-mock"><div style="font-size:28px;font-weight:900;color:var(--primary);">🪙 12,450</div><div style="font-size:11px;color:#888;">HE-Coin Bakiye</div><div style="display:flex;gap:6px;margin-top:10px;justify-content:center;"><span style="background:rgba(236, 230, 214, 0.1);border:1px solid rgba(236, 230, 214, 0.3);padding:4px 10px;border-radius:8px;font-size:10px;color:var(--cyan);">🖼️ Neon Çerçeve</span><span style="background:rgba(243,156,18,0.1);border:1px solid rgba(243,156,18,0.3);padding:4px 10px;border-radius:8px;font-size:10px;color:var(--primary);">🏷️ Oyun İlahı</span></div></div></div>
         </div>
         <div class="feat-card reveal" onclick="toggleDemo(this)" data-demo="test">
             <div class="feat-icon">🎯</div><h3>Kendi Testini Üret</h3><p>Soruları yükle, görselleri ekle, paylaş.</p>
@@ -306,7 +309,7 @@
             <p style="color:#778;font-size:14px;line-height:1.7;">Yüzlerce hazır testten birini çöz ya da kendi testini oluşturup topluluğunla paylaş.</p>
         </div>
         <div class="reveal" style="position:relative;padding:30px;">
-            <div style="position:absolute;left:-32px;top:30px;width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--cyan),#4facfe);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;box-shadow:0 0 15px rgba(0,242,254,0.4);">3</div>
+            <div style="position:absolute;left:-32px;top:30px;width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--cyan),#d6cfbd);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;box-shadow:0 0 15px rgba(236, 230, 214, 0.4);">3</div>
             <h3 style="font-size:20px;font-weight:800;margin-bottom:8px;">Kazan & Yüksel</h3>
             <p style="color:#778;font-size:14px;line-height:1.7;">HE-Coin biriktir, rütbeni yükselt, mağazadan kozmetik eşyalar al. CEO olmaya kaç test kaldı?</p>
         </div>
