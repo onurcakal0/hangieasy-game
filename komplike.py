@@ -249,9 +249,14 @@ def init_komplike(app, db, csrf):
     @gerekli()
     def k_pred_save(me):
         d = body()
-        hafta = str(d.get('id', ''))
-        if not re.match(r'^[a-z0-9-]{3,60}$', hafta):
-            return jsonify(errors=['Hafta kimliği: küçük harf, rakam, tire (örn hafta-15)']), 422
+        try:
+            hno = int(d.get('week'))
+        except (TypeError, ValueError):
+            hno = 0
+        if not 1 <= hno <= 60:
+            return jsonify(errors=['Hafta numarasını yaz (1-60). Herkes aynı hafta numarasını yazmalı.']), 422
+        hafta = f'hafta-{hno}-{datetime.utcnow().year}'  # kimliği sunucu üretir: herkes aynı gruba düşer
+        d['id'] = hafta
         picks = d.get('picks')
         if not isinstance(picks, list) or not picks:
             return jsonify(errors=['En az bir tahmin ekle']), 422
@@ -267,7 +272,7 @@ def init_komplike(app, db, csrf):
         db.session.flush()
         bekliyor = degerlendir_hafta(hafta)
         db.session.commit()
-        return jsonify(id=hafta, mesaj=durum_metni_hafta(hafta, bekliyor))
+        return jsonify(id=hafta, mesaj=f'Hafta {hno}: ' + durum_metni_hafta(hafta, bekliyor))
 
     def gerekli_sayi():
         n = os.getenv('KOMPLIKE_TAHMINCI_SAYISI')
@@ -299,9 +304,11 @@ def init_komplike(app, db, csrf):
         for r in q.all():
             if me['rol'] != 'admin' and r.sahip != me['kadi']:
                 continue
-            item = {'tur': r.tur, 'anahtar': r.anahtar, 'sahip': r.sahip, 'durum': r.durum, 'mesaj': r.mesaj, 'cikti': r.cikti, 'zaman': r.guncelleme.isoformat() + 'Z'}
+            item = {'id': r.id, 'tur': r.tur, 'anahtar': r.anahtar, 'sahip': r.sahip, 'durum': r.durum, 'mesaj': r.mesaj, 'cikti': r.cikti, 'zaman': r.guncelleme.isoformat() + 'Z'}
             if r.tur == 'tahmin':
-                item['sayi'] = KomplikeKayit.query.filter_by(tur='tahmin', anahtar=r.anahtar).count()
+                gonderen = [x.sahip for x in KomplikeKayit.query.filter_by(tur='tahmin', anahtar=r.anahtar).all()]
+                item['sayi'] = len(gonderen)
+                item['gonderenler'] = gonderen
                 item['gerekli'] = gerekli_sayi()
             out.append(item)
         return jsonify(out)
@@ -313,6 +320,20 @@ def init_komplike(app, db, csrf):
             return jsonify(errors=['Hafta bulunamadı']), 404
         db.session.commit()
         return jsonify(ok=True)
+
+    @app.route('/komplike/api/hafta/<hafta>', methods=['DELETE'])
+    @gerekli(admin_only=True)
+    def k_hafta_sil(me, hafta):
+        n = KomplikeKayit.query.filter_by(tur='tahmin', anahtar=hafta).delete()
+        db.session.commit()
+        return jsonify(silinen=n)
+
+    @app.route('/komplike/api/kayit/<int:kid>', methods=['DELETE'])
+    @gerekli(admin_only=True)
+    def k_kayit_sil(me, kid):
+        n = KomplikeKayit.query.filter_by(id=kid).delete()
+        db.session.commit()
+        return jsonify(silinen=n)
 
     @app.route('/komplike/api/uyeler', methods=['GET', 'POST', 'DELETE'])
     @gerekli(admin_only=True)
@@ -433,13 +454,16 @@ async function yenile() {
   document.getElementById('d').innerHTML = r.length ? r.map(x => {
     const n = STEP[x.durum] ?? 0;
     const steps = [0, 1, 2].map(i => `<i class="${i < n ? 'on' : (i === n && x.durum === 'uretiliyor' ? 'run' : '')}"></i>`).join('');
-    const pr = x.tur === 'tahmin' ? `<div class="prog"><i style="width:${Math.min(100, Math.round(100 * x.sayi / Math.max(1, x.gerekli)))}%"></i></div><div class="hint" style="margin-top:4px">${x.sayi}/${x.gerekli} kupon geldi</div>` : '';
+    const pr = x.tur === 'tahmin' ? `<div class="prog"><i style="width:${Math.min(100, Math.round(100 * x.sayi / Math.max(1, x.gerekli)))}%"></i></div><div class="hint" style="margin-top:4px">${x.sayi}/${x.gerekli} kupon geldi · gönderenler: ${esc((x.gonderenler || []).join(', '))}</div>` : '';
     return `<div class="job"><div class="h"><b>${x.tur === 'mac' ? '📊 Analiz' : '🎯 Tahmin'} · ${esc(x.anahtar)} <span class="hint">(${esc(x.sahip)})</span></b><span class="pill ${x.durum}">${TR[x.durum] ?? x.durum}</span></div>
       ${x.tur === 'tahmin' ? pr : `<div class="steps">${steps}</div>`}
       ${x.mesaj ? `<pre style="display:block;margin-top:10px;color:var(--red)">${esc(x.mesaj)}</pre>` : ''}
+      ${me.rol === 'admin' ? `<button class="x" style="margin-top:10px;margin-left:8px" onclick="sil('${x.tur}','${esc(x.anahtar)}',${x.id})">Sil</button>` : ''}
       ${me.rol === 'admin' && x.tur === 'tahmin' && x.durum === 'gonderildi' ? `<button class="sec" style="margin-top:10px" onclick="zorla('${esc(x.anahtar)}')">Eksik olsa da üret</button>` : ''}</div>`;
   }).join('') : '<div class="empty">Henüz kayıt yok. Yukarıdan bir analiz ya da tahmin gir. 🚀</div>';
 }
+async function sil(tur, anahtar, id) { if (!confirm(anahtar + ' silinsin mi?')) return;
+  await fetch(tur === 'tahmin' ? '/komplike/api/hafta/' + anahtar : '/komplike/api/kayit/' + id, {method: 'DELETE', headers: {'X-CSRFToken': CSRF}}); yenile(); }
 async function zorla(h) { await fetch('/komplike/api/hafta/' + h + '/uret', {method: 'POST', headers: {'X-CSRFToken': CSRF}}); yenile(); }
 yenile(); setInterval(yenile, 10000);
 </script><script src="/komplike/ui.js"></script></body></html>"""
