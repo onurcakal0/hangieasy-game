@@ -279,8 +279,11 @@ class BlogMakale(db.Model):
     tarih = db.Column(db.DateTime, default=datetime.utcnow)
 
 # --- Komplike Futbol paneli (komplike.py): yeni tablolar komplike_uye / komplike_kayit ---
-from komplike import init_komplike
-init_komplike(app, db, csrf)
+try:
+    from komplike import init_komplike
+    init_komplike(app, db, csrf)
+except ImportError:
+    pass
 
 # Veritabanını kuran kodun (Burası doğru, kalsın)
 with app.app_context():
