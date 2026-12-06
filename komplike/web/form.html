@@ -175,7 +175,7 @@ const fold = (s) => String(s || '').toLocaleLowerCase('tr-TR').replace(/ı/g, 'i
 const pop = document.createElement('div'); pop.id = 'sqpop'; pop.hidden = true; document.body.appendChild(pop);
 let popEl = null, popItems = [], popSel = -1;
 function popClose() { pop.hidden = true; popEl = null; popSel = -1; }
-function popRender() {
+function popRender(nav) {
   const el = popEl; if (!el) return;
   const t = el.dataset.t; const sq = squadOf($(t === 'ev' ? 'ev' : 'deplasman').value);
   if (!sq.length) return popClose();
@@ -184,14 +184,15 @@ function popRender() {
   const used = new Set([...document.querySelectorAll(`#kadro-${t} [data-f=no]`)].filter((x) => x !== el.closest('.row').querySelector('[data-f=no]')).map((x) => x.value.trim()));
   if (!popItems.length) return popClose();
   popSel = Math.min(Math.max(popSel, 0), popItems.length - 1);
+  const keep = pop.scrollTop;
   pop.innerHTML = popItems.map((p, i) => `<div class="sqi${i === popSel ? ' on' : ''}${used.has(String(p.no)) ? ' used' : ''}" data-i="${i}"><b>${p.no}</b><span>${esc(p.ad)}</span><em>${esc(p.pos)}</em></div>`).join('');
   const r = el.getBoundingClientRect();
   pop.style.left = r.left + 'px'; pop.style.minWidth = Math.max(r.width, 260) + 'px';
-  const below = innerHeight - r.bottom, h = Math.min(pop.scrollHeight, 260);
-  pop.style.maxHeight = '260px';
+  const below = innerHeight - r.bottom - 100, h = Math.min(pop.scrollHeight, 300);
+  pop.style.maxHeight = Math.max(160, Math.min(300, below < h ? Math.max(r.top - 12, 160) : below)) + 'px';
   pop.style.top = (below < h + 8 && r.top > below ? r.top - h - 4 : r.bottom + 4) + 'px';
-  pop.hidden = false;
-  const on = pop.querySelector('.on'); if (on) on.scrollIntoView({block: 'nearest'});
+  pop.hidden = false; pop.scrollTop = keep;
+  if (nav) { const on = pop.querySelector('.on'); if (on) on.scrollIntoView({block: 'nearest'}); }
 }
 function popPick(i) {
   const p = popItems[i], el = popEl; if (!p || !el) return;
@@ -200,17 +201,17 @@ function popPick(i) {
   popClose();
   no.dispatchEvent(new Event('input', {bubbles: true}));
 }
-document.addEventListener('focusin', (e) => { const el = e.target; if (el.matches && el.matches('#kadro-ev input[data-f=no],#kadro-ev input[data-f=ad],#kadro-dep input[data-f=no],#kadro-dep input[data-f=ad]')) { popEl = el; popSel = 0; popRender(); } else if (!pop.contains(e.target)) popClose(); });
-document.addEventListener('input', (e) => { if (popEl && e.target === popEl) { popSel = 0; popRender(); } });
+document.addEventListener('focusin', (e) => { const el = e.target; if (el.matches && el.matches('#kadro-ev input[data-f=no],#kadro-ev input[data-f=ad],#kadro-dep input[data-f=no],#kadro-dep input[data-f=ad]')) { popEl = el; popSel = 0; pop.scrollTop = 0; popRender(); } else if (!pop.contains(e.target)) popClose(); });
+document.addEventListener('input', (e) => { if (popEl && e.target === popEl) { popSel = 0; pop.scrollTop = 0; popRender(); } });
 document.addEventListener('keydown', (e) => {
   if (pop.hidden || !popEl) return;
-  if (e.key === 'ArrowDown') { popSel = Math.min(popSel + 1, popItems.length - 1); popRender(); e.preventDefault(); }
-  else if (e.key === 'ArrowUp') { popSel = Math.max(popSel - 1, 0); popRender(); e.preventDefault(); }
+  if (e.key === 'ArrowDown') { popSel = Math.min(popSel + 1, popItems.length - 1); popRender(true); e.preventDefault(); }
+  else if (e.key === 'ArrowUp') { popSel = Math.max(popSel - 1, 0); popRender(true); e.preventDefault(); }
   else if (e.key === 'Enter' && popSel >= 0) { popPick(popSel); e.preventDefault(); }
   else if (e.key === 'Escape' || e.key === 'Tab') popClose();
 });
 pop.addEventListener('mousedown', (e) => { const it = e.target.closest('.sqi'); if (it) { e.preventDefault(); popPick(Number(it.dataset.i)); } });
-addEventListener('scroll', () => { if (!pop.hidden) popRender(); }, true);
+addEventListener('scroll', (e) => { if (!pop.hidden && e.target !== pop) popRender(); }, true);
 addEventListener('resize', popClose);
 function readKadro(t) { document.querySelectorAll(`#kadro-${t} input[data-i]`).forEach((el) => { kadro[t][el.dataset.i][el.dataset.f] = el.value; }); }
 function refreshPlayers() {
