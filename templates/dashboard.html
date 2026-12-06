@@ -1224,6 +1224,47 @@
 
 
 
+    {% if komplike_uye %}
+    <!-- ⚽ KOMPLİKE FUTBOL: sadece Analist & Bahisçi rolü görür -->
+    <style>
+        .kf-wrap { max-width: 1200px; margin: 18px auto 0; padding: 0 20px; }
+        .kf-card { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between; gap: 22px; flex-wrap: wrap;
+            padding: 22px 28px; border-radius: 22px; border: 1px solid rgba(0,245,160,0.35);
+            background: radial-gradient(900px 220px at 0% 0%, rgba(0,245,160,0.18), transparent 60%), linear-gradient(135deg, #0c1a17 0%, #0a0e14 70%);
+            box-shadow: 0 0 40px rgba(0,245,160,0.12), inset 0 0 0 1px rgba(255,255,255,0.03); }
+        .kf-card::after { content: "⚽"; position: absolute; right: -14px; top: -34px; font-size: 150px; opacity: 0.06; transform: rotate(-18deg); pointer-events: none; }
+        .kf-left { display: flex; align-items: center; gap: 16px; min-width: 240px; }
+        .kf-badge { width: 54px; height: 54px; border-radius: 16px; display: grid; place-items: center; font-size: 28px; background: linear-gradient(135deg, #00f5a0, #00c2ff); box-shadow: 0 0 24px rgba(0,245,160,0.45); }
+        .kf-tag { font-size: 11px; font-weight: 800; letter-spacing: 2px; color: #00f5a0; text-transform: uppercase; }
+        .kf-title { font-size: 22px; font-weight: 900; color: #fff; margin-top: 2px; }
+        .kf-sub { font-size: 13px; color: #8b93a1; margin-top: 2px; }
+        .kf-actions { display: flex; gap: 12px; flex-wrap: wrap; position: relative; z-index: 1; }
+        .kf-btn { display: inline-flex; align-items: center; gap: 8px; padding: 13px 20px; border-radius: 14px; font-weight: 800; font-size: 15px; text-decoration: none; transition: transform .15s, box-shadow .15s; }
+        .kf-btn:hover { transform: translateY(-3px); }
+        .kf-btn.a { background: #00f5a0; color: #04110c; box-shadow: 0 8px 22px rgba(0,245,160,0.35); }
+        .kf-btn.b { background: #ffd23f; color: #1a1400; box-shadow: 0 8px 22px rgba(255,210,63,0.30); }
+        .kf-btn.c { background: rgba(255,255,255,0.07); color: #e8edf5; border: 1px solid rgba(255,255,255,0.14); }
+        @media (max-width: 700px) { .kf-card { padding: 18px; } .kf-btn { flex: 1 1 100%; justify-content: center; } }
+    </style>
+    <section class="kf-wrap" aria-label="Komplike Futbol Paneli">
+        <div class="kf-card">
+            <div class="kf-left">
+                <div class="kf-badge">⚽</div>
+                <div>
+                    <div class="kf-tag">Analist &amp; Bahisçi</div>
+                    <div class="kf-title">Komplike Futbol Paneli</div>
+                    <div class="kf-sub">Maç analizini veya haftalık tahminini gir, video otomatik hazırlansın.</div>
+                </div>
+            </div>
+            <div class="kf-actions">
+                <a class="kf-btn a" href="/komplike/analiz">📊 Maç Analizi Gir</a>
+                <a class="kf-btn b" href="/komplike/tahmin">🎯 İddia Tahmini Gir</a>
+                <a class="kf-btn c" href="/komplike">⏱ Durum</a>
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
     <!-- 🎬 HANGİEASY × HANGİ HİKAYE SON MODEL LANSMAN VİTRİNİ -->
     <section class="hh-promo-wrap" aria-label="HangiEasy x Hangi Hikaye Resmi İş Birliği">
         <div class="hh-promo-card">
