@@ -282,8 +282,8 @@ class BlogMakale(db.Model):
 try:
     from komplike import init_komplike
     init_komplike(app, db, csrf)
-except ImportError:
-    pass
+except Exception as _komplike_hata:  # panel bozulsa bile site açılmaya devam eder
+    print(f"⚠️ Komplike paneli yüklenemedi: {_komplike_hata!r}")
 
 # Veritabanını kuran kodun (Burası doğru, kalsın)
 with app.app_context():

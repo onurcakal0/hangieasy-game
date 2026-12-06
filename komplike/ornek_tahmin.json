@@ -1,0 +1,95 @@
+{
+  "type": "predictions",
+  "id": "ornek-hafta-15",
+  "week": 15,
+  "title": "Hafta 15 Tahminleri",
+  "predictors": [
+    {
+      "id": "onur",
+      "name": "Onur",
+      "color": "#00F5A0",
+      "record": "7/10"
+    },
+    {
+      "id": "emre",
+      "name": "Emre",
+      "color": "#FF3D71",
+      "record": "6/10"
+    },
+    {
+      "id": "can",
+      "name": "Can",
+      "color": "#FFD23F",
+      "record": "5/10"
+    }
+  ],
+  "picks": [
+    {
+      "predictorId": "onur",
+      "match": {
+        "home": "GS",
+        "away": "BJK",
+        "kickoff": "2026-12-12T20:00:00+03:00"
+      },
+      "badges": [
+        {
+          "type": "OVER_2_5",
+          "label": "2.5 Üst"
+        },
+        {
+          "type": "BTTS_YES",
+          "label": "KG Var"
+        }
+      ],
+      "reason": "İki takım da son beş maçın dördünde gol yedi."
+    },
+    {
+      "predictorId": "emre",
+      "match": {
+        "home": "FB",
+        "away": "TS",
+        "kickoff": "2026-12-13T19:00:00+03:00"
+      },
+      "badges": [
+        {
+          "type": "MS1",
+          "label": "MS 1"
+        }
+      ],
+      "reason": "Fenerbahçe evinde son altı maçı kazandı."
+    },
+    {
+      "predictorId": "can",
+      "match": {
+        "home": "BJK",
+        "away": "FB",
+        "kickoff": "2026-12-14T20:00:00+03:00"
+      },
+      "badges": [
+        {
+          "type": "UNDER_2_5",
+          "label": "2.5 Alt"
+        },
+        {
+          "type": "IYX",
+          "label": "İY X"
+        },
+        {
+          "type": "TG_2_3",
+          "label": "2-3 Gol"
+        },
+        {
+          "type": "CS_X2",
+          "label": "ÇŞ X-2"
+        },
+        {
+          "type": "BTTS_NO",
+          "label": "KG Yok"
+        }
+      ],
+      "reason": "Derbilerde temkinli oynuyorlar, az gol bekliyorum."
+    }
+  ],
+  "disclaimer": "+18 | Yatırım tavsiyesi değildir. Kişisel görüşlerdir.",
+  "cta": "Sen hangi tahmindesin? Yorumlara yaz."
+}
