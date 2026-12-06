@@ -398,6 +398,16 @@ def init_komplike(app, db, csrf):
         db.session.commit()
         return jsonify({'is': {'tur': r.tur, 'anahtar': r.anahtar, 'kayitlar': [{'sahip': x.sahip, 'veri': json.loads(x.veri)} for x in rows]}})
 
+    @app.route('/komplike/worker/sifirla', methods=['POST'])
+    @csrf.exempt
+    def w_sifirla():
+        """Worker yeniden başlarken: yarım kalan 'uretiliyor' işleri sıraya geri al (tek worker var)."""
+        if not worker_ok():
+            abort(401)
+        n = KomplikeKayit.query.filter_by(durum='uretiliyor').update({'durum': 'bekliyor', 'aldi': None})
+        db.session.commit()
+        return jsonify(geri_alinan=n)
+
     @app.route('/komplike/worker/bitir', methods=['POST'])
     @csrf.exempt
     def w_bitir():
