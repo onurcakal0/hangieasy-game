@@ -10,13 +10,13 @@
 <main>
   <nav><a href="/">Maç analizi</a><a class="on" href="/tahmin">Tahminler</a></nav>
   <h1>Haftalık Tahmin Formu</h1>
-  <p class="sub">Tahmincileri ve tahminlerini gir, <b>Kaydet</b>, sonra videoyu üret. Oran ve bahis sitesi alanı bilerek yok.</p>
+  <p class="sub">Tahmincileri ve tahminlerini gir, <b>Kaydet</b>, sonra videoyu üret. Takımları elle yaz, her tahmine oran gir. Videonun sonunda her tahmincinin kuponu toplam oran ve 100 TL kazançla gösterilir.</p>
   <div class="err" id="err"></div><div class="ok" id="ok"></div>
 
   <section><h2>Hafta</h2>
     <div class="g g3">
       <div><label>Hafta</label><input id="week" type="number" min="1"></div>
-      <div><label>Video başlığı</label><input id="title" placeholder="Hafta 15 Tahminleri"></div>
+      <div><label>Video başlığı</label><input id="title" placeholder="Bu haftaki tahminlerimiz"></div>
       <div><label>Dosya adı (ASCII)</label><input id="vid" placeholder="hafta-15-2026"></div>
     </div>
   </section>
@@ -98,10 +98,11 @@ function addPick(v = {}) {
   d.innerHTML = `<div class="top"><b>Tahmin</b><button class="x" onclick="this.closest('.card').remove();persist()">✕</button></div>
     <div class="g g4">
       <div><label>Tahminci</label><select class="who" data-k="who"></select></div>
-      <div><label>Ev sahibi</label><input data-k="home" list="takimlar" value="${esc(v.match?.home)}" placeholder="Galatasaray"></div>
-      <div><label>Deplasman</label><input data-k="away" list="takimlar" value="${esc(v.match?.away)}" placeholder="Beşiktaş"></div>
-      <div><label>Maç zamanı</label><input data-k="kick" type="datetime-local" value="${esc(v.match?.kickoff?.slice(0, 16))}"></div>
+      <div><label>Ev sahibi</label><input data-k="home" value="${esc(v.match?.home)}" placeholder="Takım adı"></div>
+      <div><label>Deplasman</label><input data-k="away" value="${esc(v.match?.away)}" placeholder="Takım adı"></div>
+      <div><label>Maç zamanı <span class="hint">(opsiyonel)</span></label><input data-k="kick" type="datetime-local" value="${esc(v.match?.kickoff?.slice(0, 16))}"></div>
     </div>
+    <div style="max-width:200px;margin-top:10px"><label>Oran</label><input data-k="odds" inputmode="decimal" value="${esc(v.odds ?? '')}" placeholder="1.85"></div>
     <label style="margin-top:10px">Tahminler <span class="hint">(en fazla 6) · ${BETS.length - 1} tür, yazarak ara</span></label>
     <div class="sel" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;min-height:6px"></div>
     <div class="chips" data-quick>${QUICK.map((k) => `<label data-q="${k}" style="cursor:pointer">+ ${betBy(k)?.label ?? k}</label>`).join('')}</div>
@@ -131,13 +132,14 @@ function collectPicks() {
   return [...$('picks').children].map((c) => {
     const g = (k) => c.querySelector(`[data-k=${k}]`).value.trim();
     const badges = [...c.querySelectorAll('.sel > span')].map((x) => ({type: x.dataset.type, label: x.dataset.label}));
-    return {predictorId: g('who'), match: {home: g('home'), away: g('away'), kickoff: g('kick') ? g('kick') + ':00+03:00' : ''}, badges, reason: g('reason')};
+    const o = g('odds').replace(',', '.');
+    return {predictorId: g('who'), match: {home: g('home'), away: g('away'), ...(g('kick') ? {kickoff: g('kick') + ':00+03:00'} : {})}, odds: o === '' ? undefined : Number(o), badges, reason: g('reason')};
   });
 }
 function collect() {
   return {
     type: 'predictions', id: $('vid').value.trim() || `hafta-${$('week').value}-${new Date().getFullYear()}`,
-    week: Number($('week').value), title: $('title').value.trim() || `Hafta ${$('week').value} Tahminleri`,
+    week: Number($('week').value), title: $('title').value.trim() || 'Bu haftaki tahminlerimiz',
     predictors: predictors().map((p) => ({id: slug(p.name), name: p.name, color: p.color, ...(p.record ? {record: p.record} : {})})),
     picks: collectPicks(), disclaimer: $('disclaimer').value.trim(), cta: $('cta').value.trim(),
   };
@@ -180,9 +182,9 @@ async function loadSample() { fill(await (await fetch('/api/pred/sample')).json(
 function clearForm() { if (!confirm('Form temizlensin mi?')) return; localStorage.removeItem('kf-pred'); location.reload(); }
 
 async function init() {
-  const [b, t] = await Promise.all([fetch('/api/bets').then((r) => r.json()), fetch('/api/teams').then((r) => r.json())]);
+  const b = await fetch('/api/bets').then((r) => r.json());
   BETS = b.bets; COLORS_G = b.colors;
-  document.body.insertAdjacentHTML('beforeend', `<datalist id="takimlar">${t.map((x) => `<option value="${x.name}">`).join('')}</datalist><datalist id="betlist">${BETS.filter((x) => x.key !== 'CUSTOM').map((x) => `<option value="${x.group} · ${x.label}">`).join('')}</datalist>`);
+  document.body.insertAdjacentHTML('beforeend', `<datalist id="betlist">${BETS.filter((x) => x.key !== 'CUSTOM').map((x) => `<option value="${x.group} · ${x.label}">`).join('')}</datalist>`);
   try { const s = localStorage.getItem('kf-pred'); if (s) fill(JSON.parse(s)); else { addPredictor(); addPredictor(); addPick(); } } catch { addPredictor(); addPick(); }
 }
 init();
