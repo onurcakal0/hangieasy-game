@@ -139,3 +139,22 @@ nav a.on{background:linear-gradient(135deg,var(--neon),var(--cyan));color:var(--
 
 @media(max-width:700px){.g3,.g4{grid-template-columns:1fr 1fr}.ts,.os{grid-template-columns:1fr 1fr}.tiles{grid-template-columns:1fr}h1{font-size:26px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* sağ üst kullanıcı hapı (siteye gömülü formlarda) */
+.kf-user{position:fixed;top:12px;right:14px;z-index:60;display:flex;align-items:center;gap:10px;padding:5px 6px 5px 6px;border-radius:999px;
+  background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  color:var(--txt);font:700 13px/1 -apple-system,"SF Pro Text",Arial,sans-serif;animation:kfUserIn .7s cubic-bezier(.2,.9,.3,1.2) both;transition:transform .25s,box-shadow .25s}
+.kf-user:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(6,10,28,.45)}
+.kf-user .av{position:relative;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:var(--on);font-size:14px;
+  background:linear-gradient(135deg,var(--neon),var(--cyan))}
+.kf-user .av::after{content:"";position:absolute;right:-1px;bottom:-1px;width:9px;height:9px;border-radius:50%;background:var(--neon);border:2px solid var(--bg2);animation:kfPulse 2s ease-out infinite}
+.kf-user .nm{padding-right:2px;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kf-user .tk{color:var(--mut);font-weight:600}
+.kf-user a{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:999px;text-decoration:none;color:var(--on);
+  background:linear-gradient(135deg,var(--neon),var(--cyan));background-size:160% 100%;transition:background-position .4s,gap .25s,filter .25s}
+.kf-user a:hover{background-position:100% 0;gap:10px;filter:brightness(1.08)}
+.kf-user a i{font-style:normal;display:inline-block;transition:transform .25s}
+.kf-user a:hover i{transform:translateX(3px)}
+@keyframes kfUserIn{from{opacity:0;transform:translateY(-18px) scale(.9)}to{opacity:1;transform:none}}
+@keyframes kfPulse{0%{box-shadow:0 0 0 0 rgba(53,232,172,.65)}100%{box-shadow:0 0 0 9px rgba(53,232,172,0)}}
+@media(max-width:560px){.kf-user .tk{display:none}.kf-user{top:8px;right:8px}}
