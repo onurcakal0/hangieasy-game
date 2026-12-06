@@ -238,6 +238,18 @@ def init_komplike(app, db, csrf):
         tarih = str(mac.get('tarih', ''))[:10]
         if not ev or not dep or not re.match(r'^\d{4}-\d{2}-\d{2}$', tarih):
             return jsonify(errors=['Ev sahibi, deplasman (listeden) ve tarih zorunlu']), 422
+        eksik = []
+        for alan, ad in (('macin_adami', 'Maçın adamı'), ('hayal_kirikligi', 'Hayal kırıklığı')):
+            for t, tad in (('ev', 'ev sahibi'), ('dep', 'deplasman')):
+                v = (d.get(alan) or {}).get(t) or {}
+                if not isinstance(v.get('oyuncu'), int):
+                    eksik.append(f'{ad} ({tad}): oyuncu seç')
+                if not isinstance(v.get('puan'), (int, float)) or isinstance(v.get('puan'), bool):
+                    eksik.append(f'{ad} ({tad}): puan yaz')
+                if not isinstance(v.get('istatistik'), list) or len(v['istatistik']) < 2:
+                    eksik.append(f'{ad} ({tad}): en az 2 istatistik satırı doldur (etiket ve değer)')
+        if eksik:
+            return jsonify(errors=eksik), 422
         anahtar = f"{ev['short'].lower()}-{dep['short'].lower()}-{tarih}"
         row, err = kaydet('mac', anahtar, me, d)
         if err:
