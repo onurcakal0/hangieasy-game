@@ -70,6 +70,14 @@
       <span id="osQuick" class="chips"></span></div>
   </section>
 
+  <section><h2>Maçın rakamları · analist yorumu <span class="hint">(videoda sesli okunur)</span></h2>
+    <p class="hint">Rakamlar ekranda 5-6 saniye görünür, tek tek okunmaz. Onların yerine senin yorumun okunur. Boş bırakırsan o takım için yorum okunmaz.</p>
+    <div class="g g2">
+      <div><label>Ev sahibi için yorum</label><textarea id="yorum_ev" rows="3" maxlength="400" placeholder="Örn: Topa hakimdi ama bitiriciliği zayıftı, 17 şutun sadece 8'i isabetli oldu."></textarea></div>
+      <div><label>Deplasman için yorum</label><textarea id="yorum_dep" rows="3" maxlength="400" placeholder="Örn: Az pasla etkili oldu, kontratakta çok tehlikeliydi."></textarea></div>
+    </div>
+  </section>
+
   <section><h2>Maçın adamı · Ev sahibi</h2>
     <div class="g g3"><div><label>Oyuncu</label><select id="m_ev_oyuncu" class="pl" data-team="ev"></select></div>
       <div><label>Puan</label><input id="m_ev_puan" type="number" step="0.1" min="0" max="10"></div></div>
@@ -226,6 +234,7 @@ function collect() {
       return {etiket: g('etiket').value, takim: g('takim').value, oyuncu: Number(g('oyuncu').value), deger: Number(g('deger').value), ortalama: g('ortalama').value === '' ? undefined : Number(g('ortalama').value), kotu: g('kotu').checked}; }),
     macin_adami: {ev: perf('m', 'ev'), dep: perf('m', 'dep')},
     hayal_kirikligi: {ev: perf('f', 'ev'), dep: perf('f', 'dep')},
+    rakam_yorumu: {ev: $('yorum_ev').value.trim() || undefined, dep: $('yorum_dep').value.trim() || undefined},
     cta: $('cta').value.trim() || undefined,
   };
 }
@@ -250,6 +259,7 @@ function fill(m) {
     const v = m[key]?.[t] ?? {};
     $(`${p}_${t}_oyuncu`).value = v.oyuncu ?? ''; $(`${p}_${t}_puan`).value = v.puan ?? ''; stRows($(`${p}_${t}_st`), v.istatistik);
   }
+  $('yorum_ev').value = m.rakam_yorumu?.ev ?? ''; $('yorum_dep').value = m.rakam_yorumu?.dep ?? '';
   $('cta').value = m.cta ?? '';
   for (const t of ['ev', 'dep']) $(`h_${t}_oyuncu`).value = m.hucum?.[t]?.oyuncu ?? '';
 }
