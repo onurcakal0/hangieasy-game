@@ -1004,12 +1004,30 @@ def passaparola():
     return render_template('passaparola.html')
 
 
-# --- 🎬 HANGİ HİKAYE YOUTUBE OTOMATİK SENKRONİZASYON ---
-HANGI_HIKAYE_CHANNEL_ID = "UCtsJsiBVIv3mZsfO1q-WHfA"
-HANGI_HIKAYE_HANDLE = "@HangiHikaye0"
-HANGI_HIKAYE_CHANNEL_URL = "https://www.youtube.com/@HangiHikaye0"
-_HANGI_HIKAYE_CACHE = {"data": None, "updated_at": 0}
-_HANGI_HIKAYE_CACHE_TTL = 60  # 1 dakikada bir otomatik güncelleme
+# --- 🎬 YOUTUBE KANALLARI OTOMATİK SENKRONİZASYON ---
+YOUTUBE_CHANNELS = {
+    "hangi_hikaye": {
+        "channel_name": "Hangi Hikaye",
+        "channel_id": "UCtsJsiBVIv3mZsfO1q-WHfA",
+        "handle": "@HangiHikaye0",
+        "channel_url": "https://www.youtube.com/@HangiHikaye0",
+        "default_desc": 'Burada "ya olsaydı?" dedirten özgün animasyon hikâyeleri, sürükleyici bilim kurgu ve psikolojik gerilim serileri paylaşıyoruz.',
+        "default_joined": "3 Ara 2026"
+    },
+    "komplike_futbol": {
+        "channel_name": "Komplike Futbol",
+        "channel_id": "UCllycPrV2rKyoy4n3HhGs-w",
+        "handle": "@KomplikeFutbol",
+        "channel_url": "https://www.youtube.com/@KomplikeFutbol",
+        "default_desc": "Hakem son düdüğü çalar, Komplike Futbol sahaya iner! Süper Lig maç sonu hızlı analizleri, dinamik saha animasyonları, görsel şut haritaları ve keskin istatistik beklentileri.",
+        "default_joined": "4 Ara 2026"
+    }
+}
+_YT_CHANNEL_CACHE = {
+    "hangi_hikaye": {"data": None, "updated_at": 0},
+    "komplike_futbol": {"data": None, "updated_at": 0}
+}
+_YT_CACHE_TTL = 60  # 1 dakikada bir otomatik güncelleme
 
 
 def _parse_tr_count(text):
@@ -1061,15 +1079,21 @@ def _format_tr_date(iso_str):
         return "", "Yeni"
 
 
-def get_hangi_hikaye_data(force_refresh=False):
+def get_youtube_channel_data(channel_key="hangi_hikaye", force_refresh=False):
     import re
     import xml.etree.ElementTree as ET
 
-    now = time.time()
-    cached = _HANGI_HIKAYE_CACHE["data"]
-    age = now - _HANGI_HIKAYE_CACHE["updated_at"]
+    cfg = YOUTUBE_CHANNELS[channel_key]
+    cache_slot = _YT_CHANNEL_CACHE[channel_key]
+    channel_id = cfg["channel_id"]
+    handle = cfg["handle"]
+    channel_url = cfg["channel_url"]
 
-    if cached and not force_refresh and age < _HANGI_HIKAYE_CACHE_TTL:
+    now = time.time()
+    cached = cache_slot["data"]
+    age = now - cache_slot["updated_at"]
+
+    if cached and not force_refresh and age < _YT_CACHE_TTL:
         return cached
     if cached and force_refresh and age < 5:
         return cached
@@ -1085,7 +1109,7 @@ def get_hangi_hikaye_data(force_refresh=False):
 
     # 1) YouTube RSS akışından tüm yeni videoları otomatik çek
     try:
-        rss_url = f"https://www.youtube.com/feeds/videos.xml?channel_id={HANGI_HIKAYE_CHANNEL_ID}"
+        rss_url = f"https://www.youtube.com/feeds/videos.xml?channel_id={channel_id}"
         resp = requests.get(rss_url, headers=headers, timeout=8)
         if resp.status_code == 200 and resp.text:
             root = ET.fromstring(resp.text)
@@ -1216,7 +1240,7 @@ def get_hangi_hikaye_data(force_refresh=False):
                         "gl": "TR"
                     }
                 },
-                "browseId": HANGI_HIKAYE_CHANNEL_ID,
+                "browseId": channel_id,
                 "params": tab_params
             }
             tr_resp = requests.post("https://www.youtube.com/youtubei/v1/browse", json=tab_payload, headers=it_headers, timeout=8)
@@ -1236,8 +1260,8 @@ def get_hangi_hikaye_data(force_refresh=False):
     video_count_text = f"{len(videos)} video"
     video_count_num = len(videos)
     view_count_num = total_rss_views
-    channel_desc = 'Burada "ya olsaydı?" dedirten özgün animasyon hikâyeleri, sürükleyici bilim kurgu ve psikolojik gerilim serileri paylaşıyoruz.'
-    joined_date = "3 Ara 2026"
+    channel_desc = cfg["default_desc"]
+    joined_date = cfg["default_joined"]
 
     def _extract_stats_from_text(raw_text):
         nonlocal subscriber_text, subscriber_num, video_count_text, video_count_num, view_count_num, joined_date, channel_desc
@@ -1282,7 +1306,7 @@ def get_hangi_hikaye_data(force_refresh=False):
     yt_api_key = os.getenv('YOUTUBE_API_KEY')
     if yt_api_key:
         try:
-            api_url = f"https://www.googleapis.com/youtube/v3/channels?part=statistics,snippet&id={HANGI_HIKAYE_CHANNEL_ID}&key={yt_api_key}"
+            api_url = f"https://www.googleapis.com/youtube/v3/channels?part=statistics,snippet&id={channel_id}&key={yt_api_key}"
             api_resp = requests.get(api_url, timeout=8)
             if api_resp.status_code == 200:
                 items = api_resp.json().get("items", [])
@@ -1311,7 +1335,7 @@ def get_hangi_hikaye_data(force_refresh=False):
                         "gl": "TR"
                     }
                 },
-                "browseId": HANGI_HIKAYE_CHANNEL_ID,
+                "browseId": channel_id,
                 "params": "EgVhYm91dPIGBAoCEgA%3D"
             }
             it_resp = requests.post(
@@ -1330,7 +1354,7 @@ def get_hangi_hikaye_data(force_refresh=False):
         try:
             socs_headers = dict(headers)
             socs_headers["Cookie"] = "SOCS=CAISNQgDEitib3FfaWRlbnRpdHlmcm9udGVuZHVpc2VydmVyXzIwMjMwODI5LjA3X3AxGgJlbiACGgYIgJnOlwY; CONSENT=YES+cb.20210328-17-p0.en+FX+667"
-            about_resp = requests.get(f"https://www.youtube.com/channel/{HANGI_HIKAYE_CHANNEL_ID}/about?hl=tr", headers=socs_headers, timeout=8)
+            about_resp = requests.get(f"https://www.youtube.com/channel/{channel_id}/about?hl=tr", headers=socs_headers, timeout=8)
             if about_resp.status_code == 200 and about_resp.text:
                 _extract_stats_from_text(about_resp.text)
         except Exception as e:
@@ -1348,11 +1372,11 @@ def get_hangi_hikaye_data(force_refresh=False):
     tr_now = datetime.utcnow() + timedelta(hours=3)
 
     data = {
-        "channel_name": "Hangi Hikaye",
-        "handle": HANGI_HIKAYE_HANDLE,
-        "channel_id": HANGI_HIKAYE_CHANNEL_ID,
-        "channel_url": HANGI_HIKAYE_CHANNEL_URL,
-        "subscribe_url": f"{HANGI_HIKAYE_CHANNEL_URL}?sub_confirmation=1",
+        "channel_name": cfg["channel_name"],
+        "handle": handle,
+        "channel_id": channel_id,
+        "channel_url": channel_url,
+        "subscribe_url": f"{channel_url}?sub_confirmation=1",
         "description": channel_desc,
         "joined_date": joined_date,
         "subscriber_text": subscriber_text,
@@ -1365,9 +1389,17 @@ def get_hangi_hikaye_data(force_refresh=False):
         "synced_at": tr_now.strftime("%H:%M")
     }
 
-    _HANGI_HIKAYE_CACHE["data"] = data
-    _HANGI_HIKAYE_CACHE["updated_at"] = now
+    cache_slot["data"] = data
+    cache_slot["updated_at"] = now
     return data
+
+
+def get_hangi_hikaye_data(force_refresh=False):
+    return get_youtube_channel_data("hangi_hikaye", force_refresh=force_refresh)
+
+
+def get_komplike_futbol_data(force_refresh=False):
+    return get_youtube_channel_data("komplike_futbol", force_refresh=force_refresh)
 
 
 @app.route('/hangi-hikaye')
@@ -1380,6 +1412,19 @@ def hangi_hikaye():
 def api_hangi_hikaye():
     force = request.args.get('refresh') == '1'
     kanal = get_hangi_hikaye_data(force_refresh=force)
+    return jsonify(kanal)
+
+
+@app.route('/komplike-futbol')
+def komplike_futbol():
+    kanal = get_komplike_futbol_data()
+    return render_template('komplike_futbol.html', kanal=kanal)
+
+
+@app.route('/api/komplike-futbol')
+def api_komplike_futbol():
+    force = request.args.get('refresh') == '1'
+    kanal = get_komplike_futbol_data(force_refresh=force)
     return jsonify(kanal)
 
 
@@ -2576,7 +2621,7 @@ def sitemap_xml():
     xml += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     
     # Statik sayfalar
-    sayfalar = ['/', '/hangi-hikaye', '/blog', '/hakkimizda', '/iletisim', '/veri-gizlilik', '/kullanici-sozlesmesi', '/aydinlatma-metni', '/magaza']
+    sayfalar = ['/', '/hangi-hikaye', '/komplike-futbol', '/blog', '/hakkimizda', '/iletisim', '/veri-gizlilik', '/kullanici-sozlesmesi', '/aydinlatma-metni', '/magaza']
     for sayfa in sayfalar:
         xml += '  <url>\n'
         xml += f'    <loc>https://hangieasy.com{sayfa}</loc>\n'

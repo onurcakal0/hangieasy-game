@@ -1119,11 +1119,18 @@
         {% endif %}
 
         <div class="sidebar-bolum">
-            <div class="sidebar-bolum-baslik">🎬 Resmi YouTube Kanalımız</div>
-            <a href="/hangi-hikaye" class="sidebar-link sidebar-link-hh">
+            <div class="sidebar-bolum-baslik">🎬 Resmi YouTube Kanallarımız</div>
+            <a href="/hangi-hikaye" class="sidebar-link sidebar-link-hh" style="margin-bottom: 8px;">
                 <span class="sidebar-hh-left">
                     <img src="{{ url_for('static', filename='img/hangi_hikaye_logo.png') }}" alt="Hangi Hikaye">
                     <span>Hangi Hikaye</span>
+                </span>
+                <span class="sidebar-hh-new">YENİ</span>
+            </a>
+            <a href="/komplike-futbol" class="sidebar-link sidebar-link-hh">
+                <span class="sidebar-hh-left">
+                    <img src="{{ url_for('static', filename='img/komplike_logo.png') }}" alt="Komplike Futbol">
+                    <span>Komplike Futbol</span>
                 </span>
                 <span class="sidebar-hh-new">YENİ</span>
             </a>
@@ -1349,6 +1356,97 @@
                 <div class="hh-latest-info">
                     <span class="hh-latest-kicker" id="hhLatestDate">⚡ Yeni Yüklendi</span>
                     <span class="hh-latest-title" id="hhBannerLatest">En güncel hikaye yükleniyor...</span>
+                </div>
+            </a>
+        </div>
+    </section>
+
+    <!-- ⚽ HANGİEASY × KOMPLİKE FUTBOL × MİSTİK BAHİS RÜYASI LANSMAN VİTRİNİ -->
+    <section class="hh-promo-wrap" aria-label="HangiEasy x Komplike Futbol x Mistik Bahis Rüyası Resmi İş Birliği">
+        <div class="hh-promo-card">
+            <div class="hh-promo-grid-bg"></div>
+            <div class="hh-promo-sheen"></div>
+
+            <!-- SOL: DEV ÇOK KATMANLI ANİMASYONLU LOGO -->
+            <div class="hh-logo-stage">
+                <a href="/komplike-futbol" class="hh-logo-box" title="Komplike Futbol Sayfasına Git">
+                    <div class="hh-logo-aura"></div>
+                    <div class="hh-logo-orbit-outer"></div>
+                    <div class="hh-logo-ring"></div>
+                    <div class="hh-logo-inner-mask"></div>
+                    <span class="hh-spark hh-spark-1"></span>
+                    <span class="hh-spark hh-spark-2"></span>
+                    <span class="hh-spark hh-spark-3"></span>
+                    <img src="{{ url_for('static', filename='img/komplike_logo.png') }}" alt="Komplike Futbol Logo" class="hh-logo-img">
+                </a>
+                <span class="hh-yt-chip">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>
+                    @KomplikeFutbol
+                </span>
+            </div>
+
+            <!-- ORTA: HANGİEASY × KOMPLİKE FUTBOL × MİSTİK BAHİS RÜYASI İŞ BİRLİĞİ & CANLI VERİLER -->
+            <div class="hh-promo-body">
+                <div class="hh-promo-top-row">
+                    <span class="hh-promo-badge"><span class="hh-live-dot"></span> YENİ YOUTUBE KANALIMIZ AÇILDI</span>
+                    <span class="hh-collab-pill">✨ ÜÇLÜ RESMİ İŞ BİRLİĞİ</span>
+                </div>
+
+                <div class="hh-collab-lockup">
+                    <span class="hh-brand-he" style="font-size: clamp(20px, 2.3vw, 29px);">HangiEasy</span>
+                    <span class="hh-collab-x" style="width: 28px; height: 28px; font-size: 15px;">×</span>
+                    <span class="hh-brand-hh" style="font-size: clamp(20px, 2.3vw, 29px);">KOMPLİKE <span>FUTBOL</span></span>
+                    <span class="hh-collab-x" style="width: 28px; height: 28px; font-size: 15px;">×</span>
+                    <span class="hh-brand-hh" style="font-size: clamp(20px, 2.3vw, 29px);">MİSTİK <span>BAHİS RÜYASI</span></span>
+                </div>
+
+                <p class="hh-promo-desc">Hakem son düdüğü çalar, Komplike Futbol sahaya iner! Süper Lig maç sonu hızlı analizleri, dinamik saha animasyonları, şut haritaları ve keskin istatistik beklentileri anında burada.</p>
+
+                <div class="hh-genre-row">
+                    <span class="hh-genre-chip">⚽ Maç Sonu Analiz</span>
+                    <span class="hh-genre-chip">🎯 Şut Haritaları</span>
+                    <span class="hh-genre-chip">📊 Saf Veri &amp; İstatistik</span>
+                    <span class="hh-genre-chip">🔮 Mistik Bahis Rüyası</span>
+                </div>
+
+                <div class="hh-bottom-row">
+                    <div class="hh-mini-stats">
+                        <div class="hh-stat-tile red-tile">
+                            <small>Canlı Abone</small>
+                            <b id="kfBannerSubs">...</b>
+                        </div>
+                        <div class="hh-stat-tile">
+                            <small>Video</small>
+                            <b id="kfBannerVideos">...</b>
+                        </div>
+                        <div class="hh-stat-tile">
+                            <small>İzlenme</small>
+                            <b id="kfBannerViews">...</b>
+                        </div>
+                    </div>
+
+                    <div class="hh-promo-actions">
+                        <a href="/komplike-futbol" class="hh-btn-watch">▶ Tüm Videoları İzle</a>
+                        <a href="https://www.youtube.com/@KomplikeFutbol?sub_confirmation=1" target="_blank" rel="noopener" class="hh-btn-sub">🔔 Abone Ol</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SAĞ: CANLI SON BÖLÜM VİDEO ÖNİZLEME KARTI -->
+            <a href="/komplike-futbol" class="hh-latest-card" id="kfLatestCard">
+                <div class="hh-latest-thumb-wrap">
+                    <span class="hh-latest-tag">🔥 SON BÖLÜM</span>
+                    <span class="hh-latest-views" id="kfLatestViews">👁️ Canlı</span>
+                    <img id="kfLatestThumb" src="{{ url_for('static', filename='img/komplike_logo.png') }}" alt="Son Bölüm">
+                    <div class="hh-latest-overlay">
+                        <div class="hh-latest-play">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+                        </div>
+                    </div>
+                </div>
+                <div class="hh-latest-info">
+                    <span class="hh-latest-kicker" id="kfLatestDate">⚡ Yeni Yüklendi</span>
+                    <span class="hh-latest-title" id="kfBannerLatest">En güncel analiz yükleniyor...</span>
                 </div>
             </a>
         </div>
@@ -2073,31 +2171,35 @@
                 }
                 requestAnimationFrame(step);
             }
-            fetch('/api/hangi-hikaye')
-                .then(r => r.ok ? r.json() : null)
-                .then(data => {
-                    if (!data) return;
-                    countUp(document.getElementById('hhBannerSubs'), data.subscriber_count);
-                    countUp(document.getElementById('hhBannerVideos'), data.video_count);
-                    countUp(document.getElementById('hhBannerViews'), data.total_views);
-                    if (data.latest_video) {
-                        const lv = data.latest_video;
-                        const card = document.getElementById('hhLatestCard');
-                        const thumb = document.getElementById('hhLatestThumb');
-                        const titleEl = document.getElementById('hhBannerLatest');
-                        const viewsEl = document.getElementById('hhLatestViews');
-                        const dateEl = document.getElementById('hhLatestDate');
-                        if (card && lv.id) card.href = '/hangi-hikaye?play=' + encodeURIComponent(lv.id);
-                        if (thumb && lv.thumbnail_hd) {
-                            thumb.src = lv.thumbnail_hd;
-                            thumb.onerror = () => { thumb.src = lv.thumbnail; };
+            function bindChannelBanner(apiUrl, pagePath, prefix) {
+                fetch(apiUrl)
+                    .then(r => r.ok ? r.json() : null)
+                    .then(data => {
+                        if (!data) return;
+                        countUp(document.getElementById(prefix + 'BannerSubs'), data.subscriber_count);
+                        countUp(document.getElementById(prefix + 'BannerVideos'), data.video_count);
+                        countUp(document.getElementById(prefix + 'BannerViews'), data.total_views);
+                        if (data.latest_video) {
+                            const lv = data.latest_video;
+                            const card = document.getElementById(prefix + 'LatestCard');
+                            const thumb = document.getElementById(prefix + 'LatestThumb');
+                            const titleEl = document.getElementById(prefix + 'BannerLatest');
+                            const viewsEl = document.getElementById(prefix + 'LatestViews');
+                            const dateEl = document.getElementById(prefix + 'LatestDate');
+                            if (card && lv.id) card.href = pagePath + '?play=' + encodeURIComponent(lv.id);
+                            if (thumb && lv.thumbnail_hd) {
+                                thumb.src = lv.thumbnail_hd;
+                                thumb.onerror = () => { thumb.src = lv.thumbnail; };
+                            }
+                            if (titleEl) titleEl.textContent = lv.title || 'Yeni Bölüm Yayında';
+                            if (viewsEl) viewsEl.textContent = '👁️ ' + Number(lv.views || 0).toLocaleString('tr-TR');
+                            if (dateEl) dateEl.textContent = '⚡ ' + (lv.relative_date || 'Yeni Yüklendi');
                         }
-                        if (titleEl) titleEl.textContent = lv.title || 'Yeni Hikaye Yayında';
-                        if (viewsEl) viewsEl.textContent = '👁️ ' + Number(lv.views || 0).toLocaleString('tr-TR');
-                        if (dateEl) dateEl.textContent = '⚡ ' + (lv.relative_date || 'Yeni Yüklendi');
-                    }
-                })
-                .catch(() => {});
+                    })
+                    .catch(() => {});
+            }
+            bindChannelBanner('/api/hangi-hikaye', '/hangi-hikaye', 'hh');
+            bindChannelBanner('/api/komplike-futbol', '/komplike-futbol', 'kf');
         })();
     </script>
 </body>
