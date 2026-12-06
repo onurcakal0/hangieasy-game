@@ -122,6 +122,12 @@ def init_komplike(app, db, csrf):
         h = h.replace('href="/tahmin"', 'href="/komplike/tahmin"').replace('href="/"', 'href="/komplike/analiz"')
         h = re.sub(r"<script>fetch\('/komplike/api/me'\).*?</script>\s*", '', h, flags=re.S)
         from flask_wtf.csrf import generate_csrf
+        h = h.replace('src="/ui.js"', 'src="/komplike/ui.js"')
+        if dosya == 'predictions.html':  # editör: tek tahminci (kendisi), hafta kimliği otomatik
+            ad = me['kadi'].replace('"', '').replace("'", '').replace('<', '').capitalize()
+            h = h.replace("else { addPredictor(); addPredictor(); addPick(); }", "else { addPredictor({name: '%s'}); addPick(); }" % ad)
+            h = h.replace('<span class="hint">(1-3)</span>', '<span class="hint">(sen)</span>')
+            h = h.replace('</head>', '<style>button[onclick="addPredictor()"],div:has(> #vid){display:none!important}</style></head>', 1)
         h = h.replace('<head>', f'<head><meta name="csrf-token" content="{generate_csrf()}">', 1)
         h = h.replace('</body>', SNIPPET + '</body>', 1)
         return Response(h, mimetype='text/html')
@@ -141,6 +147,10 @@ def init_komplike(app, db, csrf):
     @gerekli()
     def komplike_tahmin(me):
         return sayfa('predictions.html', me)
+
+    @app.route('/komplike/ui.js')
+    def komplike_js():
+        return Response((BASE / 'web' / 'ui.js').read_text(encoding='utf-8'), mimetype='text/javascript')
 
     @app.route('/komplike/style.css')
     def komplike_css():
@@ -374,7 +384,7 @@ SNIPPET = r"""<script>
   const f0 = window.fetch;
   window.fetch = (u, o = {}) => { if ((o.method ?? 'GET') !== 'GET') o.headers = {...(o.headers || {}), 'X-CSRFToken': tok, 'Content-Type': 'application/json'}; return f0(u, o); };
   fetch('/komplike/api/me').then(r => r.json()).then(m => {
-    for (const id of ['makeBtn', 'tts', 'vid', 'video', 'out']) document.getElementById(id)?.remove();
+    for (const id of ['makeBtn', 'tts', 'vid', 'video', 'out']) { const e = document.getElementById(id); if (e && e.tagName !== 'INPUT') e.remove(); }
     const b = document.createElement('div');
     b.style.cssText = 'position:fixed;top:6px;right:10px;font:12px system-ui;color:#8b93a1;z-index:9';
     b.innerHTML = (m.name + (m.takim ? ' · ' + m.takim : '')) + ' · <a href="/komplike" style="color:#00f5a0">panel</a>';
@@ -384,43 +394,57 @@ SNIPPET = r"""<script>
 </script>
 """
 
-PANEL = """<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Komplike Futbol Paneli</title>
-<link rel="stylesheet" href="/komplike/style.css"><body><main style="max-width:720px;margin:30px auto;padding:0 16px">
-<h1>Komplike Futbol</h1><p class="hint" id="kim"></p>
-<p><a class="pri" href="/komplike/analiz" style="display:inline-block;padding:12px 18px;border-radius:10px;background:#00f5a0;color:#000;font-weight:700;text-decoration:none;margin-right:8px">Maç analizi gir</a>
-<a href="/komplike/tahmin" style="display:inline-block;padding:12px 18px;border-radius:10px;background:#ffd23f;color:#000;font-weight:700;text-decoration:none">İddia tahmini gir</a>
-<a id="yon" href="/komplike/yonetim" style="display:none;margin-left:12px;color:#8b93a1">Yönetim</a></p>
-<h2>Durum</h2><div id="d">yükleniyor…</div></main>
+PANEL = """<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Komplike Futbol Paneli</title>
+<link rel="stylesheet" href="/komplike/style.css"></head><body><main>
+<nav><a href="/">← HangiEasy</a><a class="on" href="/komplike">Panel</a><a href="/komplike/analiz">Maç analizi</a><a href="/komplike/tahmin">Tahminler</a><a id="yon" href="/komplike/yonetim" style="display:none">Yönetim</a></nav>
+<div class="hero"><span class="who" id="kim"></span><h1>Komplike Futbol Paneli</h1><p class="sub" style="margin:0">Analizini ya da haftalık tahminini gir; bilgisayar açıkken video otomatik hazırlanır.</p></div>
+<div class="tiles">
+  <a class="tile t1" href="/komplike/analiz"><span class="big">📊</span><b>Maç analizi gir</b><span class="d">İlk 11, şutlar, istatistikler, maçın adamı. Her maç ayrı video olur.</span></a>
+  <a class="tile t2" href="/komplike/tahmin"><span class="big">🎯</span><b>İddia tahmini gir</b><span class="d">Kuponunu hazırla. Herkes gönderince tek videoda sırayla gösterilir.</span></a>
+</div>
+<section><h2><span class="ic">⏱️</span>Durum</h2><div id="d"><div class="empty">Yükleniyor…</div></div></section>
+</main>
 <script>
-const me = __ME__; document.getElementById('kim').textContent = me.kadi + (me.takim ? ' · ' + me.takim : '') + ' · ' + (me.rol === 'admin' ? 'Yönetici' : 'Analist&Bahisçi');
-if (me.rol === 'admin') document.getElementById('yon').style.display = 'inline';
-const TR = {gonderildi: 'diğer kuponlar bekleniyor', bekliyor: 'sırada (bilgisayar açılınca üretilir)', uretiliyor: 'üretiliyor…', hazir: 'hazır ✔', hata: 'hata ✖'};
+const me = __ME__; const CSRF = '__CSRF__';
+document.getElementById('kim').textContent = '👋 ' + me.kadi + (me.takim ? ' · ' + me.takim : '') + ' · ' + (me.rol === 'admin' ? 'Yönetici' : 'Analist&Bahisçi');
+if (me.rol === 'admin') document.getElementById('yon').style.display = '';
+const TR = {gonderildi: 'Diğer kuponlar bekleniyor', bekliyor: 'Sırada · bilgisayar açılınca üretilir', uretiliyor: 'Üretiliyor', hazir: 'Hazır ✔', hata: 'Hata'};
+const STEP = {gonderildi: 0, bekliyor: 1, uretiliyor: 2, hazir: 3, hata: 3};
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 async function yenile() {
-  const r = await (await fetch('/komplike/api/durum')).json();
-  document.getElementById('d').innerHTML = r.length ? r.map(x => `<div style="padding:10px;border:1px solid #2a3140;border-radius:10px;margin:8px 0">
-    <b>${x.tur === 'mac' ? 'Analiz' : 'Tahmin'} · ${esc(x.anahtar)}</b> <span class="hint">(${esc(x.sahip)})</span><br>${TR[x.durum] ?? x.durum}${x.tur === 'tahmin' ? ` · ${x.sayi}/${x.gerekli} kupon` : ''}
-    ${x.mesaj ? `<pre style="white-space:pre-wrap;color:#ff8aa6">${esc(x.mesaj)}</pre>` : ''}
-    ${me.rol === 'admin' && x.tur === 'tahmin' && x.durum === 'gonderildi' ? `<button onclick="zorla('${esc(x.anahtar)}')">Eksik olsa da üret</button>` : ''}</div>`).join('') : '<p class="hint">Henüz kayıt yok.</p>';
+  let r = await (await fetch('/komplike/api/durum')).json();
+  const seen = new Set();  // haftalık tahmin: kişi başı satır yerine hafta başına tek kart
+  r = r.filter(x => { if (x.tur !== 'tahmin') return true; if (seen.has(x.anahtar)) return false; seen.add(x.anahtar); return true; });
+  document.getElementById('d').innerHTML = r.length ? r.map(x => {
+    const n = STEP[x.durum] ?? 0;
+    const steps = [0, 1, 2].map(i => `<i class="${i < n ? 'on' : (i === n && x.durum === 'uretiliyor' ? 'run' : '')}"></i>`).join('');
+    const pr = x.tur === 'tahmin' ? `<div class="prog"><i style="width:${Math.min(100, Math.round(100 * x.sayi / Math.max(1, x.gerekli)))}%"></i></div><div class="hint" style="margin-top:4px">${x.sayi}/${x.gerekli} kupon geldi</div>` : '';
+    return `<div class="job"><div class="h"><b>${x.tur === 'mac' ? '📊 Analiz' : '🎯 Tahmin'} · ${esc(x.anahtar)} <span class="hint">(${esc(x.sahip)})</span></b><span class="pill ${x.durum}">${TR[x.durum] ?? x.durum}</span></div>
+      ${x.tur === 'tahmin' ? pr : `<div class="steps">${steps}</div>`}
+      ${x.mesaj ? `<pre style="display:block;margin-top:10px;color:var(--red)">${esc(x.mesaj)}</pre>` : ''}
+      ${me.rol === 'admin' && x.tur === 'tahmin' && x.durum === 'gonderildi' ? `<button class="sec" style="margin-top:10px" onclick="zorla('${esc(x.anahtar)}')">Eksik olsa da üret</button>` : ''}</div>`;
+  }).join('') : '<div class="empty">Henüz kayıt yok. Yukarıdan bir analiz ya da tahmin gir. 🚀</div>';
 }
 async function zorla(h) { await fetch('/komplike/api/hafta/' + h + '/uret', {method: 'POST', headers: {'X-CSRFToken': CSRF}}); yenile(); }
-const CSRF = '__CSRF__';
 yenile(); setInterval(yenile, 10000);
-</script>"""
+</script><script src="/komplike/ui.js"></script></body></html>"""
 
-YONETIM = """<!doctype html><meta charset="utf-8"><title>Üyeler</title><link rel="stylesheet" href="/komplike/style.css">
-<body><main style="max-width:720px;margin:30px auto;padding:0 16px"><h1>Komplike üyeleri</h1><p><a href="/komplike">← panel</a></p>
-<div id="l"></div><h2>Takım ata (isteğe bağlı)</h2><p class="hint">Şu an takım kısıtı yok: her Analist&amp;Bahisçi her maçı girebilir. Bu liste sadece bilgi içindir.</p>
-<input id="k" placeholder="Site kullanıcı adı"> <input id="t" placeholder="Takım (örn Galatasaray, boş = kısıt yok)">
-<button onclick="ekle()">Kaydet</button><pre id="e" style="color:#ff8aa6"></pre></main>
+YONETIM = """<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Üyeler</title>
+<link rel="stylesheet" href="/komplike/style.css"></head><body><main>
+<nav><a href="/komplike">← Panel</a><a class="on" href="/komplike/yonetim">Yönetim</a></nav>
+<h1>Komplike üyeleri</h1><p class="sub">Üyeler site yönetiminden "analist&amp;bahisçi" rolüyle gelir. Sıra, videodaki tahmin sırasıdır.</p>
+<section><h2><span class="ic">🧑‍💼</span>Üyeler</h2><div id="l"></div></section>
+<section><h2><span class="ic">🏷️</span>Takım ata (isteğe bağlı)</h2><p class="hint">Şu an takım kısıtı yok: her Analist&amp;Bahisçi her maçı girebilir. Bu liste sadece bilgi içindir.</p>
+<div class="g g3"><div><label>Site kullanıcı adı</label><input id="k" placeholder="mert"></div><div><label>Takım</label><input id="t" placeholder="Galatasaray"></div><div style="align-self:end"><button class="pri" onclick="ekle()">Kaydet</button></div></div>
+<pre id="e" style="display:block;color:var(--red);background:none;border:0;padding:6px 0"></pre></section></main>
 <script>
 const CSRF = '__CSRF__';
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 async function liste() { const u = await (await fetch('/komplike/api/uyeler')).json();
-  document.getElementById('l').innerHTML = u.map(x => `<div>${esc(x.kullanici_adi)} · ${esc(x.takim ?? 'her takım')} · ${x.rol === 'admin' ? 'yönetici' : 'Analist&Bahisçi'} <button onclick="sil('${esc(x.kullanici_adi)}')">takımı sil</button></div>`).join('') || '<p class="hint">Analist&amp;Bahisçi rolünde üye yok</p>'; }
+  document.getElementById('l').innerHTML = u.map((x, i) => `<div class="job"><div class="h"><b>${i + 1}. ${esc(x.kullanici_adi)}</b><span>${esc(x.takim ?? 'her takım')} <span class="pill ${x.rol === 'admin' ? 'bekliyor' : 'hazir'}">${x.rol === 'admin' ? 'Yönetici' : 'Analist&amp;Bahisçi'}</span> <button class="x" onclick="sil('${esc(x.kullanici_adi)}')">takımı sil</button></span></div></div>`).join('') || '<div class="empty">Analist&amp;Bahisçi rolünde üye yok</div>'; }
 const H = {'Content-Type': 'application/json', 'X-CSRFToken': CSRF};
 async function ekle() { const r = await fetch('/komplike/api/uyeler', {method: 'POST', headers: H, body: JSON.stringify({kullanici_adi: k.value, takim: t.value, rol: 'editor'})});
   const j = await r.json(); document.getElementById('e').textContent = r.ok ? '' : (j.errors ?? []).join('\\n'); liste(); }
 async function sil(n) { await fetch('/komplike/api/uyeler', {method: 'DELETE', headers: H, body: JSON.stringify({kullanici_adi: n})}); liste(); }
 liste();
-</script>"""
+</script><script src="/komplike/ui.js"></script></body></html>"""
