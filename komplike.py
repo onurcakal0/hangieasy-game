@@ -417,6 +417,8 @@ def init_komplike(app, db, csrf):
         if not worker_ok():
             abort(401)
         n = KomplikeKayit.query.filter_by(durum='uretiliyor').update({'durum': 'bekliyor', 'aldi': None})
+        if (request.get_json(silent=True) or {}).get('hata'):  # yalnız maç analizleri; tahminler haftalık gruplanır
+            n += KomplikeKayit.query.filter_by(durum='hata', tur='mac').update({'durum': 'bekliyor', 'aldi': None, 'mesaj': None})
         db.session.commit()
         return jsonify(geri_alinan=n)
 
