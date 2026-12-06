@@ -1005,6 +1005,184 @@
             letter-spacing: 0.5px;
         }
 
+        /* ⚽ KOMPLİKE FUTBOL YEŞİL & BEYAZ TEMA VARYANTI */
+        .hh-promo-card.kf-theme {
+            background:
+                radial-gradient(circle at 12% 50%, rgba(0, 230, 118, 0.16), transparent 44%),
+                radial-gradient(circle at 88% 25%, rgba(34, 197, 94, 0.18), transparent 45%),
+                radial-gradient(circle at 50% 100%, rgba(255, 255, 255, 0.07), transparent 50%),
+                linear-gradient(135deg, rgba(12, 22, 18, 0.96) 0%, rgba(10, 14, 15, 0.98) 55%, rgba(12, 26, 20, 0.95) 100%);
+            border-color: rgba(0, 230, 118, 0.45);
+            box-shadow:
+                0 24px 60px rgba(0, 0, 0, 0.68),
+                0 0 45px rgba(0, 230, 118, 0.12),
+                inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        }
+        .hh-promo-card.kf-theme::before {
+            background: linear-gradient(90deg, transparent, #00e676, #ffffff, #22c55e, #ffffff, #00e676, transparent);
+            background-size: 250% 100%;
+        }
+        .hh-promo-card.kf-theme .hh-promo-sheen {
+            background: linear-gradient(115deg, transparent 35%, rgba(0, 230, 118, 0.07) 48%, rgba(255, 255, 255, 0.09) 50%, rgba(34, 197, 94, 0.06) 52%, transparent 65%);
+        }
+        .hh-promo-card.kf-theme .hh-logo-aura {
+            background: radial-gradient(circle, rgba(0, 230, 118, 0.4) 0%, rgba(255, 255, 255, 0.16) 50%, transparent 72%);
+        }
+        .hh-promo-card.kf-theme .hh-logo-orbit-outer {
+            border-color: rgba(0, 230, 118, 0.5);
+        }
+        .hh-promo-card.kf-theme .hh-logo-ring {
+            background: conic-gradient(from 0deg, #00e676, #ffffff, #22c55e, transparent 48%, #00e676);
+            box-shadow: 0 0 22px rgba(0, 230, 118, 0.4);
+        }
+        .hh-promo-card.kf-theme .hh-spark-1 {
+            background: #00e676;
+            box-shadow: 0 0 12px #00e676;
+        }
+        .hh-promo-card.kf-theme .hh-spark-2 {
+            background: #ffffff;
+            box-shadow: 0 0 10px #ffffff;
+        }
+        .hh-promo-card.kf-theme .hh-yt-chip {
+            background: rgba(0, 230, 118, 0.14);
+            border-color: rgba(0, 230, 118, 0.45);
+            color: #86efac;
+        }
+        .hh-promo-card.kf-theme .hh-promo-badge {
+            background: rgba(0, 230, 118, 0.14);
+            border-color: rgba(0, 230, 118, 0.45);
+            color: #86efac;
+        }
+        .hh-promo-card.kf-theme .hh-live-dot {
+            background: #00e676;
+            box-shadow: 0 0 10px #00e676;
+        }
+        .hh-promo-card.kf-theme .hh-collab-pill {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.28);
+            color: #ffffff;
+        }
+        .hh-promo-card.kf-theme .hh-collab-lockup {
+            flex-wrap: nowrap;
+            gap: 8px;
+        }
+        .hh-promo-card.kf-theme .hh-brand-he {
+            font-size: clamp(14px, 1.55vw, 20px);
+            white-space: nowrap;
+        }
+        .hh-promo-card.kf-theme .hh-brand-kf {
+            font-family: 'Outfit', 'Poppins', sans-serif;
+            font-size: clamp(14px, 1.55vw, 20px);
+            font-weight: 900;
+            letter-spacing: -0.4px;
+            color: #ffffff;
+            white-space: nowrap;
+            text-shadow: 0 4px 18px rgba(0, 0, 0, 0.6);
+        }
+        .hh-promo-card.kf-theme .hh-brand-kf span {
+            background: linear-gradient(120deg, #b9f6ca, #00e676, #22c55e, #00e676);
+            background-size: 220% 220%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: hhTextFlow 4s ease infinite;
+            filter: drop-shadow(0 0 14px rgba(0, 230, 118, 0.45));
+        }
+        .hh-promo-card.kf-theme .hh-collab-x {
+            width: 24px;
+            height: 24px;
+            font-size: 13px;
+            border-radius: 7px;
+            flex-shrink: 0;
+            background: linear-gradient(135deg, rgba(0, 230, 118, 0.24), rgba(255, 255, 255, 0.14));
+            border-color: rgba(0, 230, 118, 0.65);
+            animation-name: kfCollabX;
+        }
+        @keyframes kfCollabX {
+            0%, 100% { transform: scale(1) rotate(0deg); box-shadow: 0 0 12px rgba(0, 230, 118, 0.45); }
+            50% { transform: scale(1.12) rotate(8deg); box-shadow: 0 0 22px rgba(255, 255, 255, 0.55); }
+        }
+        .hh-promo-card.kf-theme .hh-genre-chip:hover {
+            border-color: rgba(0, 230, 118, 0.55);
+            color: #00e676;
+        }
+        .hh-promo-card.kf-theme .hh-stat-tile:hover {
+            border-color: rgba(0, 230, 118, 0.5);
+        }
+        .hh-promo-card.kf-theme .hh-stat-tile b {
+            color: #00e676;
+        }
+        .hh-promo-card.kf-theme .hh-stat-tile.white-tile b {
+            color: #ffffff;
+        }
+        .hh-promo-card.kf-theme .hh-btn-watch {
+            background: linear-gradient(135deg, #00e676, #16a34a);
+            color: #04130b;
+            box-shadow: 0 8px 24px rgba(0, 230, 118, 0.35);
+        }
+        .hh-promo-card.kf-theme .hh-btn-watch:hover {
+            box-shadow: 0 12px 32px rgba(0, 230, 118, 0.55);
+        }
+        .hh-promo-card.kf-theme .hh-btn-sub {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.3);
+            color: #ffffff;
+        }
+        .hh-promo-card.kf-theme .hh-btn-sub:hover {
+            background: #ffffff;
+            color: #0b1210;
+            box-shadow: 0 10px 24px rgba(255, 255, 255, 0.3);
+        }
+        .hh-promo-card.kf-theme .hh-latest-card {
+            border-color: rgba(0, 230, 118, 0.36);
+        }
+        .hh-promo-card.kf-theme .hh-latest-card:hover {
+            border-color: #00e676;
+            box-shadow: 0 20px 44px rgba(0, 0, 0, 0.75), 0 0 28px rgba(0, 230, 118, 0.25);
+        }
+        .hh-promo-card.kf-theme .hh-latest-tag {
+            background: rgba(0, 230, 118, 0.95);
+            color: #04130b;
+        }
+        .hh-promo-card.kf-theme .hh-latest-play {
+            background: rgba(0, 230, 118, 0.94);
+            color: #04130b;
+            box-shadow: 0 0 26px rgba(0, 230, 118, 0.7);
+        }
+        .hh-promo-card.kf-theme .hh-latest-kicker {
+            color: #00e676;
+        }
+        .sidebar-link-kf {
+            display: flex !important;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: linear-gradient(135deg, rgba(0, 230, 118, 0.14), rgba(255, 255, 255, 0.06)) !important;
+            border: 1px solid rgba(0, 230, 118, 0.4) !important;
+            color: #00e676 !important;
+            font-weight: 800 !important;
+        }
+        .sidebar-link-kf:hover {
+            background: linear-gradient(135deg, rgba(0, 230, 118, 0.24), rgba(255, 255, 255, 0.1)) !important;
+            transform: translateX(4px);
+        }
+        .sidebar-link-kf img {
+            border-color: #00e676 !important;
+        }
+        .sidebar-kf-new {
+            font-size: 9.5px;
+            font-weight: 900;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: #00e676;
+            color: #04130b;
+            letter-spacing: 0.5px;
+        }
+        @media (max-width: 760px) {
+            .hh-promo-card.kf-theme .hh-collab-lockup {
+                flex-wrap: wrap;
+            }
+        }
+
         @media (max-width: 1120px) {
             .hh-promo-card {
                 grid-template-columns: 155px 1fr;
@@ -1127,12 +1305,12 @@
                 </span>
                 <span class="sidebar-hh-new">YENİ</span>
             </a>
-            <a href="/komplike-futbol" class="sidebar-link sidebar-link-hh">
+            <a href="/komplike-futbol" class="sidebar-link sidebar-link-kf">
                 <span class="sidebar-hh-left">
                     <img src="{{ url_for('static', filename='img/komplike_logo.png') }}" alt="Komplike Futbol">
                     <span>Komplike Futbol</span>
                 </span>
-                <span class="sidebar-hh-new">YENİ</span>
+                <span class="sidebar-kf-new">YENİ</span>
             </a>
         </div>
 
@@ -1363,7 +1541,7 @@
 
     <!-- ⚽ HANGİEASY × KOMPLİKE FUTBOL × MİSTİK BAHİS RÜYASI LANSMAN VİTRİNİ -->
     <section class="hh-promo-wrap" aria-label="HangiEasy x Komplike Futbol x Mistik Bahis Rüyası Resmi İş Birliği">
-        <div class="hh-promo-card">
+        <div class="hh-promo-card kf-theme">
             <div class="hh-promo-grid-bg"></div>
             <div class="hh-promo-sheen"></div>
 
@@ -1393,11 +1571,11 @@
                 </div>
 
                 <div class="hh-collab-lockup">
-                    <span class="hh-brand-he" style="font-size: clamp(20px, 2.3vw, 29px);">HangiEasy</span>
-                    <span class="hh-collab-x" style="width: 28px; height: 28px; font-size: 15px;">×</span>
-                    <span class="hh-brand-hh" style="font-size: clamp(20px, 2.3vw, 29px);">KOMPLİKE <span>FUTBOL</span></span>
-                    <span class="hh-collab-x" style="width: 28px; height: 28px; font-size: 15px;">×</span>
-                    <span class="hh-brand-hh" style="font-size: clamp(20px, 2.3vw, 29px);">MİSTİK <span>BAHİS RÜYASI</span></span>
+                    <span class="hh-brand-he">HangiEasy</span>
+                    <span class="hh-collab-x">×</span>
+                    <span class="hh-brand-kf">KOMPLİKE <span>FUTBOL</span></span>
+                    <span class="hh-collab-x">×</span>
+                    <span class="hh-brand-kf">MİSTİK <span>BAHİS RÜYASI</span></span>
                 </div>
 
                 <p class="hh-promo-desc">Hakem son düdüğü çalar, Komplike Futbol sahaya iner! Süper Lig maç sonu hızlı analizleri, dinamik saha animasyonları, şut haritaları ve keskin istatistik beklentileri anında burada.</p>
@@ -1411,7 +1589,7 @@
 
                 <div class="hh-bottom-row">
                     <div class="hh-mini-stats">
-                        <div class="hh-stat-tile red-tile">
+                        <div class="hh-stat-tile white-tile">
                             <small>Canlı Abone</small>
                             <b id="kfBannerSubs">...</b>
                         </div>
