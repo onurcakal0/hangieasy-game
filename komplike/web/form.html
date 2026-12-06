@@ -32,12 +32,18 @@
     <div style="max-width:200px"><label>Diziliş</label><input id="evDizilis" value="4-2-3-1" placeholder="4-2-3-1"></div>
     <p class="hint">Kaleciden forvete, her hat soldan sağa. Puan boş kalabilir.</p>
     <div id="kadro-ev"></div>
+    <h3>Yedekler <span class="hint">(isteğe bağlı: kim yerine girdi, dakika, puan)</span></h3>
+    <div id="yedek-ev"></div>
+    <button type="button" class="sec" onclick="addYedek('ev')">+ Yedek ekle</button>
   </section>
 
   <section><h2>Deplasman · İlk 11 <span class="hint" id="depAd"></span></h2>
     <div style="max-width:200px"><label>Diziliş</label><input id="depDizilis" value="4-3-3" placeholder="4-3-3"></div>
     <p class="hint">Kaleciden forvete, her hat soldan sağa. Puan boş kalabilir.</p>
     <div id="kadro-dep"></div>
+    <h3>Yedekler <span class="hint">(isteğe bağlı: kim yerine girdi, dakika, puan)</span></h3>
+    <div id="yedek-dep"></div>
+    <button type="button" class="sec" onclick="addYedek('dep')">+ Yedek ekle</button>
   </section>
 
   <section><h2>Hücumun yüzü <span class="hint">(her takımın en etkili oyuncusu)</span></h2>
@@ -181,7 +187,7 @@ function popRender(nav) {
   if (!sq.length) return popClose();
   const q = fold(el.value.trim());
   popItems = sq.filter((p) => !q || (el.dataset.f === 'no' ? String(p.no).startsWith(q) : fold(p.ad).includes(q)));
-  const used = new Set([...document.querySelectorAll(`#kadro-${t} [data-f=no]`)].filter((x) => x !== el.closest('.row').querySelector('[data-f=no]')).map((x) => x.value.trim()));
+  const used = new Set([...document.querySelectorAll(`#kadro-${t} [data-f=no],#yedek-${t} [data-f=no]`)].filter((x) => x !== el.closest('.row').querySelector('[data-f=no]')).map((x) => x.value.trim()));
   if (!popItems.length) return popClose();
   popSel = Math.min(Math.max(popSel, 0), popItems.length - 1);
   const keep = pop.scrollTop;
@@ -201,7 +207,7 @@ function popPick(i) {
   popClose();
   no.dispatchEvent(new Event('input', {bubbles: true}));
 }
-document.addEventListener('focusin', (e) => { const el = e.target; if (el.matches && el.matches('#kadro-ev input[data-f=no],#kadro-ev input[data-f=ad],#kadro-dep input[data-f=no],#kadro-dep input[data-f=ad]')) { popEl = el; popSel = 0; pop.scrollTop = 0; popRender(); } else if (!pop.contains(e.target)) popClose(); });
+document.addEventListener('focusin', (e) => { const el = e.target; if (el.matches && el.matches('#kadro-ev input[data-f=no],#kadro-ev input[data-f=ad],#kadro-dep input[data-f=no],#kadro-dep input[data-f=ad],#yedek-ev input[data-f=no],#yedek-ev input[data-f=ad],#yedek-dep input[data-f=no],#yedek-dep input[data-f=ad]')) { popEl = el; popSel = 0; pop.scrollTop = 0; popRender(); } else if (!pop.contains(e.target)) popClose(); });
 document.addEventListener('input', (e) => { if (popEl && e.target === popEl) { popSel = 0; pop.scrollTop = 0; popRender(); } });
 document.addEventListener('keydown', (e) => {
   if (pop.hidden || !popEl) return;
@@ -213,12 +219,43 @@ document.addEventListener('keydown', (e) => {
 pop.addEventListener('mousedown', (e) => { const it = e.target.closest('.sqi'); if (it) { e.preventDefault(); popPick(Number(it.dataset.i)); } });
 addEventListener('scroll', (e) => { if (!pop.hidden && e.target !== pop) popRender(); }, true);
 addEventListener('resize', popClose);
+/* Yedekler: no, isim, puan + yerine girdiği ilk 11 oyuncusu ve dakika. İstatistik seçicilerinde de görünür. */
+let yedek = {ev: [], dep: []};
+const yedekBos = () => ({no: '', ad: '', puan: '', yerine: '', dk: ''});
+function renderYedek(t) {
+  const box = $('yedek-' + t); box.innerHTML = '';
+  yedek[t].forEach((y, i) => {
+    const row = document.createElement('div'); row.className = 'row y';
+    row.innerHTML = `<div><label>No</label><input type="number" min="1" data-t="${t}" data-i="${i}" data-f="no" autocomplete="off" value="${esc(y.no)}"></div>
+      <div><label>İsim</label><input data-t="${t}" data-i="${i}" data-f="ad" autocomplete="off" value="${esc(y.ad)}"></div>
+      <div><label>Puan</label><input data-t="${t}" data-i="${i}" data-f="puan" value="${esc(y.puan)}" placeholder="7.2"></div>
+      <div><label>Yerine girdi</label><select class="yer" data-t="${t}" data-i="${i}" data-f="yerine"></select></div>
+      <div><label>Dk</label><input type="number" min="1" max="130" data-t="${t}" data-i="${i}" data-f="dk" value="${esc(y.dk)}" placeholder="60"></div>
+      <div><label>&nbsp;</label><button type="button" class="sec" title="Sil" onclick="delYedek('${t}',${i})">✕</button></div>`;
+    box.appendChild(row);
+  });
+  box.oninput = box.onchange = (e) => { squadFill(t, e.target); readYedek(t); refreshPlayers(); persist(); };
+}
+function readYedek(t) { document.querySelectorAll(`#yedek-${t} [data-i]`).forEach((el) => { if (yedek[t][el.dataset.i]) yedek[t][el.dataset.i][el.dataset.f] = el.value; }); }
+function addYedek(t) {
+  if (yedek[t].length >= 12) return alert('En fazla 12 yedek');
+  readYedek(t); yedek[t].push(yedekBos()); renderYedek(t); refreshPlayers();
+  const n = document.querySelector(`#yedek-${t} .row:last-child [data-f=no]`); if (n) n.focus();
+}
+function delYedek(t, i) { readYedek(t); yedek[t].splice(i, 1); renderYedek(t); refreshPlayers(); persist(); }
+const yedekOk = (y) => y.no && String(y.ad).trim();
 function readKadro(t) { document.querySelectorAll(`#kadro-${t} input[data-i]`).forEach((el) => { kadro[t][el.dataset.i][el.dataset.f] = el.value; }); }
 function refreshPlayers() {
   document.querySelectorAll('select.pl').forEach((s) => {
     const t = s.dataset.team ?? $(s.dataset.teamFrom ?? '')?.value ?? s.closest('.row')?.querySelector('[data-k=takim]')?.value ?? 'ev';
     const cur = s.value;
-    s.innerHTML = '<option value="">seç…</option>' + kadro[t].filter((k) => k.no).map((k) => `<option value="${k.no}">${k.no} ${k.ad}</option>`).join('');
+    s.innerHTML = '<option value="">seç…</option>' + kadro[t].filter((k) => k.no).map((k) => `<option value="${k.no}">${k.no} ${k.ad}</option>`).join('')
+      + yedek[t].filter(yedekOk).map((k) => `<option value="${k.no}">${k.no} ${k.ad} (yedek)</option>`).join('');
+    s.value = cur;
+  });
+  document.querySelectorAll('select.yer').forEach((s) => {
+    const t = s.dataset.t; const cur = yedek[t][s.dataset.i]?.yerine ?? '';
+    s.innerHTML = '<option value="">—</option>' + kadro[t].filter((k) => k.no).map((k) => `<option value="${k.no}">${k.no} ${k.ad}</option>`).join('');
     s.value = cur;
   });
   $('evAd').textContent = $('ev').value ? '· ' + $('ev').value : ''; $('depAd').textContent = $('deplasman').value ? '· ' + $('deplasman').value : '';
@@ -274,18 +311,19 @@ function stRows(box, vals = []) {
 }
 const readSt = (box) => [...box.children].map((r) => [r.querySelector('[data-k=e]').value.trim(), r.querySelector('[data-k=d]').value.trim()]).filter(([e, d]) => e && d).map(([e, d]) => `${e}: ${d}`);
 const intOrU = (v) => (v === '' || v == null ? undefined : Number(v));
+const yedekOut = (t) => yedek[t].filter(yedekOk).map((y) => ({no: Number(y.no), ad: String(y.ad).trim(), puan: y.puan ? Number(String(y.puan).replace(',', '.')) : undefined, yerine: y.yerine ? Number(y.yerine) : undefined, dakika: y.dk ? Number(y.dk) : undefined}));
 const lineStr = (k) => `${k.no} ${k.ad}${k.puan ? ' ' + k.puan : ''}`.trim();
 const hucum = (t) => ({oyuncu: intOrU($(`h_${t}_oyuncu`).value), sut: intOrU($(`h_${t}_sut`).value), isabetli: intOrU($(`h_${t}_isabetli`).value),
   goller: $(`h_${t}_goller`).value.split(/[,\s]+/).filter(Boolean).map(Number)});
 
 const perf = (p, t) => ({oyuncu: intOrU($(`${p}_${t}_oyuncu`).value), puan: Number($(`${p}_${t}_puan`).value), istatistik: readSt($(`${p}_${t}_st`))});
 function collect() {
-  readKadro('ev'); readKadro('dep');
+  readKadro('ev'); readKadro('dep'); readYedek('ev'); readYedek('dep');
   return {
     mac: {lig: $('lig').value, hafta: intOrU($('hafta').value), tarih: $('tarih').value, ev: $('ev').value.trim(), deplasman: $('deplasman').value.trim(),
       skor: `${$('skorEv').value}-${$('skorDep').value}`, baslik: $('baslik').value.trim() || undefined},
-    ev_takim: {dizilis: $('evDizilis').value.trim(), kadro: kadro.ev.map(lineStr)},
-    dep_takim: {dizilis: $('depDizilis').value.trim(), kadro: kadro.dep.map(lineStr)},
+    ev_takim: {dizilis: $('evDizilis').value.trim(), kadro: kadro.ev.map(lineStr), yedekler: yedekOut('ev')},
+    dep_takim: {dizilis: $('depDizilis').value.trim(), kadro: kadro.dep.map(lineStr), yedekler: yedekOut('dep')},
     hucum: {ev: hucum('ev'), dep: hucum('dep')},
     takim_istatistikleri: [...$('ts').children].map((r) => { const g = (k) => r.querySelector(`[data-k=${k}]`).value; return {etiket: g('etiket'), ev: Number(g('ev')), dep: Number(g('dep')), ondalik: Number(g('ondalik'))}; }),
     oyuncu_istatistikleri: [...$('os').children].map((r) => { const g = (k) => r.querySelector(`[data-k=${k}]`);
@@ -307,6 +345,7 @@ function fill(m) {
     $(t + 'Dizilis').value = m[key]?.dizilis ?? '';
     kadro[t] = (m[key]?.kadro ?? []).map(parseLine); while (kadro[t].length < 11) kadro[t].push({no: '', ad: '', puan: ''});
     renderKadro(t, false);
+    yedek[t] = (m[key]?.yedekler ?? []).map((y) => ({no: String(y.no ?? ''), ad: y.ad ?? '', puan: y.puan ?? '', yerine: y.yerine ?? '', dk: y.dakika ?? ''})); renderYedek(t);
     const h = m.hucum?.[t] ?? {};
     $(`h_${t}_oyuncu`).value = h.oyuncu ?? ''; $(`h_${t}_sut`).value = h.sut ?? ''; $(`h_${t}_isabetli`).value = h.isabetli ?? ''; $(`h_${t}_goller`).value = (h.goller ?? []).join(', ');
   }
