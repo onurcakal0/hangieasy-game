@@ -41,7 +41,8 @@
           "label": "KG Var"
         }
       ],
-      "reason": "İki takım da son beş maçın dördünde gol yedi."
+      "reason": "İki takım da son beş maçın dördünde gol yedi.",
+      "odds": 1.85
     },
     {
       "predictorId": "emre",
@@ -56,7 +57,8 @@
           "label": "MS 1"
         }
       ],
-      "reason": "Fenerbahçe evinde son altı maçı kazandı."
+      "reason": "Fenerbahçe evinde son altı maçı kazandı.",
+      "odds": 1.62
     },
     {
       "predictorId": "can",
@@ -87,7 +89,8 @@
           "label": "KG Yok"
         }
       ],
-      "reason": "Derbilerde temkinli oynuyorlar, az gol bekliyorum."
+      "reason": "Derbilerde temkinli oynuyorlar, az gol bekliyorum.",
+      "odds": 2.1
     }
   ],
   "disclaimer": "+18 | Yatırım tavsiyesi değildir. Kişisel görüşlerdir.",
