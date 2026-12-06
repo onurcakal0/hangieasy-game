@@ -7,6 +7,10 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4362078981934571" crossorigin="anonymous"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
 </head>
 <body>
     <div class="oyun-kutusu">
@@ -126,17 +130,17 @@
             if(oyunKutusu) {
                 oyunKutusu.innerHTML = `
                     <div style="text-align: center; padding: 20px; animation: 1s ease-out 0s 1 fadeIn;">
-                        <h2 style="color: #00f2fe; font-size: 36px; margin-bottom: 20px; font-weight: 900;">🎉 TEST BİTTİ! 🎉</h2>
-                        <div style="font-size: 60px; font-weight: 900; color: #facc15; margin-bottom: 20px; text-shadow: 0 0 20px rgba(250,204,21,0.5);">
+                        <h2 style="color: #ece6d6; font-size: 36px; margin-bottom: 20px; font-weight: 900;">🎉 TEST BİTTİ! 🎉</h2>
+                        <div style="font-size: 60px; font-weight: 900; color: #facc15; margin-bottom: 20px; text-shadow: none;">
                             ${skor} PUAN
                         </div>
                         
-                        <div id="ai-analiz-konteynir" style="display:none; background: rgba(0,0,0,0.3); padding: 15px; border-radius: 10px; margin-bottom: 30px; border: 1px solid rgba(0,242,254,0.3);">
-                            <h4 style="color: #00f2fe; margin-bottom: 10px; font-weight: 800;">🤖 AI Analizi</h4>
+                        <div id="ai-analiz-konteynir" style="display:none; background: rgba(0,0,0,0.3); padding: 15px; border-radius: 10px; margin-bottom: 30px; border: 1px solid rgba(236, 230, 214, 0.3);">
+                            <h4 style="color: #ece6d6; margin-bottom: 10px; font-weight: 800;">🤖 AI Analizi</h4>
                             <p id="ai-analiz-metni" style="color: #aaa; font-size: 14px; line-height: 1.6;"></p>
                         </div>
 
-                        <button class="secenek-btn" style="background: #00f2fe; color: black; border:none; box-shadow: 0 0 15px rgba(0,242,254,0.5);" onclick="location.href='/'">🏠 ANA SAYFAYA DÖN</button>
+                        <button class="secenek-btn" style="background: #ece6d6; color: black; border:none; box-shadow: 0 0 15px rgba(236, 230, 214, 0.5);" onclick="location.href='/'">🏠 ANA SAYFAYA DÖN</button>
                     </div>
                 `;
             }
@@ -168,7 +172,7 @@
                     let bildirim = document.getElementById('coin-bildirim');
                     if(bildirim) {
                         let span = bildirim.querySelector('span');
-                        if(span) span.innerText = \`+\${data.kazanc} HE-Coin Kazandın!\`;
+                        if(span) span.innerText = `+${data.kazanc} HE-Coin Kazandın!`;
                         bildirim.classList.add('coin-goster');
                         setTimeout(() => bildirim.classList.remove('coin-goster'), 4000);
                     } else {

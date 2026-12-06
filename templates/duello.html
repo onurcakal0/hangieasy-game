@@ -5,29 +5,31 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>⚔️ Düello | {{ oyun.baslik }}</title>
     <meta name="robots" content="noindex">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
 <style>
-:root { --mavi:#00f2fe; --kirmizi:#ff0055; --altin:#f39c12; --bg:#0b0c10; }
-*{margin:0;padding:0;box-sizing:border-box;font-family:'Outfit',sans-serif;}
+:root { --mavi:#ece6d6; --kirmizi:#e5484d; --altin:#f39c12; --bg:#0f0f0e; }
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Instrument Sans',sans-serif;}
 body{background:var(--bg);color:#fff;min-height:100vh;overflow-x:hidden;}
 
 /* ARKA PLAN */
 .orb{position:fixed;border-radius:50%;filter:blur(120px);pointer-events:none;z-index:0;}
-.orb-1{width:50vw;height:50vw;background:rgba(0,242,254,0.12);top:-10%;left:-10%;animation:orbF 14s infinite alternate;}
-.orb-2{width:50vw;height:50vw;background:rgba(255,0,85,0.12);bottom:-10%;right:-10%;animation:orbF 14s infinite alternate-reverse;}
+.orb-1{width:50vw;height:50vw;background:rgba(236, 230, 214, 0.12);top:-10%;left:-10%;animation:orbF 14s infinite alternate;}
+.orb-2{width:50vw;height:50vw;background:rgba(229, 72, 77, 0.12);bottom:-10%;right:-10%;animation:orbF 14s infinite alternate-reverse;}
 @keyframes orbF{0%{transform:translate(0,0) scale(1);}100%{transform:translate(40px,70px) scale(1.15);}}
 
 /* LOBİ */
 #lobi{position:relative;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;text-align:center;padding:20px;}
 .lobi-baslik{font-size:clamp(2rem,6vw,4rem);font-weight:900;background:linear-gradient(90deg,var(--mavi),var(--kirmizi));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:10px;}
 .lobi-altyazi{color:#666;font-size:15px;margin-bottom:40px;}
-.kod-kutusu{background:rgba(0,242,254,0.07);border:2px dashed var(--mavi);border-radius:20px;padding:25px 50px;font-size:clamp(2.5rem,7vw,5rem);font-weight:900;color:var(--mavi);letter-spacing:10px;margin-bottom:30px;animation:glow 2s ease-in-out infinite alternate;}
-@keyframes glow{from{box-shadow:0 0 20px rgba(0,242,254,0.2);}to{box-shadow:0 0 40px rgba(0,242,254,0.5);}}
+.kod-kutusu{background:rgba(236, 230, 214, 0.07);border:2px dashed var(--mavi);border-radius:20px;padding:25px 50px;font-size:clamp(2.5rem,7vw,5rem);font-weight:900;color:var(--mavi);letter-spacing:10px;margin-bottom:30px;animation:glow 2s ease-in-out infinite alternate;}
+@keyframes glow{from{box-shadow:0 0 20px rgba(236, 230, 214, 0.2);}to{box-shadow:0 0 40px rgba(236, 230, 214, 0.5);}}
 .oyuncu-listesi{display:flex;gap:20px;justify-content:center;margin-bottom:35px;flex-wrap:wrap;}
 .oyuncu-pill{padding:12px 28px;border-radius:50px;font-weight:700;font-size:14px;border:2px solid;transition:0.3s;}
-.pill-mavi{border-color:var(--mavi);color:var(--mavi);background:rgba(0,242,254,0.08);}
-.pill-kirmizi{border-color:var(--kirmizi);color:var(--kirmizi);background:rgba(255,0,85,0.08);}
+.pill-mavi{border-color:var(--mavi);color:var(--mavi);background:rgba(236, 230, 214, 0.08);}
+.pill-kirmizi{border-color:var(--kirmizi);color:var(--kirmizi);background:rgba(229, 72, 77, 0.08);}
 .pill-bos{border-color:#333;color:#555;background:rgba(255,255,255,0.03);}
 .btn-kopyala{background:linear-gradient(135deg,var(--altin),#e67e22);color:#000;border:none;padding:15px 35px;border-radius:50px;font-size:16px;font-weight:800;cursor:pointer;transition:0.3s;display:inline-flex;align-items:center;gap:10px;}
 .btn-kopyala:hover{transform:translateY(-4px);box-shadow:0 12px 30px rgba(243,156,18,0.4);}
@@ -43,14 +45,14 @@ body{background:var(--bg);color:#fff;min-height:100vh;overflow-x:hidden;}
 .oyuncu-skor .isim{font-size:12px;text-transform:uppercase;letter-spacing:2px;}
 .oyuncu-skor .puan{font-size:28px;font-weight:900;}
 .skor-ben .isim{color:var(--mavi);}
-.skor-ben .puan{background:linear-gradient(90deg,var(--mavi),#4facfe);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.skor-ben .puan{background:linear-gradient(90deg,var(--mavi),#d6cfbd);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
 .skor-rakip .isim{color:var(--kirmizi);}
 .skor-rakip .puan{background:linear-gradient(90deg,var(--kirmizi),#ff4b2b);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
 .vs-orta{font-size:22px;font-weight:900;color:#444;}
 
 /* PROGRESS BAR */
 .progress-wrap{height:4px;background:#111;position:relative;}
-.progress-ben{height:100%;background:linear-gradient(90deg,var(--mavi),#4facfe);width:0%;transition:width 0.4s;float:left;}
+.progress-ben{height:100%;background:linear-gradient(90deg,var(--mavi),#d6cfbd);width:0%;transition:width 0.4s;float:left;}
 .progress-rakip{height:100%;background:linear-gradient(90deg,var(--kirmizi),#ff4b2b);width:0%;transition:width 0.4s;float:right;}
 
 /* SORU ALANI */
@@ -60,7 +62,7 @@ body{background:var(--bg);color:#fff;min-height:100vh;overflow-x:hidden;}
 .soru-resim{max-width:100%;max-height:260px;border-radius:16px;border:2px solid rgba(255,255,255,0.08);object-fit:cover;}
 .secenekler{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px;}
 .btn-sec{background:rgba(255,255,255,0.04);border:1.5px solid rgba(255,255,255,0.1);color:#fff;padding:18px 15px;border-radius:14px;font-size:15px;font-weight:700;cursor:pointer;transition:0.2s;text-align:left;}
-.btn-sec:hover{background:rgba(0,242,254,0.08);border-color:var(--mavi);}
+.btn-sec:hover{background:rgba(236, 230, 214, 0.08);border-color:var(--mavi);}
 .btn-sec.dogru{background:rgba(46,204,113,0.15)!important;border-color:#2ecc71!important;color:#2ecc71!important;}
 .btn-sec.yanlis{background:rgba(231,76,60,0.15)!important;border-color:#e74c3c!important;color:#e74c3c!important;}
 .btn-sec:disabled{cursor:default;}
@@ -72,8 +74,8 @@ body{background:var(--bg);color:#fff;min-height:100vh;overflow-x:hidden;}
 .sonuc-yazi{font-size:clamp(2.5rem,7vw,5rem);font-weight:900;margin-bottom:15px;}
 .sonuc-detay{font-size:18px;color:#888;margin-bottom:35px;}
 .coin-kazanc{font-size:20px;font-weight:800;color:var(--altin);margin-bottom:40px;}
-.btn-ana{display:inline-flex;align-items:center;gap:10px;background:linear-gradient(135deg,var(--mavi),#4facfe);color:#000;padding:15px 40px;border-radius:50px;text-decoration:none;font-weight:900;font-size:16px;transition:0.3s;}
-.btn-ana:hover{transform:translateY(-4px);box-shadow:0 12px 30px rgba(0,242,254,0.4);}
+.btn-ana{display:inline-flex;align-items:center;gap:10px;background:linear-gradient(135deg,var(--mavi),#d6cfbd);color:#000;padding:15px 40px;border-radius:50px;text-decoration:none;font-weight:900;font-size:16px;transition:0.3s;}
+.btn-ana:hover{transform:translateY(-4px);box-shadow:0 12px 30px rgba(236, 230, 214, 0.4);}
 
 @media(max-width:768px){
   .secenekler{grid-template-columns:1fr;}
@@ -92,6 +94,7 @@ body{background:var(--bg);color:#fff;min-height:100vh;overflow-x:hidden;}
 </style>
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4362078981934571" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
 </head>
 <body>
 
@@ -341,7 +344,7 @@ function maciBitir(data) {
   if (benimPuan > rakipSkor) {
     emoji.textContent = '🏆';
     yazi.textContent  = 'KAZANDIN!';
-    yazi.style.background = 'linear-gradient(90deg,#2ecc71,#00f2fe)';
+    yazi.style.background = 'linear-gradient(90deg, #3a9d63, #3a9d63)';
     yazi.style.webkitBackgroundClip = 'text';
     yazi.style.webkitTextFillColor = 'transparent';
     detay.textContent = `${benimPuan} - ${rakipSkor} | Rakibi ezdin!`;
@@ -350,7 +353,7 @@ function maciBitir(data) {
   } else if (benimPuan < rakipSkor) {
     emoji.textContent = '💀';
     yazi.textContent  = 'KAYBETTİN!';
-    yazi.style.background = 'linear-gradient(90deg,#ff0055,#ff4b2b)';
+    yazi.style.background = 'linear-gradient(90deg, #e5484d, #e5484d)';
     yazi.style.webkitBackgroundClip = 'text';
     yazi.style.webkitTextFillColor = 'transparent';
     detay.textContent = `${benimPuan} - ${rakipSkor} | Bir dahaki sefere!`;

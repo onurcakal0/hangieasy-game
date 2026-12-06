@@ -6,13 +6,15 @@
     <title>HangiEasy Stüdyo | Soru Ekle</title>
     <meta name="robots" content="noindex">
     
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800;900&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
     
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Instrument Sans', sans-serif; }
         
         body { 
-            background-color: #0b0c10; color: #ffffff; 
+            background-color: #0f0f0e; color: #ffffff; 
             display: flex; justify-content: center; align-items: center; 
             min-height: 100vh; padding: 40px 20px; position: relative; overflow-x: hidden;
         }
@@ -23,7 +25,7 @@
             border-radius: 50%; filter: blur(120px); z-index: -1;
             animation: orbFloat 12s infinite alternate ease-in-out;
         }
-        body::before { background: rgba(0, 242, 254, 0.15); top: -10%; left: -10%; } /* Siber Mavi */
+        body::before { background: rgba(236, 230, 214, 0.15); top: -10%; left: -10%; } /* Siber Mavi */
         body::after { background: rgba(243, 156, 18, 0.12); bottom: -10%; right: -10%; animation-delay: -4s; } /* Stüdyo Sarısı */
         @keyframes orbFloat {
             0% { transform: translate(0, 0) scale(1); }
@@ -35,14 +37,14 @@
             background: rgba(20, 20, 30, 0.6); backdrop-filter: blur(20px);
             border: 1px solid rgba(255, 255, 255, 0.05); padding: 50px; 
             border-radius: 20px; width: 100%; max-width: 750px; 
-            box-shadow: 0 15px 40px rgba(0,0,0,0.6), 0 0 20px rgba(0, 242, 254, 0.1); 
+            box-shadow: 0 15px 40px rgba(0,0,0,0.6), 0 0 20px rgba(236, 230, 214, 0.1); 
             position: relative; z-index: 1;
         }
         
         /* BAŞLIKLAR */
         .form-kutusu h2 { 
             font-size: 32px; font-weight: 900; text-align: center;
-            background: linear-gradient(90deg, #00f2fe, #4facfe); 
+            background: linear-gradient(90deg, #ece6d6, #ece6d6); 
             -webkit-background-clip: text; -webkit-text-fill-color: transparent; 
             margin-bottom: 5px; text-transform: uppercase; letter-spacing: 1px;
         }
@@ -58,7 +60,7 @@
             color: white; outline: none; transition: all 0.3s ease; font-size: 15px;
         }
         input[type="text"]:focus, input[type="file"]:focus, select:focus { 
-            border-color: #00f2fe; box-shadow: 0 0 15px rgba(0, 242, 254, 0.3); background: rgba(0, 0, 0, 0.6);
+            border-color: #ece6d6; box-shadow: 0 0 15px rgba(236, 230, 214, 0.3); background: rgba(0, 0, 0, 0.6);
         }
         
         /* Dosya Seçici (File Input) Özelleştirmesi */
@@ -67,11 +69,11 @@
             color: white; padding: 8px 15px; border-radius: 8px; cursor: pointer; 
             font-weight: 600; transition: 0.3s; margin-right: 15px;
         }
-        input[type="file"]::file-selector-button:hover { background: #00f2fe; color: #000; border-color: #00f2fe;}
+        input[type="file"]::file-selector-button:hover { background: #ece6d6; color: #000; border-color: #ece6d6;}
 
         /* ⚔️ O MU BU MU İÇİN MAVİ/KIRMIZI ALANLAR */
-        .vs-alan-mavi { background: rgba(0, 242, 254, 0.05); border-left: 4px solid #00f2fe; padding: 20px; border-radius: 0 12px 12px 0; margin-bottom: 20px;}
-        .vs-alan-kirmizi { background: rgba(255, 0, 85, 0.05); border-left: 4px solid #ff0055; padding: 20px; border-radius: 0 12px 12px 0; margin-bottom: 20px;}
+        .vs-alan-mavi { background: rgba(236, 230, 214, 0.05); border-left: 4px solid #ece6d6; padding: 20px; border-radius: 0 12px 12px 0; margin-bottom: 20px;}
+        .vs-alan-kirmizi { background: rgba(229, 72, 77, 0.05); border-left: 4px solid #e5484d; padding: 20px; border-radius: 0 12px 12px 0; margin-bottom: 20px;}
         .vs-baslik { font-size: 18px; font-weight: 800; margin-bottom: 15px; text-transform: uppercase;}
 
         /* 📦 DİNAMİK KUTU (Turnuva ve Kör Sıralama İçin) */
@@ -84,18 +86,18 @@
         
         /* RGB BUTONLAR */
         .btn-ekle-mavi { 
-            background: linear-gradient(45deg, #00f2fe, #4facfe); color: white; padding: 15px; margin-bottom: 30px; 
+            background: linear-gradient(45deg, #ece6d6, #ece6d6); color: white; padding: 15px; margin-bottom: 30px; 
             border-radius: 12px; width: 100%; border: none; font-weight: 800; font-size: 15px; 
             cursor: pointer; transition: 0.3s; text-transform: uppercase; letter-spacing: 1px;
         }
-        .btn-ekle-mavi:hover { box-shadow: 0 8px 25px rgba(0, 242, 254, 0.5); transform: translateY(-2px);}
+        .btn-ekle-mavi:hover { box-shadow: 0 8px 25px rgba(236, 230, 214, 0.5); transform: translateY(-2px);}
 
         .btn-sil {
-            position: absolute; right: 15px; top: 15px; background: rgba(255,0,85,0.1); 
-            color: #ff0055; border: 1px solid #ff0055; border-radius: 8px; padding: 6px 12px; 
+            position: absolute; right: 15px; top: 15px; background: rgba(229, 72, 77, 0.1); 
+            color: #e5484d; border: 1px solid #e5484d; border-radius: 8px; padding: 6px 12px; 
             cursor: pointer; font-weight: 800; transition: 0.3s; font-size: 12px; text-transform: uppercase;
         }
-        .btn-sil:hover { background: #ff0055; color: #fff; box-shadow: 0 0 15px rgba(255,0,85,0.5);}
+        .btn-sil:hover { background: #e5484d; color: #fff; box-shadow: 0 0 15px rgba(229, 72, 77, 0.5);}
 
         /* ALT AKSİYON BUTONLARI (Devam ve Yayına Al) */
         .buton-grup { display: flex; gap: 15px; margin-top: 40px; }
@@ -104,14 +106,15 @@
             font-weight: 800; font-size: 16px; cursor: pointer; transition: all 0.3s ease;
             text-transform: uppercase; letter-spacing: 1px;
         }
-        .btn-devam { background: linear-gradient(45deg, #f39c12, #e67e22); color: #000; }
+        .btn-devam { background: linear-gradient(45deg, #f39c12, #f39c12); color: #000; }
         .btn-devam:hover { box-shadow: 0 10px 25px rgba(243, 156, 18, 0.4); transform: translateY(-2px);}
         
-        .btn-bitir { background: linear-gradient(45deg, #00b09b, #96c93d); color: #fff; }
-        .btn-bitir:hover { box-shadow: 0 10px 25px rgba(0, 176, 155, 0.4); transform: translateY(-2px);}
+        .btn-bitir { background: linear-gradient(45deg, #3a9d63, #3a9d63); color: #fff; }
+        .btn-bitir:hover { box-shadow: 0 10px 25px rgba(58, 157, 99, 0.4); transform: translateY(-2px);}
     </style>
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4362078981934571" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
 </head>
 <body>
     <div class="form-kutusu">
@@ -123,7 +126,7 @@
             
             {% if oyun.oyun_modu == 'omu_bumu' or oyun.oyun_modu == 'surat_yarisi' or oyun.oyun_modu == 'kim_populer' %}
                 <div class="vs-alan-mavi">
-                    <div class="vs-baslik" style="color: #00f2fe;">🔵 1. Aday (Sol Taraf)</div>
+                    <div class="vs-baslik" style="color: #ece6d6;">🔵 1. Aday (Sol Taraf)</div>
                     <div class="grup">
                         <label>1. Resim Seç</label>
                         <input type="file" name="resim_1" accept="image/*" required>
@@ -135,7 +138,7 @@
                 </div>
                 
                 <div class="vs-alan-kirmizi">
-                    <div class="vs-baslik" style="color: #ff0055;">🔴 2. Aday (Sağ Taraf)</div>
+                    <div class="vs-baslik" style="color: #e5484d;">🔴 2. Aday (Sağ Taraf)</div>
                     <div class="grup">
                         <label>2. Resim Seç</label>
                         <input type="file" name="resim_2" accept="image/*" required>
@@ -183,7 +186,7 @@
                 
                 <div id="dinamik-liste">
                     <div class="dinamik-kutu">
-                        <label style="color:#00f2fe;">📸 Öğe Resmi</label>
+                        <label style="color:#ece6d6;">📸 Öğe Resmi</label>
                         <input type="file" name="soru_resmi" accept="image/*" required>
                         <label style="margin-top:15px; color:#fff;">🏷️ Öğenin İsmi</label>
                         <input type="text" name="secenekler" placeholder="Örn: Nissan GTR" required>
@@ -201,7 +204,7 @@
                         let html = `
                         <div class="dinamik-kutu">
                             <button type="button" onclick="this.parentElement.remove()" class="btn-sil">🗑️ Sil</button>
-                            <label style="color:#00f2fe;">📸 Öğe Resmi</label>
+                            <label style="color:#ece6d6;">📸 Öğe Resmi</label>
                             <input type="file" name="soru_resmi" accept="image/*" required>
                             <label style="margin-top:15px; color:#fff;">🏷️ Öğenin İsmi</label>
                             <input type="text" name="secenekler" placeholder="Yeni öğenin adını yaz..." required>
@@ -210,7 +213,7 @@
                     }
                 </script>
             {% elif oyun.oyun_modu == 'casus_kim' %}
-                <h3 style="color:#ff0055; margin-bottom:10px;">🛡️ Ajanı (Casusu) Ekle</h3>
+                <h3 style="color:#e5484d; margin-bottom:10px;">🛡️ Ajanı (Casusu) Ekle</h3>
                 <p style="color:#aaa; font-size: 13px; margin-bottom:20px;">3 tane birbiriyle uyumlu, 1 tane tamamen alakasız (casus) resim ekle.</p>
                 
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px;">
@@ -241,7 +244,7 @@
                     <input type="text" name="dogru_cevap" placeholder="Örn: Elma" required>
                 </div>
                 {% elif oyun.oyun_modu == 'sesli_quiz' %}
-                <h3 style="color:#00f2fe; margin-bottom:10px;">🎵 Ses Dosyasını ve Şıkları Ekle</h3>
+                <h3 style="color:#ece6d6; margin-bottom:10px;">🎵 Ses Dosyasını ve Şıkları Ekle</h3>
                 <div class="grup">
                     <label>Dinletilecek Sesi Seç (MP3, WAV)</label>
                     <input type="file" name="soru_sesi" accept="audio/*" required>
@@ -255,7 +258,7 @@
                     <input type="text" name="dogru_cevap" placeholder="Örn: BMW M5" required>
                 </div>
             {% elif oyun.oyun_modu == 'klasik_test' %}
-                <h3 style="color:#00f2fe; margin-bottom:20px; font-size: 18px;">📝 Klasik Test Sorusu</h3>
+                <h3 style="color:#ece6d6; margin-bottom:20px; font-size: 18px;">📝 Klasik Test Sorusu</h3>
                 <p style="color:#aaa; font-size: 13px; margin-bottom:20px;">Bu test türünde resim kullanılmaz. Sorunuzu geniş metin kutusuna yazın.</p>
                 
                 <div class="grup">
@@ -272,7 +275,7 @@
                 </div>
 
             {% else %}
-                <h3 style="color:#00f2fe; margin-bottom:20px; font-size: 18px;">🕵️ Soru Bilgilerini Girin (Resimli)</h3>
+                <h3 style="color:#ece6d6; margin-bottom:20px; font-size: 18px;">🕵️ Soru Bilgilerini Girin (Resimli)</h3>
                 <div class="grup">
                     <label>Soru Resmi Seç (Piksel Avcısı için net bir resim seçin, sistem onu otomatik bulandırır)</label>
                     <input type="file" name="soru_resmi" accept="image/*" required>

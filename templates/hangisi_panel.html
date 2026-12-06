@@ -4,12 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>HangiEasy | Hangisi Trivia</title>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800;900&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
     <script src="https://kit.fontawesome.com/131922bbde.js" crossorigin="anonymous"></script>
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4362078981934571" crossorigin="anonymous"></script>
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Instrument Sans', sans-serif; }
         body { 
             background: linear-gradient(135deg, #0a0f25, #001f3f); 
             color: #e0f7fa; 
@@ -21,17 +23,17 @@
         .navbar {
             display: flex; justify-content: space-between; align-items: center;
             padding: 15px 5%; background: rgba(0, 31, 63, 0.8);
-            backdrop-filter: blur(15px); border-bottom: 1px solid rgba(0, 242, 254, 0.2);
+            backdrop-filter: blur(15px); border-bottom: 1px solid rgba(236, 230, 214, 0.2);
             position: sticky; top: 0; z-index: 100;
         }
-        .logo { font-size: 24px; font-weight: 900; color: #00f2fe; text-decoration: none; display: flex; align-items: center; gap: 10px; }
+        .logo { font-size: 24px; font-weight: 900; color: #ece6d6; text-decoration: none; display: flex; align-items: center; gap: 10px; }
         .logo span { color: #fff; }
         .back-btn {
-            background: transparent; border: 1px solid rgba(0,242,254,0.5);
-            color: #00f2fe; padding: 8px 15px; border-radius: 20px; text-decoration: none;
+            background: transparent; border: 1px solid rgba(236, 230, 214, 0.5);
+            color: #ece6d6; padding: 8px 15px; border-radius: 20px; text-decoration: none;
             font-weight: 600; font-size: 13px; transition: 0.3s;
         }
-        .back-btn:hover { background: rgba(0, 242, 254, 0.1); transform: scale(1.05); }
+        .back-btn:hover { background: rgba(236, 230, 214, 0.1); transform: scale(1.05); }
 
         /* HEADER */
         .header-section {
@@ -39,7 +41,7 @@
         }
         .header-title {
             font-size: 48px; font-weight: 900;
-            background: linear-gradient(90deg, #00f2fe, #4facfe);
+            background: linear-gradient(90deg, #ece6d6, #ece6d6);
             -webkit-background-clip: text; -webkit-text-fill-color: transparent;
             margin-bottom: 15px;
         }
@@ -52,15 +54,15 @@
             gap: 25px; padding: 20px 5%; max-width: 1400px; margin: 0 auto 60px;
         }
         .game-card {
-            background: rgba(10, 20, 50, 0.6); border: 1px solid rgba(0, 242, 254, 0.1);
+            background: rgba(10, 20, 50, 0.6); border: 1px solid rgba(236, 230, 214, 0.1);
             border-radius: 20px; overflow: hidden; position: relative;
             transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
             cursor: pointer; display: flex; flex-direction: column;
             text-decoration: none; color: inherit;
         }
         .game-card:hover {
-            transform: translateY(-10px); border-color: rgba(0, 242, 254, 0.5);
-            box-shadow: 0 15px 40px rgba(0, 242, 254, 0.15);
+            transform: translateY(-10px); border-color: rgba(236, 230, 214, 0.5);
+            box-shadow: 0 15px 40px rgba(236, 230, 214, 0.15);
         }
         .card-img-wrap {
             position: relative; height: 180px; overflow: hidden;
@@ -87,23 +89,24 @@
         
         .card-footer {
             display: flex; justify-content: space-between; align-items: center;
-            border-top: 1px solid rgba(0,242,254,0.1); padding-top: 15px;
+            border-top: 1px solid rgba(236, 230, 214, 0.1); padding-top: 15px;
         }
         .creator { font-size: 11px; color: #4dd0e1; font-weight: 600; display: flex; align-items: center; gap: 5px; }
         .play-btn {
-            background: linear-gradient(45deg, #00f2fe, #4facfe); border: none;
+            background: linear-gradient(45deg, #ece6d6, #ece6d6); border: none;
             color: #000; font-weight: 800; font-size: 12px; padding: 8px 18px;
             border-radius: 20px; cursor: pointer; transition: 0.3s;
         }
-        .game-card:hover .play-btn { box-shadow: 0 0 15px rgba(0,242,254,0.5); }
+        .game-card:hover .play-btn { box-shadow: 0 0 15px rgba(236, 230, 214, 0.5); }
 
         /* DECORATIONS */
         .decor-circle {
             position: absolute; border-radius: 50%; filter: blur(100px); z-index: -1;
         }
-        .c1 { width: 400px; height: 400px; background: rgba(0, 242, 254, 0.1); top: -100px; right: -100px; }
+        .c1 { width: 400px; height: 400px; background: rgba(236, 230, 214, 0.1); top: -100px; right: -100px; }
         .c2 { width: 500px; height: 500px; background: rgba(0, 100, 255, 0.08); bottom: -200px; left: -100px; }
     </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
 </head>
 <body>
 
@@ -138,8 +141,8 @@
             </div>
         </a>
         {% else %}
-        <div style="grid-column: 1 / -1; text-align: center; padding: 50px; background: rgba(0,242,254,0.05); border-radius: 20px; border: 1px dashed rgba(0,242,254,0.3);">
-            <h2 style="color:#00f2fe; margin-bottom: 10px;">Henüz Test Yok</h2>
+        <div style="grid-column: 1 / -1; text-align: center; padding: 50px; background: rgba(236, 230, 214, 0.05); border-radius: 20px; border: 1px dashed rgba(236, 230, 214, 0.3);">
+            <h2 style="color:#ece6d6; margin-bottom: 10px;">Henüz Test Yok</h2>
             <p style="color:#81d4fa;">Çok yakında yepyeni efsanevi testler eklenecek!</p>
         </div>
         {% endfor %}

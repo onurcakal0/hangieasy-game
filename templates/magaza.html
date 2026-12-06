@@ -5,10 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mağaza | HangiEasy</title>
     <meta name="robots" content="noindex">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;700;900&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0b0c10;--card:rgba(20,21,30,0.7);--border:rgba(255,255,255,0.06);--primary:#f39c12;--secondary:#ff007a;--cyan:#00f2fe;--text:#e2e8f0;--muted:#64748b;--coin:#eab308;}
-*{margin:0;padding:0;box-sizing:border-box;font-family:'Outfit',sans-serif;}
+:root{--bg:#0f0f0e;--card:rgba(20,21,30,0.7);--border:rgba(255,255,255,0.06);--primary:#f39c12;--secondary:#ff007a;--cyan:#ece6d6;--text:#e2e8f0;--muted:#64748b;--coin:#eab308;}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Instrument Sans',sans-serif;}
 body{background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
 
 /* ORBS & PARTICLES */
@@ -69,7 +71,7 @@ main{position:relative;z-index:10;max-width:1200px;margin:0 auto;padding:0 20px 
 .title-hacker{background:rgba(34,197,94,0.1);color:#22c55e;border:1px dashed #22c55e;}
 .title-legend{background:linear-gradient(90deg,var(--primary),var(--secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 10px rgba(255,0,122,0.5));}
 .title-ghost{background:rgba(255,255,255,0.05);color:#cbd5e1;border:1px solid #475569;}
-.title-god{background:linear-gradient(135deg, #fbbf24, #f59e0b);color:#fff;text-shadow:0 0 10px rgba(255,255,255,0.8);}
+.title-god{background:linear-gradient(135deg, #fbbf24, #f59e0b);color:#fff;text-shadow: none;}
 
 
 @keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
@@ -101,6 +103,7 @@ main{position:relative;z-index:10;max-width:1200px;margin:0 auto;padding:0 20px 
 </style>
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4362078981934571" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
 </head>
 <body>
 

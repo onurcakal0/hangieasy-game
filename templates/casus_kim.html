@@ -4,15 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ oyun_basligi }} | Casus Kim?</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800;900&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
-        body { background-color: #0b0c10; color: #ffffff; min-height: 100vh; display: flex; flex-direction: column; align-items: center; overflow-x: hidden;}
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Instrument Sans', sans-serif; }
+        body { background-color: #0f0f0e; color: #ffffff; min-height: 100vh; display: flex; flex-direction: column; align-items: center; overflow-x: hidden;}
         
-        body::before { content: ''; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: radial-gradient(circle at center, #2a0810 0%, #0b0c10 80%); z-index: -1; }
+        body::before { content: ''; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: radial-gradient(circle at center, #2a0810 0%, #0f0f0e 80%); z-index: -1; }
 
-        .ust-panel { width: 100%; max-width: 900px; padding: 20px; display: flex; justify-content: space-between; align-items: center; background: rgba(20,20,30,0.8); border-bottom: 2px solid #ff0055; border-radius: 0 0 20px 20px; margin-bottom: 30px;}
-        .skor-tablosu { font-size: 24px; font-weight: 900; color: #ff0055; text-shadow: 0 0 15px rgba(255,0,85,0.5);}
+        .ust-panel { width: 100%; max-width: 900px; padding: 20px; display: flex; justify-content: space-between; align-items: center; background: rgba(20,20,30,0.8); border-bottom: 2px solid #e5484d; border-radius: 0 0 20px 20px; margin-bottom: 30px;}
+        .skor-tablosu { font-size: 24px; font-weight: 900; color: #e5484d; text-shadow: none;}
         .can-tablosu { font-size: 20px; font-weight: 800; color: #fff; }
 
         .oyun-alani { text-align: center; width: 100%; max-width: 900px; padding: 0 20px; }
@@ -20,7 +22,7 @@
 
         /* ZAMAN BARI */
         .zaman-bar-kapsayici { width: 100%; height: 12px; background: #222; border-radius: 10px; margin-bottom: 30px; overflow: hidden; border: 1px solid #444; position: relative;}
-        .zaman-bar { height: 100%; width: 100%; background: linear-gradient(90deg, #2ecc71, #f39c12, #ff0055); transform-origin: left; transition: width 0.1s linear; }
+        .zaman-bar { height: 100%; width: 100%; background: linear-gradient(90deg, #2ecc71, #f39c12, #e5484d); transform-origin: left; transition: width 0.1s linear; }
 
         /* 📸 4'LÜ GRID (CASUSLAR) */
         .grid-4lu { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
@@ -28,23 +30,23 @@
             background: rgba(25,25,35,0.8); border: 3px solid rgba(255,255,255,0.1); border-radius: 15px; 
             overflow: hidden; cursor: pointer; transition: 0.2s; position: relative;
         }
-        .kart:hover { transform: scale(1.05); border-color: #ff0055; box-shadow: 0 10px 30px rgba(255,0,85,0.4); z-index: 10;}
+        .kart:hover { transform: scale(1.05); border-color: #e5484d; box-shadow: 0 10px 30px rgba(229, 72, 77, 0.4); z-index: 10;}
         .kart img { width: 100%; height: 250px; object-fit: cover; }
         .kart-isim { padding: 15px; font-size: 18px; font-weight: 800; background: #000; color: #fff; text-transform: uppercase;}
         
         .dogru-secim { border-color: #2ecc71 !important; box-shadow: 0 0 30px rgba(46,204,113,0.6) !important; transform: scale(1.05); z-index: 20;}
-        .yanlis-secim { border-color: #ff0055 !important; filter: grayscale(100%); opacity: 0.5;}
+        .yanlis-secim { border-color: #e5484d !important; filter: grayscale(100%); opacity: 0.5;}
 
         /* FİNAL EKRANI */
         #final-ekrani { display: none; text-align: center; margin-top: 50px; animation: fadeIn 0.5s;}
         @keyframes fadeIn { from {opacity:0; transform:translateY(20px);} to {opacity:1; transform:translateY(0);} }
-        .final-skor { font-size: 80px; font-weight: 900; color: #ff0055; text-shadow: 0 0 30px rgba(255,0,85,0.5); line-height: 1;}
+        .final-skor { font-size: 80px; font-weight: 900; color: #e5484d; text-shadow: none; line-height: 1;}
         .btn-wp { background: #25D366; color: white; padding: 15px 30px; border-radius: 12px; border: none; font-size: 18px; font-weight: 800; cursor: pointer; margin-top: 30px; transition: 0.3s;}
         .btn-wp:hover { transform: translateY(-3px);}
         /* 🪙 HE-COIN KAZANMA ANİMASYONU */
         #coin-bildirim {
             position: fixed; top: 20px; right: 20px; 
-            background: linear-gradient(45deg, #f1c40f, #f39c12); color: #000; 
+            background: linear-gradient(45deg, #f39c12, #f39c12); color: #000; 
             padding: 15px 25px; border-radius: 50px; font-weight: 900; font-size: 18px;
             box-shadow: 0 10px 30px rgba(243, 156, 18, 0.6); z-index: 9999;
             transform: translateX(150%); opacity: 0; 
@@ -55,6 +57,7 @@
     </style>
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4362078981934571" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
 </head>
 <body>
 <div id="coin-bildirim">🪙 <span>+10 HE-Coin Kazandın!</span></div>
