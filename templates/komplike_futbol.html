@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Komplike Futbol × Mistik Bahis Rüyası | HangiEasy Resmi YouTube İş Birliği</title>
+    <meta name="description" content="HangiEasy × Komplike Futbol × Mistik Bahis Rüyası! Süper Lig maç sonu hızlı analizleri, dinamik saha animasyonları, şut haritaları ve istatistik beklentileri canlı olarak HangiEasy'de.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-deep: #0b0c10;
+            --bg-card: rgba(20, 21, 28, 0.85);
+            --bg-card-hover: rgba(28, 30, 42, 0.95);
+            --hh-yellow: #ffd60a;
+            --hh-yellow-glow: rgba(255, 214, 10, 0.35);
+            --hh-red: #ff3b30;
+            --hh-red-glow: rgba(255, 59, 48, 0.4);
+            --border: rgba(255, 255, 255, 0.08);
+            --border-gold: rgba(255, 214, 10, 0.32);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --text-dim: #64748b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            background: var(--bg-deep);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Atmosferik Arka Plan Işıkları */
+        .bg-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(150px);
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.45;
+        }
+        .orb-yellow {
+            width: 45vw;
+            height: 45vw;
+            background: radial-gradient(circle, rgba(255, 214, 10, 0.22), transparent 70%);
+            top: -12%;
+            left: -10%;
+            animation: driftA 16s infinite alternate ease-in-out;
+        }
+        .orb-red {
+            width: 45vw;
+            height: 45vw;
+            background: radial-gradient(circle, rgba(255, 59, 48, 0.2), transparent 70%);
+            bottom: -15%;
+            right: -10%;
+            animation: driftB 18s infinite alternate ease-in-out;
+        }
+        @keyframes driftA {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(40px, 50px) scale(1.12); }
+        }
+        @keyframes driftB {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(-45px, -35px) scale(1.1); }
+        }
+
+        /* Üst Navigasyon */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 5%;
+            background: rgba(11, 12, 16, 0.86);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+        }
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .nav-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.25s ease;
+        }
+        .nav-back:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--border-gold);
+        }
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+        .nav-brand img {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 2px solid var(--hh-yellow);
+            box-shadow: 0 0 12px var(--hh-yellow-glow);
+        }
+        .nav-brand span {
+            font-family: 'Outfit', sans-serif;
+            font-size: 20px;
+            font-weight: 900;
+            color: #fff;
+            letter-spacing: -0.3px;
+        }
+        .nav-brand span b {
+            color: var(--hh-yellow);
+        }
+        .nav-sub-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #ff3b30, #d91c1c);
+            color: #fff;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 700;
+            box-shadow: 0 6px 20px var(--hh-red-glow);
+            transition: all 0.25s ease;
+        }
+        .nav-sub-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 26px rgba(255, 59, 48, 0.55);
+            filter: brightness(1.08);
+        }
+
+        /* Ana Kapsayıcı */
+        .page-container {
+            position: relative;
+            z-index: 10;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 36px 20px 80px;
+        }
+
+        /* HERO BÖLÜMÜ */
+        .hero-card {
+            position: relative;
+            background: linear-gradient(145deg, rgba(22, 23, 32, 0.92), rgba(14, 15, 22, 0.96));
+            border: 1px solid var(--border-gold);
+            border-radius: 28px;
+            padding: 40px 36px;
+            overflow: hidden;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65), 0 0 40px rgba(255, 214, 10, 0.08);
+            margin-bottom: 36px;
+        }
+        .hero-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--hh-yellow), var(--hh-red), var(--hh-yellow), transparent);
+            background-size: 200% 100%;
+            animation: shimmerLine 4s linear infinite;
+        }
+        @keyframes shimmerLine {
+            0% { background-position: 0% 0%; }
+            100% { background-position: 200% 0%; }
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 36px;
+            align-items: center;
+        }
+
+        /* Animasyonlu Logo Çerçevesi */
+        .logo-orbit-wrap {
+            position: relative;
+            width: 170px;
+            height: 170px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .logo-orbit-ring {
+            position: absolute;
+            inset: -8px;
+            border-radius: 50%;
+            background: conic-gradient(from 0deg, var(--hh-yellow), var(--hh-red), transparent 45%, var(--hh-yellow));
+            animation: spinRing 6s linear infinite;
+            opacity: 0.9;
+            filter: blur(1px);
+        }
+        .logo-orbit-inner {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: #111216;
+        }
+        .hero-logo-img {
+            position: relative;
+            z-index: 2;
+            width: 158px;
+            height: 158px;
+            border-radius: 50%;
+            object-fit: cover;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.7);
+            animation: floatLogo 4s ease-in-out infinite;
+        }
+        @keyframes spinRing {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        @keyframes floatLogo {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-5px) scale(1.02); }
+        }
+
+        .hero-info {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .live-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            width: fit-content;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: rgba(255, 59, 48, 0.14);
+            border: 1px solid rgba(255, 59, 48, 0.4);
+            color: #ff8a80;
+            font-size: 11.5px;
+            font-weight: 700;
+            letter-spacing: 0.7px;
+            text-transform: uppercase;
+        }
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--hh-red);
+            box-shadow: 0 0 10px var(--hh-red);
+            animation: pulseLive 1.4s infinite;
+        }
+        @keyframes pulseLive {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.45); opacity: 0.55; }
+        }
+
+        .hero-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: clamp(32px, 5vw, 48px);
+            font-weight: 900;
+            line-height: 1.08;
+            letter-spacing: -0.8px;
+        }
+        .hero-title span {
+            color: var(--hh-yellow);
+        }
+        .hero-handle {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-dim);
+        }
+        .hero-desc {
+            font-size: 14.5px;
+            line-height: 1.65;
+            color: var(--text-muted);
+            max-width: 680px;
+        }
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 6px;
+        }
+        .btn-primary-yt {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 13px 24px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #ff3b30, #cc1818);
+            color: #fff;
+            font-size: 14px;
+            font-weight: 800;
+            text-decoration: none;
+            box-shadow: 0 8px 24px var(--hh-red-glow);
+            transition: all 0.25s ease;
+        }
+        .btn-primary-yt:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(255, 59, 48, 0.55);
+        }
+        .btn-gold-outline {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 13px 22px;
+            border-radius: 14px;
+            background: rgba(255, 214, 10, 0.1);
+            border: 1px solid var(--border-gold);
+            color: var(--hh-yellow);
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.25s ease;
+        }
+        .btn-gold-outline:hover {
+            background: rgba(255, 214, 10, 0.2);
+            transform: translateY(-2px);
+        }
+        .btn-gold-outline.spinning svg {
+            animation: spinRing 0.8s linear infinite;
+        }
+
+        /* CANLI İSTATİSTİK KARTLARI */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-top: 30px;
+            padding-top: 26px;
+            border-top: 1px solid rgba(255, 255, 255, 0.07);
+        }
+        .stat-card {
+            background: rgba(11, 12, 18, 0.7);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 18px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .stat-card:hover {
+            border-color: var(--border-gold);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+        }
+        .stat-label {
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .stat-value {
+            font-family: 'Outfit', sans-serif;
+            font-size: 28px;
+            font-weight: 900;
+            color: #fff;
+            font-variant-numeric: tabular-nums;
+        }
+        .stat-card.gold .stat-value { color: var(--hh-yellow); }
+        .stat-card.red .stat-value { color: #ff6b63; }
+        .stat-sub {
+            font-size: 11.5px;
+            color: var(--text-muted);
+        }
+
+        /* ÖNE ÇIKAN SON HİKAYE */
+        .section-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+        .section-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 24px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .section-title .badge-new {
+            font-size: 11px;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(255, 214, 10, 0.16);
+            color: var(--hh-yellow);
+            border: 1px solid var(--border-gold);
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        .featured-story {
+            display: grid;
+            grid-template-columns: 1.25fr 1fr;
+            gap: 28px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 22px;
+            margin-bottom: 44px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            transition: border-color 0.3s ease;
+        }
+        .featured-story:hover {
+            border-color: var(--border-gold);
+        }
+        .featured-thumb-box {
+            position: relative;
+            border-radius: 18px;
+            overflow: hidden;
+            aspect-ratio: 16 / 9;
+            background: #000;
+            cursor: pointer;
+        }
+        .featured-thumb-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .featured-thumb-box:hover img {
+            transform: scale(1.06);
+        }
+        .play-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(0,0,0,0.08) 0%, rgba(0,0,0,0.62) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.3s ease;
+        }
+        .play-circle {
+            width: 68px;
+            height: 68px;
+            border-radius: 50%;
+            background: rgba(255, 59, 48, 0.92);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 32px rgba(255, 59, 48, 0.65);
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .featured-thumb-box:hover .play-circle,
+        .video-card:hover .play-circle-sm {
+            transform: scale(1.14);
+        }
+        .featured-content {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 14px;
+        }
+        .featured-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-size: 12.5px;
+            color: var(--text-muted);
+        }
+        .meta-chip {
+            padding: 4px 11px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border);
+            font-weight: 600;
+        }
+        .meta-chip.hot {
+            background: rgba(255, 214, 10, 0.14);
+            border-color: var(--border-gold);
+            color: var(--hh-yellow);
+        }
+        .featured-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: clamp(22px, 3vw, 28px);
+            font-weight: 900;
+            line-height: 1.25;
+            color: #fff;
+        }
+        .featured-desc {
+            font-size: 14px;
+            line-height: 1.65;
+            color: var(--text-muted);
+            display: -webkit-box;
+            -webkit-line-clamp: 4;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        /* FİLTRELER VE VİDEO GALERİSİ */
+        .filter-bar {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .filter-btn {
+            padding: 8px 16px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+        .filter-btn:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.1);
+        }
+        .filter-btn.active {
+            background: var(--hh-yellow);
+            color: #111216;
+            border-color: var(--hh-yellow);
+            font-weight: 800;
+        }
+
+        .videos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 22px;
+        }
+        .video-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+            display: flex;
+            flex-direction: column;
+            animation: cardReveal 0.5s ease both;
+        }
+        @keyframes cardReveal {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .video-card:hover {
+            transform: translateY(-6px);
+            border-color: var(--border-gold);
+            background: var(--bg-card-hover);
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+        }
+        .video-thumb {
+            position: relative;
+            aspect-ratio: 16 / 9;
+            background: #000;
+            overflow: hidden;
+        }
+        .video-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.45s ease;
+        }
+        .video-card:hover .video-thumb img {
+            transform: scale(1.07);
+        }
+        .play-circle-sm {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: rgba(255, 59, 48, 0.9);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 24px rgba(255, 59, 48, 0.55);
+            transition: transform 0.25s ease;
+        }
+        .short-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            padding: 4px 10px;
+            border-radius: 8px;
+            background: rgba(255, 59, 48, 0.92);
+            color: #fff;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            z-index: 3;
+        }
+        .date-badge {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            padding: 4px 10px;
+            border-radius: 8px;
+            background: rgba(11, 12, 16, 0.85);
+            color: #e2e8f0;
+            font-size: 11px;
+            font-weight: 600;
+            backdrop-filter: blur(8px);
+            z-index: 3;
+        }
+        .video-body {
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            flex: 1;
+        }
+        .video-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 17px;
+            font-weight: 800;
+            line-height: 1.35;
+            color: #fff;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .video-footer {
+            margin-top: auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12.5px;
+            color: var(--text-muted);
+            padding-top: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .watch-now-tag {
+            color: var(--hh-yellow);
+            font-weight: 700;
+        }
+
+        /* SİNEMA VİDEO OYNATICI MODALI */
+        .player-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            background: rgba(5, 6, 10, 0.88);
+            backdrop-filter: blur(14px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .player-modal.open {
+            display: flex;
+            animation: fadeIn 0.25s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .player-box {
+            width: 100%;
+            max-width: 920px;
+            background: #12141e;
+            border: 1px solid var(--border-gold);
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.85);
+            position: relative;
+        }
+        .player-frame-wrap {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background: #000;
+        }
+        .player-frame-wrap iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+        .player-close {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            z-index: 10;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(11, 12, 16, 0.85);
+            color: #fff;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+        .player-close:hover {
+            background: var(--hh-red);
+            border-color: var(--hh-red);
+            transform: rotate(90deg);
+        }
+        .player-details {
+            padding: 20px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+        .player-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 20px;
+            font-weight: 800;
+            color: #fff;
+        }
+        .player-sub {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* BOŞ DURUM */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            background: var(--bg-card);
+            border: 1px dashed var(--border-gold);
+            border-radius: 20px;
+            color: var(--text-muted);
+        }
+
+        @media (max-width: 900px) {
+            .hero-grid {
+                grid-template-columns: 1fr;
+                text-align: center;
+                justify-items: center;
+            }
+            .live-pill, .hero-actions {
+                justify-content: center;
+                margin-left: auto;
+                margin-right: auto;
+            }
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .featured-story {
+                grid-template-columns: 1fr;
+            }
+        }
+        @media (max-width: 560px) {
+            .hero-card {
+                padding: 26px 18px;
+            }
+            .logo-orbit-wrap {
+                width: 136px;
+                height: 136px;
+            }
+            .hero-logo-img {
+                width: 126px;
+                height: 126px;
+            }
+            .stat-value {
+                font-size: 22px;
+            }
+            .nav-sub-btn span.hide-sm {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-orb orb-yellow"></div>
+    <div class="bg-orb orb-red"></div>
+
+    <!-- ÜST BAR -->
+    <nav class="navbar">
+        <div class="nav-left">
+            <a href="/" class="nav-back">← HangiEasy</a>
+            <a href="/komplike-futbol" class="nav-brand">
+                <img src="{{ url_for('static', filename='img/komplike_logo.png') }}" alt="Komplike Futbol Logo">
+                <span>KOMPLİKE <b>FUTBOL</b></span>
+            </a>
+        </div>
+        <a href="{{ kanal.subscribe_url }}" target="_blank" rel="noopener" class="nav-sub-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>
+            <span>Abone Ol <span class="hide-sm">(@KomplikeFutbol)</span></span>
+        </a>
+    </nav>
+
+    <main class="page-container">
+        <!-- HERO KANAL VİTRİNİ -->
+        <section class="hero-card">
+            <div class="hero-grid">
+                <div class="logo-orbit-wrap">
+                    <div class="logo-orbit-ring"></div>
+                    <div class="logo-orbit-inner"></div>
+                    <img src="{{ url_for('static', filename='img/komplike_logo.png') }}" alt="Komplike Futbol" class="hero-logo-img">
+                </div>
+
+                <div class="hero-info">
+                    <div class="live-pill">
+                        <span class="live-dot"></span>
+                        <span>HANGİEASY × KOMPLİKE FUTBOL × MİSTİK BAHİS RÜYASI</span>
+                    </div>
+                    <h1 class="hero-title">KOMPLİKE <span>FUTBOL</span></h1>
+                    <div class="hero-handle">{{ kanal.handle }} • {{ kanal.joined_date }}</div>
+                    <p class="hero-desc" id="channelDesc">{{ kanal.description }}</p>
+
+                    <div class="hero-actions">
+                        <a href="{{ kanal.subscribe_url }}" target="_blank" rel="noopener" class="btn-primary-yt">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>
+                            <span>YouTube'da Abone Ol</span>
+                        </a>
+                        <button type="button" class="btn-gold-outline" id="refreshBtn" onclick="syncChannel(true)">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+                            <span id="refreshText">Verileri Güncelle</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CANLI ANİMASYONLU ABONE & İSTATİSTİK KARTLARI -->
+            <div class="stats-grid">
+                <div class="stat-card red">
+                    <span class="stat-label"><span class="live-dot" style="width:6px;height:6px;"></span> Canlı Abone</span>
+                    <span class="stat-value" id="statSubs" data-target="{{ kanal.subscriber_count }}">{{ kanal.subscriber_count }}</span>
+                    <span class="stat-sub" id="statSubsText">{{ kanal.subscriber_text }}</span>
+                </div>
+                <div class="stat-card gold">
+                    <span class="stat-label">⚽ Yayındaki Video</span>
+                    <span class="stat-value" id="statVideos" data-target="{{ kanal.video_count }}">{{ kanal.video_count }}</span>
+                    <span class="stat-sub" id="statVideosText">{{ kanal.video_count_text }}</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">👁️ Toplam İzlenme</span>
+                    <span class="stat-value" id="statViews" data-target="{{ kanal.total_views }}">{{ kanal.total_views }}</span>
+                    <span class="stat-sub">Güncel kanal izlenmesi</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">⚡ Son Senkronizasyon</span>
+                    <span class="stat-value" id="statSynced" style="font-size:24px;">{{ kanal.synced_at }}</span>
+                    <span class="stat-sub">Her yeni video otomatik düşer</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ÖNE ÇIKAN EN GÜNCEL VİDEO -->
+        <div id="featuredSection" {% if not kanal.latest_video %}style="display:none;"{% endif %}>
+            <div class="section-head">
+                <h2 class="section-title">🔥 En Güncel Analiz & Video <span class="badge-new">SON BÖLÜM</span></h2>
+            </div>
+
+            {% if kanal.latest_video %}
+            {% set lv = kanal.latest_video %}
+            <article class="featured-story" id="featuredCard">
+                <div class="featured-thumb-box" onclick="openVideoModal('{{ lv.id }}')">
+                    <img id="featImg" src="{{ lv.thumbnail_hd }}" onerror="this.src='{{ lv.thumbnail }}'" alt="{{ lv.title }}">
+                    <div class="play-overlay">
+                        <div class="play-circle">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+                        </div>
+                    </div>
+                </div>
+                <div class="featured-content">
+                    <div class="featured-meta">
+                        <span class="meta-chip hot" id="featRelDate">⚡ {{ lv.relative_date }}</span>
+                        <span class="meta-chip" id="featViews">👁️ {{ lv.views }} izlenme</span>
+                        {% if lv.is_short %}<span class="meta-chip">📱 Shorts</span>{% endif %}
+                    </div>
+                    <h3 class="featured-title" id="featTitle">{{ lv.title }}</h3>
+                    <p class="featured-desc" id="featDesc">{{ lv.description or 'Yeni bölüm yayında! Hemen site içinden kesintisiz izle.' }}</p>
+                    <div class="hero-actions">
+                        <button type="button" class="btn-primary-yt" id="featPlayBtn" onclick="openVideoModal('{{ lv.id }}')">
+                            ▶ Hemen İzle
+                        </button>
+                        <a href="{{ lv.url }}" target="_blank" rel="noopener" id="featYtLink" class="btn-gold-outline">
+                            YouTube'da Aç ↗
+                        </a>
+                    </div>
+                </div>
+            </article>
+            {% endif %}
+        </div>
+
+        <!-- TÜM HİKAYELER GALERİSİ -->
+        <section>
+            <div class="section-head">
+                <h2 class="section-title">⚽ Tüm Analizler & Videolar</h2>
+                <div class="filter-bar">
+                    <button class="filter-btn active" onclick="filterVideos('all', this)">Tümü</button>
+                    <button class="filter-btn" onclick="filterVideos('shorts', this)">Shorts</button>
+                    <button class="filter-btn" onclick="filterVideos('long', this)">Uzun Bölümler</button>
+                </div>
+            </div>
+
+            <div class="videos-grid" id="videosGrid"></div>
+        </section>
+    </main>
+
+    <!-- SİNEMA MODALI (SİTE İÇİ OYNATICI) -->
+    <div class="player-modal" id="playerModal" onclick="closeModalOnBg(event)">
+        <div class="player-box">
+            <button class="player-close" onclick="closeVideoModal()" aria-label="Kapat">×</button>
+            <div class="player-frame-wrap">
+                <iframe id="playerIframe" src="" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+            </div>
+            <div class="player-details">
+                <div>
+                    <h3 class="player-title" id="modalVideoTitle">Hikaye Yükleniyor...</h3>
+                    <div class="player-sub" id="modalVideoMeta"></div>
+                </div>
+                <a id="modalYtLink" href="#" target="_blank" rel="noopener" class="btn-primary-yt" style="padding: 10px 18px; font-size: 13px;">
+                    YouTube'da Yorum Yap ↗
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let channelData = {{ kanal | tojson }};
+        let activeFilter = 'all';
+
+        // Yumuşak Sayı Sayma Animasyonu (Count-Up)
+        function animateNumber(el, target) {
+            if (!el) return;
+            const endVal = parseInt(target, 10) || 0;
+            const startVal = parseInt(el.dataset.current || '0', 10) || 0;
+            const duration = 900;
+            const startTime = performance.now();
+
+            function tick(now) {
+                const progress = Math.min((now - startTime) / duration, 1);
+                const eased = 1 - Math.pow(1 - progress, 3);
+                const current = Math.round(startVal + (endVal - startVal) * eased);
+                el.textContent = current.toLocaleString('tr-TR');
+                if (progress < 1) {
+                    requestAnimationFrame(tick);
+                } else {
+                    el.dataset.current = endVal;
+                }
+            }
+            requestAnimationFrame(tick);
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function renderVideos() {
+            const grid = document.getElementById('videosGrid');
+            const list = (channelData.videos || []).filter(v => {
+                if (activeFilter === 'shorts') return v.is_short;
+                if (activeFilter === 'long') return !v.is_short;
+                return true;
+            });
+
+            if (list.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1 / -1;">
+                        <h3 style="color:#fff; margin-bottom:8px;">Bu kategoride henüz hikaye yok</h3>
+                        <p>YouTube'a yeni bir video yüklendiğinde buraya otomatik olarak eklenecektir.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = list.map((v, idx) => `
+                <article class="video-card" style="animation-delay:${idx * 0.06}s;" onclick="openVideoModal('${escapeHtml(v.id)}')">
+                    <div class="video-thumb">
+                        ${v.is_short ? '<span class="short-badge">⚡ SHORTS</span>' : ''}
+                        <span class="date-badge">${escapeHtml(v.relative_date || v.date_display)}</span>
+                        <img src="${escapeHtml(v.thumbnail_hd)}" onerror="this.src='${escapeHtml(v.thumbnail)}'" alt="${escapeHtml(v.title)}" loading="lazy">
+                        <div class="play-overlay">
+                            <div class="play-circle-sm">
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="video-body">
+                        <h3 class="video-title">${escapeHtml(v.title)}</h3>
+                        <div class="video-footer">
+                            <span>👁️ ${Number(v.views || 0).toLocaleString('tr-TR')} izlenme</span>
+                            <span class="watch-now-tag">İzle ▶</span>
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        function updateUI(data) {
+            channelData = data;
+            animateNumber(document.getElementById('statSubs'), data.subscriber_count);
+            animateNumber(document.getElementById('statVideos'), data.video_count);
+            animateNumber(document.getElementById('statViews'), data.total_views);
+
+            const subsTextEl = document.getElementById('statSubsText');
+            if (subsTextEl && data.subscriber_text) subsTextEl.textContent = data.subscriber_text;
+
+            const vidTextEl = document.getElementById('statVideosText');
+            if (vidTextEl && data.video_count_text) vidTextEl.textContent = data.video_count_text;
+
+            const syncEl = document.getElementById('statSynced');
+            if (syncEl && data.synced_at) syncEl.textContent = data.synced_at;
+
+            if (data.latest_video) {
+                const lv = data.latest_video;
+                const featSec = document.getElementById('featuredSection');
+                if (featSec) featSec.style.display = 'block';
+                const fImg = document.getElementById('featImg');
+                if (fImg) {
+                    fImg.src = lv.thumbnail_hd;
+                    fImg.onerror = () => { fImg.src = lv.thumbnail; };
+                }
+                const fTitle = document.getElementById('featTitle');
+                if (fTitle) fTitle.textContent = lv.title;
+                const fDesc = document.getElementById('featDesc');
+                if (fDesc) fDesc.textContent = lv.description || 'Yeni bölüm yayında! Hemen site içinden kesintisiz izle.';
+                const fRel = document.getElementById('featRelDate');
+                if (fRel) fRel.textContent = '⚡ ' + (lv.relative_date || 'Yeni');
+                const fViews = document.getElementById('featViews');
+                if (fViews) fViews.textContent = '👁️ ' + Number(lv.views || 0).toLocaleString('tr-TR') + ' izlenme';
+                const fBtn = document.getElementById('featPlayBtn');
+                if (fBtn) fBtn.onclick = () => openVideoModal(lv.id);
+                const fLink = document.getElementById('featYtLink');
+                if (fLink) fLink.href = lv.url;
+            }
+
+            renderVideos();
+        }
+
+        function filterVideos(type, btn) {
+            activeFilter = type;
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            renderVideos();
+        }
+
+        function openVideoModal(videoId) {
+            const vid = (channelData.videos || []).find(v => v.id === videoId);
+            if (!vid) return;
+            document.getElementById('playerIframe').src = vid.embed_url;
+            document.getElementById('modalVideoTitle').textContent = vid.title;
+            document.getElementById('modalVideoMeta').textContent = `👁️ ${Number(vid.views || 0).toLocaleString('tr-TR')} izlenme • 📅 ${vid.date_display || vid.relative_date}`;
+            document.getElementById('modalYtLink').href = vid.url;
+            document.getElementById('playerModal').classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeVideoModal() {
+            document.getElementById('playerModal').classList.remove('open');
+            document.getElementById('playerIframe').src = '';
+            document.body.style.overflow = '';
+        }
+
+        function closeModalOnBg(e) {
+            if (e.target.id === 'playerModal') closeVideoModal();
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeVideoModal();
+        });
+
+        async function syncChannel(manual = false) {
+            const btn = document.getElementById('refreshBtn');
+            const txt = document.getElementById('refreshText');
+            if (manual && btn) {
+                btn.classList.add('spinning');
+                txt.textContent = 'Güncelleniyor...';
+            }
+            try {
+                const res = await fetch('/api/komplike-futbol' + (manual ? '?refresh=1' : ''));
+                if (res.ok) {
+                    const fresh = await res.json();
+                    updateUI(fresh);
+                }
+            } catch (err) {
+                console.warn('Senkronizasyon hatası:', err);
+            } finally {
+                if (manual && btn) {
+                    setTimeout(() => {
+                        btn.classList.remove('spinning');
+                        txt.textContent = 'Güncel ✓';
+                        setTimeout(() => { txt.textContent = 'Verileri Güncelle'; }, 1800);
+                    }, 400);
+                }
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            updateUI(channelData);
+            const params = new URLSearchParams(window.location.search);
+            const autoPlayId = params.get('play');
+            if (autoPlayId) {
+                openVideoModal(autoPlayId);
+            }
+            // Her 3 dakikada bir arka planda sessizce canlı verileri yenile
+            setInterval(() => syncChannel(false), 180000);
+        });
+    </script>
+</body>
+</html>
