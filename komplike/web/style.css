@@ -158,3 +158,11 @@ nav a.on{background:linear-gradient(135deg,var(--neon),var(--cyan));color:var(--
 @keyframes kfUserIn{from{opacity:0;transform:translateY(-18px) scale(.9)}to{opacity:1;transform:none}}
 @keyframes kfPulse{0%{box-shadow:0 0 0 0 rgba(53,232,172,.65)}100%{box-shadow:0 0 0 9px rgba(53,232,172,0)}}
 @media(max-width:560px){.kf-user .tk{display:none}.kf-user{top:8px;right:8px}}
+
+#sqpop{position:fixed;z-index:80;overflow-y:auto;background:var(--card,#121a33);border:1px solid var(--line,#2b3558);border-radius:14px;box-shadow:0 18px 44px rgba(0,0,0,.5);padding:6px;backdrop-filter:blur(14px)}
+#sqpop[hidden]{display:none}
+#sqpop .sqi{display:grid;grid-template-columns:38px 1fr auto;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;cursor:pointer;color:var(--txt,#fff)}
+#sqpop .sqi b{color:var(--neon,#3ef0c0);font-variant-numeric:tabular-nums;text-align:right}
+#sqpop .sqi em{font-style:normal;font-size:12px;opacity:.6}
+#sqpop .sqi.on,#sqpop .sqi:hover{background:rgba(62,240,192,.14)}
+#sqpop .sqi.used{opacity:.4}
