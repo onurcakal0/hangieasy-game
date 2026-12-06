@@ -138,7 +138,12 @@ class Kullanici(db.Model):
     oyunlar = db.relationship('Oyun', backref='olusturan', lazy=True)
     
     # --- 🚀 YENİ EKLENEN VİZYONER ÖZELLİKLER ---
+    rol = db.Column(db.String(80), default="uye") # Özel Rol Sistemi (Örn: uye, analist&bahisçi, admin,analist&bahisçi)
     rutbe = db.Column(db.String(50), default="Stajyer") # Rütbe Sistemi (Stajyer, Müdür, CEO)
+
+    def has_role(self, target_role):
+        roles = [r.strip().lower() for r in (self.rol or "uye").split(",") if r.strip()]
+        return target_role.strip().lower() in roles
     referans_kodu = db.Column(db.String(10), unique=True) # Referans Sistemi (Arkadaşını getir)
     cozulen_test_sayisi = db.Column(db.Integer, default=0) # Görevler ve Rütbe atlamak için sayaç
     profil_cercevesi = db.Column(db.String(50), default="standart") # Mağazadan alınacak kozmetikler
@@ -272,6 +277,10 @@ class BlogMakale(db.Model):
     resim_url = db.Column(db.String(500), nullable=True)
     goruntulenme = db.Column(db.Integer, default=0)
     tarih = db.Column(db.DateTime, default=datetime.utcnow)
+
+# --- Komplike Futbol paneli (komplike.py): yeni tablolar komplike_uye / komplike_kayit ---
+from komplike import init_komplike
+init_komplike(app, db, csrf)
 
 # Veritabanını kuran kodun (Burası doğru, kalsın)
 with app.app_context():
@@ -419,7 +428,8 @@ with app.app_context():
         "ALTER TABLE kullanici ADD COLUMN IF NOT EXISTS gunluk_odul_alindi BOOLEAN DEFAULT FALSE",
         "ALTER TABLE kullanici ADD COLUMN IF NOT EXISTS sahip_olunan_cerceveler TEXT DEFAULT ''",
         "ALTER TABLE kullanici ADD COLUMN IF NOT EXISTS sahip_olunan_unvanlar TEXT DEFAULT ''",
-        "ALTER TABLE kullanici ADD COLUMN IF NOT EXISTS onay_kodu VARCHAR(10)"
+        "ALTER TABLE kullanici ADD COLUMN IF NOT EXISTS onay_kodu VARCHAR(10)",
+        "ALTER TABLE kullanici ADD COLUMN IF NOT EXISTS rol VARCHAR(80) DEFAULT 'uye'"
     ]
     with db.engine.connect() as conn:
         for sql in migrasyonlar:
@@ -1882,6 +1892,7 @@ def giris():
             # Onaylı olsun olmasın girişe izin ver
             session['kullanici_adi'] = kullanici.kullanici_adi
             session['onayli_mi'] = kullanici.onayli_mi  # Profile banner için
+            session['rol'] = kullanici.rol or 'uye'
             return redirect(url_for('dashboard'))
         else:
             hata = "Kullanıcı adı veya şifre hatalı!"
@@ -2040,12 +2051,15 @@ def kullanici_duzenle(id):
     kullanici = Kullanici.query.get_or_404(id)
     he_coin = request.form.get('he_coin', type=int)
     rutbe = request.form.get('rutbe')
+    rol = request.form.get('rol')
     onayli_mi = request.form.get('onayli_mi') == 'on'
     
     if he_coin is not None:
         kullanici.he_coin = he_coin
     if rutbe:
         kullanici.rutbe = rutbe
+    if rol is not None and rol.strip():
+        kullanici.rol = rol.strip()
     kullanici.onayli_mi = onayli_mi
     
     db.session.commit()

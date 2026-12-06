@@ -267,6 +267,7 @@
                         <th>E-Posta</th>
                         <th>💰 HE Coin</th>
                         <th>🎖️ Rütbe</th>
+                        <th>🎭 Rol</th>
                         <th>Durum</th>
                         <th>Aksiyonlar</th>
                     </tr>
@@ -280,6 +281,13 @@
                         <td style="color: #f1c40f; font-weight: bold; font-size: 1.2rem;">{{ p.he_coin }}</td>
                         <td>{{ p.rutbe }}</td>
                         <td>
+                            {% if p.rol and 'analist&bahisçi' in p.rol %}
+                                <span class="badge" style="background: rgba(255, 214, 10, 0.16); color: #ffd60a; border: 1px solid rgba(255, 214, 10, 0.5);">{{ p.rol }}</span>
+                            {% else %}
+                                <span style="color: #888;">{{ p.rol or 'uye' }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
                             {% if p.onayli_mi %}
                                 <span class="badge bg-success">ONAYLI</span>
                             {% else %}
@@ -287,7 +295,7 @@
                             {% endif %}
                         </td>
                         <td>
-                            <button class="btn btn-edit" onclick="openEditModal({{ p.id }}, '{{ p.kullanici_adi }}', {{ p.he_coin }}, '{{ p.rutbe }}', {{ 'true' if p.onayli_mi else 'false' }})">
+                            <button class="btn btn-edit" onclick="openEditModal({{ p.id }}, '{{ p.kullanici_adi }}', {{ p.he_coin }}, '{{ p.rutbe }}', '{{ p.rol or 'uye' }}', {{ 'true' if p.onayli_mi else 'false' }})">
                                 <i class="fas fa-pen"></i> DÜZENLE
                             </button>
                             <form action="/admin-kullanici-sil/{{ p.id }}" method="POST" onsubmit="return confirm('Bu ajanı kalıcı olarak siliyorsun. Emin misin?');" style="display:inline;">
@@ -389,6 +397,11 @@
                     <label>🎖️ Rütbe</label>
                     <input type="text" name="rutbe" id="modalRutbe" class="form-control" required>
                 </div>
+
+                <div class="form-group">
+                    <label>🎭 Özel Rol</label>
+                    <input type="text" name="rol" id="modalRol" class="form-control" placeholder="uye, analist&bahisçi, admin,analist&bahisçi">
+                </div>
                 
                 <div class="form-group" style="display: flex; align-items: center; gap: 10px; margin-top: 20px;">
                     <input type="checkbox" name="onayli_mi" id="modalOnayli" style="width: 20px; height: 20px;">
@@ -404,11 +417,12 @@
     </div>
 
     <script>
-        function openEditModal(id, username, coin, rutbe, onayli) {
+        function openEditModal(id, username, coin, rutbe, rol, onayli) {
             document.getElementById('editForm').action = "/admin-kullanici-duzenle/" + id;
             document.getElementById('modalUsername').innerText = "@" + username;
             document.getElementById('modalCoin').value = coin;
             document.getElementById('modalRutbe').value = rutbe;
+            document.getElementById('modalRol').value = rol || 'uye';
             document.getElementById('modalOnayli').checked = onayli;
             
             document.getElementById('editModal').classList.add('active');
