@@ -213,12 +213,6 @@ def init_komplike(app, db, csrf):
         tarih = str(mac.get('tarih', ''))[:10]
         if not ev or not dep or not re.match(r'^\d{4}-\d{2}-\d{2}$', tarih):
             return jsonify(errors=['Ev sahibi, deplasman (listeden) ve tarih zorunlu']), 422
-        if me['rol'] != 'admin' and not me['takim']:
-            return jsonify(errors=['Takımın henüz atanmamış. Yöneticiden takım ataması iste.']), 403
-        if me['takim']:
-            mine = find_team(me['takim'])
-            if not mine or mine['short'] not in (ev['short'], dep['short']):
-                return jsonify(errors=[f"Sadece {me['takim']} maçlarını gönderebilirsin."]), 403
         anahtar = f"{ev['short'].lower()}-{dep['short'].lower()}-{tarih}"
         row, err = kaydet('mac', anahtar, me, d)
         if err:
@@ -416,7 +410,7 @@ yenile(); setInterval(yenile, 10000);
 
 YONETIM = """<!doctype html><meta charset="utf-8"><title>Üyeler</title><link rel="stylesheet" href="/komplike/style.css">
 <body><main style="max-width:720px;margin:30px auto;padding:0 16px"><h1>Komplike üyeleri</h1><p><a href="/komplike">← panel</a></p>
-<div id="l"></div><h2>Takım ata</h2><p class="hint">Üyeler site yönetiminden "analist&amp;bahisçi" rolüyle gelir. Buradan sadece takımlarını atarsın.</p>
+<div id="l"></div><h2>Takım ata (isteğe bağlı)</h2><p class="hint">Şu an takım kısıtı yok: her Analist&amp;Bahisçi her maçı girebilir. Bu liste sadece bilgi içindir.</p>
 <input id="k" placeholder="Site kullanıcı adı"> <input id="t" placeholder="Takım (örn Galatasaray, boş = kısıt yok)">
 <button onclick="ekle()">Kaydet</button><pre id="e" style="color:#ff8aa6"></pre></main>
 <script>
