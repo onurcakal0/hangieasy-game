@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Komplike Futbol · Tahmin Formu</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+  <nav><a href="/">Maç analizi</a><a class="on" href="/tahmin">Tahminler</a></nav>
+  <h1>Haftalık Tahmin Formu</h1>
+  <p class="sub">Tahmincileri ve tahminlerini gir, <b>Kaydet</b>, sonra videoyu üret. Oran ve bahis sitesi alanı bilerek yok.</p>
+  <div class="err" id="err"></div><div class="ok" id="ok"></div>
+
+  <section><h2>Hafta</h2>
+    <div class="g g3">
+      <div><label>Hafta</label><input id="week" type="number" min="1"></div>
+      <div><label>Video başlığı</label><input id="title" placeholder="Hafta 15 Tahminleri"></div>
+      <div><label>Dosya adı (ASCII)</label><input id="vid" placeholder="hafta-15-2026"></div>
+    </div>
+  </section>
+
+  <section><h2>Tahminciler <span class="hint">(1-3)</span></h2>
+    <div id="preds"></div><button class="sec" onclick="addPredictor()">+ Tahminci ekle</button>
+  </section>
+
+  <section><h2>Tahminler <span class="hint">(istediğin kadar)</span></h2>
+    <div id="picks"></div><button class="sec" onclick="addPick()">+ Tahmin ekle</button>
+  </section>
+
+  <section><h2>Alt bant ve kapanış</h2>
+    <label>Yasal bant (video boyunca altta)</label>
+    <input id="disclaimer" value="+18 | Yatırım tavsiyesi değildir. Kişisel görüşlerdir.">
+    <div style="margin-top:10px"><label>Kapanış sorusu</label><input id="cta" value="Sen hangi tahmindesin? Yorumlara yaz."></div>
+  </section>
+
+  <section><h2>Video</h2><pre id="log"></pre><video id="video" controls></video></section>
+</main>
+
+<div class="bar"><div>
+  <button class="sec" onclick="loadSample()">Örnek yükle</button>
+  <button class="sec" onclick="clearForm()">Temizle</button>
+  <button class="pri" onclick="save()">Kaydet</button>
+  <span style="flex:1"></span>
+  <select id="tts"><option value="say">Test sesi (ücretsiz, robotik)</option><option value="elevenlabs">ElevenLabs (gerçek ses)</option></select>
+  <button class="pri" id="makeBtn" onclick="make()" disabled>Video üret</button>
+</div></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let BETS = [], COLORS_G = {};
+const COLORS = ['#00f5a0', '#ff3d71', '#ffd23f'];
+let savedId = null;
+const esc = (s) => String(s ?? '').replace(/"/g, '&quot;');
+
+function addPredictor(v = {}) {
+  if ($('preds').children.length >= 5) return alert('En fazla 5 tahminci');
+  const i = $('preds').children.length;
+  const d = document.createElement('div');
+  d.className = 'row';
+  d.style.gridTemplateColumns = '1.4fr 70px 1fr 36px';
+  d.innerHTML = `<div><label>İsim</label><input data-k="name" value="${esc(v.name)}" placeholder="Onur"></div>
+    <div><label>Renk</label><input data-k="color" type="color" value="${v.color ?? COLORS[i % 3]}"></div>
+    <div><label>Son 10 maç (opsiyonel)</label><input data-k="record" value="${esc(v.record)}" placeholder="7/10"></div>
+    <button class="x" onclick="this.parentNode.remove();refreshPredSelects();persist()">✕</button>`;
+  d.querySelector('[data-k=name]').addEventListener('input', refreshPredSelects);
+  $('preds').appendChild(d); refreshPredSelects(); persist();
+}
+const predictors = () => [...$('preds').children].map((r) => ({name: r.querySelector('[data-k=name]').value.trim(), color: r.querySelector('[data-k=color]').value, record: r.querySelector('[data-k=record]').value.trim()})).filter((p) => p.name);
+const slug = (s) => s.toLocaleLowerCase('tr-TR').replace(/ş/g,'s').replace(/ç/g,'c').replace(/ğ/g,'g').replace(/ı/g,'i').replace(/ö/g,'o').replace(/ü/g,'u').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+function refreshPredSelects() {
+  const list = predictors();
+  document.querySelectorAll('select.who').forEach((s) => {
+    const cur = s.value;
+    s.innerHTML = list.map((p) => `<option value="${slug(p.name)}">${p.name}</option>`).join('');
+    if (cur) s.value = cur;
+  });
+}
+
+const QUICK = ['MS1', 'MSX', 'MS2', 'OVER_2_5', 'UNDER_2_5', 'BTTS_YES', 'BTTS_NO', 'CS_1X'];
+const betBy = (k) => BETS.find((b) => b.key === k);
+function chip(card, type, label) {
+  const sel = card.querySelector('.sel');
+  if (sel.children.length >= 6) return alert('Bir tahmine en fazla 6 rozet');
+  if ([...sel.children].some((c) => c.dataset.type === type && c.dataset.label === label)) return;
+  const color = COLORS_G[betBy(type)?.group] ?? '#f5f7fa';
+  const c = document.createElement('span');
+  c.dataset.type = type; c.dataset.label = label;
+  c.style.cssText = `display:inline-flex;gap:8px;align-items:center;border:2px solid ${color};color:${color};border-radius:999px;padding:5px 12px;font-weight:700;background:${color}18`;
+  c.innerHTML = `${label}<span style="cursor:pointer;opacity:.7" title="Kaldır">✕</span>`;
+  c.querySelector('span').onclick = () => { c.remove(); persist(); };
+  sel.appendChild(c); persist();
+}
+function addPick(v = {}) {
+  const d = document.createElement('div');
+  d.className = 'card';
+  d.innerHTML = `<div class="top"><b>Tahmin</b><button class="x" onclick="this.closest('.card').remove();persist()">✕</button></div>
+    <div class="g g4">
+      <div><label>Tahminci</label><select class="who" data-k="who"></select></div>
+      <div><label>Ev sahibi</label><input data-k="home" list="takimlar" value="${esc(v.match?.home)}" placeholder="Galatasaray"></div>
+      <div><label>Deplasman</label><input data-k="away" list="takimlar" value="${esc(v.match?.away)}" placeholder="Beşiktaş"></div>
+      <div><label>Maç zamanı</label><input data-k="kick" type="datetime-local" value="${esc(v.match?.kickoff?.slice(0, 16))}"></div>
+    </div>
+    <label style="margin-top:10px">Tahminler <span class="hint">(en fazla 6) · ${BETS.length - 1} tür, yazarak ara</span></label>
+    <div class="sel" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;min-height:6px"></div>
+    <div class="chips" data-quick>${QUICK.map((k) => `<label data-q="${k}" style="cursor:pointer">+ ${betBy(k)?.label ?? k}</label>`).join('')}</div>
+    <div class="g g2" style="margin-top:8px">
+      <div><input data-k="search" list="betlist" placeholder="Tür ara: 2.5 üst, İY/MS, handikap, korner…"></div>
+      <div style="display:flex;gap:8px"><button class="sec" data-add>+ Ekle</button><input data-k="custom" placeholder="Özel: örn. Skor 2-1" style="flex:1"><button class="sec" data-addc>+ Özel</button></div>
+    </div>
+    <div style="margin-top:10px"><label>Gerekçe <span class="hint" data-count></span></label><textarea data-k="reason" rows="2" maxlength="140" placeholder="Kısa gerekçe (en fazla 140 karakter)">${esc(v.reason)}</textarea></div>`;
+  $('picks').appendChild(d); refreshPredSelects();
+  if (v.predictorId) d.querySelector('[data-k=who]').value = v.predictorId;
+  (v.badges ?? []).forEach((b) => chip(d, b.type, b.label));
+  d.querySelectorAll('[data-q]').forEach((el) => (el.onclick = () => { const b = betBy(el.dataset.q); chip(d, b.key, b.label); }));
+  const add = () => {
+    const inp = d.querySelector('[data-k=search]');
+    const b = BETS.find((x) => `${x.group} · ${x.label}` === inp.value.trim()) ?? BETS.find((x) => x.label.toLowerCase() === inp.value.trim().toLowerCase());
+    if (!b || b.key === 'CUSTOM') return alert('Listeden bir tür seç ya da yaz');
+    chip(d, b.key, b.label); inp.value = '';
+  };
+  d.querySelector('[data-add]').onclick = add;
+  d.querySelector('[data-k=search]').addEventListener('change', add);
+  d.querySelector('[data-addc]').onclick = () => { const i = d.querySelector('[data-k=custom]'); if (i.value.trim()) { chip(d, 'CUSTOM', i.value.trim()); i.value = ''; } };
+  const ta = d.querySelector('textarea'), cnt = d.querySelector('[data-count]');
+  const upd = () => (cnt.textContent = `${ta.value.length}/140`); ta.addEventListener('input', upd); upd();
+  persist();
+}
+function collectPicks() {
+  return [...$('picks').children].map((c) => {
+    const g = (k) => c.querySelector(`[data-k=${k}]`).value.trim();
+    const badges = [...c.querySelectorAll('.sel > span')].map((x) => ({type: x.dataset.type, label: x.dataset.label}));
+    return {predictorId: g('who'), match: {home: g('home'), away: g('away'), kickoff: g('kick') ? g('kick') + ':00+03:00' : ''}, badges, reason: g('reason')};
+  });
+}
+function collect() {
+  return {
+    type: 'predictions', id: $('vid').value.trim() || `hafta-${$('week').value}-${new Date().getFullYear()}`,
+    week: Number($('week').value), title: $('title').value.trim() || `Hafta ${$('week').value} Tahminleri`,
+    predictors: predictors().map((p) => ({id: slug(p.name), name: p.name, color: p.color, ...(p.record ? {record: p.record} : {})})),
+    picks: collectPicks(), disclaimer: $('disclaimer').value.trim(), cta: $('cta').value.trim(),
+  };
+}
+function fill(d) {
+  $('week').value = d.week ?? ''; $('title').value = d.title ?? ''; $('vid').value = d.id ?? '';
+  $('disclaimer').value = d.disclaimer ?? ''; $('cta').value = d.cta ?? '';
+  $('preds').innerHTML = ''; (d.predictors ?? []).forEach(addPredictor);
+  $('picks').innerHTML = ''; (d.picks ?? []).forEach(addPick);
+}
+function persist() { try { localStorage.setItem('kf-pred', JSON.stringify(collect())); } catch {} }
+document.addEventListener('input', persist);
+
+function show(el, msgs) { el.style.display = msgs.length ? 'block' : 'none'; el.innerHTML = '<ul style="margin:0;padding:0">' + msgs.map((m) => `<li>${m}</li>`).join('') + '</ul>'; }
+async function save() {
+  show($('err'), []); show($('ok'), []);
+  const r = await fetch('/api/pred/save', {method: 'POST', body: JSON.stringify(collect())});
+  const j = await r.json();
+  if (!r.ok) { show($('err'), j.errors ?? ['Bilinmeyen hata']); scrollTo({top: 0, behavior: 'smooth'}); return; }
+  savedId = j.id; if ($('makeBtn')) $('makeBtn').disabled = false;
+  show($('ok'), [j.mesaj ?? `Kaydedildi: <b>${j.json}</b>. Şimdi "Video üret".`]); scrollTo({top: 0, behavior: 'smooth'});
+}
+async function make() {
+  if (!savedId) return;
+  $('makeBtn').disabled = true; $('video').style.display = 'none';
+  const log = $('log'); log.style.display = 'block'; log.textContent = 'Başlıyor…'; log.scrollIntoView({behavior: 'smooth', block: 'center'});
+  const r = await fetch('/api/make', {method: 'POST', body: JSON.stringify({id: savedId, tts: $('tts').value, kind: 'pred'})});
+  const j = await r.json();
+  if (!r.ok) { log.textContent = (j.errors ?? []).join('\n'); $('makeBtn').disabled = false; return; }
+  const t = setInterval(async () => {
+    const s = await (await fetch('/api/job/' + encodeURIComponent(j.jobId))).json();
+    log.textContent = (s.log ?? []).join('\n'); log.scrollTop = log.scrollHeight;
+    if (s.status !== 'running') {
+      clearInterval(t); $('makeBtn').disabled = false;
+      if (s.status === 'done') { $('video').src = s.output + '?t=' + Date.now(); $('video').style.display = 'block'; }
+    }
+  }, 1500);
+}
+async function loadSample() { fill(await (await fetch('/api/pred/sample')).json()); persist(); }
+function clearForm() { if (!confirm('Form temizlensin mi?')) return; localStorage.removeItem('kf-pred'); location.reload(); }
+
+async function init() {
+  const [b, t] = await Promise.all([fetch('/api/bets').then((r) => r.json()), fetch('/api/teams').then((r) => r.json())]);
+  BETS = b.bets; COLORS_G = b.colors;
+  document.body.insertAdjacentHTML('beforeend', `<datalist id="takimlar">${t.map((x) => `<option value="${x.name}">`).join('')}</datalist><datalist id="betlist">${BETS.filter((x) => x.key !== 'CUSTOM').map((x) => `<option value="${x.group} · ${x.label}">`).join('')}</datalist>`);
+  try { const s = localStorage.getItem('kf-pred'); if (s) fill(JSON.parse(s)); else { addPredictor(); addPredictor(); addPick(); } } catch { addPredictor(); addPick(); }
+}
+init();
+</script>
+<script>fetch('/api/me').then(r=>r.json()).then(m=>{if(m.role!=='admin'){for(const id of ['makeBtn','tts','vid','video','out'])document.getElementById(id)?.remove();}const b=document.createElement('div');b.style.cssText='position:fixed;top:6px;right:10px;font:12px system-ui;color:#8b93a1;z-index:9';b.textContent=m.name+(m.takim?' · '+m.takim:'');document.body.appendChild(b);});</script>
+</body>
+</html>
