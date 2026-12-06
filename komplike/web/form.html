@@ -146,14 +146,29 @@ function renderKadro(t, read = true) {
       const k = kadro[t][idx];
       const row = document.createElement('div'); row.className = 'row k';
       row.innerHTML = `<div><label>No</label><input type="number" min="1" data-t="${t}" data-i="${idx}" data-f="no" value="${k.no}"></div>
-        <div><label>İsim</label><input data-t="${t}" data-i="${idx}" data-f="ad" value="${esc(k.ad)}"></div>
+        <div><label>İsim</label><input data-t="${t}" data-i="${idx}" data-f="ad" list="sq-${t}" value="${esc(k.ad)}"></div>
         <div><label>Puan</label><input data-t="${t}" data-i="${idx}" data-f="puan" value="${k.puan}" placeholder="7.2"></div>`;
       box.appendChild(row);
     }
   });
   if (!l) box.insertAdjacentHTML('afterbegin', '<p class="hint" style="color:#ff8aa6">Diziliş geçersiz (örn 4-2-3-1, toplam 10 olmalı).</p>');
-  box.oninput = () => { readKadro(t); refreshPlayers(); persist(); };
+  box.oninput = (e) => { squadFill(t, e.target); readKadro(t); refreshPlayers(); persist(); };
   refreshPlayers();
+}
+/* Kadro veritabanı: isim seçilince numara, numara yazılınca (isim boşsa) isim otomatik dolar. */
+let SQUADS = {};
+const squadOf = (name) => { const n = String(name || '').trim().toLocaleLowerCase('tr-TR'); const k = Object.keys(SQUADS).find((x) => x.toLocaleLowerCase('tr-TR') === n); return k ? SQUADS[k] : []; };
+function squadList(t) {
+  const id = 'sq-' + t; let dl = document.getElementById(id);
+  if (!dl) { dl = document.createElement('datalist'); dl.id = id; document.body.appendChild(dl); }
+  dl.innerHTML = squadOf($(t === 'ev' ? 'ev' : 'deplasman').value).map((p) => `<option value="${esc(p.ad)}">${p.no} · ${esc(p.pos)}</option>`).join('');
+}
+function squadFill(t, el) {
+  if (!el || !el.dataset || !el.dataset.i) return;
+  const sq = squadOf($(t === 'ev' ? 'ev' : 'deplasman').value); if (!sq.length) return;
+  const row = el.closest('.row'); const no = row.querySelector('[data-f=no]'); const ad = row.querySelector('[data-f=ad]');
+  if (el.dataset.f === 'ad') { const p = sq.find((x) => x.ad.toLocaleLowerCase('tr-TR') === ad.value.trim().toLocaleLowerCase('tr-TR')); if (p) no.value = p.no; }
+  else if (el.dataset.f === 'no' && !ad.value.trim()) { const p = sq.find((x) => String(x.no) === no.value.trim()); if (p) ad.value = p.ad; }
 }
 function readKadro(t) { document.querySelectorAll(`#kadro-${t} input[data-i]`).forEach((el) => { kadro[t][el.dataset.i][el.dataset.f] = el.value; }); }
 function refreshPlayers() {
@@ -166,7 +181,7 @@ function refreshPlayers() {
   $('evAd').textContent = $('ev').value ? '· ' + $('ev').value : ''; $('depAd').textContent = $('deplasman').value ? '· ' + $('deplasman').value : '';
   $('h_evAd').textContent = $('ev').value || 'Ev sahibi'; $('h_depAd').textContent = $('deplasman').value || 'Deplasman';
 }
-document.querySelectorAll('.tk').forEach((s) => s.addEventListener('change', refreshPlayers));
+document.querySelectorAll('.tk').forEach((s) => s.addEventListener('change', () => { squadList('ev'); squadList('dep'); refreshPlayers(); }));
 $('evDizilis').addEventListener('change', () => renderKadro('ev'));
 $('depDizilis').addEventListener('change', () => renderKadro('dep'));
 $('ev').addEventListener('input', refreshPlayers); $('deplasman').addEventListener('input', refreshPlayers);
@@ -295,6 +310,8 @@ function clearForm() { if (!confirm('Form temizlensin mi?')) return; localStorag
 async function init() {
   const t = await (await fetch('/api/teams')).json();
   document.body.insertAdjacentHTML('beforeend', `<datalist id="takimlar">${t.map((x) => `<option value="${x.name}">`).join('')}</datalist>`);
+  try { SQUADS = await (await fetch('/api/squads')).json(); } catch {}
+  squadList('ev'); squadList('dep');
   renderKadro('ev'); renderKadro('dep'); for (const p of ['m', 'f']) for (const t of ['ev', 'dep']) stRows($(`${p}_${t}_st`));
   try { const s = localStorage.getItem('kf-form2'); if (s) fill(JSON.parse(s)); } catch {}
   refreshPlayers();

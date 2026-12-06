@@ -182,6 +182,11 @@ def init_komplike(app, db, csrf):
     def k_teams(me):
         return jsonify([{'name': t['name'], 'short': t['short']} for t in teams])
 
+    @app.route('/komplike/api/squads')
+    @gerekli()
+    def k_squads(me):
+        return jsonify(katalog.get('squads', {}))
+
     @app.route('/komplike/api/bets')
     @gerekli()
     def k_bets(me):
