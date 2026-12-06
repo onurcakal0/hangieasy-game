@@ -56,6 +56,7 @@ input[type=checkbox]{accent-color:var(--neon);width:auto}
 .row{display:grid;gap:8px;margin-bottom:8px;align-items:end}
 @keyframes pop{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
 .k{grid-template-columns:70px 1fr 90px}
+.y{grid-template-columns:70px 1fr 80px 1.2fr 70px 44px}
 .ts{grid-template-columns:1.6fr 1fr 1fr 80px 36px}
 .os{grid-template-columns:1.5fr 1.3fr 80px 90px 60px 36px}
 .st{grid-template-columns:1fr 1fr}
@@ -137,7 +138,7 @@ nav a.on{background:linear-gradient(135deg,var(--neon),var(--cyan));color:var(--
 @keyframes shine{to{background-position:-200% 0}}
 .empty{text-align:center;padding:30px;color:var(--mut);border:2px dashed var(--line);border-radius:18px}
 
-@media(max-width:700px){.g3,.g4{grid-template-columns:1fr 1fr}.ts,.os{grid-template-columns:1fr 1fr}.tiles{grid-template-columns:1fr}h1{font-size:26px}}
+@media(max-width:700px){.g3,.g4{grid-template-columns:1fr 1fr}.ts,.os,.y{grid-template-columns:1fr 1fr}.tiles{grid-template-columns:1fr}h1{font-size:26px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* sağ üst kullanıcı hapı (siteye gömülü formlarda) */
