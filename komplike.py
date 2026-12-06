@@ -19,11 +19,24 @@ MAX_BODY = 300_000
 ROL_ADI = 'Analist&Bahisçi'  # sitedeki görünen rol adı (iç değer: editor)
 
 
+def surum():
+    """Önbellek aşımı: css/js değişince adres de değişir (Cloudflare eski dosyayı tutmasın)."""
+    try:
+        return str(int(max((BASE / 'web' / f).stat().st_mtime for f in ('style.css', 'ui.js'))))
+    except OSError:
+        return '0'
+
+
 def norm(s):
     s = (s or '').lower()
     for a, b in (('ş', 's'), ('ç', 'c'), ('ğ', 'g'), ('ı', 'i'), ('ö', 'o'), ('ü', 'u')):
         s = s.replace(a, b)
     return re.sub(r'[^a-z]', '', s)
+
+
+def versiyon(h):
+    v = surum()
+    return h.replace('/komplike/style.css"', f'/komplike/style.css?v={v}"').replace('/komplike/ui.js"', f'/komplike/ui.js?v={v}"')
 
 
 def init_komplike(app, db, csrf):
@@ -123,6 +136,8 @@ def init_komplike(app, db, csrf):
         h = re.sub(r"<script>fetch\('/komplike/api/me'\).*?</script>\s*", '', h, flags=re.S)
         from flask_wtf.csrf import generate_csrf
         h = h.replace('src="/ui.js"', 'src="/komplike/ui.js"')
+        v = surum()
+        h = h.replace('href="/komplike/style.css"', f'href="/komplike/style.css?v={v}"').replace('src="/komplike/ui.js"', f'src="/komplike/ui.js?v={v}"')
         if dosya == 'predictions.html':  # editör: tek tahminci (kendisi), hafta kimliği otomatik
             ad = me['kadi'].replace('"', '').replace("'", '').replace('<', '').capitalize()
             h = h.replace("else { addPredictor(); addPredictor(); addPick(); }", "else { addPredictor({name: '%s'}); addPick(); }" % ad)
@@ -136,7 +151,7 @@ def init_komplike(app, db, csrf):
     @gerekli()
     def komplike_panel(me):
         from flask_wtf.csrf import generate_csrf
-        return Response(PANEL.replace('__ME__', json.dumps(me)).replace('__CSRF__', generate_csrf()), mimetype='text/html')
+        return Response(versiyon(PANEL.replace('__ME__', json.dumps(me)).replace('__CSRF__', generate_csrf())), mimetype='text/html')
 
     @app.route('/komplike/analiz')
     @gerekli()
@@ -150,11 +165,11 @@ def init_komplike(app, db, csrf):
 
     @app.route('/komplike/ui.js')
     def komplike_js():
-        return Response((BASE / 'web' / 'ui.js').read_text(encoding='utf-8'), mimetype='text/javascript')
+        return Response((BASE / 'web' / 'ui.js').read_text(encoding='utf-8'), mimetype='text/javascript', headers={'Cache-Control': 'public, max-age=300'})
 
     @app.route('/komplike/style.css')
     def komplike_css():
-        return Response((BASE / 'web' / 'style.css').read_text(encoding='utf-8'), mimetype='text/css')
+        return Response((BASE / 'web' / 'style.css').read_text(encoding='utf-8'), mimetype='text/css', headers={'Cache-Control': 'public, max-age=300'})
 
     # ---------- form API
     @app.route('/komplike/api/me')
@@ -330,7 +345,7 @@ def init_komplike(app, db, csrf):
     @gerekli(admin_only=True)
     def k_yonetim(me):
         from flask_wtf.csrf import generate_csrf
-        return Response(YONETIM.replace('__CSRF__', generate_csrf()), mimetype='text/html')
+        return Response(versiyon(YONETIM.replace('__CSRF__', generate_csrf())), mimetype='text/html')
 
     # ---------- worker API (Mac): Bearer token, CSRF dışı
     def worker_ok():
