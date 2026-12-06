@@ -11,13 +11,25 @@ jobs:
     steps:
       - name: Sunucuya Sız ve Kodu Güncelle
         uses: appleboy/ssh-action@master
+        env:
+          KOMPLIKE_WORKER_TOKEN: ${{ secrets.KOMPLIKE_WORKER_TOKEN }}
         with:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
+          envs: KOMPLIKE_WORKER_TOKEN
           script: |
             cd ~/hangieasy-game
             git pull
+            if [ -n "$KOMPLIKE_WORKER_TOKEN" ]; then
+              touch .env
+              sed -i -e '$a\' .env
+              if grep -q '^KOMPLIKE_WORKER_TOKEN=' .env; then
+                sed -i "s|^KOMPLIKE_WORKER_TOKEN=.*|KOMPLIKE_WORKER_TOKEN=$KOMPLIKE_WORKER_TOKEN|" .env
+              else
+                echo "KOMPLIKE_WORKER_TOKEN=$KOMPLIKE_WORKER_TOKEN" >> .env
+              fi
+            fi
             source venv/bin/activate
             pip install -r requirements.txt
             sudo sed -i 's|ExecStart=.*|ExecStart=/home/ubuntu/hangieasy-game/venv/bin/gunicorn --workers 1 -k geventwebsocket.gunicorn.workers.GeventWebSocketWorker --bind 127.0.0.1:5000 app:app|' /etc/systemd/system/hangieasy.service
