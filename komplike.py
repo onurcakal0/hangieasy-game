@@ -332,10 +332,8 @@ def init_komplike(app, db, csrf):
     def worker_ok():
         tok = os.getenv('KOMPLIKE_WORKER_TOKEN', '')
         got = request.headers.get('Authorization', '').removeprefix('Bearer ').strip()
-        ok = bool(tok) and len(tok) >= 24 and hmac.compare_digest(tok, got)
-        if not ok:  # GEÇİCİ TEŞHİS: yalnızca uzunluklar döner, token değeri asla
-            app.logger.warning('komplike worker 401: sunucu_uzunluk=%s gelen_uzunluk=%s', len(tok), len(got))
-            abort(Response(json.dumps({'hata': 'yetkisiz', 'sunucu_token_uzunlugu': len(tok), 'gelen_token_uzunlugu': len(got)}), 401, mimetype='application/json'))
+        if not (tok and len(tok) >= 24 and hmac.compare_digest(tok, got)):
+            abort(401)
         return True
 
     @app.route('/komplike/worker/al', methods=['POST'])
