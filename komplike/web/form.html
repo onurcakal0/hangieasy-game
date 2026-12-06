@@ -145,8 +145,8 @@ function renderKadro(t, read = true) {
     for (let j = 0; j < n && idx < 11; j++, idx++) {
       const k = kadro[t][idx];
       const row = document.createElement('div'); row.className = 'row k';
-      row.innerHTML = `<div><label>No</label><input type="number" min="1" data-t="${t}" data-i="${idx}" data-f="no" value="${k.no}"></div>
-        <div><label>İsim</label><input data-t="${t}" data-i="${idx}" data-f="ad" list="sq-${t}" value="${esc(k.ad)}"></div>
+      row.innerHTML = `<div><label>No</label><input type="number" min="1" data-t="${t}" data-i="${idx}" data-f="no" autocomplete="off" value="${k.no}"></div>
+        <div><label>İsim</label><input data-t="${t}" data-i="${idx}" data-f="ad" autocomplete="off" value="${esc(k.ad)}"></div>
         <div><label>Puan</label><input data-t="${t}" data-i="${idx}" data-f="puan" value="${k.puan}" placeholder="7.2"></div>`;
       box.appendChild(row);
     }
@@ -168,8 +168,50 @@ function squadFill(t, el) {
   const sq = squadOf($(t === 'ev' ? 'ev' : 'deplasman').value); if (!sq.length) return;
   const row = el.closest('.row'); const no = row.querySelector('[data-f=no]'); const ad = row.querySelector('[data-f=ad]');
   if (el.dataset.f === 'ad') { const p = sq.find((x) => x.ad.toLocaleLowerCase('tr-TR') === ad.value.trim().toLocaleLowerCase('tr-TR')); if (p) no.value = p.no; }
-  else if (el.dataset.f === 'no' && !ad.value.trim()) { const p = sq.find((x) => String(x.no) === no.value.trim()); if (p) ad.value = p.ad; }
+  else if (el.dataset.f === 'no') { const p = sq.find((x) => String(x.no) === no.value.trim()); if (p) ad.value = p.ad; }
 }
+/* Açılır kadro listesi: no ya da isim kutusuna tıklayınca takımın oyuncuları; yazdıkça süzülür; seçince no+isim birlikte dolar. */
+const fold = (s) => String(s || '').toLocaleLowerCase('tr-TR').replace(/ı/g, 'i').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const pop = document.createElement('div'); pop.id = 'sqpop'; pop.hidden = true; document.body.appendChild(pop);
+let popEl = null, popItems = [], popSel = -1;
+function popClose() { pop.hidden = true; popEl = null; popSel = -1; }
+function popRender() {
+  const el = popEl; if (!el) return;
+  const t = el.dataset.t; const sq = squadOf($(t === 'ev' ? 'ev' : 'deplasman').value);
+  if (!sq.length) return popClose();
+  const q = fold(el.value.trim());
+  popItems = sq.filter((p) => !q || (el.dataset.f === 'no' ? String(p.no).startsWith(q) : fold(p.ad).includes(q)));
+  const used = new Set([...document.querySelectorAll(`#kadro-${t} [data-f=no]`)].filter((x) => x !== el.closest('.row').querySelector('[data-f=no]')).map((x) => x.value.trim()));
+  if (!popItems.length) return popClose();
+  popSel = Math.min(Math.max(popSel, 0), popItems.length - 1);
+  pop.innerHTML = popItems.map((p, i) => `<div class="sqi${i === popSel ? ' on' : ''}${used.has(String(p.no)) ? ' used' : ''}" data-i="${i}"><b>${p.no}</b><span>${esc(p.ad)}</span><em>${esc(p.pos)}</em></div>`).join('');
+  const r = el.getBoundingClientRect();
+  pop.style.left = r.left + 'px'; pop.style.minWidth = Math.max(r.width, 260) + 'px';
+  const below = innerHeight - r.bottom, h = Math.min(pop.scrollHeight, 260);
+  pop.style.maxHeight = '260px';
+  pop.style.top = (below < h + 8 && r.top > below ? r.top - h - 4 : r.bottom + 4) + 'px';
+  pop.hidden = false;
+  const on = pop.querySelector('.on'); if (on) on.scrollIntoView({block: 'nearest'});
+}
+function popPick(i) {
+  const p = popItems[i], el = popEl; if (!p || !el) return;
+  const row = el.closest('.row'); const no = row.querySelector('[data-f=no]'); const ad = row.querySelector('[data-f=ad]');
+  no.value = p.no; ad.value = p.ad;
+  popClose();
+  no.dispatchEvent(new Event('input', {bubbles: true}));
+}
+document.addEventListener('focusin', (e) => { const el = e.target; if (el.matches && el.matches('#kadro-ev input[data-f=no],#kadro-ev input[data-f=ad],#kadro-dep input[data-f=no],#kadro-dep input[data-f=ad]')) { popEl = el; popSel = 0; popRender(); } else if (!pop.contains(e.target)) popClose(); });
+document.addEventListener('input', (e) => { if (popEl && e.target === popEl) { popSel = 0; popRender(); } });
+document.addEventListener('keydown', (e) => {
+  if (pop.hidden || !popEl) return;
+  if (e.key === 'ArrowDown') { popSel = Math.min(popSel + 1, popItems.length - 1); popRender(); e.preventDefault(); }
+  else if (e.key === 'ArrowUp') { popSel = Math.max(popSel - 1, 0); popRender(); e.preventDefault(); }
+  else if (e.key === 'Enter' && popSel >= 0) { popPick(popSel); e.preventDefault(); }
+  else if (e.key === 'Escape' || e.key === 'Tab') popClose();
+});
+pop.addEventListener('mousedown', (e) => { const it = e.target.closest('.sqi'); if (it) { e.preventDefault(); popPick(Number(it.dataset.i)); } });
+addEventListener('scroll', () => { if (!pop.hidden) popRender(); }, true);
+addEventListener('resize', popClose);
 function readKadro(t) { document.querySelectorAll(`#kadro-${t} input[data-i]`).forEach((el) => { kadro[t][el.dataset.i][el.dataset.f] = el.value; }); }
 function refreshPlayers() {
   document.querySelectorAll('select.pl').forEach((s) => {
