@@ -84,8 +84,13 @@ def init_komplike(app, db, csrf):
         baslik = db.Column(db.String(300))
         yayin = db.Column(db.DateTime)
         izlenme = db.Column(db.Integer, default=0)
-        sahip = db.Column(db.String(50))  # videoyu yapan kullanıcı (yönetici atar)
+        sahip = db.Column(db.String(50))  # eski tek atama; yeni atamalar komplike_video_sahip tablosunda
         guncelleme = db.Column(db.DateTime, default=datetime.utcnow)
+
+    class KomplikeVideoSahip(db.Model):
+        __tablename__ = 'komplike_video_sahip'
+        video_id = db.Column(db.String(16), primary_key=True)
+        sahip = db.Column(db.String(50), primary_key=True)  # videoyu yapanlar (yönetici atar)
 
     YT_HANDLE = 'KomplikeFutbol'
     VID = re.compile(r'^[A-Za-z0-9_-]{11}$')
@@ -131,7 +136,8 @@ def init_komplike(app, db, csrf):
                 v.izlenme = int(izl.group(1)) if izl else (v.izlenme or 0)
                 v.guncelleme = simdi
             # RSS'te artık görünmeyen ama atanmış videolar: izlenmeyi izleme sayfasından al
-            for v in KomplikeVideo.query.filter(KomplikeVideo.sahip.isnot(None)).limit(60).all():
+            atananlar = atamalar()
+            for v in KomplikeVideo.query.filter(KomplikeVideo.video_id.in_(list(atananlar))).limit(60).all():
                 if v.video_id in gorulen:
                     continue
                 m = re.search(r'"viewCount":"(\d+)"', yt_get(f'https://www.youtube.com/watch?v={v.video_id}'))
@@ -143,8 +149,17 @@ def init_komplike(app, db, csrf):
             db.session.rollback()
             yt_durum['hata'] = str(ex)[:120]
 
-    def video_json(v):
-        return {'id': v.video_id, 'baslik': v.baslik, 'yayin': v.yayin.isoformat() + 'Z' if v.yayin else None, 'izlenme': v.izlenme or 0, 'sahip': v.sahip}
+    def atamalar():
+        """{video_id: [kullanıcılar]}. Tabloda satır yoksa eski tek atama (sahip) geçerli."""
+        out = {}
+        for r in KomplikeVideoSahip.query.order_by(KomplikeVideoSahip.sahip).all():
+            out.setdefault(r.video_id, []).append(r.sahip)
+        for v in KomplikeVideo.query.filter(KomplikeVideo.sahip.isnot(None)).all():
+            out.setdefault(v.video_id, [v.sahip])
+        return out
+
+    def video_json(v, atama):
+        return {'id': v.video_id, 'baslik': v.baslik, 'yayin': v.yayin.isoformat() + 'Z' if v.yayin else None, 'izlenme': v.izlenme or 0, 'sahipler': atama.get(v.video_id, [])}
 
     def admins():
         return {x.strip() for x in os.getenv('KOMPLIKE_ADMINS', 'onur').split(',') if x.strip()}
@@ -605,16 +620,19 @@ def init_komplike(app, db, csrf):
     @gerekli()
     def k_varlik(me):
         yt_senkron()
-        vs = KomplikeVideo.query.filter_by(sahip=me['kadi']).order_by(KomplikeVideo.yayin.desc()).all()
+        atama = atamalar()
+        benim = [vid for vid, kisiler in atama.items() if me['kadi'] in kisiler]
+        vs = KomplikeVideo.query.filter(KomplikeVideo.video_id.in_(benim)).order_by(KomplikeVideo.yayin.desc()).all()
         analiz = [{'anahtar': r.anahtar, 'durum': r.durum, 'zaman': r.guncelleme.isoformat() + 'Z'} for r in KomplikeKayit.query.filter_by(tur='mac', sahip=me['kadi']).order_by(KomplikeKayit.guncelleme.desc()).limit(50).all()]
-        return jsonify(videolar=[video_json(v) for v in vs], analizler=analiz, hata=yt_durum['hata'], son=yt_durum['son'].isoformat() + 'Z' if yt_durum['son'] else None)
+        return jsonify(videolar=[video_json(v, atama) for v in vs], analizler=analiz, hata=yt_durum['hata'], son=yt_durum['son'].isoformat() + 'Z' if yt_durum['son'] else None)
 
     @app.route('/komplike/api/yt', methods=['GET'])
     @gerekli(admin_only=True)
     def k_yt(me):
         yt_senkron()
         vs = KomplikeVideo.query.order_by(KomplikeVideo.yayin.desc()).all()
-        return jsonify(videolar=[video_json(v) for v in vs], uyeler=uyeler_sirali(), hata=yt_durum['hata'], son=yt_durum['son'].isoformat() + 'Z' if yt_durum['son'] else None)
+        atama = atamalar()
+        return jsonify(videolar=[video_json(v, atama) for v in vs], uyeler=uyeler_sirali(), hata=yt_durum['hata'], son=yt_durum['son'].isoformat() + 'Z' if yt_durum['son'] else None)
 
     @app.route('/komplike/api/yt/yenile', methods=['POST'])
     @gerekli(admin_only=True)
@@ -627,12 +645,18 @@ def init_komplike(app, db, csrf):
     def k_yt_ata(me):
         d = body()
         v = KomplikeVideo.query.filter_by(video_id=str(d.get('video_id', ''))).first()
-        sahip = d.get('sahip') or None
+        sahipler = d.get('sahipler')
         if not v:
             return jsonify(errors=['Video bulunamadı']), 404
-        if sahip is not None and sahip not in uyeler_sirali():
+        if not isinstance(sahipler, list) or not all(isinstance(x, str) for x in sahipler):
+            return jsonify(errors=['Geçersiz istek, sayfayı yenile']), 422
+        sahipler = sorted(set(sahipler))
+        if set(sahipler) - set(uyeler_sirali()):
             return jsonify(errors=['Bu kullanıcı listede yok']), 422
-        v.sahip = sahip
+        KomplikeVideoSahip.query.filter_by(video_id=v.video_id).delete()
+        for x in sahipler:
+            db.session.add(KomplikeVideoSahip(video_id=v.video_id, sahip=x))
+        v.sahip = None
         db.session.commit()
         return jsonify(ok=True)
 
@@ -829,7 +853,7 @@ YONETIM = """<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta na
 <section><h2><span class="ic">🏷️</span>Takım ata (isteğe bağlı)</h2><p class="hint">Şu an takım kısıtı yok: her Analist&amp;Bahisçi her maçı girebilir. Bu liste sadece bilgi içindir.</p>
 <div class="g g3"><div><label>Site kullanıcı adı</label><input id="k" placeholder="mert"></div><div><label>Takım</label><input id="t" placeholder="Galatasaray"></div><div style="align-self:end"><button class="pri" onclick="ekle()">Kaydet</button></div></div>
 <pre id="e" style="display:block;color:var(--red);background:none;border:0;padding:6px 0"></pre></section>
-<section><h2><span class="ic">▶️</span>YouTube videoları</h2><p class="hint">Kanaldaki videolar. Her videoyu yapan kullanıcıya ata; o kişi izlenmeyi kendi "Varlığım" sayfasında görür.</p>
+<section><h2><span class="ic">▶️</span>YouTube videoları</h2><p class="hint">Kanaldaki videolar. Her videoyu yapanlara ata (birden fazla kişi seçebilirsin); seçilen herkes izlenmeyi kendi "Varlığım" sayfasında görür.</p>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><button class="sec" onclick="ytYenile()">⟳ YouTube'dan yenile</button><input id="yu" placeholder="Eski video bağlantısı ekle" style="flex:1;min-width:200px"><button class="sec" onclick="ytEkle()">+ Ekle</button></div>
 <div id="yh" class="hint" style="color:var(--red)"></div><div id="yl"><div class="empty">Yükleniyor…</div></div></section></main>
 <script>
@@ -847,8 +871,12 @@ async function yt() { const r = await fetch('/komplike/api/yt'); if (!r.ok) retu
   document.getElementById('yh').textContent = d.hata ? 'YouTube verisi güncellenemedi: ' + d.hata : '';
   document.getElementById('yl').innerHTML = d.videolar.map(v => `<div class="job"><div class="h"><b>${esc(v.baslik)}</b><span class="pill hazir">${sayi(v.izlenme)} 👁</span></div>
     <div class="hint"><a href="https://www.youtube.com/shorts/${esc(v.id)}" target="_blank" rel="noopener">aç</a> · ${v.yayin ? new Date(v.yayin).toLocaleDateString('tr-TR') : ''}</div>
-    <select onchange="ata('${esc(v.id)}', this.value)" style="margin-top:8px"><option value="">— Atanmadı —</option>${d.uyeler.map(u => `<option value="${esc(u)}" ${u === v.sahip ? 'selected' : ''}>${esc(u)}</option>`).join('')}</select></div>`).join('') || '<div class="empty">Video bulunamadı. Yenile ye bas.</div>'; }
-async function ata(id, sahip) { const r = await fetch('/komplike/api/yt/ata', {method: 'POST', headers: H, body: JSON.stringify({video_id: id, sahip: sahip || null})}); if (!r.ok) alert(((await r.json()).errors || ['Hata']).join(' / ')); }
+    <div data-v="${esc(v.id)}" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${d.uyeler.map(u => `<button type="button" class="${v.sahipler.includes(u) ? 'pri' : 'sec'}" aria-pressed="${v.sahipler.includes(u)}" data-u="${esc(u)}" onclick="ata(this)">${v.sahipler.includes(u) ? '✓ ' : ''}${esc(u)}</button>`).join('')}</div></div>`).join('') || '<div class="empty">Video bulunamadı. Yenile ye bas.</div>'; }
+function isaretle(b, secili) { b.className = secili ? 'pri' : 'sec'; b.setAttribute('aria-pressed', secili); b.textContent = (secili ? '✓ ' : '') + b.dataset.u; }
+async function ata(btn) { const kutu = btn.parentElement; isaretle(btn, btn.getAttribute('aria-pressed') !== 'true');
+  const sahipler = [...kutu.querySelectorAll('button[aria-pressed="true"]')].map(b => b.dataset.u);
+  const r = await fetch('/komplike/api/yt/ata', {method: 'POST', headers: H, body: JSON.stringify({video_id: kutu.dataset.v, sahipler})});
+  if (!r.ok) { alert(((await r.json().catch(() => ({}))).errors || ['Kaydedilemedi']).join(' / ')); yt(); } }
 async function ytYenile() { document.getElementById('yh').textContent = 'Yenileniyor…'; await fetch('/komplike/api/yt/yenile', {method: 'POST', headers: H}); yt(); }
 async function ytEkle() { const r = await fetch('/komplike/api/yt/ekle', {method: 'POST', headers: H, body: JSON.stringify({url: yu.value})}); const j = await r.json(); if (!r.ok) return alert((j.errors || ['Hata']).join(' / ')); yu.value = ''; yt(); }
 yt();
