@@ -139,10 +139,8 @@ def init_komplike(app, db, csrf):
         v = surum()
         h = h.replace('href="/komplike/style.css"', f'href="/komplike/style.css?v={v}"').replace('src="/komplike/ui.js"', f'src="/komplike/ui.js?v={v}"')
         if dosya == 'predictions.html':  # editör: tek tahminci (kendisi), hafta kimliği otomatik
-            ad = me['kadi'].replace('"', '').replace("'", '').replace('<', '').capitalize()
-            h = h.replace("else { addPredictor(); addPredictor(); addPick(); }", "else { addPredictor({name: '%s'}); addPick(); }" % ad)
-            h = h.replace('<span class="hint">(1-3)</span>', '<span class="hint">(sen)</span>')
-            h = h.replace('</head>', '<style>button[onclick="addPredictor()"],div:has(> #vid){display:none!important}</style></head>', 1)
+            ad = re.sub(r'[\\"\'<>&]', '', me['kadi']).capitalize()
+            h = h.replace('</head>', '<script>window.KF_SINGLE="%s"</script></head>' % ad, 1)
         h = h.replace('<head>', f'<head><meta name="csrf-token" content="{generate_csrf()}">', 1)
         h = h.replace('</body>', SNIPPET + '</body>', 1)
         return Response(h, mimetype='text/html')
