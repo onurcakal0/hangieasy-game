@@ -10,50 +10,67 @@
 <main>
   <nav><a href="/">Maç analizi</a><a class="on" href="/tahmin">Tahminler</a></nav>
   <h1>Haftalık Tahmin Formu</h1>
-  <p class="sub">Tahmincileri ve tahminlerini gir, <b>Kaydet</b>, sonra videoyu üret. Takımları elle yaz, her tahmine oran gir. Videonun sonunda her tahmincinin kuponu toplam oran ve 100 TL kazançla gösterilir.</p>
   <div class="err" id="err"></div><div class="ok" id="ok"></div>
 
-  <section><h2>Hafta</h2>
-    <div class="g g3">
-      <div><label>Hafta</label><input id="week" type="number" min="1"></div>
-      <div><label>Video başlığı</label><input id="title" placeholder="Bu haftaki tahminlerimiz"></div>
-      <div><label>Dosya adı (ASCII)</label><input id="vid" placeholder="hafta-15-2026"></div>
-    </div>
-  </section>
+  <div class="stepper" id="stepper"></div>
 
-  <section><h2>Tahminciler <span class="hint">(1-3)</span></h2>
-    <div id="preds"></div><button class="sec" onclick="addPredictor()">+ Tahminci ekle</button>
-  </section>
+  <!-- 1) tahminci + hafta -->
+  <div class="step" id="st0">
+    <p class="sub">Önce kim olduğunu ve hangi haftanın kuponu olduğunu yaz. Takımları elle yaz, her maça oran gir. Videonun sonunda her tahmincinin kuponu toplam oran ve 100 TL kazançla gösterilir.</p>
+    <section><h2>Hafta</h2>
+      <div style="max-width:220px"><label>Hafta numarası</label><input id="week" type="number" min="1" inputmode="numeric" placeholder="6"></div>
+      <details id="adv" style="margin-top:14px"><summary class="hint" style="cursor:pointer">Gelişmiş: başlık, dosya adı, alt bant</summary>
+        <div class="g g2" style="margin-top:10px">
+          <div><label>Video başlığı</label><input id="title" placeholder="Bu haftaki tahminlerimiz"></div>
+          <div><label>Dosya adı (ASCII)</label><input id="vid" placeholder="hafta-15-2026"></div>
+        </div>
+        <div style="margin-top:10px"><label>Yasal bant (video boyunca altta)</label><input id="disclaimer" value="+18 | Yatırım tavsiyesi değildir. Kişisel görüşlerdir."></div>
+        <div style="margin-top:10px"><label>Kapanış sorusu</label><input id="cta" value="Sen hangi tahmindesin? Yorumlara yaz."></div>
+      </details>
+    </section>
+    <section><h2>Tahminciler <span class="hint" id="predHint">(1-5)</span></h2>
+      <div id="preds"></div><button class="sec" id="addPred" onclick="addPredictor()">+ Tahminci ekle</button>
+    </section>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="sec" onclick="loadSample()">Örnek yükle</button><button class="sec" onclick="clearForm()">Temizle</button></div>
+  </div>
 
-  <section><h2>Tahminler <span class="hint">(istediğin kadar)</span></h2>
-    <div id="picks"></div><button class="sec" onclick="addPick()">+ Tahmin ekle</button>
-  </section>
+  <!-- 2) kaç maç -->
+  <div class="step" id="st1" hidden>
+    <section><h2>Kaç maç ekleyeceksin?</h2>
+      <p class="sub" style="margin-bottom:14px">Her maç için bir kupon ekranı açılır; yana kaydırarak geçersin.</p>
+      <div class="cnt"><button class="sec" onclick="cnt(-1)" aria-label="Azalt">−</button><input id="cnt" type="number" min="1" max="12" inputmode="numeric" value="3"><button class="sec" onclick="cnt(1)" aria-label="Artır">+</button></div>
+      <div class="chips" style="margin-top:14px;justify-content:center"><label onclick="cnt(0,1)">1</label><label onclick="cnt(0,2)">2</label><label onclick="cnt(0,3)">3</label><label onclick="cnt(0,4)">4</label><label onclick="cnt(0,5)">5</label><label onclick="cnt(0,6)">6</label></div>
+    </section>
+  </div>
 
-  <section><h2>Alt bant ve kapanış</h2>
-    <label>Yasal bant (video boyunca altta)</label>
-    <input id="disclaimer" value="+18 | Yatırım tavsiyesi değildir. Kişisel görüşlerdir.">
-    <div style="margin-top:10px"><label>Kapanış sorusu</label><input id="cta" value="Sen hangi tahmindesin? Yorumlara yaz."></div>
-  </section>
+  <!-- 3) kupon ekranları (yana kaydır) -->
+  <div class="step" id="st2" hidden>
+    <div class="pk-top"><b id="pkTitle"></b><span class="hint">yana kaydır ya da alttaki oklarla geç</span></div>
+    <div id="picks" class="pk-track"></div>
+  </div>
 
-  <section><h2>Video</h2><pre id="log"></pre><video id="video" controls></video></section>
+  <!-- 4) özet + kaydet -->
+  <div class="step" id="st3" hidden>
+    <section><h2>Kupon özeti</h2><div id="summary"></div></section>
+    <section id="out"><h2>Video</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><select id="tts" style="max-width:260px"><option value="elevenlabs">ElevenLabs (gerçek ses)</option><option value="say">Test sesi (ücretsiz, robotik)</option></select>
+      <button class="pri" id="makeBtn" onclick="make()" disabled>Video üret</button></div>
+      <pre id="log"></pre><video id="video" controls></video></section>
+  </div>
 </main>
 
-<div class="bar"><div>
-  <button class="sec" onclick="loadSample()">Örnek yükle</button>
-  <button class="sec" onclick="clearForm()">Temizle</button>
-  <button class="pri" onclick="save()">Kaydet</button>
-  <span style="flex:1"></span>
-  <select id="tts"><option value="elevenlabs">ElevenLabs (gerçek ses)</option><option value="say">Test sesi (ücretsiz, robotik)</option></select>
-  <button class="pri" id="makeBtn" onclick="make()" disabled>Video üret</button>
-</div></div>
+<div class="bar"><div id="nav"></div></div>
 
 <script>
 const $ = (id) => document.getElementById(id);
 let BETS = [], COLORS_G = {};
 const COLORS = ['#00f5a0', '#ff3d71', '#ffd23f'];
-let savedId = null;
-const esc = (s) => String(s ?? '').replace(/"/g, '&quot;');
+let savedId = null, step = 0, cur = 0;
+const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+const fold = (s) => String(s ?? '').toLocaleLowerCase('tr-TR').replace(/ı/g, 'i').normalize('NFD').replace(/[̀-ͯ]/g, '');
+const SINGLE = () => window.KF_SINGLE;
 
+/* ---------- tahminciler */
 function addPredictor(v = {}) {
   if ($('preds').children.length >= 5) return alert('En fazla 5 tahminci');
   const i = $('preds').children.length;
@@ -75,61 +92,95 @@ function refreshPredSelects() {
     const cur = s.value;
     s.innerHTML = list.map((p) => `<option value="${slug(p.name)}">${p.name}</option>`).join('');
     if (cur) s.value = cur;
+    s.closest('.who-wrap').style.display = list.length > 1 ? '' : 'none';
   });
 }
 
-const QUICK = ['MS1', 'MSX', 'MS2', 'OVER_2_5', 'UNDER_2_5', 'BTTS_YES', 'BTTS_NO', 'CS_1X'];
+/* ---------- tahmin türü seçici (Tümü / Taraf / Alt-Üst / Goller …) */
+const TABS = ['Tümü', 'Taraf', 'Alt/Üst', 'Goller', 'Kombine', 'Diğer'];
+const GROUP_TAB = {'Maç Sonucu': 'Taraf', 'Çifte Şans': 'Taraf', 'İlk Yarı Sonucu': 'Taraf', 'İkinci Yarı Sonucu': 'Taraf', 'İY / MS': 'Taraf', Handikap: 'Taraf',
+  'Alt / Üst': 'Alt/Üst', 'İlk Yarı Alt / Üst': 'Alt/Üst',
+  'Karşılıklı Gol': 'Goller', 'Toplam Gol': 'Goller', 'Tek / Çift': 'Goller', 'Takım Golü': 'Goller', 'İlk Gol': 'Goller',
+  'Maç Sonucu + Alt/Üst': 'Kombine', 'Maç Sonucu + KG': 'Kombine', 'Çifte Şans + Alt/Üst': 'Kombine', 'Çifte Şans + KG': 'Kombine'};
+const tabOf = (g) => GROUP_TAB[g] ?? 'Diğer';
 const betBy = (k) => BETS.find((b) => b.key === k);
+
 function chip(card, type, label) {
   const sel = card.querySelector('.sel');
-  if (sel.children.length >= 6) return alert('Bir tahmine en fazla 6 rozet');
+  if (sel.children.length >= 6) return alert('Bir maça en fazla 6 tahmin seçebilirsin');
   if ([...sel.children].some((c) => c.dataset.type === type && c.dataset.label === label)) return;
   const color = COLORS_G[betBy(type)?.group] ?? '#f5f7fa';
   const c = document.createElement('span');
   c.dataset.type = type; c.dataset.label = label;
   c.style.cssText = `display:inline-flex;gap:8px;align-items:center;border:2px solid ${color};color:${color};border-radius:999px;padding:5px 12px;font-weight:700;background:${color}18`;
-  c.innerHTML = `${label}<span style="cursor:pointer;opacity:.7" title="Kaldır">✕</span>`;
-  c.querySelector('span').onclick = () => { c.remove(); persist(); };
-  sel.appendChild(c); persist();
+  c.innerHTML = `${esc(label)}<span style="cursor:pointer;opacity:.7" title="Kaldır">✕</span>`;
+  c.querySelector('span').onclick = () => { c.remove(); sync(card); persist(); };
+  sel.appendChild(c); sync(card); persist();
 }
+function sync(card) {
+  const on = new Set([...card.querySelectorAll('.sel > span')].map((x) => x.dataset.type + '|' + x.dataset.label));
+  card.querySelectorAll('.opt').forEach((o) => o.classList.toggle('on', on.has(o.dataset.k + '|' + o.dataset.l)));
+  const n = on.size; const t = card.querySelector('[data-selcount]'); if (t) t.textContent = n ? `${n} seçili` : 'henüz seçmedin';
+}
+function renderList(card) {
+  const tab = card.dataset.tab || 'Tümü', q = fold(card.querySelector('[data-k=search]').value.trim());
+  const groups = [...new Set(BETS.filter((b) => b.key !== 'CUSTOM').map((b) => b.group))];
+  const html = groups.filter((g) => tab === 'Tümü' || tabOf(g) === tab).map((g) => {
+    const items = BETS.filter((b) => b.group === g && b.key !== 'CUSTOM' && (!q || fold(b.label + ' ' + g).includes(q)));
+    if (!items.length) return '';
+    return `<div class="pk-g">${g}</div><div class="pk-o">${items.map((b) => `<button type="button" class="opt" data-k="${b.key}" data-l="${esc(b.label)}">${b.label}</button>`).join('')}</div>`;
+  }).join('');
+  card.querySelector('.pk-list').innerHTML = html || '<div class="hint" style="padding:14px;text-align:center">Bulunamadı. Aşağıdan özel tahmin yazabilirsin.</div>';
+  sync(card);
+}
+
+/* ---------- kupon kartı */
 function addPick(v = {}) {
   const d = document.createElement('div');
-  d.className = 'card';
-  d.innerHTML = `<div class="top"><b>Tahmin</b><button class="x" onclick="this.closest('.card').remove();persist()">✕</button></div>
-    <div class="g g4">
-      <div><label>Tahminci</label><select class="who" data-k="who"></select></div>
-      <div><label>Ev sahibi</label><input data-k="home" value="${esc(v.match?.home)}" placeholder="Takım adı"></div>
-      <div><label>Deplasman</label><input data-k="away" value="${esc(v.match?.away)}" placeholder="Takım adı"></div>
+  d.className = 'card pkc';
+  d.dataset.tab = 'Tümü';
+  d.innerHTML = `<div class="top"><b data-num></b><button class="x" data-del title="Bu maçı sil">Sil</button></div>
+    <div class="who-wrap" style="margin-bottom:10px"><label>Tahminci</label><select class="who" data-k="who"></select></div>
+    <div class="g g2">
+      <div><label>Ev sahibi</label><input data-k="home" value="${esc(v.match?.home)}" placeholder="Takım adı" autocomplete="off"></div>
+      <div><label>Deplasman</label><input data-k="away" value="${esc(v.match?.away)}" placeholder="Takım adı" autocomplete="off"></div>
+    </div>
+    <div class="g g2" style="margin-top:10px">
+      <div><label>Oran</label><input data-k="odds" inputmode="decimal" value="${esc(v.odds ?? '')}" placeholder="1.85"></div>
       <div><label>Maç zamanı <span class="hint">(opsiyonel)</span></label><input data-k="kick" type="datetime-local" value="${esc(v.match?.kickoff?.slice(0, 16))}"></div>
     </div>
-    <div style="max-width:200px;margin-top:10px"><label>Oran</label><input data-k="odds" inputmode="decimal" value="${esc(v.odds ?? '')}" placeholder="1.85"></div>
-    <label style="margin-top:10px">Tahminler <span class="hint">(en fazla 6) · ${BETS.length - 1} tür, yazarak ara</span></label>
+    <label style="margin-top:14px">Tahmin <span class="hint">(en fazla 6, birden fazla seçersen kombine olur) · <span data-selcount></span></span></label>
     <div class="sel" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;min-height:6px"></div>
-    <div class="chips" data-quick>${QUICK.map((k) => `<label data-q="${k}" style="cursor:pointer">+ ${betBy(k)?.label ?? k}</label>`).join('')}</div>
-    <div class="g g2" style="margin-top:8px">
-      <div><input data-k="search" list="betlist" placeholder="Tür ara: 2.5 üst, İY/MS, handikap, korner…"></div>
-      <div style="display:flex;gap:8px"><button class="sec" data-add>+ Ekle</button><input data-k="custom" placeholder="Özel: örn. Skor 2-1" style="flex:1"><button class="sec" data-addc>+ Özel</button></div>
-    </div>
-    <div style="margin-top:10px"><label>Gerekçe <span class="hint" data-count></span></label><textarea data-k="reason" rows="2" maxlength="140" placeholder="Kısa gerekçe (en fazla 140 karakter)">${esc(v.reason)}</textarea></div>`;
+    <div class="pk-tabs">${TABS.map((t, i) => `<button type="button" class="${i ? '' : 'on'}" data-tab="${t}">${t}</button>`).join('')}</div>
+    <input data-k="search" class="pk-search" placeholder="Ara: 2.5 üst, İY/MS, handikap, korner…">
+    <div class="pk-list"></div>
+    <div class="pk-custom"><input data-k="custom" placeholder="Listede yoksa kendin yaz: örn. Skor 2-1"><button class="sec" data-addc>+ Ekle</button></div>
+    <div style="margin-top:14px"><label>Gerekçe <span class="hint" data-count></span></label><textarea data-k="reason" rows="2" maxlength="140" placeholder="Kısa gerekçe (en fazla 140 karakter)">${esc(v.reason)}</textarea></div>`;
   $('picks').appendChild(d); refreshPredSelects();
   if (v.predictorId) d.querySelector('[data-k=who]').value = v.predictorId;
   (v.badges ?? []).forEach((b) => chip(d, b.type, b.label));
-  d.querySelectorAll('[data-q]').forEach((el) => (el.onclick = () => { const b = betBy(el.dataset.q); chip(d, b.key, b.label); }));
-  const add = () => {
-    const inp = d.querySelector('[data-k=search]');
-    const b = BETS.find((x) => `${x.group} · ${x.label}` === inp.value.trim()) ?? BETS.find((x) => x.label.toLowerCase() === inp.value.trim().toLowerCase());
-    if (!b || b.key === 'CUSTOM') return alert('Listeden bir tür seç ya da yaz');
-    chip(d, b.key, b.label); inp.value = '';
-  };
-  d.querySelector('[data-add]').onclick = add;
-  d.querySelector('[data-k=search]').addEventListener('change', add);
+  d.querySelectorAll('.pk-tabs button').forEach((b) => (b.onclick = () => { d.dataset.tab = b.dataset.tab; d.querySelectorAll('.pk-tabs button').forEach((x) => x.classList.toggle('on', x === b)); renderList(d); }));
+  d.querySelector('[data-k=search]').addEventListener('input', () => renderList(d));
+  d.querySelector('.pk-list').addEventListener('click', (e) => {
+    const o = e.target.closest('.opt'); if (!o) return;
+    const hit = [...d.querySelectorAll('.sel > span')].find((x) => x.dataset.type === o.dataset.k && x.dataset.label === o.dataset.l);
+    if (hit) { hit.remove(); sync(d); persist(); } else chip(d, o.dataset.k, o.dataset.l);
+  });
   d.querySelector('[data-addc]').onclick = () => { const i = d.querySelector('[data-k=custom]'); if (i.value.trim()) { chip(d, 'CUSTOM', i.value.trim()); i.value = ''; } };
-  const ta = d.querySelector('textarea'), cnt = d.querySelector('[data-count]');
-  const upd = () => (cnt.textContent = `${ta.value.length}/140`); ta.addEventListener('input', upd); upd();
-  persist();
+  d.querySelector('[data-k=custom]').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); d.querySelector('[data-addc]').click(); } });
+  d.querySelector('[data-del]').onclick = () => {
+    if ($('picks').children.length <= 1) return alert('En az bir maç olmalı');
+    if (!confirm('Bu maç kuponundan silinsin mi?')) return;
+    d.remove(); cur = Math.min(cur, $('picks').children.length - 1); renumber(); persist(); goCard(cur, true);
+  };
+  const ta = d.querySelector('textarea'), c = d.querySelector('[data-count]');
+  const upd = () => (c.textContent = `${ta.value.length}/140`); ta.addEventListener('input', upd); upd();
+  renderList(d); renumber(); persist();
 }
+const cards = () => [...$('picks').children];
+function renumber() { const n = cards().length; cards().forEach((c, i) => (c.querySelector('[data-num]').textContent = `Maç ${i + 1} / ${n}`)); }
 function collectPicks() {
-  return [...$('picks').children].map((c) => {
+  return cards().map((c) => {
     const g = (k) => c.querySelector(`[data-k=${k}]`).value.trim();
     const badges = [...c.querySelectorAll('.sel > span')].map((x) => ({type: x.dataset.type, label: x.dataset.label}));
     const o = g('odds').replace(',', '.');
@@ -153,13 +204,94 @@ function fill(d) {
 function persist() { try { localStorage.setItem('kf-pred', JSON.stringify(collect())); } catch {} }
 document.addEventListener('input', persist);
 
+/* ---------- adımlar */
+const STEPS = ['Hafta', 'Kaç maç', 'Maçlar', 'Özet'];
+function renderStepper() {
+  $('stepper').innerHTML = STEPS.map((s, i) => `<span class="${i === step ? 'on' : i < step ? 'done' : ''}"><i>${i < step ? '✓' : i + 1}</i>${s}</span>`).join('');
+}
+function renderNav() {
+  const n = cards().length;
+  const nav = $('nav');
+  if (step === 0) nav.innerHTML = `<button class="pri" onclick="next()">Devam →</button>`;
+  else if (step === 1) nav.innerHTML = `<button class="sec" onclick="go(0)">← Geri</button><button class="pri" onclick="next()">Başla →</button>`;
+  else if (step === 2) nav.innerHTML = `<button class="sec" onclick="prevCard()">← ${cur === 0 ? 'Geri' : 'Önceki'}</button><span class="dots">${cards().map((_, i) => `<i class="${i === cur ? 'on' : ''}" onclick="goCard(${i})"></i>`).join('')}</span><button class="pri" onclick="nextCard()">${cur === n - 1 ? 'Özeti gör ✓' : 'Sonraki →'}</button>`;
+  else nav.innerHTML = `<button class="sec" onclick="go(2)">← Düzenle</button><button class="pri" onclick="save()">Kaydet ✓</button>`;
+}
+function go(s) {
+  step = s;
+  ['st0', 'st1', 'st2', 'st3'].forEach((id, i) => ($(id).hidden = i !== s));
+  if (s === 1) $('cnt').value = cards().length || $('cnt').value || 3;
+  if (s === 2) goCard(Math.min(cur, cards().length - 1), true);
+  if (s === 3) renderSummary();
+  renderStepper(); renderNav(); show($('err'), []); scrollTo({top: 0, behavior: 'smooth'});
+}
+function next() {
+  if (step === 0) {
+    const errs = [];
+    if (!(Number($('week').value) >= 1)) errs.push('Hafta numarasını yaz');
+    if (!predictors().length) errs.push('En az bir tahminci ismi yaz');
+    if (errs.length) return show($('err'), errs);
+    return go(1);
+  }
+  if (step === 1) {
+    const want = Math.max(1, Math.min(12, Number($('cnt').value) || 1)), have = cards().length;
+    if (want < have) {
+      const drop = cards().slice(want);
+      if (drop.some((c) => c.querySelector('[data-k=home]').value || c.querySelector('[data-k=away]').value) && !confirm(`${have - want} maç kuponu silinecek, emin misin?`)) return;
+      drop.forEach((c) => c.remove());
+    }
+    for (let i = have; i < want; i++) addPick();
+    renumber(); persist(); cur = 0; return go(2);
+  }
+}
+function cnt(d, v) { const i = $('cnt'); i.value = Math.max(1, Math.min(12, v ?? (Number(i.value) || 1) + d)); }
+
+/* ---------- yana kaydırmalı kupon ekranları */
+function goCard(i, instant) {
+  const t = $('picks'); cur = Math.max(0, Math.min(i, cards().length - 1));
+  t.scrollTo({left: cur * t.clientWidth, behavior: instant ? 'auto' : 'smooth'});
+  $('pkTitle').textContent = `Maç ${cur + 1} / ${cards().length}`; renderNav();
+}
+function prevCard() { if (cur === 0) return go(1); goCard(cur - 1); }
+function nextCard() { if (cur >= cards().length - 1) return toSummary(); goCard(cur + 1); }
+let st;
+$('picks').addEventListener('scroll', () => { clearTimeout(st); st = setTimeout(() => { const t = $('picks'); const i = Math.round(t.scrollLeft / Math.max(1, t.clientWidth)); if (i !== cur && i < cards().length) { cur = i; $('pkTitle').textContent = `Maç ${cur + 1} / ${cards().length}`; renderNav(); } }, 90); });
+addEventListener('resize', () => goCard(cur, true));
+
+function problems() {
+  const out = [];
+  collectPicks().forEach((p, i) => {
+    const m = [];
+    if (!p.match.home) m.push('ev sahibi'); if (!p.match.away) m.push('deplasman');
+    if (!(p.odds >= 1.01)) m.push('oran'); if (!p.badges.length) m.push('tahmin seçimi');
+    if (m.length) out.push({i, text: `Maç ${i + 1}: ${m.join(', ')} eksik`});
+  });
+  return out;
+}
+function toSummary() {
+  const pr = problems();
+  if (pr.length) { goCard(pr[0].i); return show($('err'), pr.map((x) => x.text)); }
+  go(3);
+}
+function renderSummary() {
+  const picks = collectPicks(); const tot = picks.reduce((a, p) => a * (Number(p.odds) || 1), 1);
+  const who = predictors().map((p) => p.name).join(', ');
+  $('summary').innerHTML = `<div class="hint" style="margin-bottom:8px">Hafta ${esc($('week').value)} · ${esc(who)}</div>` +
+    picks.map((p, i) => `<div class="sum-row"><div><b>${i + 1}. ${esc(p.match.home)} - ${esc(p.match.away)}</b><div class="hint">${p.badges.map((b) => esc(b.label)).join(' + ')}</div></div><span class="pill hazir">${Number(p.odds).toFixed(2)}</span></div>`).join('') +
+    `<div class="sum-tot"><span>Toplam oran <b>${tot.toFixed(2)}</b></span><span>100 TL → <b>${(tot * 100).toFixed(0)} TL</b></span></div>
+     <div class="hint" style="margin-top:10px">Bir şeyi değiştirmek için "Düzenle"ye bas. Her şey doğruysa "Kaydet ✓".</div>`;
+}
+
 function show(el, msgs) { el.style.display = msgs.length ? 'block' : 'none'; el.innerHTML = '<ul style="margin:0;padding:0">' + msgs.map((m) => `<li>${m}</li>`).join('') + '</ul>'; }
 async function save() {
   show($('err'), []); show($('ok'), []);
+  const pr = problems(); if (pr.length) { go(2); goCard(pr[0].i); return show($('err'), pr.map((x) => x.text)); }
+  if (!confirm('Kupon gönderilsin mi?')) return;
   const r = await fetch('/api/pred/save', {method: 'POST', body: JSON.stringify(collect())});
   const j = await r.json();
   if (!r.ok) { show($('err'), j.errors ?? ['Bilinmeyen hata']); scrollTo({top: 0, behavior: 'smooth'}); return; }
   savedId = j.id; if ($('makeBtn')) $('makeBtn').disabled = false;
+  try { localStorage.removeItem('kf-pred'); } catch {}
   show($('ok'), [j.mesaj ?? `Kaydedildi: <b>${j.json}</b>. Şimdi "Video üret".`]); scrollTo({top: 0, behavior: 'smooth'});
 }
 async function make() {
@@ -178,14 +310,22 @@ async function make() {
     }
   }, 1500);
 }
-async function loadSample() { fill(await (await fetch('/api/pred/sample')).json()); persist(); }
+async function loadSample() { fill(await (await fetch('/api/pred/sample')).json()); persist(); cur = 0; go(2); }
 function clearForm() { if (!confirm('Form temizlensin mi?')) return; localStorage.removeItem('kf-pred'); location.reload(); }
 
 async function init() {
   const b = await fetch('/api/bets').then((r) => r.json());
   BETS = b.bets; COLORS_G = b.colors;
-  document.body.insertAdjacentHTML('beforeend', `<datalist id="betlist">${BETS.filter((x) => x.key !== 'CUSTOM').map((x) => `<option value="${x.group} · ${x.label}">`).join('')}</datalist>`);
-  try { const s = localStorage.getItem('kf-pred'); if (s) fill(JSON.parse(s)); else { addPredictor(); addPredictor(); addPick(); } } catch { addPredictor(); addPick(); }
+  let draft = null;
+  try { const s = localStorage.getItem('kf-pred'); if (s) draft = JSON.parse(s); } catch {}
+  if (draft && (draft.picks?.length || draft.predictors?.length)) fill(draft); else addPredictor();
+  if (SINGLE()) {  // sitede herkes sadece kendi kuponunu girer
+    while ($('preds').children.length > 1) $('preds').lastChild.remove();
+    const nm = $('preds').querySelector('[data-k=name]'); if (nm) nm.value = SINGLE();
+    $('addPred').style.display = 'none'; $('adv').style.display = 'none'; $('predHint').textContent = '(sen)';
+    refreshPredSelects();
+  }
+  go(draft?.picks?.length && draft.picks.some((p) => p.match?.home || p.badges?.length) ? 2 : 0);
 }
 init();
 </script>
