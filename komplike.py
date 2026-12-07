@@ -385,6 +385,66 @@ def init_komplike(app, db, csrf):
         from flask_wtf.csrf import generate_csrf
         return Response(versiyon(YONETIM.replace('__CSRF__', generate_csrf())), mimetype='text/html')
 
+    # ---------- yönetici: eklenen kuponları gör / düzenle
+    @app.route('/komplike/kuponlar')
+    @gerekli(admin_only=True)
+    def k_kuponlar_sayfa(me):
+        from flask_wtf.csrf import generate_csrf
+        return Response(versiyon(KUPONLAR.replace('__CSRF__', generate_csrf())), mimetype='text/html')
+
+    @app.route('/komplike/api/kuponlar')
+    @gerekli(admin_only=True)
+    def k_kuponlar(me):
+        out = []
+        for r in KomplikeKayit.query.filter_by(tur='tahmin').order_by(KomplikeKayit.guncelleme.desc()).all():
+            try:
+                v = json.loads(r.veri)
+            except ValueError:
+                continue
+            out.append({'id': r.id, 'hafta': r.anahtar, 'sahip': r.sahip, 'durum': r.durum, 'zaman': r.guncelleme.isoformat() + 'Z', 'veri': v})
+        return jsonify(out)
+
+    @app.route('/komplike/api/kupon/<int:kid>', methods=['PUT'])
+    @gerekli(admin_only=True)
+    def k_kupon_duzenle(me, kid):
+        row = KomplikeKayit.query.filter_by(id=kid, tur='tahmin').first()
+        if not row:
+            return jsonify(errors=['Kupon bulunamadı']), 404
+        if row.durum == 'uretiliyor' and row.aldi and datetime.utcnow() - row.aldi < STALE:
+            return jsonify(errors=['Video şu an üretiliyor, bitince düzenle.']), 409
+        d = body()
+        picks = d.get('picks')
+        if not isinstance(picks, list) or not picks:
+            return jsonify(errors=['En az bir tahmin olmalı']), 422
+        eski = json.loads(row.veri)
+        pid = ((eski.get('predictors') or [{}])[0]).get('id')
+        temiz = []
+        for p in picks:
+            m = (p or {}).get('match') or {}
+            home, away = str(m.get('home', '')).strip(), str(m.get('away', '')).strip()
+            try:
+                odds = float(p.get('odds'))
+            except (TypeError, ValueError):
+                odds = 0
+            if not home or not away or not 1.01 <= odds <= 1000:
+                return jsonify(errors=['Her tahminde ev sahibi, deplasman ve oran (1.01 - 1000) olmalı']), 422
+            badges = [b for b in (p.get('badges') or []) if isinstance(b, dict)]
+            for b in badges:
+                if b.get('type') not in bet_keys:
+                    return jsonify(errors=[f"Bilinmeyen tahmin türü: {b.get('type')}"]), 422
+            if not badges:
+                return jsonify(errors=['Her tahminde en az bir tahmin türü olmalı']), 422
+            yeni = {'predictorId': pid, 'match': {'home': home, 'away': away}, 'odds': odds,
+                    'badges': [{'type': b['type'], 'label': str(b.get('label', ''))[:60]} for b in badges], 'reason': str(p.get('reason', ''))[:140]}
+            if m.get('kickoff'):
+                yeni['match']['kickoff'] = str(m['kickoff'])[:40]
+            temiz.append(yeni)
+        eski['picks'] = temiz
+        row.veri = json.dumps(eski, ensure_ascii=False)
+        row.guncelleme = datetime.utcnow()
+        db.session.commit()
+        return jsonify(ok=True, mesaj='Kaydedildi. Video zaten üretildiyse "Yeniden üret" ile yenile.')
+
     # ---------- worker API (Mac): Bearer token, CSRF dışı
     def worker_ok():
         tok = os.getenv('KOMPLIKE_WORKER_TOKEN', '')
@@ -462,18 +522,19 @@ SNIPPET = r"""<script>
 
 PANEL = """<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Komplike Futbol Paneli</title>
 <link rel="stylesheet" href="/komplike/style.css"></head><body><main>
-<nav><a href="/">← HangiEasy</a><a class="on" href="/komplike">Panel</a><a href="/komplike/analiz">Maç analizi</a><a href="/komplike/tahmin">Tahminler</a><a id="yon" href="/komplike/yonetim" style="display:none">Yönetim</a></nav>
+<nav><a href="/">← HangiEasy</a><a class="on" href="/komplike">Panel</a><a href="/komplike/analiz">Maç analizi</a><a href="/komplike/tahmin">Tahminler</a><a id="kup" href="/komplike/kuponlar" style="display:none">Eklenen kuponlar</a><a id="yon" href="/komplike/yonetim" style="display:none">Yönetim</a></nav>
 <div class="hero"><span class="who" id="kim"></span><h1>Komplike Futbol Paneli</h1><p class="sub" style="margin:0">Analizini ya da haftalık tahminini gir; bilgisayar açıkken video otomatik hazırlanır.</p></div>
 <div class="tiles">
   <a class="tile t1" href="/komplike/analiz"><span class="big">📊</span><b>Maç analizi gir</b><span class="d">İlk 11, şutlar, istatistikler, maçın adamı. Her maç ayrı video olur.</span></a>
   <a class="tile t2" href="/komplike/tahmin"><span class="big">🎯</span><b>İddia tahmini gir</b><span class="d">Kuponunu hazırla. Herkes gönderince tek videoda sırayla gösterilir.</span></a>
 </div>
+<a id="kup2" class="tile" href="/komplike/kuponlar" style="display:none;margin-bottom:14px"><b>🔒 Eklenen kuponları gör</b><span class="d">Sadece yönetici: sistemdeki tüm tahmin kuponlarını gör ve düzenle.</span></a>
 <section><h2><span class="ic">⏱️</span>Durum</h2><div id="d"><div class="empty">Yükleniyor…</div></div></section>
 </main>
 <script>
 const me = __ME__; const CSRF = '__CSRF__';
 document.getElementById('kim').textContent = '👋 ' + me.kadi + (me.takim ? ' · ' + me.takim : '') + ' · ' + (me.rol === 'admin' ? 'Yönetici' : 'Analist&Bahisçi');
-if (me.rol === 'admin') document.getElementById('yon').style.display = '';
+if (me.rol === 'admin') { document.getElementById('yon').style.display = ''; document.getElementById('kup').style.display = ''; document.getElementById('kup2').style.display = ''; }
 const TR = {gonderildi: 'Diğer kuponlar bekleniyor', bekliyor: 'Sırada · bilgisayar açılınca üretilir', uretiliyor: 'Üretiliyor', hazir: 'Hazır ✔', hata: 'Hata'};
 const STEP = {gonderildi: 0, bekliyor: 1, uretiliyor: 2, hazir: 3, hata: 3};
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
@@ -516,4 +577,75 @@ async function ekle() { const r = await fetch('/komplike/api/uyeler', {method: '
   const j = await r.json(); document.getElementById('e').textContent = r.ok ? '' : (j.errors ?? []).join('\\n'); liste(); }
 async function sil(n) { await fetch('/komplike/api/uyeler', {method: 'DELETE', headers: H, body: JSON.stringify({kullanici_adi: n})}); liste(); }
 liste();
+</script><script src="/komplike/ui.js"></script></body></html>"""
+
+
+KUPONLAR = """<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Eklenen kuponlar</title>
+<link rel="stylesheet" href="/komplike/style.css"></head><body><main>
+<nav><a href="/komplike">← Panel</a><a class="on" href="/komplike/kuponlar">Eklenen kuponlar</a></nav>
+<h1>Eklenen kuponlar</h1><p class="sub">Sadece yönetici görür. Düzenleyince kupon güncellenir; video önceden üretildiyse "Yeniden üret" ile yenile.</p>
+<div id="l"><div class="empty">Yükleniyor…</div></div></main>
+<datalist id="bl"></datalist>
+<script>
+const CSRF = '__CSRF__';
+const H = {'Content-Type': 'application/json', 'X-CSRFToken': CSRF};
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const TR = {gonderildi: 'Diğer kuponlar bekleniyor', bekliyor: 'Sırada', uretiliyor: 'Üretiliyor', hazir: 'Hazır ✔', hata: 'Hata'};
+let DATA = [], BETS = [], EDIT = null, DRAFT = null;
+const kupon = id => DATA.find(x => x.id === id);
+
+function toplam(picks) { return picks.reduce((a, p) => a * (Number(p.odds) || 1), 1); }
+
+function gorunum(k) {
+  const v = k.veri, pr = (v.predictors && v.predictors[0] && v.predictors[0].name) || k.sahip;
+  const rows = (v.picks || []).map(p => `<div style="padding:8px 0;border-top:1px solid var(--line,#2a2f3a)"><b>${esc(p.match.home)} - ${esc(p.match.away)}</b> <span class="pill hazir">${Number(p.odds).toFixed(2)}</span>
+    <div class="hint">${(p.badges || []).map(b => esc(b.label)).join(' · ')}${p.reason ? ' · ' + esc(p.reason) : ''}</div></div>`).join('');
+  return `<div class="job"><div class="h"><b>🎯 ${esc(k.hafta)} · ${esc(pr)} <span class="hint">(${esc(k.sahip)})</span></b><span class="pill ${k.durum}">${TR[k.durum] ?? k.durum}</span></div>
+    ${rows}<div class="hint" style="margin-top:8px">Toplam oran: <b>${toplam(v.picks || []).toFixed(2)}</b></div>
+    <div style="margin-top:10px"><button class="sec" onclick="duzenle(${k.id})">Düzenle</button> <button class="sec" onclick="uret('${esc(k.hafta)}')">Yeniden üret</button></div></div>`;
+}
+
+function duzenleGorunum(k) {
+  const d = DRAFT;
+  const rows = d.map((p, i) => `<div style="padding:10px 0;border-top:1px solid var(--line,#2a2f3a)">
+    <div class="g g3"><div><label>Ev sahibi</label><input value="${esc(p.match.home)}" oninput="DRAFT[${i}].match.home=this.value"></div>
+    <div><label>Deplasman</label><input value="${esc(p.match.away)}" oninput="DRAFT[${i}].match.away=this.value"></div>
+    <div><label>Oran</label><input inputmode="decimal" value="${esc(p.odds)}" oninput="DRAFT[${i}].odds=this.value.replace(',', '.')"></div></div>
+    <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px">${(p.badges || []).map((b, j) => `<span class="pill hazir">${esc(b.label)} <a href="#" onclick="rozetSil(${i},${j});return false">✕</a></span>`).join('')}</div>
+    <div class="g g2" style="margin-top:8px"><div><input list="bl" id="ara${i}" placeholder="Tahmin türü ekle: 2.5 üst, İY/MS…"></div>
+    <div style="display:flex;gap:8px"><button class="sec" onclick="rozetEkle(${i})">+ Ekle</button><input id="oz${i}" placeholder="Özel: örn. Skor 2-1" style="flex:1"><button class="sec" onclick="ozelEkle(${i})">+ Özel</button></div></div>
+    <div style="margin-top:8px"><label>Gerekçe</label><textarea rows="2" maxlength="140" oninput="DRAFT[${i}].reason=this.value">${esc(p.reason)}</textarea></div>
+    <button class="x" style="margin-top:8px" onclick="tahminSil(${i})">Bu maçı kupondan sil</button></div>`).join('');
+  return `<div class="job"><div class="h"><b>✏️ ${esc(k.hafta)} · ${esc(k.sahip)}</b></div>${rows}
+    <div id="hata" class="hint" style="color:var(--red)"></div>
+    <div style="margin-top:10px"><button class="pri" onclick="kaydet(${k.id})">Kaydet</button> <button class="sec" onclick="iptal()">Vazgeç</button></div></div>`;
+}
+
+function ciz() {
+  document.getElementById('l').innerHTML = DATA.length ? DATA.map(k => EDIT === k.id ? duzenleGorunum(k) : gorunum(k)).join('') : '<div class="empty">Henüz kupon yok.</div>';
+}
+function duzenle(id) { EDIT = id; DRAFT = JSON.parse(JSON.stringify(kupon(id).veri.picks || [])); ciz(); }
+function iptal() { EDIT = null; DRAFT = null; ciz(); }
+function rozetSil(i, j) { DRAFT[i].badges.splice(j, 1); ciz(); }
+function tahminSil(i) { if (!confirm('Bu maç kupondan silinsin mi?')) return; DRAFT.splice(i, 1); ciz(); }
+function rozetEkle(i) {
+  const v = document.getElementById('ara' + i).value.trim();
+  const b = BETS.find(x => x.group + ' · ' + x.label === v) || BETS.find(x => x.label.toLowerCase() === v.toLowerCase());
+  if (!b || b.key === 'CUSTOM') return alert('Listeden bir tahmin türü seç');
+  DRAFT[i].badges.push({type: b.key, label: b.label}); ciz();
+}
+function ozelEkle(i) { const v = document.getElementById('oz' + i).value.trim(); if (!v) return; DRAFT[i].badges.push({type: 'CUSTOM', label: v}); ciz(); }
+async function kaydet(id) {
+  const r = await fetch('/komplike/api/kupon/' + id, {method: 'PUT', headers: H, body: JSON.stringify({picks: DRAFT})});
+  const j = await r.json();
+  if (!r.ok) { document.getElementById('hata').textContent = (j.errors || ['Hata']).join(' / '); return; }
+  EDIT = null; DRAFT = null; await yukle();
+}
+async function uret(h) { if (!confirm(h + ' videosu yeniden üretilsin mi?')) return; await fetch('/komplike/api/hafta/' + h + '/uret', {method: 'POST', headers: H}); yukle(); }
+async function yukle() { DATA = await (await fetch('/komplike/api/kuponlar')).json(); ciz(); }
+(async () => {
+  const b = await (await fetch('/komplike/api/bets')).json(); BETS = b.bets;
+  document.getElementById('bl').innerHTML = BETS.filter(x => x.key !== 'CUSTOM').map(x => `<option value="${esc(x.group)} · ${esc(x.label)}">`).join('');
+  yukle();
+})();
 </script><script src="/komplike/ui.js"></script></body></html>"""
