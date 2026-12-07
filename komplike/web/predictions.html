@@ -97,12 +97,16 @@ function refreshPredSelects() {
 }
 
 /* ---------- tahmin türü seçici (Tümü / Taraf / Alt-Üst / Goller …) */
-const TABS = ['Tümü', 'Taraf', 'Alt/Üst', 'Goller', 'Kombine', 'Diğer'];
-const GROUP_TAB = {'Maç Sonucu': 'Taraf', 'Çifte Şans': 'Taraf', 'İlk Yarı Sonucu': 'Taraf', 'İkinci Yarı Sonucu': 'Taraf', 'İY / MS': 'Taraf', Handikap: 'Taraf',
-  'Alt / Üst': 'Alt/Üst', 'İlk Yarı Alt / Üst': 'Alt/Üst',
-  'Karşılıklı Gol': 'Goller', 'Toplam Gol': 'Goller', 'Tek / Çift': 'Goller', 'Takım Golü': 'Goller', 'İlk Gol': 'Goller',
-  'Maç Sonucu + Alt/Üst': 'Kombine', 'Maç Sonucu + KG': 'Kombine', 'Çifte Şans + Alt/Üst': 'Kombine', 'Çifte Şans + KG': 'Kombine'};
-const tabOf = (g) => GROUP_TAB[g] ?? 'Diğer';
+const TABS = ['Tümü', 'Taraf', 'Alt/Üst', 'Goller', 'Korner/Kart', 'İkili', 'Skor'];
+const GROUP_TAB = {};
+const put = (tab, ...gs) => gs.forEach((g) => (GROUP_TAB[g] = tab));
+put('Taraf', 'Maç Sonucu', 'Çifte Şans', 'Handikap', 'Beraberlikte İade', 'İlk Yarı Sonucu', 'İlk Yarı Çifte Şans', 'İkinci Yarı Sonucu', 'İkinci Yarı Çifte Şans', 'İY / MS', 'Yarı Kazanma');
+put('Alt/Üst', 'Alt / Üst', 'İlk Yarı Alt / Üst', 'İkinci Yarı Alt / Üst', 'Takım Golü', 'İlk Yarı Takım Golü');
+put('Goller', 'Karşılıklı Gol', 'Toplam Gol', 'Tam Gol Sayısı', 'İlk Yarı Toplam Gol', 'Tek / Çift', 'Daha Çok Gol Yarısı', 'Takım Hangi Yarıda Çok Gol', 'Gol Yemez', 'İlk Gol', 'İlk Gol Dakikası');
+put('Korner/Kart', 'Korner / Kart', 'Korner Sonucu', 'İlk Yarı Korner', 'Kırmızı Kart', 'Penaltı');
+put('İkili', 'Maç Sonucu + Alt/Üst', 'Maç Sonucu + KG', 'Çifte Şans + Alt/Üst', 'Çifte Şans + KG', 'Alt/Üst + KG');
+put('Skor', 'Maç Skoru', 'İlk Yarı Skoru');
+const tabOf = (g) => GROUP_TAB[g] ?? 'Tümü';
 const betBy = (k) => BETS.find((b) => b.key === k);
 
 function chip(card, type, label) {
