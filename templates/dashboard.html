@@ -3,9 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    {% include 'components/seo_head.html' %}
     <script src="{{ url_for('static', filename='js/csrf.js') }}"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hangieasy | Global Merkez</title>
+    <title>HangiEasy | Ücretsiz Online Quiz ve Bilgi Yarışması Oyunları</title>
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1174,7 +1175,8 @@
                 width: 100%;
             }
         }
-    </style>
+            .kart-link { color: inherit; text-decoration: none; }
+</style>
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4362078981934571" crossorigin="anonymous"></script>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
@@ -1570,10 +1572,10 @@
             <div class="slider-track" id="sliderTrack">
                 {% for oyun in trend_oyunlar %}
                 <div class="slide">
-                    <img src="{{ oyun.resim_url }}" alt="Trend Oyun" loading="lazy">
+                    <img src="{{ oyun.resim_url }}" alt="{{ oyun.baslik }}" loading="lazy">
                     <div class="slide-katman">
                         <div class="slide-etiket">Trend #{{ loop.index }}</div>
-                        <h2 class="slide-baslik">{{ oyun.baslik }}</h2>
+                        <h2 class="slide-baslik"><a class="kart-link" href="{{ url_for('oyun_sayfasi', oyun_id=oyun.id) }}">{{ oyun.baslik }}</a></h2>
                         <p class="slide-aciklama">{{ oyun.aciklama }}</p>
                         <button class="slide-btn"
                             data-baslik="{{ oyun.baslik }}" 
@@ -1630,10 +1632,10 @@
                                  data-oyun-modu="{{ oyun.oyun_modu }}"
                                  onclick="modalAc(this)">
                                  
-                                <img src="{{ oyun.resim_url }}" alt="Oyun Resmi" class="oyun-resmi" loading="lazy">
+                                <img src="{{ oyun.resim_url }}" alt="{{ oyun.baslik }}" class="oyun-resmi" loading="lazy">
                                 <div class="kart-icerik">
                                     <div class="kategori-etiketi">{{ oyun.kategori }} • {{ oyun.oyun_modu|upper }}</div>
-                                    <h3 class="kart-baslik">{{ oyun.baslik }}</h3>
+                                    <h3 class="kart-baslik"><a class="kart-link" href="{{ url_for('oyun_sayfasi', oyun_id=oyun.id) }}" onclick="event.preventDefault()">{{ oyun.baslik }}</a></h3>
                                     <p class="kart-aciklama">{{ oyun.aciklama }}</p>
                                 </div>
                             </div>
@@ -2006,9 +2008,9 @@
             <div class="footer-col links-col">
                 <h3 class="footer-heading"><i class="fa-solid fa-info-circle"></i> BİLGİ</h3>
                 <ul>
-                    <li><a href="https://hangieasy.com/veri-gizlilik">Gizlilik Politikası</a></li>
-                    <li><a href="https://hangieasy.com/kullanici-sozlesmesi">Kullanım Koşulları</a></li>
-                    <li><a href="https://hangieasy.com/aydinlatma-metni">Veri Gizliliği</a></li>
+                    <li><a href="/veri-gizlilik">Gizlilik Politikası</a></li>
+                    <li><a href="/kullanici-sozlesmesi">Kullanım Koşulları</a></li>
+                    <li><a href="/aydinlatma-metni">Veri Gizliliği</a></li>
                     <li><a href="/hakkimizda">Kurumsal (Hakkımızda)</a></li>
                     <li><a href="/iletisim">İletişim</a></li>
                 </ul>

@@ -505,6 +505,77 @@ SOZLUK = {
     }
 }
 
+# --- 🔎 SEO: tek adres, canonical, noindex ---
+# Google'ın tanıdığı adres www; çıplak alan adı ve http buraya kalıcı yönlenir.
+KANONIK_SITE = "https://www.hangieasy.com"
+CIPLAK_HOST = "hangieasy.com"
+KANONIK_HOST = "www.hangieasy.com"
+YONLENDIRME_HARIC = ('/api/', '/socket.io', '/komplike/')
+
+# Arama sonuçlarında görünmemesi gereken sayfalar (X-Robots-Tag: noindex)
+NOINDEX_ENDPOINTLER = {
+    'giris', 'kayit', 'dogrula', 'yeniden_dogrula', 'sifremi_unuttum', 'sifreyi_yenile',
+    'test_olustur', 'soru_ekle', 'magaza', 'profil', 'god_mode', 'boss_arenasi',
+    'baska_profil', 'duello_kur', 'duello_lobisi', 'canli_yayin_izle', 'yayin_baslat',
+    'yayinci_odasi', 'istatistikler_sayfasi', 'gizli_oda', 'cikis',
+}
+
+
+@app.before_request
+def kanonik_adrese_yonlendir():
+    if (request.method not in ('GET', 'HEAD') or request.path == '/komplike'
+            or request.path.startswith(YONLENDIRME_HARIC)):
+        return None
+    host = request.host.split(':')[0].lower()
+    if host not in (CIPLAK_HOST, KANONIK_HOST):
+        return None  # localhost, test ortamları vb. dokunma
+    # Cloudflare ziyaretçinin gerçek şemasını CF-Visitor başlığında yollar
+    http_ile = '"scheme":"http"' in request.headers.get('CF-Visitor', '').replace(' ', '')
+    if host == CIPLAK_HOST or http_ile:
+        hedef = KANONIK_SITE + request.path
+        if request.query_string:
+            hedef += '?' + request.query_string.decode('utf-8', 'ignore')
+        return redirect(hedef, code=301)
+    return None
+
+
+@app.after_request
+def noindex_basligi(response):
+    if request.endpoint in NOINDEX_ENDPOINTLER:
+        response.headers['X-Robots-Tag'] = 'noindex, follow'
+    return response
+
+
+SEO_ACIKLAMALARI = {
+    'dashboard': "Ücretsiz online quiz ve bilgi yarışması oyunları: futbol, dizi-film, müzik ve coğrafya testleri, "
+                 "Passaparola, Guess oyunları ve arkadaşlarınla canlı düellolar. HangiEasy'da oyna, HE-Coin kazan.",
+    'passaparola': "Türkçe Passaparola oyunu: her harf için tanımı oku, kelimeyi bil, süre bitmeden tüm harfleri "
+                   "tamamla. Ücretsiz, tarayıcıdan hemen oyna.",
+    'guess_valorant': "Guess the Valorant Agent: ipuçlarına bakarak gizli Valorant ajanını en az tahminle bul. "
+                      "Ücretsiz Valorant tahmin oyunu.",
+    'guess_lol': "Guess the LoL Champion: ipuçlarıyla gizli League of Legends şampiyonunu tahmin et. "
+                 "Ücretsiz LoL tahmin oyunu.",
+    'guess_turkey': "Türkiye şehir tahmin oyunu: ipuçlarıyla gizli ili bul, Türkiye coğrafyası bilgini sına.",
+    'guess_world': "Ülke tahmin oyunu: ipuçlarıyla gizli dünya ülkesini bul, coğrafya bilgini test et.",
+    'guess_word': "Kelime tahmin oyunu: gizli kelimeyi sınırlı denemede bul. Ücretsiz Türkçe kelime oyunu.",
+    'world_cup_2026': "2026 Dünya Kupası testleri: bayraklar, futbolcular, takımlar ve stadyumlar hakkında quizler. "
+                      "Dünya Kupası bilgini HangiEasy'da sına.",
+    'hangisi_panel': "Hangisi? trivia oyunları: iki seçenekten doğruyu seç, puan topla, liderlik tablosuna gir.",
+    'blog_index': "HangiEasy Blog: quiz ipuçları, bilgi yarışması stratejileri, HE-Coin rehberleri ve yayıncılar için "
+                  "kullanım kılavuzları.",
+    'veri_gizlilik': "HangiEasy veri ve gizlilik politikası: hangi verileri topladığımız ve nasıl koruduğumuz.",
+    'kullanici_sozlesmesi': "HangiEasy kullanıcı sözleşmesi ve kullanım koşulları.",
+    'aydinlatma_metni': "HangiEasy KVKK aydınlatma metni.",
+}
+
+
+@app.context_processor
+def seo_verisi():
+    yol = '/' if request.endpoint == 'dashboard' else request.path
+    return dict(seo_canonical=KANONIK_SITE + yol,
+                seo_varsayilan_aciklama=SEO_ACIKLAMALARI.get(request.endpoint, ''))
+
+
 @app.context_processor
 def inject_global_data():
     aktif_dil = session.get('dil', 'tr')
@@ -2609,7 +2680,27 @@ def serve_ads_txt():
 
 @app.route('/sitemap.xml')
 def serve_sitemap_xml():
-    return send_from_directory('static', 'sitemap.xml')
+    """Veritabanındaki tüm testler, Hangisi oyunları ve blog yazılarıyla güncel sitemap."""
+    from xml.sax.saxutils import escape as xml_escape
+    sabit = ['/', '/passaparola', '/guess-valorant', '/guess-lol', '/guess-turkey',
+             '/guess-world', '/guess-word', '/world-cup-2026', '/hangisi', '/blog',
+             '/hangi-hikaye', '/komplike-futbol', '/hakkimizda', '/iletisim',
+             '/veri-gizlilik', '/kullanici-sozlesmesi', '/aydinlatma-metni']
+    adresler = [(yol, None) for yol in sabit]
+    adresler += [('/oyun/%d' % o.id, None) for o in Oyun.query.with_entities(Oyun.id).order_by(Oyun.id).all()]
+    adresler += [('/hangisi/%d' % o.id, o.tarih) for o in
+                 HangisiOyun.query.with_entities(HangisiOyun.id, HangisiOyun.tarih).order_by(HangisiOyun.id).all()]
+    adresler += [('/blog/%s' % m.slug, m.tarih) for m in
+                 BlogMakale.query.with_entities(BlogMakale.slug, BlogMakale.tarih).all()]
+    satirlar = ['<?xml version="1.0" encoding="UTF-8"?>',
+                '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    for yol, tarih in adresler:
+        satir = '<url><loc>%s</loc>' % xml_escape(KANONIK_SITE + yol)
+        if tarih:
+            satir += '<lastmod>%s</lastmod>' % tarih.strftime('%Y-%m-%d')
+        satirlar.append(satir + '</url>')
+    satirlar.append('</urlset>')
+    return '\n'.join(satirlar), 200, {'Content-Type': 'application/xml; charset=utf-8'}
 
 @app.route('/hesabi-sil', methods=['POST'])
 def hesabi_sil():
@@ -2703,7 +2794,19 @@ def iletisim_gonder():
 
 @app.route('/robots.txt')
 def robots_txt():
-    content = "User-agent: *\nAllow: /\nSitemap: https://hangieasy.com/sitemap.xml\n"
+    content = (
+        "User-agent: *\n"
+        "Allow: /\n"
+        "Disallow: /api/\n"
+        "Disallow: /god-mode\n"
+        "Disallow: /komplike$\n"
+        "Disallow: /komplike/\n"
+        "Disallow: /duello-kur/\n"
+        "Disallow: /yayin-baslat/\n"
+        "Disallow: /canli-izle/\n"
+        "\n"
+        "Sitemap: " + KANONIK_SITE + "/sitemap.xml\n"
+    )
     return content, 200, {'Content-Type': 'text/plain'}
 
 
