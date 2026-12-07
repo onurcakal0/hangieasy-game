@@ -258,7 +258,7 @@ input[type=datetime-local]::-webkit-date-and-time-value{text-align:left}
 @media(max-width:700px){#nav .dots{max-width:30%}.pk-o{grid-template-columns:repeat(3,1fr)}.cnt button{width:56px;height:56px}}
 
 /* ---------- lig seçimi ve lig temaları ---------- */
-html:not([data-liga]) main > :not(nav):not(#ligSecim),html:not([data-liga]) .bar{display:none!important}
+html.ligsec:not([data-liga]) main > :not(nav):not(#ligSecim),html.ligsec:not([data-liga]) .bar{display:none!important}
 html[data-liga] #ligSecim{display:none}
 .euro{display:none}
 html[data-liga=ucl] .euro,html[data-liga=uel] .euro,html[data-liga=uecl] .euro{display:block}
