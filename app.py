@@ -5,11 +5,13 @@ import os
 import time
 import uuid
 import random
+import secrets
 import string
 import threading
 from datetime import date
 
 # --- FLASK VE EKLENTİLER ---
+from markupsafe import Markup
 from flask import Flask, render_template, jsonify, request, redirect, url_for, session, flash, send_from_directory
 from flask_sqlalchemy import SQLAlchemy
 from flask_socketio import SocketIO, emit, join_room
@@ -443,6 +445,54 @@ with app.app_context():
         conn.commit()
     print("✅ Migration tamamlandı.")
 
+# --- 🔐 YETKİ YARDIMCILARI ---
+from functools import wraps
+
+ADMIN_KULLANICI = "onur"
+
+def aktif_kullanici_getir():
+    """Oturumdaki gerçek (misafir olmayan) kullanıcıyı döndürür, yoksa None."""
+    kadi = session.get('kullanici_adi')
+    if not kadi or kadi.startswith('Misafir_'):
+        return None
+    return Kullanici.query.filter_by(kullanici_adi=kadi).first()
+
+def admin_gerekli(f):
+    @wraps(f)
+    def sarmal(*args, **kwargs):
+        if session.get('kullanici_adi') != ADMIN_KULLANICI:
+            return "Bu sayfaya erişim yetkiniz yok.", 403
+        return f(*args, **kwargs)
+    return sarmal
+
+def _oturum_veya_ip():
+    return session.get('kullanici_adi') or get_remote_address()
+
+# Mağaza fiyatları sunucuda tutulur; istemciden gelen fiyat dikkate alınmaz.
+MAGAZA_URUNLERI = {
+    ('frame-neon', 'cerceve'): 1500,
+    ('frame-fire', 'cerceve'): 2000,
+    ('frame-boss', 'cerceve'): 5000,
+    ('frame-toxic', 'cerceve'): 1200,
+    ('frame-ice', 'cerceve'): 1800,
+    ('Siber Korsan', 'unvan'): 800,
+    ('Şirket Sahibi', 'unvan'): 2500,
+    ('Yaşayan Efsane', 'unvan'): 10000,
+    ('Gizli Ajan', 'unvan'): 600,
+    ('Oyunun İlahı', 'unvan'): 25000,
+    ('haftalik_turnuva', 'bilet'): 500,
+    ('boss_arena', 'boss_bileti'): 250,
+}
+
+ODUL_UST_SINIR = 81          # Tek oyun sonu ödülü (Türkiye haritası: il başına 1)
+HANGISI_SORU_BASI_PUAN = 300 # 100 taban + 20 sn x 10 hız bonusu
+MILYONER_UST_SINIR = 100000
+IZINLI_GORSEL_UZANTILARI = {'png', 'jpg', 'jpeg', 'gif', 'webp'}
+IZINLI_MEDYA_UZANTILARI = IZINLI_GORSEL_UZANTILARI | {'mp3', 'wav', 'ogg', 'm4a'}
+
+def dosya_uzantisi(dosya_adi):
+    return dosya_adi.rsplit('.', 1)[-1].lower() if '.' in dosya_adi else ''
+
 # --- GLOBAL VERİLER ---
 SOZLUK = {
     'tr': {
@@ -469,6 +519,7 @@ def inject_global_data():
 # --- 💰 EKONOMİ YAPAY ZEKASI ---
 # --- 💰 EKONOMİ YAPAY ZEKASI ---
 @app.route('/api/odul_al', methods=['POST'])
+@limiter.limit("30 per hour", key_func=_oturum_veya_ip)
 def odul_al():
     # Adam misafirse veya giriş yapmamışsa 0 coin ver, çökme!
     if 'kullanici_adi' not in session or session['kullanici_adi'].startswith('Misafir_'): 
@@ -476,7 +527,11 @@ def odul_al():
     
     # JSON bozuk gelirse diye güvenlik önlemi
     data = request.json or {}
-    kazanc = data.get('miktar', 20) # Oyun bittiğinde gelen para
+    try:
+        kazanc = int(data.get('miktar', 10))
+    except (TypeError, ValueError):
+        kazanc = 0
+    kazanc = max(0, min(kazanc, ODUL_UST_SINIR))
     
     # 🚀 CTO MOTORU DEVREDE! (Fişi prize taktık)
     # Bu fonksiyon hem parayı ekler, hem sayacı artırır, hem de rütbeyi günceller!
@@ -490,9 +545,10 @@ def odul_al():
     return jsonify({"status": "error", "kazanc": 0}), 400
 @app.route('/api/gorev_odulu_al', methods=['POST'])
 def gorev_odulu_al():
-    kadi = session.get('kullanici_adi')
-    kullanici = Kullanici.query.filter_by(kullanici_adi=kadi).first()
-    
+    kullanici = aktif_kullanici_getir()
+    if not kullanici:
+        return jsonify({"status": "error", "mesaj": "Giriş yapmanız gerekiyor!"}), 401
+
     if kullanici.gunluk_test_sayaci >= 3 and not kullanici.gunluk_odul_alindi:
         kullanici.he_coin += 100 # Görev Başarılı! 100 Coin ateşle.
         kullanici.gunluk_odul_alindi = True
@@ -1437,13 +1493,19 @@ def test_olustur():
     
     if request.method == 'POST':
         aktif = Kullanici.query.filter_by(kullanici_adi=kadi).first()
+        if not aktif:
+            session.clear()
+            return redirect(url_for('giris'))
         f = request.files.get('kapak_resmi')
         resim_url = ""
         
         # 🚀 Kapak resmi buluta gidiyor (Zırhlı ve Çökmez Versiyon)
         if f and f.filename != '':
             # Orijinal isimdeki boşluk veya bozuk karakterleri es geçmek için sadece uzantıyı alıyoruz
-            uzanti = f.filename.split('.')[-1]
+            uzanti = dosya_uzantisi(f.filename)
+            if uzanti not in IZINLI_GORSEL_UZANTILARI:
+                flash("Kapak resmi PNG, JPG, GIF veya WEBP olmalı.", "error")
+                return redirect(url_for('test_olustur'))
             dosya_adi = f"{uuid.uuid4().hex}.{uzanti}"
             
             # x-upsert: "true" ile Supabase'e "Çökme, gerekirse üstüne yaz!" emri veriyoruz
@@ -1473,7 +1535,10 @@ def soru_ekle(oyun_id):
     kadi = session.get('kullanici_adi')
     if not kadi or kadi.startswith('Misafir_'): return redirect(url_for('giris'))
     oyun = Oyun.query.get_or_404(oyun_id)
-    
+    aktif = aktif_kullanici_getir()
+    if not aktif or (oyun.olusturan_id != aktif.id and kadi != ADMIN_KULLANICI):
+        return "Bu teste soru ekleme yetkiniz yok!", 403
+
     if request.method == 'POST':
         
         # 🚀 CTO ÖZEL SİLAHI: Tüm oyun modlarına hizmet eden inatçı yükleyici ajan!
@@ -1481,7 +1546,9 @@ def soru_ekle(oyun_id):
             if not dosya or dosya.filename == '':
                 return ""
             
-            uzanti = dosya.filename.split('.')[-1]
+            uzanti = dosya_uzantisi(dosya.filename)
+            if uzanti not in IZINLI_MEDYA_UZANTILARI:
+                return ""
             dosya_adi = f"{uuid.uuid4().hex}.{uzanti}"
             dosya_verisi = dosya.read() # Hafızaya al ki bağlantı koparsa tekrar gönderebilelim
             
@@ -1602,8 +1669,9 @@ def harita_skor_kaydet():
         db.session.add(yeni_skor)
         db.session.commit()
         return jsonify({'status': 'success'})
-    except Exception as e:
-        return jsonify({'status': 'error', 'message': str(e)}), 400
+    except Exception:
+        db.session.rollback()
+        return jsonify({'status': 'error', 'message': 'Skor kaydedilemedi.'}), 400
 
 @app.route('/api/harita_liderlik_tablosu/<oyun_turu>')
 def harita_liderlik_tablosu(oyun_turu):
@@ -1651,17 +1719,19 @@ def satin_al():
     if 'kullanici_adi' not in session or session['kullanici_adi'].startswith('Misafir_'):
         return jsonify({"status": "error", "mesaj": "Giriş yapmanız gerekiyor!"}), 401
         
-    data = request.json
+    data = request.json or {}
     urun_id = data.get('urun_id')
-    fiyat = data.get('fiyat')
     urun_tipi = data.get('urun_tipi') # 'cerceve', 'unvan', 'bilet' vb.
-    
-    if not all([urun_id, fiyat, urun_tipi]):
-        return jsonify({"status": "error", "mesaj": "Eksik bilgi!"}), 400
-        
-    kullanici = Kullanici.query.filter_by(kullanici_adi=session['kullanici_adi']).first()
-    
-    if kullanici.he_coin < int(fiyat):
+
+    fiyat = MAGAZA_URUNLERI.get((urun_id, urun_tipi))
+    if fiyat is None:
+        return jsonify({"status": "error", "mesaj": "Geçersiz ürün!"}), 400
+
+    kullanici = aktif_kullanici_getir()
+    if not kullanici:
+        return jsonify({"status": "error", "mesaj": "Giriş yapmanız gerekiyor!"}), 401
+
+    if kullanici.he_coin < fiyat:
         return jsonify({"status": "error", "mesaj": "Yetersiz HE-Coin bakiyesi!"}), 400
         
     # Eğer bu ürüne zaten sahipse engelle (Biletler hariç, biletler tekrar alınabilir)
@@ -1687,7 +1757,7 @@ def satin_al():
         kullanici.boss_bileti_alindi = True
     
     # Parayı düş
-    kullanici.he_coin -= int(fiyat)
+    kullanici.he_coin -= fiyat
     
     # Bildirim oluştur
     bildirim = Bildirim(
@@ -1704,9 +1774,11 @@ def bilet_kullan():
     if 'kullanici_adi' not in session or session['kullanici_adi'].startswith('Misafir_'):
         return jsonify({"status": "error", "mesaj": "Giriş yapmanız gerekiyor!"}), 401
     
-    kullanici = Kullanici.query.filter_by(kullanici_adi=session['kullanici_adi']).first()
-    
-    data = request.json
+    kullanici = aktif_kullanici_getir()
+    if not kullanici:
+        return jsonify({"status": "error", "mesaj": "Giriş yapmanız gerekiyor!"}), 401
+
+    data = request.json or {}
     tip = data.get('tip', 'boss')
     
     if tip == 'boss':
@@ -1755,12 +1827,16 @@ def boss_arenasi():
         return redirect(url_for('giris'))
 
     kullanici = Kullanici.query.filter_by(kullanici_adi=kadi).first()
+    if not kullanici:
+        session.clear()
+        return redirect(url_for('giris'))
     return render_template('boss_arenasi.html',
                            bakiye=kullanici.he_coin,
                            bilet_alindi=kullanici.boss_bileti_alindi)
 @app.route('/api/boss_abone', methods=['POST'])
+@limiter.limit("3 per hour")
 def boss_abone():
-    data = request.json
+    data = request.json or {}
     eposta = data.get('eposta', '').strip()
     if not eposta or '@' not in eposta:
         return jsonify({'status': 'error', 'message': 'Geçersiz e-posta'}), 400
@@ -1791,8 +1867,9 @@ def boss_abone():
 
 @app.route('/api/boss_giris', methods=['POST'])
 def boss_giris():
-    kadi = session.get('kullanici_adi')
-    kullanici = Kullanici.query.filter_by(kullanici_adi=kadi).first()
+    kullanici = aktif_kullanici_getir()
+    if not kullanici:
+        return jsonify({"status": "error", "mesaj": "Giriş yapmanız gerekiyor!"}), 401
     giris_ucreti = 250
 
     # — Zaten bilet almış mı?
@@ -1814,15 +1891,25 @@ def oyun_sil(oyun_id):
         return redirect(url_for('giris'))
     
     oyun = Oyun.query.get_or_404(oyun_id)
-    if oyun.olusturan_kullanici_adi != kadi:
+    kullanici = aktif_kullanici_getir()
+    if not kullanici or oyun.olusturan_id != kullanici.id:
         return "Bu testi silme yetkiniz yok!", 403
-        
+
+    _oyunu_tamamen_sil(oyun)
+    db.session.commit()
+    return redirect(url_for('profil'))
+
+
+def _oyunu_tamamen_sil(oyun):
+    """Oyunu ve ona bağlı tüm satırları siler (commit etmez)."""
     Soru.query.filter_by(oyun_id=oyun.id).delete()
-    db.session.delete(oyun); db.session.commit()
-    return redirect(url_for('profil', kadi=kadi))
+    Istatistik.query.filter_by(oyun_id=oyun.id).delete()
+    DuelloOdasi.query.filter_by(oyun_id=oyun.id).delete()
+    YayinOdasi.query.filter_by(oyun_id=oyun.id).delete()
+    db.session.delete(oyun)
 
 @app.route('/kayit', methods=['GET', 'POST'])
-@limiter.limit("5 per minute")
+@limiter.limit("5 per minute", methods=['POST'])
 def kayit():
     # Misafir olarak skor kaydedip gelenleri yakala
     if request.args.get('hangisi_oyun_id') and request.args.get('hangisi_skor'):
@@ -1842,7 +1929,7 @@ def kayit():
             return redirect(url_for('kayit'))
 
         hashed_sifre = generate_password_hash(sifre, method='pbkdf2:sha256')
-        rastgele_kod = str(random.randint(100000, 999999))
+        rastgele_kod = f"{secrets.randbelow(900000) + 100000}"
 
         yeni_kullanici = Kullanici(
             ad_soyad=ad_soyad,
@@ -1878,6 +1965,7 @@ def kayit():
     return render_template('kayit.html')
 
 @app.route('/dogrula', methods=['GET', 'POST'])
+@limiter.limit("10 per minute", methods=['POST'])
 def dogrula():
     eposta = session.get('onay_bekleyen_eposta')
     if not eposta:
@@ -1931,7 +2019,7 @@ def dogrula():
             
     return render_template('dogrula.html', eposta=eposta)
 @app.route('/giris', methods=['GET', 'POST'])
-@limiter.limit("5 per minute")
+@limiter.limit("5 per minute", methods=['POST'])
 def giris():
     hata = None
     if request.method == 'POST':
@@ -1951,7 +2039,7 @@ def cikis():
     return redirect(url_for('dashboard'))
 
 @app.route('/sifremi-unuttum', methods=['GET', 'POST'])
-@limiter.limit("5 per minute")
+@limiter.limit("5 per minute", methods=['POST'])
 def sifremi_unuttum():
     if request.method == 'POST':
         eposta = request.form.get('eposta')
@@ -2033,7 +2121,7 @@ def yeniden_dogrula():
         flash("✅ Hesabın zaten onaylanmış!", "success")
         return redirect(url_for('profil'))
 
-    rastgele_kod = str(random.randint(100000, 999999))
+    rastgele_kod = f"{secrets.randbelow(900000) + 100000}"
     kullanici.onay_kodu = rastgele_kod
     db.session.commit()
 
@@ -2057,12 +2145,8 @@ def yeniden_dogrula():
     return redirect(url_for('dogrula'))
 
 @app.route('/god-mode')
+@admin_gerekli
 def god_mode():
-    kadi = session.get('kullanici_adi')
-    # Sadece senin yeni kullanıcı adın olan 'onur' girebilir!
-    if kadi != "onur": 
-        return "Hop hemşerim nereye? Burası Onur Çakal A.Ş. Yönetim Kurulu odası! Sadece patron girebilir.", 403
-    
     # ... geri kalan kodlar ...
     toplam_kullanici = Kullanici.query.count()
     toplam_test = Oyun.query.count() + HangisiOyun.query.count()
@@ -2079,14 +2163,10 @@ def god_mode():
 # 🚀 CEO İNFAZ MOTORU: KULLANICI BANLAMA
 # 🚀 CEO İNFAZ MOTORU: KULLANICI BANLAMA (SQLAlchemy Versiyonu)
 @app.route('/admin-kullanici-sil/<int:id>', methods=['POST'])
+@admin_gerekli
 def kullanici_sil(id):
     silinecek_kullanici = Kullanici.query.get_or_404(id)
-    
-    # Kullanıcının oluşturduğu testleri de beraberinde buharlaştırıyoruz
-    Oyun.query.filter_by(olusturan_id=id).delete()
-    
-    # Kullanıcıyı veritabanından kalıcı olarak sil
-    db.session.delete(silinecek_kullanici)
+    _kullaniciyi_tamamen_sil(silinecek_kullanici)
     db.session.commit()
     
     # İşlem bitince hemen CEO paneline geri dön
@@ -2095,6 +2175,7 @@ def kullanici_sil(id):
 
 # 🚀 CEO İNFAZ MOTORU: KULLANICI DÜZENLEME (HE COIN, RÜTBE, ONAY)
 @app.route('/admin-kullanici-duzenle/<int:id>', methods=['POST'])
+@admin_gerekli
 def kullanici_duzenle(id):
     kullanici = Kullanici.query.get_or_404(id)
     he_coin = request.form.get('he_coin', type=int)
@@ -2116,14 +2197,10 @@ def kullanici_duzenle(id):
 
 # 🚀 CEO İNFAZ MOTORU: TEST SİLME (SQLAlchemy Versiyonu)
 @app.route('/admin-test-sil/<int:id>', methods=['POST'])
+@admin_gerekli
 def test_sil(id):
     silinecek_test = Oyun.query.get_or_404(id)
-    
-    # Teste bağlı soruları da komple temizle
-    Soru.query.filter_by(oyun_id=id).delete()
-    
-    # Testi kalıcı olarak sil
-    db.session.delete(silinecek_test)
+    _oyunu_tamamen_sil(silinecek_test)
     db.session.commit()
     
     # İşlem bitince hemen CEO paneline geri dön
@@ -2131,6 +2208,7 @@ def test_sil(id):
 
 # 🚀 CEO İNFAZ MOTORU: HANGİSİ TEST SİLME
 @app.route('/admin-hangisi-test-sil/<int:id>', methods=['POST'])
+@admin_gerekli
 def hangisi_test_sil(id):
     silinecek_test = HangisiOyun.query.get_or_404(id)
     
@@ -2185,13 +2263,16 @@ def kullanici_sozlesmesi():
 
 @app.route('/pp-guncelle', methods=['POST'])
 def pp_guncelle():
-    kadi = session.get('kullanici_adi')
-    if not kadi: return redirect(url_for('giris'))
-    
+    kullanici = aktif_kullanici_getir()
+    if not kullanici: return redirect(url_for('giris'))
+
     dosya = request.files.get('profil_fotografi')
     if dosya and dosya.filename != '':
-        uzanti = dosya.filename.split('.')[-1]
-        dosya_adi = f"pp_{kadi}_{uuid.uuid4().hex}.{uzanti}"
+        uzanti = dosya_uzantisi(dosya.filename)
+        if uzanti not in IZINLI_GORSEL_UZANTILARI:
+            flash("Sadece PNG, JPG, GIF veya WEBP yükleyebilirsin.", "error")
+            return redirect(url_for('profil'))
+        dosya_adi = f"pp_{kullanici.id}_{uuid.uuid4().hex}.{uzanti}"
         
         # Supabase'e fırlatıyoruz!
         supabase.storage.from_("medya").upload(
@@ -2202,8 +2283,7 @@ def pp_guncelle():
         
         # Resmin herkese açık URL'ini çek ve kasaya kaydet
         resim_url = supabase.storage.from_("medya").get_public_url(dosya_adi)
-        
-        kullanici = Kullanici.query.filter_by(kullanici_adi=kadi).first()
+
         kullanici.profil_resmi = resim_url
         db.session.commit()
         
@@ -2241,16 +2321,12 @@ def ilerleme_kaydet(kullanici_adi, kazanilan_puan=0):
     # Kasayı Kilitle
     db.session.commit()
     return True
-@app.route('/kimim-ben')
-def kimim_ben():
-    kullanicilar = Kullanici.query.all()
-    liste = [f"{k.kullanici_adi} - {k.eposta}" for k in kullanicilar]
-    return f"Sistemdeki Krallar: {liste}"
 
 
 # --- 📱 MOBİL UYGULAMA API UÇ NOKTALARI (PHASE 1) ---
 
 @app.route('/api/auth/register', methods=['POST'])
+@limiter.limit("5 per minute")
 def api_auth_register():
     data = request.get_json()
     if not data:
@@ -2284,6 +2360,7 @@ def api_auth_register():
     return jsonify({'success': True, 'message': 'Kayıt başarılı.', 'token': token}), 201
 
 @app.route('/api/auth/login', methods=['POST'])
+@limiter.limit("5 per minute")
 def api_auth_login():
     data = request.get_json()
     if not data:
@@ -2459,47 +2536,59 @@ def hangisi_oyun_sayfasi(id):
 
 @app.route('/api/hangisi/skor_kaydet', methods=['POST'])
 def hangisi_skor_kaydet():
-    data = request.json
+    data = request.json or {}
+    kullanici = aktif_kullanici_getir()
+    if not kullanici:
+        return jsonify({'status': 'error', 'message': 'Giriş yapmanız gerekiyor.'}), 401
     try:
-        oyun = HangisiOyun.query.get(data['oyun_id'])
-        if oyun:
-            oyun.oynanma_sayisi += 1
-            
-            # Eğer Milyoner oyunuysa, kazanılan ödülün yarısını bakiyeye ekle
-            if "Kim HE-Coin'er Olmak İster" in oyun.baslik:
-                kullanici = Kullanici.query.filter_by(kullanici_adi=data['kullanici_adi']).first()
-                if kullanici:
-                    kazanc = int(data['puan']) // 2
-                    kullanici.he_coin += kazanc
-            
-        yeni_skor = HangisiSkor(
-            oyun_id=data['oyun_id'],
-            kullanici_adi=data['kullanici_adi'],
-            puan=int(data['puan'])
-        )
-        db.session.add(yeni_skor)
-        db.session.commit()
-        return jsonify({'status': 'success'})
-    except Exception as e:
-        return jsonify({'status': 'error', 'message': str(e)}), 400
+        oyun = db.session.get(HangisiOyun, int(data.get('oyun_id')))
+        puan = int(data.get('puan', 0))
+    except (TypeError, ValueError):
+        return jsonify({'status': 'error', 'message': 'Geçersiz veri.'}), 400
+    if not oyun:
+        return jsonify({'status': 'error', 'message': 'Oyun bulunamadı.'}), 404
+
+    milyoner_mi = "Kim HE-Coin'er Olmak İster" in oyun.baslik
+    if milyoner_mi:
+        ust_sinir = MILYONER_UST_SINIR
+        son_skor = HangisiSkor.query.filter_by(oyun_id=oyun.id, kullanici_adi=kullanici.kullanici_adi)\
+            .order_by(HangisiSkor.tarih.desc()).first()
+        if son_skor and datetime.utcnow() - son_skor.tarih < timedelta(days=7):
+            return jsonify({'status': 'error', 'message': 'Bu yarışmaya haftada bir katılabilirsin.'}), 429
+    else:
+        soru_sayisi = HangisiSoru.query.filter_by(oyun_id=oyun.id).count()
+        ust_sinir = soru_sayisi * HANGISI_SORU_BASI_PUAN
+    puan = max(0, min(puan, ust_sinir))
+
+    oyun.oynanma_sayisi = (oyun.oynanma_sayisi or 0) + 1
+    if milyoner_mi:
+        kullanici.he_coin += puan // 2
+
+    db.session.add(HangisiSkor(oyun_id=oyun.id, kullanici_adi=kullanici.kullanici_adi, puan=puan))
+    db.session.commit()
+    return jsonify({'status': 'success'})
 
 @app.route('/api/hangisi/tepki', methods=['POST'])
 def hangisi_tepki_ver():
-    data = request.json
+    data = request.json or {}
+    kullanici = aktif_kullanici_getir()
+    if not kullanici:
+        return jsonify({'status': 'error', 'message': 'Giriş yapmanız gerekiyor.'}), 401
+    tepki = str(data.get('tepki', ''))[:50]
     try:
         # Check if already reacted
         mevcut = HangisiTepki.query.filter_by(
-            oyun_id=data['oyun_id'], 
-            kullanici_adi=data['kullanici_adi']
+            oyun_id=data['oyun_id'],
+            kullanici_adi=kullanici.kullanici_adi
         ).first()
-        
+
         if mevcut:
-            mevcut.tepki = data['tepki'] # Update reaction
+            mevcut.tepki = tepki # Update reaction
         else:
             yeni_tepki = HangisiTepki(
                 oyun_id=data['oyun_id'],
-                kullanici_adi=data['kullanici_adi'],
-                tepki=data['tepki']
+                kullanici_adi=kullanici.kullanici_adi,
+                tepki=tepki
             )
             db.session.add(yeni_tepki)
             
@@ -2510,8 +2599,9 @@ def hangisi_tepki_ver():
         tepkiler = {t[0]: t[1] for t in tepkiler_raw}
         
         return jsonify({'status': 'success', 'tepkiler': tepkiler})
-    except Exception as e:
-        return jsonify({'status': 'error', 'message': str(e)}), 400
+    except Exception:
+        db.session.rollback()
+        return jsonify({'status': 'error', 'message': 'Tepki kaydedilemedi.'}), 400
 
 @app.route('/ads.txt')
 def serve_ads_txt():
@@ -2523,36 +2613,36 @@ def serve_sitemap_xml():
 
 @app.route('/hesabi-sil', methods=['POST'])
 def hesabi_sil():
-    kullanici_id = session.get('kullanici_id')
-    if not kullanici_id:
-        return redirect(url_for('giris_yap'))
-        
-    kullanici = Kullanici.query.get(kullanici_id)
-    if kullanici:
-        # Kullanıcının ürettiği tüm oyunları, onlara bağlı soruları vb. admin_kullanici_sil mantığıyla sileriz.
-        # Oyunlara bağlı Soru ve İstatistikler ondelete cascade ile siliniyorsa silinir, değilse elle silmek en güvenlisi.
-        oyunlar = Oyun.query.filter_by(olusturan_id=kullanici_id).all()
-        for oyun in oyunlar:
-            Soru.query.filter_by(oyun_id=oyun.id).delete()
-            db.session.delete(oyun)
-            
-        hangisi_oyunlar = HangisiOyun.query.filter_by(olusturan_id=kullanici_id).all()
-        for h_oyun in hangisi_oyunlar:
-            HangisiSoru.query.filter_by(oyun_id=h_oyun.id).delete()
-            HangisiSkor.query.filter_by(oyun_id=h_oyun.id).delete()
-            HangisiTepki.query.filter_by(oyun_id=h_oyun.id).delete()
-            db.session.delete(h_oyun)
-            
-        # Kullanıcıya ait bildirimleri de temizle
-        Bildirim.query.filter_by(kullanici_id=kullanici_id).delete()
-        
-        # Son olarak kullanıcıyı sil
-        db.session.delete(kullanici)
-        db.session.commit()
-    
+    kullanici = aktif_kullanici_getir()
+    if not kullanici:
+        return redirect(url_for('giris'))
+
+    _kullaniciyi_tamamen_sil(kullanici)
+    db.session.commit()
+
     session.clear()
     flash("Hesabın ve tüm verilerin kalıcı olarak silindi. Seni özleyeceğiz!", "success")
-    return redirect(url_for('anasayfa'))
+    return redirect(url_for('dashboard'))
+
+
+def _kullaniciyi_tamamen_sil(kullanici):
+    """Kullanıcıyı ve ona bağlı tüm verileri siler (commit etmez)."""
+    for oyun in Oyun.query.filter_by(olusturan_id=kullanici.id).all():
+        _oyunu_tamamen_sil(oyun)
+
+    for h_oyun in HangisiOyun.query.filter_by(olusturan_id=kullanici.id).all():
+        HangisiSoru.query.filter_by(oyun_id=h_oyun.id).delete()
+        HangisiSkor.query.filter_by(oyun_id=h_oyun.id).delete()
+        HangisiTepki.query.filter_by(oyun_id=h_oyun.id).delete()
+        db.session.delete(h_oyun)
+
+    HangisiSkor.query.filter_by(kullanici_adi=kullanici.kullanici_adi).delete()
+    HangisiTepki.query.filter_by(kullanici_adi=kullanici.kullanici_adi).delete()
+    Bildirim.query.filter_by(kullanici_id=kullanici.id).delete()
+    db.session.execute(takipciler.delete().where(
+        (takipciler.c.takip_eden_id == kullanici.id) | (takipciler.c.takip_edilen_id == kullanici.id)
+    ))
+    db.session.delete(kullanici)
 
 @app.route('/blog')
 def blog_index():
@@ -2582,11 +2672,13 @@ def iletisim():
     return render_template('iletisim.html', kullanici_adi=kullanici_adi)
 
 @app.route('/iletisim-gonder', methods=['POST'])
+@limiter.limit("5 per hour")
 def iletisim_gonder():
-    adsoyad = request.form.get('adsoyad')
-    eposta = request.form.get('eposta')
-    konu = request.form.get('konu')
-    mesaj = request.form.get('mesaj')
+    from markupsafe import escape
+    adsoyad = escape(request.form.get('adsoyad', ''))
+    eposta = escape(request.form.get('eposta', ''))
+    konu = escape(request.form.get('konu', ''))
+    mesaj = escape(request.form.get('mesaj', '')).replace('\n', Markup('<br>'))
     
     html_content = f"""
     <div style="font-family: sans-serif; padding: 20px; background: #f9f9f9; border-radius: 10px;">
@@ -2614,49 +2706,7 @@ def robots_txt():
     content = "User-agent: *\nAllow: /\nSitemap: https://hangieasy.com/sitemap.xml\n"
     return content, 200, {'Content-Type': 'text/plain'}
 
-@app.route('/sitemap.xml')
-def sitemap_xml():
-    makaleler = BlogMakale.query.all()
-    xml = '<?xml version="1.0" encoding="UTF-8"?>\n'
-    xml += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-    
-    # Statik sayfalar
-    sayfalar = ['/', '/hangi-hikaye', '/komplike-futbol', '/blog', '/hakkimizda', '/iletisim', '/veri-gizlilik', '/kullanici-sozlesmesi', '/aydinlatma-metni', '/magaza']
-    for sayfa in sayfalar:
-        xml += '  <url>\n'
-        xml += f'    <loc>https://hangieasy.com{sayfa}</loc>\n'
-        xml += '    <changefreq>weekly</changefreq>\n'
-        xml += '    <priority>0.8</priority>\n'
-        xml += '  </url>\n'
-        
-    # Dinamik Oyunlar (Ana Oyunlar)
-    oyunlar = ['/omu-bumu', '/world-cup-2026', '/piksel-avcisi', '/guess-word', '/passaparola', '/guess-world', '/guess-turkey', '/guess-lol', '/guess-valorant']
-    for oyun in oyunlar:
-        xml += '  <url>\n'
-        xml += f'    <loc>https://hangieasy.com{oyun}</loc>\n'
-        xml += '    <changefreq>monthly</changefreq>\n'
-        xml += '    <priority>0.9</priority>\n'
-        xml += '  </url>\n'
 
-    # Blog Yazıları
-    for m in makaleler:
-        xml += '  <url>\n'
-        xml += f'    <loc>https://hangieasy.com/blog/{m.slug}</loc>\n'
-        xml += f'    <lastmod>{m.tarih.strftime("%Y-%m-%d")}</lastmod>\n'
-        xml += '    <changefreq>monthly</changefreq>\n'
-        xml += '    <priority>0.7</priority>\n'
-        xml += '  </url>\n'
-        
-    xml += '</urlset>'
-    return xml, 200, {'Content-Type': 'application/xml'}
-
-@app.route('/admin/systemd-config')
-def admin_systemd_config():
-    try:
-        with open('/etc/systemd/system/hangieasy.service', 'r') as f:
-            return f.read(), 200, {'Content-Type': 'text/plain'}
-    except Exception as e:
-        return str(e)
 
 if __name__ == '__main__':
     port = int(os.environ.get("PORT", 5000))
