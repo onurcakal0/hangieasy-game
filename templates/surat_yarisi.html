@@ -3,9 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    {% include 'components/seo_head.html' %}
     <script src="{{ url_for('static', filename='js/csrf.js') }}"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ oyun_basligi }} | Sürat Yarışı</title>
+    <title>{{ oyun_basligi }} | Sürat Yarışı - HangiEasy</title>
     
     <meta property="og:title" content="{{ oyun.baslik }} | Hangieasy Sürat Yarışı">
     <meta property="og:description" content="10 Saniyen var! Hızlı düşün, hızlı seç.">

@@ -3,14 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    {% include 'components/seo_head.html' %}
     <script src="{{ url_for('static', filename='js/csrf.js') }}"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ oyun_basligi }} | Turnuva Ağacı</title>
+    <title>{{ oyun_basligi }} | Turnuva Ağacı - HangiEasy</title>
     
     <meta property="og:title" content="{{ oyun.baslik }} | Hangieasy Turnuva">
-    <meta property="og:description" content="{{ oyun.aciklama }}">
     <meta property="og:image" content="{{ request.url_root }}{{ oyun.resim_url }}">
-    <meta property="og:url" content="{{ request.url }}">
     <meta name="twitter:card" content="summary_large_image">
     
     <link rel="preconnect" href="https://fonts.googleapis.com">

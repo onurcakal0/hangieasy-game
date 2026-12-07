@@ -3,9 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    {% set seo_aciklama_hazir = true %}{% include 'components/seo_head.html' %}
     <script src="{{ url_for('static', filename='js/csrf.js') }}"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hakkımızda | HangiEasy - Onur Çakal A.Ş.</title>
+    <title>Hakkımızda | HangiEasy</title>
     <meta name="description" content="HangiEasy'nin kuruluş vizyonu, teknolojik altyapısı ve geleceğin interaktif oyun platformu olma hedefi hakkında her şey.">
     
     <link rel="preconnect" href="https://fonts.googleapis.com">

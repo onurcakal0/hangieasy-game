@@ -1,0 +1,16 @@
+{#- Ortak SEO etiketleri: canonical adres ve arama sonucu açıklaması.
+    Kendi meta description etiketi olan sayfalar include'dan önce seo_aciklama_hazir = true der. -#}
+<link rel="canonical" href="{{ seo_canonical }}">
+<meta property="og:url" content="{{ seo_canonical }}">
+<meta property="og:site_name" content="HangiEasy">
+{%- if not seo_aciklama_hazir %}
+{%- if oyun is defined and oyun and oyun.baslik %}
+{%- set _aciklama = oyun.baslik ~ ': ' ~ (oyun.aciklama or '') ~ ' HangiEasy\'da ücretsiz çöz, skorunu arkadaşlarınla karşılaştır.' %}
+{%- else %}
+{%- set _aciklama = seo_varsayilan_aciklama %}
+{%- endif %}
+{%- if _aciklama %}
+<meta name="description" content="{{ _aciklama|replace('  ', ' ')|truncate(160, true, '…', 0) }}">
+<meta property="og:description" content="{{ _aciklama|truncate(200, true, '…', 0) }}">
+{%- endif %}
+{%- endif %}
