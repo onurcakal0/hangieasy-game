@@ -9,6 +9,12 @@
 <body>
 <main>
   <nav><a class="on" href="/">Maç analizi</a><a href="/tahmin">Tahminler</a></nav>
+  <section id="ligSecim">
+    <h2><span class="ic">🏆</span>Hangi lig?</h2>
+    <p class="hint">Maçın oynandığı ligi seç. Sayfa ve video o ligin renklerine göre hazırlanır.</p>
+    <div class="ligler" id="ligKartlar"></div>
+  </section>
+  <div id="ligHead" class="lighead"><span class="lg-logo"><img id="ligLogo" alt=""></span><div><b id="ligAd"></b><div class="hint" id="ligNot"></div></div><button type="button" class="sec" onclick="ligDegis()">Lig değiştir</button></div>
   <h1>Maç Formu</h1>
   <p class="sub">İki takımın bilgilerini doldur, <b>Kaydet</b>, sonra videoyu üret. Form bu tarayıcıda otomatik saklanır.</p>
   <div class="err" id="err"></div><div class="ok" id="ok"></div>
@@ -24,6 +30,14 @@
       <div><label>Deplasman</label><input id="deplasman" list="takimlar" placeholder="Fenerbahçe"></div>
       <div><label>Ev skoru</label><input id="skorEv" type="number" min="0"></div>
       <div><label>Dep. skoru</label><input id="skorDep" type="number" min="0"></div>
+    </div>
+    <div class="euro" id="euroAlan" style="margin-top:10px">
+      <div class="g g2">
+        <div><label>Aşama</label><select id="asama"></select></div>
+        <div><label>Hazır takım ekle</label><div id="hazirTakim" class="chips"></div></div>
+      </div>
+      <p class="hint" id="euroNot" style="margin:8px 0 0"></p>
+      <div class="g g2" id="renkSatir" style="margin-top:8px"></div>
     </div>
     <div style="margin-top:10px"><label>Başlık (boş bırakırsan otomatik)</label><input id="baslik" placeholder="Derbide ikinci yarıda geçit vermedi"></div>
   </section>
@@ -251,6 +265,66 @@ $('evDizilis').addEventListener('change', () => renderKadro('ev'));
 $('depDizilis').addEventListener('change', () => renderKadro('dep'));
 $('ev').addEventListener('input', refreshPlayers); $('deplasman').addEventListener('input', refreshPlayers);
 
+/* ---------- Lig seçimi (Süper Lig formu aynen kalır; Avrupa kupalarında ekstra alanlar çıkar) */
+const LIGLER = {
+  superlig: {ad: 'Trendyol Süper Lig', logo: '/leagues/superlig.png', takim: []},
+  ucl: {ad: 'UEFA Şampiyonlar Ligi', logo: '/leagues/ucl.png', takim: ['Galatasaray', 'Fenerbahçe']},
+  uel: {ad: 'UEFA Avrupa Ligi', logo: '/leagues/uel.png', takim: ['Beşiktaş']},
+  uecl: {ad: 'UEFA Konferans Ligi', logo: '/leagues/uecl.png', takim: ['Trabzonspor']},
+};
+const ASAMALAR = ['Lig aşaması', 'Eleme turu', 'Play-off', 'Son 16', 'Çeyrek final', 'Yarı final', 'Final'];
+let LIGA = null, TAKIMLAR = [];
+const renkDeger = {ev: null, dep: null};
+const euro = () => LIGA && LIGA !== 'superlig';
+const bilinen = (n) => { const f = fold(n); return !f || TAKIMLAR.some((t) => fold(t.name) === f || fold(t.short) === f); };
+function renk(t) {
+  if (!euro() || bilinen($(t === 'ev' ? 'ev' : 'deplasman').value)) return undefined;
+  const g = (k) => document.getElementById(`${t}_${k}`);
+  return g('ana') ? {ana: g('ana').value, ikinci: g('ikinci').value, kisa: g('kisa').value.trim() || undefined} : renkDeger[t] ?? undefined;
+}
+function renkCiz() {
+  const box = $('renkSatir'); if (!euro()) { box.innerHTML = ''; return; }
+  const html = ['ev', 'dep'].map((t) => {
+    const ad = $(t === 'ev' ? 'ev' : 'deplasman').value.trim();
+    if (!ad || bilinen(ad)) return '<div></div>';
+    const v = renkDeger[t] ?? {ana: t === 'ev' ? '#1f3fbf' : '#d71920', ikinci: '#ffffff', kisa: ''};
+    return `<div><label>${esc(ad)} · forma renkleri</label><div style="display:flex;gap:8px"><input type="color" id="${t}_ana" value="${v.ana}" title="Ana renk"><input type="color" id="${t}_ikinci" value="${v.ikinci}" title="İkinci renk"><input id="${t}_kisa" maxlength="4" placeholder="Kısa ad (örn RMA)" value="${esc(v.kisa ?? '')}"></div></div>`;
+  }).join('');
+  if (box.dataset.h !== html) { box.innerHTML = html; box.dataset.h = html; }
+  for (const t of ['ev', 'dep']) for (const k of ['ana', 'ikinci', 'kisa']) { const el = document.getElementById(`${t}_${k}`); if (el) el.oninput = () => { const g = (x) => document.getElementById(`${t}_${x}`).value; renkDeger[t] = {ana: g('ana'), ikinci: g('ikinci'), kisa: g('kisa')}; persist(); }; }
+}
+function ligUygula() {
+  const id = LIGA, L = LIGLER[id]; if (!L) return;
+  document.documentElement.dataset.liga = id;
+  $('ligLogo').src = L.logo; $('ligAd').textContent = L.ad;
+  $('ligNot').textContent = id === 'superlig' ? '' : 'Rakip takımı elle yaz: ilk 11 de elle girilir. Hazır takımın kadrosu otomatik gelir.';
+  const e = euro();
+  if (e) { $('lig').value = L.ad; $('lig').readOnly = true; } else { if (Object.values(LIGLER).some((x) => x.ad === $('lig').value)) $('lig').value = LIGLER.superlig.ad; $('lig').readOnly = false; }
+  for (const t of ['ev', 'deplasman']) $(t).setAttribute('list', e ? 'takimlarEuro' : 'takimlar');
+  const dl = document.getElementById('takimlarEuro') ?? document.body.appendChild(Object.assign(document.createElement('datalist'), {id: 'takimlarEuro'}));
+  dl.innerHTML = L.takim.map((n) => `<option value="${esc(n)}">`).join('');
+  $('hazirTakim').innerHTML = L.takim.map((n) => `<button type="button" class="sec" data-t="${esc(n)}">${esc(n)}</button>`).join('');
+  $('euroNot').textContent = e ? `${L.ad}: ${L.takim.join(', ')} hazır eklenir (kadro otomatik). Rakibi elle yaz; ilk 11'ini de elle gir.` : '';
+  renkCiz();
+}
+function ligSec(id) {
+  LIGA = id; try { localStorage.setItem('kf-liga', id); } catch {}
+  ligUygula(); refreshPlayers(); persist(); scrollTo({top: 0});
+}
+function ligDegis() { LIGA = null; delete document.documentElement.dataset.liga; try { localStorage.removeItem('kf-liga'); } catch {} scrollTo({top: 0}); }
+$('ligKartlar').innerHTML = Object.entries(LIGLER).map(([id, L]) => `<button type="button" class="lig-card" data-id="${id}"><span class="lg-logo"><img src="${L.logo}" alt=""></span><b>${L.ad}</b></button>`).join('');
+$('ligKartlar').addEventListener('click', (e) => { const b = e.target.closest('.lig-card'); if (b) ligSec(b.dataset.id); });
+$('asama').innerHTML = ASAMALAR.map((a) => `<option>${a}</option>`).join('');
+$('asama').addEventListener('change', persist);
+$('hazirTakim').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  const ev = $('ev'), dep = $('deplasman'), n = b.dataset.t;
+  const hedef = !ev.value.trim() || ev.value.trim() === n ? ev : dep;
+  hedef.value = n; hedef.dispatchEvent(new Event('input', {bubbles: true}));
+  squadList('ev'); squadList('dep'); if (hedef === ev) renderKadro('ev', false); else renderKadro('dep', false); refreshPlayers(); renkCiz(); persist();
+});
+for (const t of ['ev', 'deplasman']) $(t).addEventListener('input', renkCiz);
+
 function tsRow(v = {}) {
   const d = document.createElement('div'); d.className = 'row ts';
   d.innerHTML = `<div><label>Etiket</label><input data-k="etiket" value="${esc(v.etiket)}" placeholder="xG"></div>
@@ -305,8 +379,9 @@ const mvpOut = () => ({takim: $('m_takim').value, oyuncu: intOrU($('m_oyuncu').v
 function collect() {
   readKadro('ev'); readKadro('dep'); readYedek('ev'); readYedek('dep');
   return {
-    mac: {lig: $('lig').value, hafta: intOrU($('hafta').value), tarih: $('tarih').value, ev: $('ev').value.trim(), deplasman: $('deplasman').value.trim(),
-      skor: `${$('skorEv').value}-${$('skorDep').value}`, baslik: $('baslik').value.trim() || undefined},
+    mac: {lig: $('lig').value, hafta: euro() && $('asama').value !== 'Lig aşaması' ? (intOrU($('hafta').value) ?? 1) : intOrU($('hafta').value), tarih: $('tarih').value, ev: $('ev').value.trim(), deplasman: $('deplasman').value.trim(),
+      skor: `${$('skorEv').value}-${$('skorDep').value}`, baslik: $('baslik').value.trim() || undefined,
+      lig_id: LIGA || 'superlig', ...(euro() ? {asama: $('asama').value, ev_renk: renk('ev'), dep_renk: renk('dep')} : {})},
     ev_takim: {dizilis: $('evDizilis').value.trim(), kadro: kadro.ev.map(lineStr), yedekler: yedekOut('ev')},
     dep_takim: {dizilis: $('depDizilis').value.trim(), kadro: kadro.dep.map(lineStr), yedekler: yedekOut('dep')},
     hucum: {ev: hucum('ev'), dep: hucum('dep')},
@@ -325,6 +400,8 @@ function fill(m) {
   $('ev').value = mc.ev ?? ''; $('deplasman').value = mc.deplasman ?? '';
   const [se = '', sd = ''] = String(mc.skor ?? '').split('-'); $('skorEv').value = se.trim(); $('skorDep').value = sd.trim();
   $('baslik').value = mc.baslik ?? '';
+  if (mc.asama) $('asama').value = mc.asama;
+  for (const t of ['ev', 'dep']) { const r = mc[t + '_renk']; if (r) { renkDeger[t] = r; } }
   for (const [t, key] of [['ev', 'ev_takim'], ['dep', 'dep_takim']]) {
     $(t + 'Dizilis').value = m[key]?.dizilis ?? '';
     kadro[t] = (m[key]?.kadro ?? []).map(parseLine); while (kadro[t].length < 11) kadro[t].push({no: '', ad: '', puan: ''});
@@ -345,6 +422,7 @@ function fill(m) {
   $('yorum_ev').value = m.rakam_yorumu?.ev ?? ''; $('yorum_dep').value = m.rakam_yorumu?.dep ?? '';
   $('cta').value = m.cta ?? '';
   for (const t of ['ev', 'dep']) $(`h_${t}_oyuncu`).value = m.hucum?.[t]?.oyuncu ?? '';
+  if (LIGA) ligUygula();
 }
 function persist() { try { localStorage.setItem('kf-form2', JSON.stringify(collect())); } catch {} }
 document.addEventListener('input', persist);
@@ -378,10 +456,13 @@ function clearForm() { if (!confirm('Form temizlensin mi?')) return; localStorag
 async function init() {
   const t = await (await fetch('/api/teams')).json();
   document.body.insertAdjacentHTML('beforeend', `<datalist id="takimlar">${t.map((x) => `<option value="${x.name}">`).join('')}</datalist>`);
+  TAKIMLAR = t;
   try { SQUADS = await (await fetch('/api/squads')).json(); } catch {}
   squadList('ev'); squadList('dep');
   renderKadro('ev'); renderKadro('dep'); stRows($('m_st'));
+  try { LIGA = localStorage.getItem('kf-liga'); if (!LIGLER[LIGA]) LIGA = null; } catch {}
   try { const s = localStorage.getItem('kf-form2'); if (s) fill(JSON.parse(s)); } catch {}
+  if (LIGA) ligUygula();
   refreshPlayers();
 }
 init();
