@@ -92,6 +92,11 @@ def init_komplike(app, db, csrf):
         video_id = db.Column(db.String(16), primary_key=True)
         sahip = db.Column(db.String(50), primary_key=True)  # videoyu yapanlar (yönetici atar)
 
+    class KomplikeVideoBegeni(db.Model):
+        __tablename__ = 'komplike_video_begeni'
+        video_id = db.Column(db.String(16), primary_key=True)
+        begeni = db.Column(db.Integer, nullable=False)
+
     YT_HANDLE = 'KomplikeFutbol'
     VID = re.compile(r'^[A-Za-z0-9_-]{11}$')
     yt_durum = {'kanal': None, 'son': None, 'hata': None}
@@ -100,6 +105,19 @@ def init_komplike(app, db, csrf):
         req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0', 'Accept-Language': 'tr'})
         with urllib.request.urlopen(req, timeout=12) as r:
             return r.read(3_000_000).decode('utf-8', 'replace')
+
+    def begeni_yaz(vid, bulunan):
+        """bulunan: regex eşleşmesi ya da None. YouTube beğeniyi vermezse eski değer kalır."""
+        if not bulunan:
+            return
+        r = db.session.get(KomplikeVideoBegeni, vid)
+        if r:
+            r.begeni = int(bulunan.group(1))
+        else:
+            db.session.add(KomplikeVideoBegeni(video_id=vid, begeni=int(bulunan.group(1))))
+
+    def begeniler():
+        return {r.video_id: r.begeni for r in KomplikeVideoBegeni.query.all()}
 
     def yt_senkron(zorla=False):
         """Kanalın son videolarını (RSS) ve atanmış eski videoların izlenmesini çeker. En çok 10 dk'da bir."""
@@ -135,12 +153,15 @@ def init_komplike(app, db, csrf):
                     pass
                 v.izlenme = int(izl.group(1)) if izl else (v.izlenme or 0)
                 v.guncelleme = simdi
+                begeni_yaz(vid, re.search(r'<media:starRating count="(\d+)"', e))  # starRating sayısı = beğeni
             # RSS'te artık görünmeyen ama atanmış videolar: izlenmeyi izleme sayfasından al
             atananlar = atamalar()
             for v in KomplikeVideo.query.filter(KomplikeVideo.video_id.in_(list(atananlar))).limit(60).all():
                 if v.video_id in gorulen:
                     continue
-                m = re.search(r'"viewCount":"(\d+)"', yt_get(f'https://www.youtube.com/watch?v={v.video_id}'))
+                h = yt_get(f'https://www.youtube.com/watch?v={v.video_id}')
+                begeni_yaz(v.video_id, re.search(r'"likeCount":"(\d+)"', h))
+                m = re.search(r'"viewCount":"(\d+)"', h)
                 if m:
                     v.izlenme, v.guncelleme = int(m.group(1)), simdi
             db.session.commit()
@@ -158,8 +179,8 @@ def init_komplike(app, db, csrf):
             out.setdefault(v.video_id, [v.sahip])
         return out
 
-    def video_json(v, atama):
-        return {'id': v.video_id, 'baslik': v.baslik, 'yayin': v.yayin.isoformat() + 'Z' if v.yayin else None, 'izlenme': v.izlenme or 0, 'sahipler': atama.get(v.video_id, [])}
+    def video_json(v, atama, begeni):
+        return {'id': v.video_id, 'baslik': v.baslik, 'yayin': v.yayin.isoformat() + 'Z' if v.yayin else None, 'izlenme': v.izlenme or 0, 'sahipler': atama.get(v.video_id, []), 'begeni': begeni.get(v.video_id)}
 
     def admins():
         return {x.strip() for x in os.getenv('KOMPLIKE_ADMINS', 'onur').split(',') if x.strip()}
@@ -624,7 +645,8 @@ def init_komplike(app, db, csrf):
         benim = [vid for vid, kisiler in atama.items() if me['kadi'] in kisiler]
         vs = KomplikeVideo.query.filter(KomplikeVideo.video_id.in_(benim)).order_by(KomplikeVideo.yayin.desc()).all()
         analiz = [{'anahtar': r.anahtar, 'durum': r.durum, 'zaman': r.guncelleme.isoformat() + 'Z'} for r in KomplikeKayit.query.filter_by(tur='mac', sahip=me['kadi']).order_by(KomplikeKayit.guncelleme.desc()).limit(50).all()]
-        return jsonify(videolar=[video_json(v, atama) for v in vs], analizler=analiz, hata=yt_durum['hata'], son=yt_durum['son'].isoformat() + 'Z' if yt_durum['son'] else None)
+        begeni = begeniler()
+        return jsonify(videolar=[video_json(v, atama, begeni) for v in vs], analizler=analiz, hata=yt_durum['hata'], son=yt_durum['son'].isoformat() + 'Z' if yt_durum['son'] else None)
 
     @app.route('/komplike/api/yt', methods=['GET'])
     @gerekli(admin_only=True)
@@ -632,7 +654,8 @@ def init_komplike(app, db, csrf):
         yt_senkron()
         vs = KomplikeVideo.query.order_by(KomplikeVideo.yayin.desc()).all()
         atama = atamalar()
-        return jsonify(videolar=[video_json(v, atama) for v in vs], uyeler=uyeler_sirali(), hata=yt_durum['hata'], son=yt_durum['son'].isoformat() + 'Z' if yt_durum['son'] else None)
+        begeni = begeniler()
+        return jsonify(videolar=[video_json(v, atama, begeni) for v in vs], uyeler=uyeler_sirali(), hata=yt_durum['hata'], son=yt_durum['son'].isoformat() + 'Z' if yt_durum['son'] else None)
 
     @app.route('/komplike/api/yt/yenile', methods=['POST'])
     @gerekli(admin_only=True)
@@ -683,6 +706,7 @@ def init_komplike(app, db, csrf):
         import html as _h
         pdm = re.search(r'"publishDate":"(\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d)', h)
         pd = datetime.strptime(pdm.group(1), '%Y-%m-%dT%H:%M:%S') if pdm else datetime.utcnow()
+        begeni_yaz(vid, re.search(r'"likeCount":"(\d+)"', h))
         db.session.add(KomplikeVideo(video_id=vid, baslik=_h.unescape(t.group(1)).strip()[:300] if t else vid, izlenme=int(iz.group(1)) if iz else 0, yayin=pd))
         db.session.commit()
         return jsonify(ok=True)
@@ -803,7 +827,11 @@ yenile(); setInterval(yenile, 10000);
 </script><script src="/komplike/ui.js"></script></body></html>"""
 
 VARLIK = """<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Varlığım</title>
-<link rel="stylesheet" href="/komplike/style.css"></head><body><main>
+<link rel="stylesheet" href="/komplike/style.css">
+<style>.valt{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px}
+.vsay{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ytbtn,.ytbtn:visited{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;background:linear-gradient(135deg,#ff2d3f,#c4001a);color:#fff;font-weight:700;font-size:14px;text-decoration:none;box-shadow:0 6px 18px rgba(255,0,40,.28);transition:transform .15s,box-shadow .15s}
+.ytbtn:hover{transform:translateY(-1px);box-shadow:0 10px 24px rgba(255,0,40,.42)}</style></head><body><main>
 <nav><a href="/komplike">← Panel</a><a class="on" href="/komplike/varlik">Varlığım</a><a href="/komplike/kuponlar">Kuponlarım</a></nav>
 <div class="hero"><span class="who" id="kim"></span><h1>Varlığım</h1><p class="sub" style="margin:0">Yaptığın videolar, izlenmeleri, kupon formun ve analizlerin.</p></div>
 <section><h2><span class="ic">▶️</span>Videolarım</h2><div id="vid"><div class="empty">Yükleniyor…</div></div></section>
@@ -820,9 +848,12 @@ const TR = {gonderildi: 'Diğer kuponlar bekleniyor', bekliyor: 'Sırada', ureti
 async function varlik() {
   const r = await fetch('/komplike/api/varlik'); if (!r.ok) return;
   const d = await r.json(), top = d.videolar.reduce((a, v) => a + v.izlenme, 0);
-  document.getElementById('vid').innerHTML = (d.videolar.length ? `<div class="job"><div class="h"><b>Toplam izlenme</b><span style="font-size:28px;font-weight:800">${sayi(top)} 👁</span></div><div class="hint">${d.videolar.length} video</div></div>` +
-    d.videolar.map(v => `<div class="job"><div class="h"><b>${esc(v.baslik)}</b><span class="pill hazir">${sayi(v.izlenme)} 👁</span></div>
-      <div class="hint">${tarih(v.yayin)} · <a href="https://www.youtube.com/shorts/${esc(v.id)}" target="_blank" rel="noopener">YouTube'da aç</a></div></div>`).join('')
+  const begTop = d.videolar.reduce((a, v) => a + (v.begeni || 0), 0), begVar = d.videolar.some(v => v.begeni != null);
+  document.getElementById('vid').innerHTML = (d.videolar.length ? `<div class="job"><div class="h"><b>Toplam izlenme</b><span style="font-size:28px;font-weight:800">${sayi(top)} 👁</span></div><div class="hint">${d.videolar.length} video${begVar ? ' · ' + sayi(begTop) + ' beğeni 👍' : ''}</div></div>` +
+    d.videolar.map(v => `<div class="job"><div class="h"><b>${esc(v.baslik)}</b></div>
+      <div class="hint">${tarih(v.yayin)}</div>
+      <div class="valt"><span class="vsay"><span class="pill hazir">${sayi(v.izlenme)} 👁 izlenme</span>${v.begeni != null ? `<span class="pill hazir">${sayi(v.begeni)} 👍 beğeni</span>` : ''}</span>
+      <a class="ytbtn" href="https://www.youtube.com/shorts/${esc(v.id)}" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>YouTube'da aç</a></div></div>`).join('')
     : '<div class="empty">Sana atanmış video yok. Yönetici video yaptığında buraya atar.</div>') + (d.hata ? `<div class="hint">YouTube verisi şu an güncellenemedi (eski veri gösteriliyor).</div>` : '');
   document.getElementById('an').innerHTML = d.analizler.length ? d.analizler.map(a => `<div class="job"><div class="h"><b>📊 ${esc(a.anahtar)}</b><span class="pill ${esc(a.durum)}">${TR[a.durum] ?? esc(a.durum)}</span></div></div>`).join('') : '<div class="empty">Henüz analiz girmedin.</div>';
 }
