@@ -7,6 +7,7 @@ import hmac
 import json
 import os
 import re
+import urllib.request
 from datetime import datetime, timedelta
 from functools import wraps
 from pathlib import Path
@@ -76,6 +77,75 @@ def init_komplike(app, db, csrf):
         guncelleme = db.Column(db.DateTime, default=datetime.utcnow)
         aldi = db.Column(db.DateTime)
 
+    class KomplikeVideo(db.Model):
+        __tablename__ = 'komplike_video'
+        id = db.Column(db.Integer, primary_key=True)
+        video_id = db.Column(db.String(16), unique=True, nullable=False)
+        baslik = db.Column(db.String(300))
+        yayin = db.Column(db.DateTime)
+        izlenme = db.Column(db.Integer, default=0)
+        sahip = db.Column(db.String(50))  # videoyu yapan kullanıcı (yönetici atar)
+        guncelleme = db.Column(db.DateTime, default=datetime.utcnow)
+
+    YT_HANDLE = 'KomplikeFutbol'
+    VID = re.compile(r'^[A-Za-z0-9_-]{11}$')
+    yt_durum = {'kanal': None, 'son': None, 'hata': None}
+
+    def yt_get(url):
+        req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0', 'Accept-Language': 'tr'})
+        with urllib.request.urlopen(req, timeout=12) as r:
+            return r.read(3_000_000).decode('utf-8', 'replace')
+
+    def yt_senkron(zorla=False):
+        """Kanalın son videolarını (RSS) ve atanmış eski videoların izlenmesini çeker. En çok 10 dk'da bir."""
+        simdi = datetime.utcnow()
+        if not zorla and yt_durum['son'] and simdi - yt_durum['son'] < timedelta(minutes=10):
+            return
+        yt_durum['son'] = simdi
+        try:
+            if not yt_durum['kanal']:
+                m = re.search(r'channel_id=(UC[A-Za-z0-9_-]{20,})', yt_get(f'https://www.youtube.com/@{YT_HANDLE}'))
+                if not m:
+                    raise ValueError('Kanal bulunamadı')
+                yt_durum['kanal'] = m.group(1)
+            xml = yt_get(f"https://www.youtube.com/feeds/videos.xml?channel_id={yt_durum['kanal']}")
+            gorulen = set()
+            for e in re.findall(r'<entry>(.*?)</entry>', xml, re.S):
+                vid = re.search(r'<yt:videoId>([^<]+)<', e)
+                if not vid or not VID.match(vid.group(1)):
+                    continue
+                vid = vid.group(1)
+                gorulen.add(vid)
+                baslik = re.search(r'<title>([^<]*)<', e)
+                yayin = re.search(r'<published>([^<]+)<', e)
+                izl = re.search(r'<media:statistics[^>]*views="(\d+)"', e)
+                v = KomplikeVideo.query.filter_by(video_id=vid).first() or KomplikeVideo(video_id=vid)
+                if not v.id:
+                    db.session.add(v)
+                import html as _h
+                v.baslik = _h.unescape(baslik.group(1))[:300] if baslik else vid
+                try:
+                    v.yayin = datetime.strptime(yayin.group(1)[:19], '%Y-%m-%dT%H:%M:%S') if yayin else None
+                except ValueError:
+                    pass
+                v.izlenme = int(izl.group(1)) if izl else (v.izlenme or 0)
+                v.guncelleme = simdi
+            # RSS'te artık görünmeyen ama atanmış videolar: izlenmeyi izleme sayfasından al
+            for v in KomplikeVideo.query.filter(KomplikeVideo.sahip.isnot(None)).limit(60).all():
+                if v.video_id in gorulen:
+                    continue
+                m = re.search(r'"viewCount":"(\d+)"', yt_get(f'https://www.youtube.com/watch?v={v.video_id}'))
+                if m:
+                    v.izlenme, v.guncelleme = int(m.group(1)), simdi
+            db.session.commit()
+            yt_durum['hata'] = None
+        except Exception as ex:  # ağ/ayrıştırma hatası siteyi düşürmesin; eski veri gösterilir
+            db.session.rollback()
+            yt_durum['hata'] = str(ex)[:120]
+
+    def video_json(v):
+        return {'id': v.video_id, 'baslik': v.baslik, 'yayin': v.yayin.isoformat() + 'Z' if v.yayin else None, 'izlenme': v.izlenme or 0, 'sahip': v.sahip}
+
     def admins():
         return {x.strip() for x in os.getenv('KOMPLIKE_ADMINS', 'onur').split(',') if x.strip()}
 
@@ -131,7 +201,7 @@ def init_komplike(app, db, csrf):
     # ---------- sayfalar
     def sayfa(dosya, me):
         h = (BASE / 'web' / dosya).read_text(encoding='utf-8')
-        h = h.replace("'/api/", "'/komplike/api/").replace('href="/style.css"', 'href="/komplike/style.css"')
+        h = h.replace("'/leagues/", "'/komplike/leagues/").replace("'/api/", "'/komplike/api/").replace('href="/style.css"', 'href="/komplike/style.css"')
         h = h.replace('href="/tahmin"', 'href="/komplike/tahmin"').replace('href="/"', 'href="/komplike/analiz"')
         h = re.sub(r"<script>fetch\('/komplike/api/me'\).*?</script>\s*", '', h, flags=re.S)
         from flask_wtf.csrf import generate_csrf
@@ -164,6 +234,12 @@ def init_komplike(app, db, csrf):
     @app.route('/komplike/ui.js')
     def komplike_js():
         return Response((BASE / 'web' / 'ui.js').read_text(encoding='utf-8'), mimetype='text/javascript', headers={'Cache-Control': 'public, max-age=300'})
+
+    @app.route('/komplike/leagues/<lig>.png')
+    def komplike_lig_logo(lig):
+        if lig not in ('superlig', 'ucl', 'uel', 'uecl'):
+            abort(404)
+        return Response((BASE / 'web' / 'leagues' / f'{lig}.png').read_bytes(), mimetype='image/png', headers={'Cache-Control': 'public, max-age=86400'})
 
     @app.route('/komplike/style.css')
     def komplike_css():
@@ -237,23 +313,32 @@ def init_komplike(app, db, csrf):
     def k_save(me):
         d = body()
         mac = d.get('mac') or {}
-        ev, dep = find_team(str(mac.get('ev', ''))), find_team(str(mac.get('deplasman', '')))
+        lig = mac.get('lig_id') or 'superlig'
+        if lig not in ('superlig', 'ucl', 'uel', 'uecl'):
+            return jsonify(errors=['Geçersiz lig']), 422
+        ev_ad, dep_ad = str(mac.get('ev', '')).strip(), str(mac.get('deplasman', '')).strip()
+        ev, dep = find_team(ev_ad), find_team(dep_ad)
         tarih = str(mac.get('tarih', ''))[:10]
-        if not ev or not dep or not re.match(r'^\d{4}-\d{2}-\d{2}$', tarih):
-            return jsonify(errors=['Ev sahibi, deplasman (listeden) ve tarih zorunlu']), 422
+        if lig == 'superlig':
+            gecerli = bool(ev and dep)
+        else:  # Avrupa kupaları: rakip yabancı olabilir (elle yazılır), en az bir takım Türk takımı olmalı
+            gecerli = bool(ev_ad and dep_ad and (ev or dep))
+        if not gecerli or not re.match(r'^\d{4}-\d{2}-\d{2}$', tarih):
+            return jsonify(errors=['Ev sahibi, deplasman ' + ('(listeden)' if lig == 'superlig' else '(en az biri Türk takımı)') + ' ve tarih zorunlu']), 422
         eksik = []
-        for alan, ad in (('macin_adami', 'Maçın adamı'), ('hayal_kirikligi', 'Hayal kırıklığı')):
-            for t, tad in (('ev', 'ev sahibi'), ('dep', 'deplasman')):
-                v = (d.get(alan) or {}).get(t) or {}
-                if not isinstance(v.get('oyuncu'), int):
-                    eksik.append(f'{ad} ({tad}): oyuncu seç')
-                if not isinstance(v.get('puan'), (int, float)) or isinstance(v.get('puan'), bool):
-                    eksik.append(f'{ad} ({tad}): puan yaz')
-                if not isinstance(v.get('istatistik'), list) or len(v['istatistik']) < 2:
-                    eksik.append(f'{ad} ({tad}): en az 2 istatistik satırı doldur (etiket ve değer)')
+        mv = d.get('macin_adami') or {}
+        mvler = [('Maçın adamı', mv)] if 'takim' in mv or not ('ev' in mv or 'dep' in mv) else [(f'Maçın adamı ({"ev sahibi" if t == "ev" else "deplasman"})', mv.get(t) or {}) for t in ('ev', 'dep')]
+        for ad, v in mvler:
+            if not isinstance(v.get('oyuncu'), int):
+                eksik.append(f'{ad}: oyuncu seç')
+            if not isinstance(v.get('puan'), (int, float)) or isinstance(v.get('puan'), bool):
+                eksik.append(f'{ad}: puan yaz')
+            if not isinstance(v.get('istatistik'), list) or len(v['istatistik']) < 2:
+                eksik.append(f'{ad}: en az 2 istatistik satırı doldur (etiket ve değer)')
         if eksik:
             return jsonify(errors=eksik), 422
-        anahtar = f"{ev['short'].lower()}-{dep['short'].lower()}-{tarih}"
+        kisa = lambda t, ad: (t['short'] if t else (norm(ad)[:6] or 'x')).lower()
+        anahtar = f"{kisa(ev, ev_ad)}-{kisa(dep, dep_ad)}-{tarih}"
         row, err = kaydet('mac', anahtar, me, d)
         if err:
             return jsonify(errors=[err]), 409
@@ -404,6 +489,29 @@ def init_komplike(app, db, csrf):
             out.append({'id': r.id, 'hafta': r.anahtar, 'sahip': r.sahip, 'durum': r.durum, 'zaman': r.guncelleme.isoformat() + 'Z', 'veri': v})
         return jsonify(out)
 
+    @app.route('/komplike/api/form')
+    @gerekli()
+    def k_form(me):
+        """Üye başına hafta hafta form: her maç ✅/❌, kupon yoksa 'yok' (➖). Üye yalnız kendini, yönetici herkesi görür."""
+        rows = KomplikeKayit.query.filter_by(tur='tahmin').all()
+        hafta_no = lambda a: (lambda m: (int(m.group(2)), int(m.group(1))) if m else (0, 0))(re.match(r'hafta-(\d+)-(\d+)', a))
+        haftalar = sorted({r.anahtar for r in rows}, key=hafta_no)
+        kisiler = uyeler_sirali() if me['rol'] == 'admin' else [me['kadi']]
+        out = []
+        for k in kisiler:
+            hl = []
+            for h in haftalar:
+                r = next((x for x in rows if x.anahtar == h and x.sahip == k), None)
+                try:
+                    picks = (json.loads(r.veri).get('picks') or []) if r else []
+                except ValueError:
+                    picks = []
+                sn = [p.get('sonuc') for p in picks]
+                durum = 'yok' if not r else 'tutmadi' if 'tutmadi' in sn else 'tuttu' if sn and all(x == 'tuttu' for x in sn) else 'bekliyor'
+                hl.append({'hafta': h, 'etiket': f'{hafta_no(h)[1]}. hafta', 'durum': durum, 'maclar': sn})
+            out.append({'kadi': k, 'haftalar': hl})
+        return jsonify(out)
+
     @app.route('/komplike/api/kupon/<int:kid>', methods=['DELETE'])
     @gerekli()
     def k_kupon_sil(me, kid):
@@ -432,6 +540,7 @@ def init_komplike(app, db, csrf):
             return jsonify(errors=['En az bir tahmin olmalı']), 422
         eski = json.loads(row.veri)
         pid = ((eski.get('predictors') or [{}])[0]).get('id')
+        eski_sonuc = {(norm((x.get('match') or {}).get('home', '')), norm((x.get('match') or {}).get('away', ''))): x.get('sonuc') for x in eski.get('picks', []) if x.get('sonuc')}
         temiz = []
         for p in picks:
             m = (p or {}).get('match') or {}
@@ -452,12 +561,107 @@ def init_komplike(app, db, csrf):
                     'badges': [{'type': b['type'], 'label': str(b.get('label', ''))[:60]} for b in badges], 'reason': str(p.get('reason', ''))[:140]}
             if m.get('kickoff'):
                 yeni['match']['kickoff'] = str(m['kickoff'])[:40]
+            # maç sonucunu yalnız yönetici değiştirir; üye düzenlemesinde mevcut sonuç korunur
+            sn = p.get('sonuc') if me['rol'] == 'admin' else eski_sonuc.get((norm(home), norm(away)))
+            if sn in ('tuttu', 'tutmadi'):
+                yeni['sonuc'] = sn
             temiz.append(yeni)
         eski['picks'] = temiz
         row.veri = json.dumps(eski, ensure_ascii=False)
         row.guncelleme = datetime.utcnow()
         db.session.commit()
         return jsonify(ok=True, mesaj='Kaydedildi. Video zaten üretildiyse "Yeniden üret" ile yenile.')
+
+    @app.route('/komplike/api/kupon/<int:kid>/sonuc', methods=['POST'])
+    @gerekli(admin_only=True)
+    def k_kupon_sonuc(me, kid):
+        """Maç bazlı sonuç: tuttu | tutmadi | null. Videoyu yeniden kuyruğa almaz."""
+        row = KomplikeKayit.query.filter_by(id=kid, tur='tahmin').first()
+        if not row:
+            return jsonify(errors=['Kupon bulunamadı']), 404
+        d = body()
+        sn = d.get('sonuc')
+        v = json.loads(row.veri)
+        picks = v.get('picks') or []
+        i = d.get('i')
+        if not isinstance(i, int) or isinstance(i, bool) or not 0 <= i < len(picks) or sn not in ('tuttu', 'tutmadi', None):
+            return jsonify(errors=['Geçersiz maç ya da sonuç']), 422
+        if sn:
+            picks[i]['sonuc'] = sn
+        else:
+            picks[i].pop('sonuc', None)
+        row.veri = json.dumps(v, ensure_ascii=False)
+        db.session.commit()
+        return jsonify(ok=True)
+
+    # ---------- varlığım: kişinin videoları, izlenmeleri, analizleri, kupon formu
+    @app.route('/komplike/varlik')
+    @gerekli()
+    def k_varlik_sayfa(me):
+        from flask_wtf.csrf import generate_csrf
+        return Response(versiyon(VARLIK.replace('__CSRF__', generate_csrf()).replace('__ME__', json.dumps(me, ensure_ascii=False))), mimetype='text/html')
+
+    @app.route('/komplike/api/varlik')
+    @gerekli()
+    def k_varlik(me):
+        yt_senkron()
+        vs = KomplikeVideo.query.filter_by(sahip=me['kadi']).order_by(KomplikeVideo.yayin.desc()).all()
+        analiz = [{'anahtar': r.anahtar, 'durum': r.durum, 'zaman': r.guncelleme.isoformat() + 'Z'} for r in KomplikeKayit.query.filter_by(tur='mac', sahip=me['kadi']).order_by(KomplikeKayit.guncelleme.desc()).limit(50).all()]
+        return jsonify(videolar=[video_json(v) for v in vs], analizler=analiz, hata=yt_durum['hata'], son=yt_durum['son'].isoformat() + 'Z' if yt_durum['son'] else None)
+
+    @app.route('/komplike/api/yt', methods=['GET'])
+    @gerekli(admin_only=True)
+    def k_yt(me):
+        yt_senkron()
+        vs = KomplikeVideo.query.order_by(KomplikeVideo.yayin.desc()).all()
+        return jsonify(videolar=[video_json(v) for v in vs], uyeler=uyeler_sirali(), hata=yt_durum['hata'], son=yt_durum['son'].isoformat() + 'Z' if yt_durum['son'] else None)
+
+    @app.route('/komplike/api/yt/yenile', methods=['POST'])
+    @gerekli(admin_only=True)
+    def k_yt_yenile(me):
+        yt_senkron(zorla=True)
+        return jsonify(ok=yt_durum['hata'] is None, hata=yt_durum['hata'])
+
+    @app.route('/komplike/api/yt/ata', methods=['POST'])
+    @gerekli(admin_only=True)
+    def k_yt_ata(me):
+        d = body()
+        v = KomplikeVideo.query.filter_by(video_id=str(d.get('video_id', ''))).first()
+        sahip = d.get('sahip') or None
+        if not v:
+            return jsonify(errors=['Video bulunamadı']), 404
+        if sahip is not None and sahip not in uyeler_sirali():
+            return jsonify(errors=['Bu kullanıcı listede yok']), 422
+        v.sahip = sahip
+        db.session.commit()
+        return jsonify(ok=True)
+
+    @app.route('/komplike/api/yt/ekle', methods=['POST'])
+    @gerekli(admin_only=True)
+    def k_yt_ekle(me):
+        """RSS'te görünmeyen eski bir videoyu bağlantısından ekle."""
+        u = str(body().get('url', '')).strip()
+        m = re.search(r'(?:v=|shorts/|youtu\.be/|^)([A-Za-z0-9_-]{11})(?:[?&/#]|$)', u)
+        if not m:
+            return jsonify(errors=['Geçerli bir YouTube bağlantısı yapıştır']), 422
+        vid = m.group(1)
+        if KomplikeVideo.query.filter_by(video_id=vid).first():
+            return jsonify(errors=['Bu video zaten listede']), 409
+        try:
+            h = yt_get(f'https://www.youtube.com/watch?v={vid}')
+        except Exception:
+            return jsonify(errors=['YouTube\'a ulaşılamadı, biraz sonra dene']), 502
+        kanal = re.search(r'"channelId":"(UC[A-Za-z0-9_-]+)"', h)
+        if not yt_durum['kanal'] or not kanal or kanal.group(1) != yt_durum['kanal']:
+            return jsonify(errors=['Bu video Komplike Futbol kanalına ait değil']), 422
+        t = re.search(r'<title>(.*?)(?: - YouTube)?</title>', h, re.S)
+        iz = re.search(r'"viewCount":"(\d+)"', h)
+        import html as _h
+        pdm = re.search(r'"publishDate":"(\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d)', h)
+        pd = datetime.strptime(pdm.group(1), '%Y-%m-%dT%H:%M:%S') if pdm else datetime.utcnow()
+        db.session.add(KomplikeVideo(video_id=vid, baslik=_h.unescape(t.group(1)).strip()[:300] if t else vid, izlenme=int(iz.group(1)) if iz else 0, yayin=pd))
+        db.session.commit()
+        return jsonify(ok=True)
 
     # ---------- worker API (Mac): Bearer token, CSRF dışı
     def worker_ok():
@@ -536,12 +740,13 @@ SNIPPET = r"""<script>
 
 PANEL = """<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Komplike Futbol Paneli</title>
 <link rel="stylesheet" href="/komplike/style.css"></head><body><main>
-<nav><a href="/">← HangiEasy</a><a class="on" href="/komplike">Panel</a><a href="/komplike/analiz">Maç analizi</a><a href="/komplike/tahmin">Tahminler</a><a id="kup" href="/komplike/kuponlar">Kuponlarım</a><a id="yon" href="/komplike/yonetim" style="display:none">Yönetim</a></nav>
+<nav><a href="/">← HangiEasy</a><a class="on" href="/komplike">Panel</a><a href="/komplike/analiz">Maç analizi</a><a href="/komplike/tahmin">Tahminler</a><a href="/komplike/varlik">Varlığım</a><a id="kup" href="/komplike/kuponlar">Kuponlarım</a><a id="yon" href="/komplike/yonetim" style="display:none">Yönetim</a></nav>
 <div class="hero"><span class="who" id="kim"></span><h1>Komplike Futbol Paneli</h1><p class="sub" style="margin:0">Analizini ya da haftalık tahminini gir; bilgisayar açıkken video otomatik hazırlanır.</p></div>
 <div class="tiles">
   <a class="tile t1" href="/komplike/analiz"><span class="big">📊</span><b>Maç analizi gir</b><span class="d">İlk 11, şutlar, istatistikler, maçın adamı. Her maç ayrı video olur.</span></a>
   <a class="tile t2" href="/komplike/tahmin"><span class="big">🎯</span><b>İddia tahmini gir</b><span class="d">Kuponunu hazırla. Herkes gönderince tek videoda sırayla gösterilir.</span></a>
 </div>
+<a class="tile" href="/komplike/varlik" style="margin-bottom:14px"><b>💼 Varlığım</b><span class="d">Videolarının izlenmesi, kupon formun ve analizlerin.</span></a>
 <a id="kup2" class="tile" href="/komplike/kuponlar" style="margin-bottom:14px"><b id="kb">📝 Kuponlarım</b><span class="d" id="kd">Gönderdiğin kuponu düzenle ya da tamamen sil.</span></a>
 <section><h2><span class="ic">⏱️</span>Durum</h2><div id="d"><div class="empty">Yükleniyor…</div></div></section>
 </main>
@@ -573,14 +778,60 @@ async function zorla(h) { await fetch('/komplike/api/hafta/' + h + '/uret', {met
 yenile(); setInterval(yenile, 10000);
 </script><script src="/komplike/ui.js"></script></body></html>"""
 
+VARLIK = """<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Varlığım</title>
+<link rel="stylesheet" href="/komplike/style.css"></head><body><main>
+<nav><a href="/komplike">← Panel</a><a class="on" href="/komplike/varlik">Varlığım</a><a href="/komplike/kuponlar">Kuponlarım</a></nav>
+<div class="hero"><span class="who" id="kim"></span><h1>Varlığım</h1><p class="sub" style="margin:0">Yaptığın videolar, izlenmeleri, kupon formun ve analizlerin.</p></div>
+<section><h2><span class="ic">▶️</span>Videolarım</h2><div id="vid"><div class="empty">Yükleniyor…</div></div></section>
+<section><h2><span class="ic">📈</span>Form durumu</h2><div id="form"><div class="empty">Yükleniyor…</div></div></section>
+<section><h2><span class="ic">📊</span>Analizlerim</h2><div id="an"><div class="empty">Yükleniyor…</div></div></section>
+</main>
+<script>
+const me = __ME__; const CSRF = '__CSRF__';
+document.getElementById('kim').textContent = '👋 ' + me.kadi + (me.rol === 'admin' ? ' · Yönetici' : '');
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const sayi = n => Number(n || 0).toLocaleString('tr-TR');
+const tarih = z => z ? new Date(z).toLocaleDateString('tr-TR', {day: 'numeric', month: 'long', year: 'numeric'}) : '';
+const TR = {gonderildi: 'Diğer kuponlar bekleniyor', bekliyor: 'Sırada', uretiliyor: 'Üretiliyor', hazir: 'Hazır ✔', hata: 'Hata'};
+async function varlik() {
+  const r = await fetch('/komplike/api/varlik'); if (!r.ok) return;
+  const d = await r.json(), top = d.videolar.reduce((a, v) => a + v.izlenme, 0);
+  document.getElementById('vid').innerHTML = (d.videolar.length ? `<div class="job"><div class="h"><b>Toplam izlenme</b><span style="font-size:28px;font-weight:800">${sayi(top)} 👁</span></div><div class="hint">${d.videolar.length} video</div></div>` +
+    d.videolar.map(v => `<div class="job"><div class="h"><b>${esc(v.baslik)}</b><span class="pill hazir">${sayi(v.izlenme)} 👁</span></div>
+      <div class="hint">${tarih(v.yayin)} · <a href="https://www.youtube.com/shorts/${esc(v.id)}" target="_blank" rel="noopener">YouTube'da aç</a></div></div>`).join('')
+    : '<div class="empty">Sana atanmış video yok. Yönetici video yaptığında buraya atar.</div>') + (d.hata ? `<div class="hint">YouTube verisi şu an güncellenemedi (eski veri gösteriliyor).</div>` : '');
+  document.getElementById('an').innerHTML = d.analizler.length ? d.analizler.map(a => `<div class="job"><div class="h"><b>📊 ${esc(a.anahtar)}</b><span class="pill ${esc(a.durum)}">${TR[a.durum] ?? esc(a.durum)}</span></div></div>`).join('') : '<div class="empty">Henüz analiz girmedin.</div>';
+}
+// Form durumu: maç maç ✅/❌ (hafta sırasıyla, eskiden yeniye), kupon bazında özet.
+async function formYukle() {
+  const r = await fetch('/komplike/api/form'); if (!r.ok) return;
+  const L = await r.json();
+  const E = {tuttu: '✅', tutmadi: '❌', yok: '➖', bekliyor: '⏳'};
+  document.getElementById('form').innerHTML = L.map(u => {
+    const seq = u.haftalar.flatMap(h => h.durum === 'yok' ? ['➖'] : h.maclar.filter(x => x).map(x => x === 'tuttu' ? '✅' : '❌'));
+    const ms = u.haftalar.flatMap(h => h.maclar).filter(x => x);
+    const kt = u.haftalar.filter(h => h.durum === 'tuttu').length, kn = u.haftalar.filter(h => h.durum === 'tutmadi').length, ky = u.haftalar.filter(h => h.durum === 'yok').length;
+    return `<div class="job"><div class="h"><b>${esc(u.kadi)}</b><span class="hint">Maç: ${ms.filter(x => x === 'tuttu').length}/${ms.length} tuttu · Kupon: ${kt} ✅ ${kn} ❌ ${ky} ➖</span></div>
+      <div style="font-size:26px;letter-spacing:2px;margin-top:6px">${seq.slice(-12).join(' ') || '<span class="hint">Henüz sonuçlanan maç yok</span>'}</div>
+      <div class="hint" style="margin-top:6px">${u.haftalar.map(h => esc(h.etiket) + ' ' + E[h.durum]).join(' · ')}</div></div>`;
+  }).join('') || '<div class="empty">Henüz kupon yok.</div>';
+}
+formYukle(); setInterval(formYukle, 30000);
+
+varlik();
+</script><script src="/komplike/ui.js"></script></body></html>"""
+
 YONETIM = """<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Üyeler</title>
 <link rel="stylesheet" href="/komplike/style.css"></head><body><main>
-<nav><a href="/komplike">← Panel</a><a class="on" href="/komplike/yonetim">Yönetim</a></nav>
+<nav><a href="/komplike">← Panel</a><a href="/komplike/varlik">Varlığım</a><a class="on" href="/komplike/yonetim">Yönetim</a></nav>
 <h1>Komplike üyeleri</h1><p class="sub">Üyeler site yönetiminden "analist&amp;bahisçi" rolüyle gelir. Sıra, videodaki tahmin sırasıdır.</p>
 <section><h2><span class="ic">🧑‍💼</span>Üyeler</h2><div id="l"></div></section>
 <section><h2><span class="ic">🏷️</span>Takım ata (isteğe bağlı)</h2><p class="hint">Şu an takım kısıtı yok: her Analist&amp;Bahisçi her maçı girebilir. Bu liste sadece bilgi içindir.</p>
 <div class="g g3"><div><label>Site kullanıcı adı</label><input id="k" placeholder="mert"></div><div><label>Takım</label><input id="t" placeholder="Galatasaray"></div><div style="align-self:end"><button class="pri" onclick="ekle()">Kaydet</button></div></div>
-<pre id="e" style="display:block;color:var(--red);background:none;border:0;padding:6px 0"></pre></section></main>
+<pre id="e" style="display:block;color:var(--red);background:none;border:0;padding:6px 0"></pre></section>
+<section><h2><span class="ic">▶️</span>YouTube videoları</h2><p class="hint">Kanaldaki videolar. Her videoyu yapan kullanıcıya ata; o kişi izlenmeyi kendi "Varlığım" sayfasında görür.</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><button class="sec" onclick="ytYenile()">⟳ YouTube'dan yenile</button><input id="yu" placeholder="Eski video bağlantısı ekle" style="flex:1;min-width:200px"><button class="sec" onclick="ytEkle()">+ Ekle</button></div>
+<div id="yh" class="hint" style="color:var(--red)"></div><div id="yl"><div class="empty">Yükleniyor…</div></div></section></main>
 <script>
 const CSRF = '__CSRF__';
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
@@ -591,6 +842,16 @@ async function ekle() { const r = await fetch('/komplike/api/uyeler', {method: '
   const j = await r.json(); document.getElementById('e').textContent = r.ok ? '' : (j.errors ?? []).join('\\n'); liste(); }
 async function sil(n) { await fetch('/komplike/api/uyeler', {method: 'DELETE', headers: H, body: JSON.stringify({kullanici_adi: n})}); liste(); }
 liste();
+const sayi = n => Number(n || 0).toLocaleString('tr-TR');
+async function yt() { const r = await fetch('/komplike/api/yt'); if (!r.ok) return; const d = await r.json();
+  document.getElementById('yh').textContent = d.hata ? 'YouTube verisi güncellenemedi: ' + d.hata : '';
+  document.getElementById('yl').innerHTML = d.videolar.map(v => `<div class="job"><div class="h"><b>${esc(v.baslik)}</b><span class="pill hazir">${sayi(v.izlenme)} 👁</span></div>
+    <div class="hint"><a href="https://www.youtube.com/shorts/${esc(v.id)}" target="_blank" rel="noopener">aç</a> · ${v.yayin ? new Date(v.yayin).toLocaleDateString('tr-TR') : ''}</div>
+    <select onchange="ata('${esc(v.id)}', this.value)" style="margin-top:8px"><option value="">— Atanmadı —</option>${d.uyeler.map(u => `<option value="${esc(u)}" ${u === v.sahip ? 'selected' : ''}>${esc(u)}</option>`).join('')}</select></div>`).join('') || '<div class="empty">Video bulunamadı. Yenile ye bas.</div>'; }
+async function ata(id, sahip) { const r = await fetch('/komplike/api/yt/ata', {method: 'POST', headers: H, body: JSON.stringify({video_id: id, sahip: sahip || null})}); if (!r.ok) alert(((await r.json()).errors || ['Hata']).join(' / ')); }
+async function ytYenile() { document.getElementById('yh').textContent = 'Yenileniyor…'; await fetch('/komplike/api/yt/yenile', {method: 'POST', headers: H}); yt(); }
+async function ytEkle() { const r = await fetch('/komplike/api/yt/ekle', {method: 'POST', headers: H, body: JSON.stringify({url: yu.value})}); const j = await r.json(); if (!r.ok) return alert((j.errors || ['Hata']).join(' / ')); yu.value = ''; yt(); }
+yt();
 </script><script src="/komplike/ui.js"></script></body></html>"""
 
 
@@ -609,13 +870,28 @@ let DATA = [], BETS = [], EDIT = null, DRAFT = null;
 const kupon = id => DATA.find(x => x.id === id);
 
 function toplam(picks) { return picks.reduce((a, p) => a * (Number(p.odds) || 1), 1); }
+// Kupon sonucu: tek maç bile tutmadıysa kupon tutmadı; hepsi tuttuysa tuttu; yoksa sürüyor.
+function kuponSonuc(picks) {
+  if (picks.some(p => p.sonuc === 'tutmadi')) return 'tutmadi';
+  return picks.length && picks.every(p => p.sonuc === 'tuttu') ? 'tuttu' : 'bekliyor';
+}
+const KS = {tuttu: '✅ Kupon tuttu', tutmadi: '❌ Kupon tutmadı', bekliyor: '⏳ Sonuç bekleniyor'};
+const KC = {tuttu: '#16a34a', tutmadi: '#dc2626', bekliyor: '#a16207'};
+async function sonuc(id, i, sn) {
+  const k = kupon(id), p = k.veri.picks[i], yeni = p.sonuc === sn ? null : sn;
+  const r = await fetch('/komplike/api/kupon/' + id + '/sonuc', {method: 'POST', headers: H, body: JSON.stringify({i, sonuc: yeni})});
+  if (!r.ok) { const j = await r.json(); return alert((j.errors || ['Hata']).join(' / ')); }
+  if (yeni) p.sonuc = yeni; else delete p.sonuc; ciz();
+}
 
 function gorunum(k) {
   const v = k.veri, pr = (v.predictors && v.predictors[0] && v.predictors[0].name) || k.sahip;
-  const rows = (v.picks || []).map(p => `<div style="padding:8px 0;border-top:1px solid var(--line,#2a2f3a)"><b>${esc(p.match.home)} - ${esc(p.match.away)}</b> <span class="pill hazir">${Number(p.odds).toFixed(2)}</span>
-    <div class="hint">${(p.badges || []).map(b => esc(b.label)).join(' · ')}${p.reason ? ' · ' + esc(p.reason) : ''}</div></div>`).join('');
+  const rows = (v.picks || []).map((p, i) => `<div style="padding:8px 0;border-top:1px solid var(--line,#2a2f3a)"><b>${esc(p.match.home)} - ${esc(p.match.away)}</b> <span class="pill hazir">${Number(p.odds).toFixed(2)}</span> ${p.sonuc === 'tuttu' ? '✅' : p.sonuc === 'tutmadi' ? '❌' : ''}
+    <div class="hint">${(p.badges || []).map(b => esc(b.label)).join(' · ')}${p.reason ? ' · ' + esc(p.reason) : ''}</div>
+    ${ADMIN ? `<div style="margin-top:6px;display:flex;gap:8px"><button class="sec" style="${p.sonuc === 'tuttu' ? 'outline:3px solid #16a34a' : ''}" onclick="sonuc(${k.id},${i},'tuttu')">✅ Tuttu</button><button class="sec" style="${p.sonuc === 'tutmadi' ? 'outline:3px solid #dc2626' : ''}" onclick="sonuc(${k.id},${i},'tutmadi')">❌ Tutmadı</button></div>` : ''}</div>`).join('');
+  const ks = kuponSonuc(v.picks || []);
   return `<div class="job"><div class="h"><b>🎯 ${esc(k.hafta)} · ${esc(pr)} <span class="hint">(${esc(k.sahip)})</span></b><span class="pill ${k.durum}">${TR[k.durum] ?? k.durum}</span></div>
-    ${rows}<div class="hint" style="margin-top:8px">Toplam oran: <b>${toplam(v.picks || []).toFixed(2)}</b></div>
+    ${rows}<div class="hint" style="margin-top:8px">Toplam oran: <b>${toplam(v.picks || []).toFixed(2)}</b> · <b style="color:${KC[ks]}">${KS[ks]}</b></div>
     <div style="margin-top:10px"><button class="sec" onclick="duzenle(${k.id})">Düzenle</button> ${ADMIN ? `<button class="sec" onclick="uret('${esc(k.hafta)}')">Yeniden üret</button> ` : ''}<button class="x" onclick="kuponSil(${k.id})">Kuponu sil</button></div></div>`;
 }
 

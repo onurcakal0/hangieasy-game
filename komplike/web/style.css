@@ -256,3 +256,30 @@ input[type=datetime-local]::-webkit-date-and-time-value{text-align:left}
 #nav .dots i{width:9px;height:9px;border-radius:50%;background:var(--input-line);cursor:pointer;transition:transform .2s,background .2s}
 #nav .dots i.on{background:var(--neon);transform:scale(1.4)}
 @media(max-width:700px){#nav .dots{max-width:30%}.pk-o{grid-template-columns:repeat(3,1fr)}.cnt button{width:56px;height:56px}}
+
+/* ---------- lig seçimi ve lig temaları ---------- */
+html:not([data-liga]) main > :not(nav):not(#ligSecim),html:not([data-liga]) .bar{display:none!important}
+html[data-liga] #ligSecim{display:none}
+.euro{display:none}
+html[data-liga=ucl] .euro,html[data-liga=uel] .euro,html[data-liga=uecl] .euro{display:block}
+.ligler{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:12px}
+.lig-card{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:12px;padding:16px 12px;border-radius:20px;
+  background:var(--card-solid);border:2px solid var(--line);text-align:center;color:var(--txt);font-weight:700;transition:transform .2s,border-color .2s,box-shadow .2s}
+.lig-card:hover,.lig-card:focus-visible{transform:translateY(-3px);border-color:var(--neon);box-shadow:0 12px 30px color-mix(in srgb,var(--neon) 30%,transparent)}
+.lg-logo{display:inline-flex;align-items:center;justify-content:center;background:#fff;border-radius:14px;padding:10px 16px;min-width:140px}
+.lg-logo{max-width:100%}
+.lg-logo img{height:104px;width:auto;max-width:100%;object-fit:contain;display:block}
+.lighead{display:none;align-items:center;gap:14px;margin:8px 0 4px;flex-wrap:wrap}
+html[data-liga] .lighead{display:flex}
+.lighead .lg-logo{min-width:0;padding:6px 10px;border-radius:12px}.lighead .lg-logo img{height:48px}
+.lighead b{font-size:15px}.lighead > div{flex:1;min-width:160px}
+@media(max-width:480px){.lg-logo{min-width:0;padding:8px 10px}.lg-logo img{height:70px}.lig-card{padding:12px 8px}.lig-card{font-size:13px}}
+/* lig renkleri: koyu ve açık tema */
+html[data-liga=superlig]{--bg:#1d1418;--bg2:#34171e;--neon:#ff5566;--cyan:#ff9aa4;--gold:#ffffff;--blob1:rgba(227,10,23,.30);--blob2:rgba(255,255,255,.07);--blob3:rgba(227,10,23,.14);--on:#fff}
+html[data-liga=ucl]{--bg:#0a1236;--bg2:#14247a;--neon:#7aa2ff;--cyan:#bcd0ff;--gold:#ffffff;--blob1:rgba(70,110,255,.32);--blob2:rgba(180,205,255,.14);--blob3:rgba(255,255,255,.08);--on:#071040}
+html[data-liga=uel]{--bg:#1d1008;--bg2:#40200a;--neon:#ff8a2b;--cyan:#ffc08a;--gold:#ffe3c6;--blob1:rgba(255,122,26,.32);--blob2:rgba(255,190,130,.14);--blob3:rgba(255,255,255,.07);--on:#2a1203}
+html[data-liga=uecl]{--bg:#07170e;--bg2:#0d3e1f;--neon:#38d96a;--cyan:#92ebad;--gold:#d8f8e1;--blob1:rgba(47,212,90,.30);--blob2:rgba(150,235,175,.13);--blob3:rgba(255,255,255,.07);--on:#04210f}
+html[data-liga=superlig][data-theme=light]{--bg:#fdf0f1;--bg2:#f8d9dd;--neon:#d3000f;--cyan:#b3000d;--gold:#8a1b24;--blob1:rgba(227,10,23,.16);--blob2:rgba(0,0,0,.05);--blob3:rgba(227,10,23,.08);--on:#fff}
+html[data-liga=ucl][data-theme=light]{--bg:#eef2ff;--bg2:#d5defb;--neon:#1f3fbf;--cyan:#3d63e0;--gold:#0a1a6b;--blob1:rgba(60,100,240,.18);--blob2:rgba(0,0,0,.04);--blob3:rgba(60,100,240,.08);--on:#fff}
+html[data-liga=uel][data-theme=light]{--bg:#fff3e8;--bg2:#ffe0c4;--neon:#d95f00;--cyan:#f08a2c;--gold:#8a3d00;--blob1:rgba(255,122,26,.20);--blob2:rgba(0,0,0,.04);--blob3:rgba(255,122,26,.10);--on:#fff}
+html[data-liga=uecl][data-theme=light]{--bg:#eefaf1;--bg2:#d2f0db;--neon:#0a9a35;--cyan:#25b858;--gold:#075c20;--blob1:rgba(47,212,90,.20);--blob2:rgba(0,0,0,.04);--blob3:rgba(47,212,90,.10);--on:#fff}

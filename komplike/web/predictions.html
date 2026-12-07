@@ -159,7 +159,7 @@ function addPick(v = {}) {
     <input data-k="search" class="pk-search" placeholder="Ara: 2.5 üst, İY/MS, handikap, korner…">
     <div class="pk-list"></div>
     <div class="pk-custom"><input data-k="custom" placeholder="Listede yoksa kendin yaz: örn. Skor 2-1"><button class="sec" data-addc>+ Ekle</button></div>
-    <div style="margin-top:14px"><label>Gerekçe <span class="hint" data-count></span></label><textarea data-k="reason" rows="2" maxlength="140" placeholder="Kısa gerekçe (en fazla 140 karakter)">${esc(v.reason)}</textarea></div>`;
+    <div style="margin-top:14px"><label>Gerekçe <span class="hint" data-count></span></label><textarea data-k="reason" rows="2" maxlength="140" placeholder="Kısa gerekçe (isteğe bağlı, en fazla 140 karakter)">${esc(v.reason)}</textarea></div>`;
   $('picks').appendChild(d); refreshPredSelects();
   if (v.predictorId) d.querySelector('[data-k=who]').value = v.predictorId;
   (v.badges ?? []).forEach((b) => chip(d, b.type, b.label));
