@@ -1,0 +1,111 @@
+{#- Test sayfalarının altındaki, sunucuda üretilen "Bu test hakkında" bölümü.
+    Oyunun kendisine dokunmaz; sayfanın en altına, oyunun ardından gelir. -#}
+{% if test_bilgisi %}
+<style>
+    /* Sayfanın kendi yerleşimini bozmadan bölümü oyunun altına, ayrı bir satıra al */
+    body:has(> .test-hakkinda) { flex-wrap: wrap; overflow-x: hidden !important; overflow-y: auto !important; }
+    .test-hakkinda {
+        position: relative; z-index: 1; flex: 0 0 100%;
+        width: 100%; max-width: 860px; margin: 72px auto 48px; padding: 0 20px;
+        color: var(--he-ink, #f3efe6); text-align: left;
+        font-family: var(--he-f-body, 'Instrument Sans', system-ui, sans-serif);
+        line-height: 1.65; font-size: 15.5px;
+    }
+    .test-hakkinda * { box-sizing: border-box; }
+    .test-hakkinda .th-kart {
+        background: var(--he-surface, #1a1a18); border: 1px solid var(--he-line, #2b2a27);
+        border-radius: 14px; padding: 28px 30px; margin-bottom: 18px;
+    }
+    .test-hakkinda h2 {
+        font-family: var(--he-f-display, 'Archivo', sans-serif);
+        font-size: 24px; line-height: 1.25; margin: 0 0 14px; color: var(--he-ink, #f3efe6);
+        letter-spacing: -0.01em; text-transform: none;
+    }
+    .test-hakkinda h3 {
+        font-family: var(--he-f-display, 'Archivo', sans-serif);
+        font-size: 17px; margin: 0 0 12px; color: var(--he-ink, #f3efe6); text-transform: none;
+    }
+    .test-hakkinda p { margin: 0 0 12px; color: var(--he-ink-2, #b8b3a7); }
+    .test-hakkinda p:last-child { margin-bottom: 0; }
+    .test-hakkinda .th-ozet { color: var(--he-ink, #f3efe6); }
+    .test-hakkinda .th-bilgiler {
+        display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; padding: 0; list-style: none;
+    }
+    .test-hakkinda .th-bilgiler li {
+        font-size: 13px; color: var(--he-ink-2, #b8b3a7);
+        border: 1px solid var(--he-line-2, #3a3934); border-radius: 999px; padding: 4px 12px;
+    }
+    .test-hakkinda .th-bilgiler b { color: var(--he-ink, #f3efe6); font-weight: 600; }
+    .test-hakkinda ol { margin: 0 0 14px; padding-left: 22px; color: var(--he-ink-2, #b8b3a7); }
+    .test-hakkinda ol li { margin-bottom: 6px; }
+    .test-hakkinda .th-ipucu {
+        border-left: 3px solid var(--he-accent, #f39c12); padding: 4px 0 4px 14px; margin-top: 6px;
+    }
+    .test-hakkinda .th-adaylar { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+    .test-hakkinda .th-adaylar li {
+        font-size: 13.5px; background: var(--he-bg-2, #141413); border: 1px solid var(--he-line, #2b2a27);
+        border-radius: 8px; padding: 5px 10px; color: var(--he-ink, #f3efe6);
+    }
+    .test-hakkinda .th-benzer { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+    .test-hakkinda .th-benzer a {
+        display: flex; gap: 12px; align-items: center; text-decoration: none;
+        background: var(--he-bg-2, #141413); border: 1px solid var(--he-line, #2b2a27);
+        border-radius: 10px; padding: 10px; color: var(--he-ink, #f3efe6); transition: border-color .15s;
+    }
+    .test-hakkinda .th-benzer a:hover { border-color: var(--he-accent, #f39c12); }
+    .test-hakkinda .th-benzer img { width: 64px; height: 44px; object-fit: cover; border-radius: 6px; flex-shrink: 0; }
+    .test-hakkinda .th-benzer span { font-size: 14px; font-weight: 600; line-height: 1.3; }
+    .test-hakkinda .th-benzer small { display: block; font-weight: 400; color: var(--he-ink-3, #827c70); font-size: 12px; margin-top: 2px; }
+    @media (max-width: 600px) {
+        .test-hakkinda { margin-top: 48px; padding: 0 14px; font-size: 15px; }
+        .test-hakkinda .th-kart { padding: 22px 18px; }
+        .test-hakkinda h2 { font-size: 21px; }
+    }
+</style>
+{% set tb = test_bilgisi %}
+<section class="test-hakkinda" aria-labelledby="th-baslik">
+    <div class="th-kart">
+        <h2 id="th-baslik">{{ oyun.baslik }} hakkında</h2>
+        {% if oyun.aciklama %}<p class="th-ozet">{{ oyun.aciklama }}</p>{% endif %}
+        {% if tb.yazi %}<p>{{ tb.yazi }}</p>{% endif %}
+        <ul class="th-bilgiler">
+            {% if oyun.kategori %}<li>Kategori: <b>{{ oyun.kategori }}</b></li>{% endif %}
+            <li>Oyun türü: <b>{{ tb.rehber.ad }}</b></li>
+            {% if tb.soru_sayisi %}<li>{{ 'Aday' if tb.adaylar else 'Soru' }} sayısı: <b>{{ tb.adaylar|length if tb.adaylar else tb.soru_sayisi }}</b></li>{% endif %}
+            {% if oyun.oynanma_sayisi %}<li>Oynanma: <b>{{ '{:,}'.format(oyun.oynanma_sayisi).replace(',', '.') }}</b></li>{% endif %}
+            <li>Hazırlayan: <b>{{ tb.hazirlayan }}</b></li>
+        </ul>
+    </div>
+
+    <div class="th-kart">
+        <h3>{{ tb.rehber.ad }} nasıl oynanır?</h3>
+        <ol>
+            {% for adim in tb.rehber.adimlar %}<li>{{ adim }}</li>{% endfor %}
+        </ol>
+        <p class="th-ipucu"><b>İpucu:</b> {{ tb.rehber.ipucu }}</p>
+    </div>
+
+    {% if tb.adaylar %}
+    <div class="th-kart">
+        <h3>Bu testteki adaylar</h3>
+        <ul class="th-adaylar">
+            {% for aday in tb.adaylar %}<li>{{ aday }}</li>{% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    {% if tb.benzerler %}
+    <div class="th-kart">
+        <h3>Benzer testler</h3>
+        <div class="th-benzer">
+            {% for b in tb.benzerler %}
+            <a href="{{ url_for('oyun_sayfasi', oyun_id=b.id) }}">
+                {% if b.resim_url %}<img src="{{ b.resim_url }}" alt="{{ b.baslik }}" loading="lazy">{% endif %}
+                <span>{{ b.baslik }}<small>{{ b.kategori }}</small></span>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</section>
+{% endif %}

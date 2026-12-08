@@ -6,6 +6,7 @@ import time
 import uuid
 import random
 import secrets
+from test_icerikleri import MOD_REHBERLERI, TEST_YAZILARI, adaylari_cikar
 import string
 import threading
 from datetime import date
@@ -523,7 +524,8 @@ NOINDEX_ENDPOINTLER = {
 
 @app.before_request
 def kanonik_adrese_yonlendir():
-    if (request.method not in ('GET', 'HEAD') or request.path == '/komplike'
+    # ads.txt, AdSense tarayıcısı için çıplak alan adında da yönlendirmesiz açılır
+    if (request.method not in ('GET', 'HEAD') or request.path in ('/komplike', '/ads.txt')
             or request.path.startswith(YONLENDIRME_HARIC)):
         return None
     host = request.host.split(':')[0].lower()
@@ -1726,7 +1728,31 @@ def oyun_sayfasi(oyun_id):
         oyun.oynanma_sayisi = 0
     oyun.oynanma_sayisi += 1
     db.session.commit()
-    return render_template(sablonlar.get(oyun.oyun_modu, 'index.html'), aktif_oyun=oyun_id, oyun_basligi=oyun.baslik, oyun=oyun)
+    return render_template(sablonlar.get(oyun.oyun_modu, 'index.html'), aktif_oyun=oyun_id, oyun_basligi=oyun.baslik,
+                           oyun=oyun, test_bilgisi=_test_bilgisi(oyun))
+
+
+def _test_bilgisi(oyun):
+    """Test sayfasının altındaki "Bu test hakkında" bölümü için sunucuda üretilen içerik."""
+    try:
+        sorular = Soru.query.filter_by(oyun_id=oyun.id).all()
+        benzerler = (Oyun.query.filter(Oyun.kategori == oyun.kategori, Oyun.id != oyun.id)
+                     .order_by(Oyun.oynanma_sayisi.desc()).limit(6).all())
+        if len(benzerler) < 4:
+            haric = [oyun.id] + [b.id for b in benzerler]
+            benzerler += (Oyun.query.filter(~Oyun.id.in_(haric))
+                          .order_by(Oyun.oynanma_sayisi.desc()).limit(6 - len(benzerler)).all())
+        return {
+            'yazi': TEST_YAZILARI.get(oyun.id, ''),
+            'rehber': MOD_REHBERLERI.get(oyun.oyun_modu) or MOD_REHBERLERI['normal'],
+            'soru_sayisi': len(sorular),
+            'adaylar': adaylari_cikar(oyun.oyun_modu, sorular),
+            'benzerler': benzerler,
+            'hazirlayan': oyun.olusturan.kullanici_adi if getattr(oyun, 'olusturan', None) else 'HangiEasy',
+        }
+    except Exception as e:  # içerik bölümü bozulsa bile oyun açılmaya devam eder
+        print(f"⚠️ Test bilgisi üretilemedi ({oyun.id}): {e!r}")
+        return None
 @app.route('/api/harita_skor_kaydet', methods=['POST'])
 def harita_skor_kaydet():
     data = request.json
