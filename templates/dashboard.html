@@ -1224,7 +1224,7 @@
         
         {% if komplike_uye %}
         <div class="sidebar-bolum">
-            <div class="sidebar-bolum-baslik">⚽ Analist &amp; Bahisçi</div>
+            <div class="sidebar-bolum-baslik">{% if komplike_rol == 'viewer' %}👁️ Co-Admin · İzleme{% else %}⚽ Analist &amp; Bahisçi{% endif %}</div>
             <a href="/komplike" class="sidebar-link">Komplike Futbol Paneli</a>
         </div>
         {% endif %}
@@ -1369,15 +1369,21 @@
             <div class="kf-left">
                 <div class="kf-badge">⚽</div>
                 <div>
-                    <div class="kf-tag">Analist &amp; Bahisçi</div>
+                    <div class="kf-tag">{% if komplike_rol == 'viewer' %}Co-Admin · Sadece Görüntüleme{% else %}Analist &amp; Bahisçi{% endif %}</div>
                     <div class="kf-title">Komplike Futbol Paneli</div>
-                    <div class="kf-sub">Maç analizini veya haftalık tahminini gir, video otomatik hazırlansın.</div>
+                    <div class="kf-sub">{% if komplike_rol == 'viewer' %}Komplike Futbol içeriklerini, kuponları ve video durumlarını uzaktan izleyebilirsin.{% else %}Maç analizini veya haftalık tahminini gir, video otomatik hazırlansın.{% endif %}</div>
                 </div>
             </div>
             <div class="kf-actions">
+                {% if komplike_rol == 'viewer' %}
+                <a class="kf-btn a" href="/komplike">👁️ Paneli İzle</a>
+                <a class="kf-btn b" href="/komplike/kuponlar">📝 Kuponları Gör</a>
+                <a class="kf-btn c" href="/komplike/varlik">💼 Varlık &amp; Form</a>
+                {% else %}
                 <a class="kf-btn a" href="/komplike/analiz">📊 Maç Analizi Gir</a>
                 <a class="kf-btn b" href="/komplike/tahmin">🎯 İddia Tahmini Gir</a>
                 <a class="kf-btn c" href="/komplike">⏱ Durum</a>
+                {% endif %}
             </div>
         </div>
     </section>

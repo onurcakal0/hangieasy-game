@@ -288,7 +288,9 @@
                         <td style="color: #f1c40f; font-weight: bold; font-size: 1.2rem;">{{ p.he_coin }}</td>
                         <td>{{ p.rutbe }}</td>
                         <td>
-                            {% if p.rol and 'analist&bahisçi' in p.rol %}
+                            {% if p.rol and 'co-admin' in p.rol %}
+                                <span class="badge" style="background: rgba(0, 242, 254, 0.16); color: #00f2fe; border: 1px solid rgba(0, 242, 254, 0.5);">{{ p.rol }}</span>
+                            {% elif p.rol and 'analist&bahisçi' in p.rol %}
                                 <span class="badge" style="background: rgba(255, 214, 10, 0.16); color: #ffd60a; border: 1px solid rgba(255, 214, 10, 0.5);">{{ p.rol }}</span>
                             {% else %}
                                 <span style="color: #888;">{{ p.rol or 'uye' }}</span>

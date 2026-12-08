@@ -186,12 +186,16 @@ def init_komplike(app, db, csrf):
         return {x.strip() for x in os.getenv('KOMPLIKE_ADMINS', 'onur').split(',') if x.strip()}
 
     ROL = 'analist&bahisçi'
+    CO_ADMIN_ROL = 'co-admin'
 
     def roller(rol_metni):
         return [r.strip().lower() for r in (rol_metni or '').split(',') if r.strip()]
 
     def uye_mi(rol_metni):
         return ROL in roller(rol_metni)
+
+    def co_admin_mi(rol_metni):
+        return CO_ADMIN_ROL in roller(rol_metni)
 
     def current():
         kadi = session.get('kullanici_adi')
@@ -206,6 +210,8 @@ def init_komplike(app, db, csrf):
             return {'kadi': kadi, 'rol': 'admin', 'takim': None}
         if uye_mi(row[0]):
             return {'kadi': kadi, 'rol': 'editor', 'takim': takim}
+        if co_admin_mi(row[0]):
+            return {'kadi': kadi, 'rol': 'viewer', 'takim': None}
         return None
 
     def uyeler_sirali():
@@ -217,9 +223,10 @@ def init_komplike(app, db, csrf):
 
     @app.context_processor
     def komplike_sekme():
-        return {'komplike_uye': current() is not None}
+        me = current()
+        return {'komplike_uye': me is not None, 'komplike_rol': me['rol'] if me else None}
 
-    def gerekli(admin_only=False):
+    def gerekli(admin_only=False, write=False):
         def deco(f):
             @wraps(f)
             def w(*a, **kw):
@@ -230,6 +237,10 @@ def init_komplike(app, db, csrf):
                     return redirect(url_for('giris'))
                 if admin_only and me['rol'] != 'admin':
                     return jsonify(errors=['Sadece yönetici']), 403
+                if write and me['rol'] == 'viewer':
+                    if request.path.startswith('/komplike/api/'):
+                        return jsonify(errors=['Co-Admin sadece görüntüleyebilir; işlem yetkisi Analist&Bahisçi ve Yöneticiye aittir.']), 403
+                    return redirect(url_for('komplike_panel'))
                 return f(me, *a, **kw)
             return w
         return deco
@@ -258,12 +269,12 @@ def init_komplike(app, db, csrf):
         return Response(versiyon(PANEL.replace('__ME__', json.dumps(me)).replace('__CSRF__', generate_csrf())), mimetype='text/html')
 
     @app.route('/komplike/analiz')
-    @gerekli()
+    @gerekli(write=True)
     def komplike_analiz(me):
         return sayfa('form.html', me)
 
     @app.route('/komplike/tahmin')
-    @gerekli()
+    @gerekli(write=True)
     def komplike_tahmin(me):
         return sayfa('predictions.html', me)
 
@@ -345,7 +356,7 @@ def init_komplike(app, db, csrf):
         return row, None
 
     @app.route('/komplike/api/save', methods=['POST'])
-    @gerekli()
+    @gerekli(write=True)
     def k_save(me):
         d = body()
         mac = d.get('mac') or {}
@@ -382,7 +393,7 @@ def init_komplike(app, db, csrf):
         return jsonify(id=anahtar, mesaj='Gönderildi. Bilgisayar açıkken video otomatik üretilir; durum aşağıda görünür.')
 
     @app.route('/komplike/api/pred/save', methods=['POST'])
-    @gerekli()
+    @gerekli(write=True)
     def k_pred_save(me):
         d = body()
         try:
@@ -504,19 +515,27 @@ def init_komplike(app, db, csrf):
         from flask_wtf.csrf import generate_csrf
         return Response(versiyon(YONETIM.replace('__CSRF__', generate_csrf())), mimetype='text/html')
 
-    # ---------- yönetici: eklenen kuponları gör / düzenle
+    # ---------- yönetici / co-admin: eklenen kuponları gör (sadece admin/editor düzenler)
     @app.route('/komplike/kuponlar')
     @gerekli()
     def k_kuponlar_sayfa(me):
         from flask_wtf.csrf import generate_csrf
-        return Response(versiyon(KUPONLAR.replace('__CSRF__', generate_csrf()).replace('__ADMIN__', 'true' if me['rol'] == 'admin' else 'false')), mimetype='text/html')
+        return Response(
+            versiyon(
+                KUPONLAR
+                .replace('__CSRF__', generate_csrf())
+                .replace('__ADMIN__', 'true' if me['rol'] == 'admin' else 'false')
+                .replace('__READONLY__', 'true' if me['rol'] == 'viewer' else 'false')
+            ),
+            mimetype='text/html'
+        )
 
     @app.route('/komplike/api/kuponlar')
     @gerekli()
     def k_kuponlar(me):
         out = []
         for r in KomplikeKayit.query.filter_by(tur='tahmin').order_by(KomplikeKayit.guncelleme.desc()).all():
-            if me['rol'] != 'admin' and r.sahip != me['kadi']:
+            if me['rol'] not in ('admin', 'viewer') and r.sahip != me['kadi']:
                 continue
             try:
                 v = json.loads(r.veri)
@@ -528,11 +547,11 @@ def init_komplike(app, db, csrf):
     @app.route('/komplike/api/form')
     @gerekli()
     def k_form(me):
-        """Üye başına hafta hafta form: her maç ✅/❌, kupon yoksa 'yok' (➖). Üye yalnız kendini, yönetici herkesi görür."""
+        """Üye başına hafta hafta form: her maç ✅/❌, kupon yoksa 'yok' (➖). Üye yalnız kendini, yönetici/co-admin herkesi görür."""
         rows = KomplikeKayit.query.filter_by(tur='tahmin').all()
         hafta_no = lambda a: (lambda m: (int(m.group(2)), int(m.group(1))) if m else (0, 0))(re.match(r'hafta-(\d+)-(\d+)', a))
         haftalar = sorted({r.anahtar for r in rows}, key=hafta_no)
-        kisiler = uyeler_sirali() if me['rol'] == 'admin' else [me['kadi']]
+        kisiler = uyeler_sirali() if me['rol'] in ('admin', 'viewer') else [me['kadi']]
         out = []
         for k in kisiler:
             hl = []
@@ -549,7 +568,7 @@ def init_komplike(app, db, csrf):
         return jsonify(out)
 
     @app.route('/komplike/api/kupon/<int:kid>', methods=['DELETE'])
-    @gerekli()
+    @gerekli(write=True)
     def k_kupon_sil(me, kid):
         row = KomplikeKayit.query.filter_by(id=kid, tur='tahmin').first()
         if not row or (me['rol'] != 'admin' and row.sahip != me['kadi']):
@@ -561,7 +580,7 @@ def init_komplike(app, db, csrf):
         return jsonify(ok=True)
 
     @app.route('/komplike/api/kupon/<int:kid>', methods=['PUT'])
-    @gerekli()
+    @gerekli(write=True)
     def k_kupon_duzenle(me, kid):
         row = KomplikeKayit.query.filter_by(id=kid, tur='tahmin').first()
         if row and me['rol'] != 'admin' and row.sahip != me['kadi']:
@@ -642,9 +661,13 @@ def init_komplike(app, db, csrf):
     def k_varlik(me):
         yt_senkron()
         atama = atamalar()
-        benim = [vid for vid, kisiler in atama.items() if me['kadi'] in kisiler]
-        vs = KomplikeVideo.query.filter(KomplikeVideo.video_id.in_(benim)).order_by(KomplikeVideo.yayin.desc()).all()
-        analiz = [{'anahtar': r.anahtar, 'durum': r.durum, 'zaman': r.guncelleme.isoformat() + 'Z'} for r in KomplikeKayit.query.filter_by(tur='mac', sahip=me['kadi']).order_by(KomplikeKayit.guncelleme.desc()).limit(50).all()]
+        if me['rol'] == 'viewer':
+            vs = KomplikeVideo.query.order_by(KomplikeVideo.yayin.desc()).limit(50).all()
+            analiz = [{'anahtar': f"{r.anahtar} ({r.sahip})", 'durum': r.durum, 'zaman': r.guncelleme.isoformat() + 'Z'} for r in KomplikeKayit.query.filter_by(tur='mac').order_by(KomplikeKayit.guncelleme.desc()).limit(50).all()]
+        else:
+            benim = [vid for vid, kisiler in atama.items() if me['kadi'] in kisiler]
+            vs = KomplikeVideo.query.filter(KomplikeVideo.video_id.in_(benim)).order_by(KomplikeVideo.yayin.desc()).all()
+            analiz = [{'anahtar': r.anahtar, 'durum': r.durum, 'zaman': r.guncelleme.isoformat() + 'Z'} for r in KomplikeKayit.query.filter_by(tur='mac', sahip=me['kadi']).order_by(KomplikeKayit.guncelleme.desc()).limit(50).all()]
         begeni = begeniler()
         return jsonify(videolar=[video_json(v, atama, begeni) for v in vs], analizler=analiz, hata=yt_durum['hata'], son=yt_durum['son'].isoformat() + 'Z' if yt_durum['son'] else None)
 
@@ -788,20 +811,22 @@ SNIPPET = r"""<script>
 
 PANEL = """<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Komplike Futbol Paneli</title>
 <link rel="stylesheet" href="/komplike/style.css"></head><body><main>
-<nav><a href="/">← HangiEasy</a><a class="on" href="/komplike">Panel</a><a href="/komplike/analiz">Maç analizi</a><a href="/komplike/tahmin">Tahminler</a><a href="/komplike/varlik">Varlığım</a><a id="kup" href="/komplike/kuponlar">Kuponlarım</a><a id="yon" href="/komplike/yonetim" style="display:none">Yönetim</a></nav>
-<div class="hero"><span class="who" id="kim"></span><h1>Komplike Futbol Paneli</h1><p class="sub" style="margin:0">Analizini ya da haftalık tahminini gir; bilgisayar açıkken video otomatik hazırlanır.</p></div>
-<div class="tiles">
+<nav><a href="/">← HangiEasy</a><a class="on" href="/komplike">Panel</a><a id="navAn" href="/komplike/analiz">Maç analizi</a><a id="navTh" href="/komplike/tahmin">Tahminler</a><a href="/komplike/varlik">Varlık &amp; Form</a><a id="kup" href="/komplike/kuponlar">Kuponlarım</a><a id="yon" href="/komplike/yonetim" style="display:none">Yönetim</a></nav>
+<div class="hero"><span class="who" id="kim"></span><h1>Komplike Futbol Paneli</h1><p class="sub" id="heroSub" style="margin:0">Analizini ya da haftalık tahminini gir; bilgisayar açıkken video otomatik hazırlanır.</p></div>
+<div class="tiles" id="writeTiles">
   <a class="tile t1" href="/komplike/analiz"><span class="big">📊</span><b>Maç analizi gir</b><span class="d">İlk 11, şutlar, istatistikler, maçın adamı. Her maç ayrı video olur.</span></a>
   <a class="tile t2" href="/komplike/tahmin"><span class="big">🎯</span><b>İddia tahmini gir</b><span class="d">Kuponunu hazırla. Herkes gönderince tek videoda sırayla gösterilir.</span></a>
 </div>
-<a class="tile" href="/komplike/varlik" style="margin-bottom:14px"><b>💼 Varlığım</b><span class="d">Videolarının izlenmesi, kupon formun ve analizlerin.</span></a>
+<a class="tile" href="/komplike/varlik" style="margin-bottom:14px"><b id="vb">💼 Varlığım</b><span class="d" id="vd">Videolarının izlenmesi, kupon formun ve analizlerin.</span></a>
 <a id="kup2" class="tile" href="/komplike/kuponlar" style="margin-bottom:14px"><b id="kb">📝 Kuponlarım</b><span class="d" id="kd">Gönderdiğin kuponu düzenle ya da tamamen sil.</span></a>
 <section><h2><span class="ic">⏱️</span>Durum</h2><div id="d"><div class="empty">Yükleniyor…</div></div></section>
 </main>
 <script>
 const me = __ME__; const CSRF = '__CSRF__';
-document.getElementById('kim').textContent = '👋 ' + me.kadi + (me.takim ? ' · ' + me.takim : '') + ' · ' + (me.rol === 'admin' ? 'Yönetici' : 'Analist&Bahisçi');
+const rolEtiket = me.rol === 'admin' ? 'Yönetici' : (me.rol === 'viewer' ? 'Co-Admin · Sadece Görüntüleme' : 'Analist&Bahisçi');
+document.getElementById('kim').textContent = '👋 ' + me.kadi + (me.takim ? ' · ' + me.takim : '') + ' · ' + rolEtiket;
 if (me.rol === 'admin') { document.getElementById('yon').style.display = ''; document.getElementById('kup').textContent = 'Eklenen kuponlar'; document.getElementById('kb').textContent = '🔒 Eklenen kuponları gör'; document.getElementById('kd').textContent = 'Sadece yönetici: sistemdeki tüm tahmin kuponlarını gör ve düzenle.'; }
+if (me.rol === 'viewer') { document.getElementById('navAn').style.display = 'none'; document.getElementById('navTh').style.display = 'none'; document.getElementById('writeTiles').style.display = 'none'; document.getElementById('heroSub').textContent = 'Co-Admin salt okunur görünüm: Komplike Futbol içeriklerini, kuponları, formları ve video durumlarını izleyebilirsin.'; document.getElementById('vb').textContent = '👁️ Tüm Videolar, Form & Analizler'; document.getElementById('vd').textContent = 'Kanal videoları, ekip kupon formları ve tüm analiz kayıtları (salt okunur).'; document.getElementById('kup').textContent = 'Eklenen kuponlar'; document.getElementById('kb').textContent = '👁️ Eklenen kuponları izle'; document.getElementById('kd').textContent = 'Sistemdeki tüm tahmin kuponlarını sadece görüntüleyebilirsin.'; }
 const TR = {gonderildi: 'Diğer kuponlar bekleniyor', bekliyor: 'Sırada · bilgisayar açılınca üretilir', uretiliyor: 'Üretiliyor', hazir: 'Hazır ✔', hata: 'Hata'};
 const STEP = {gonderildi: 0, bekliyor: 1, uretiliyor: 2, hazir: 3, hata: 3};
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
@@ -840,7 +865,7 @@ VARLIK = """<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta nam
 </main>
 <script>
 const me = __ME__; const CSRF = '__CSRF__';
-document.getElementById('kim').textContent = '👋 ' + me.kadi + (me.rol === 'admin' ? ' · Yönetici' : '');
+document.getElementById('kim').textContent = '👋 ' + me.kadi + (me.rol === 'admin' ? ' · Yönetici' : (me.rol === 'viewer' ? ' · Co-Admin (Sadece Görüntüleme)' : ''));
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 const sayi = n => Number(n || 0).toLocaleString('tr-TR');
 const tarih = z => z ? new Date(z).toLocaleDateString('tr-TR', {day: 'numeric', month: 'long', year: 'numeric'}) : '';
@@ -921,7 +946,8 @@ KUPONLAR = """<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta n
 <div id="l"><div class="empty">Yükleniyor…</div></div></main>
 <datalist id="bl"></datalist>
 <script>
-const CSRF = '__CSRF__'; const ADMIN = __ADMIN__;
+const CSRF = '__CSRF__'; const ADMIN = __ADMIN__; const READONLY = __READONLY__;
+if (READONLY) { const sub = document.querySelector('p.sub'); if (sub) sub.textContent = 'Co-Admin salt okunur görünüm: Tüm tahmin kuponlarını inceleyebilirsin (düzenleme ve silme sadece Analist&Bahisçi ve Yöneticiye açıktır).'; }
 const H = {'Content-Type': 'application/json', 'X-CSRFToken': CSRF};
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 const TR = {gonderildi: 'Diğer kuponlar bekleniyor', bekliyor: 'Sırada', uretiliyor: 'Üretiliyor', hazir: 'Hazır ✔', hata: 'Hata'};
@@ -951,7 +977,7 @@ function gorunum(k) {
   const ks = kuponSonuc(v.picks || []);
   return `<div class="job"><div class="h"><b>🎯 ${esc(k.hafta)} · ${esc(pr)} <span class="hint">(${esc(k.sahip)})</span></b><span class="pill ${k.durum}">${TR[k.durum] ?? k.durum}</span></div>
     ${rows}<div class="hint" style="margin-top:8px">Toplam oran: <b>${toplam(v.picks || []).toFixed(2)}</b> · <b style="color:${KC[ks]}">${KS[ks]}</b></div>
-    <div style="margin-top:10px"><button class="sec" onclick="duzenle(${k.id})">Düzenle</button> ${ADMIN ? `<button class="sec" onclick="uret('${esc(k.hafta)}')">Yeniden üret</button> ` : ''}<button class="x" onclick="kuponSil(${k.id})">Kuponu sil</button></div></div>`;
+    ${READONLY ? '' : `<div style="margin-top:10px"><button class="sec" onclick="duzenle(${k.id})">Düzenle</button> ${ADMIN ? `<button class="sec" onclick="uret('${esc(k.hafta)}')">Yeniden üret</button> ` : ''}<button class="x" onclick="kuponSil(${k.id})">Kuponu sil</button></div>`}</div>`;
 }
 
 function duzenleGorunum(k) {
