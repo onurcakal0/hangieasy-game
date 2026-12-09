@@ -92,6 +92,17 @@ def init_komplike(app, db, csrf):
         video_id = db.Column(db.String(16), primary_key=True)
         sahip = db.Column(db.String(50), primary_key=True)  # videoyu yapanlar (yönetici atar)
 
+    class KomplikeSonuc(db.Model):
+        """Maç bazlı ✅/❌ sonuçları. Kuponun kendisinden ayrıdır: kupon silinse ya da yeniden gönderilse de kalır."""
+        __tablename__ = 'komplike_sonuc'
+        __table_args__ = (db.UniqueConstraint('hafta', 'sahip', 'mac_key', name='uq_komplike_sonuc'),)
+        id = db.Column(db.Integer, primary_key=True)
+        hafta = db.Column(db.String(80), nullable=False)
+        sahip = db.Column(db.String(50), nullable=False)
+        mac_key = db.Column(db.String(160), nullable=False)
+        sira = db.Column(db.Integer, default=0)
+        sonuc = db.Column(db.String(10))  # tuttu | tutmadi | boş: sonuç bekleniyor
+
     class KomplikeVideoBegeni(db.Model):
         __tablename__ = 'komplike_video_begeni'
         video_id = db.Column(db.String(16), primary_key=True)
@@ -335,6 +346,50 @@ def init_komplike(app, db, csrf):
             abort(400)
         return d
 
+    def mac_anahtarlari(picks):
+        """Kuponun her maçı için kararlı anahtar (ev|deplasman). Aynı maç iki kez varsa #2, #3 eklenir."""
+        gorulen, out = {}, []
+        for p in picks:
+            m = (p or {}).get('match') or {}
+            k = f"{norm(m.get('home', ''))}|{norm(m.get('away', ''))}"[:150]
+            gorulen[k] = gorulen.get(k, 0) + 1
+            out.append(k if gorulen[k] == 1 else f'{k}#{gorulen[k]}')
+        return out
+
+    def sonuc_esitle(row):
+        """Kuponun maç listesini sonuç tablosuna yansıtır; mevcut ✅/❌ korunur.
+        Eski kuponlardaki gömülü 'sonuc' ilk eşitlemede tabloya taşınır. Kupon SİLİNİNCE bu çağrılmaz: satırlar kalır."""
+        try:
+            picks = json.loads(row.veri).get('picks') or []
+        except ValueError:
+            return
+        keys = mac_anahtarlari(picks)
+        mevcut = {r.mac_key: r for r in KomplikeSonuc.query.filter_by(hafta=row.anahtar, sahip=row.sahip).all()}
+        for i, (k, p) in enumerate(zip(keys, picks)):
+            r = mevcut.pop(k, None)
+            gomulu = p.get('sonuc') if p.get('sonuc') in ('tuttu', 'tutmadi') else None
+            if r:
+                r.sira = i
+                if r.sonuc is None and gomulu:
+                    r.sonuc = gomulu
+            else:
+                db.session.add(KomplikeSonuc(hafta=row.anahtar, sahip=row.sahip, mac_key=k, sira=i, sonuc=gomulu))
+        for r in mevcut.values():  # kuponda artık olmayan maçlar
+            db.session.delete(r)
+
+    def esitle_ve_kaydet(rows):
+        """Okuma uçlarında toplu eşitleme. İki istek aynı anda ilk eşitlemeyi yaparsa biri sessizce geri alınır."""
+        for r in rows:
+            sonuc_esitle(r)
+        try:
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
+
+    def sonuclar_json(row):
+        """Kuponun maçları için {mac_key: sonuc}. Tablo yetkilidir; eski gömülü sonuç yedek olarak kullanılır."""
+        return {r.mac_key: r.sonuc for r in KomplikeSonuc.query.filter_by(hafta=row.anahtar, sahip=row.sahip).all() if r.sonuc}
+
     def kaydet(tur, anahtar, me, veri, takim=None):
         row = KomplikeKayit.query.filter_by(tur=tur, anahtar=anahtar, sahip=me['kadi']).first()
         if tur == 'mac':
@@ -417,6 +472,7 @@ def init_komplike(app, db, csrf):
         if err:
             return jsonify(errors=[err]), 409
         db.session.flush()
+        sonuc_esitle(row)
         bekliyor = degerlendir_hafta(hafta)
         db.session.commit()
         return jsonify(id=hafta, mesaj=f'Hafta {hno}: ' + durum_metni_hafta(hafta, bekliyor))
@@ -534,13 +590,21 @@ def init_komplike(app, db, csrf):
     @gerekli()
     def k_kuponlar(me):
         out = []
-        for r in KomplikeKayit.query.filter_by(tur='tahmin').order_by(KomplikeKayit.guncelleme.desc()).all():
+        tum = KomplikeKayit.query.filter_by(tur='tahmin').order_by(KomplikeKayit.guncelleme.desc()).all()
+        esitle_ve_kaydet(tum)
+        for r in tum:
             if me['rol'] not in ('admin', 'viewer') and r.sahip != me['kadi']:
                 continue
             try:
                 v = json.loads(r.veri)
             except ValueError:
                 continue
+            sn = sonuclar_json(r)
+            picks = v.get('picks') or []
+            for p, k in zip(picks, mac_anahtarlari(picks)):
+                p.pop('sonuc', None)
+                if sn.get(k):
+                    p['sonuc'] = sn[k]
             out.append({'id': r.id, 'hafta': r.anahtar, 'sahip': r.sahip, 'durum': r.durum, 'zaman': r.guncelleme.isoformat() + 'Z', 'veri': v})
         return jsonify(out)
 
@@ -548,21 +612,17 @@ def init_komplike(app, db, csrf):
     @gerekli()
     def k_form(me):
         """Üye başına hafta hafta form: her maç ✅/❌, kupon yoksa 'yok' (➖). Üye yalnız kendini, yönetici/co-admin herkesi görür."""
-        rows = KomplikeKayit.query.filter_by(tur='tahmin').all()
+        esitle_ve_kaydet(KomplikeKayit.query.filter_by(tur='tahmin').all())  # eski kuponlar tabloya taşınır
+        tablo = KomplikeSonuc.query.order_by(KomplikeSonuc.sira).all()
         hafta_no = lambda a: (lambda m: (int(m.group(2)), int(m.group(1))) if m else (0, 0))(re.match(r'hafta-(\d+)-(\d+)', a))
-        haftalar = sorted({r.anahtar for r in rows}, key=hafta_no)
+        haftalar = sorted({r.hafta for r in tablo}, key=hafta_no)
         kisiler = uyeler_sirali() if me['rol'] in ('admin', 'viewer') else [me['kadi']]
         out = []
         for k in kisiler:
             hl = []
             for h in haftalar:
-                r = next((x for x in rows if x.anahtar == h and x.sahip == k), None)
-                try:
-                    picks = (json.loads(r.veri).get('picks') or []) if r else []
-                except ValueError:
-                    picks = []
-                sn = [p.get('sonuc') for p in picks]
-                durum = 'yok' if not r else 'tutmadi' if 'tutmadi' in sn else 'tuttu' if sn and all(x == 'tuttu' for x in sn) else 'bekliyor'
+                sn = [r.sonuc for r in tablo if r.hafta == h and r.sahip == k]
+                durum = 'yok' if not sn else 'tutmadi' if 'tutmadi' in sn else 'tuttu' if all(x == 'tuttu' for x in sn) else 'bekliyor'
                 hl.append({'hafta': h, 'etiket': f'{hafta_no(h)[1]}. hafta', 'durum': durum, 'maclar': sn})
             out.append({'kadi': k, 'haftalar': hl})
         return jsonify(out)
@@ -595,7 +655,6 @@ def init_komplike(app, db, csrf):
             return jsonify(errors=['En az bir tahmin olmalı']), 422
         eski = json.loads(row.veri)
         pid = ((eski.get('predictors') or [{}])[0]).get('id')
-        eski_sonuc = {(norm((x.get('match') or {}).get('home', '')), norm((x.get('match') or {}).get('away', ''))): x.get('sonuc') for x in eski.get('picks', []) if x.get('sonuc')}
         temiz = []
         for p in picks:
             m = (p or {}).get('match') or {}
@@ -616,14 +675,12 @@ def init_komplike(app, db, csrf):
                     'badges': [{'type': b['type'], 'label': str(b.get('label', ''))[:60]} for b in badges], 'reason': str(p.get('reason', ''))[:140]}
             if m.get('kickoff'):
                 yeni['match']['kickoff'] = str(m['kickoff'])[:40]
-            # maç sonucunu yalnız yönetici değiştirir; üye düzenlemesinde mevcut sonuç korunur
-            sn = p.get('sonuc') if me['rol'] == 'admin' else eski_sonuc.get((norm(home), norm(away)))
-            if sn in ('tuttu', 'tutmadi'):
-                yeni['sonuc'] = sn
-            temiz.append(yeni)
+            temiz.append(yeni)  # ✅/❌ sonuçları ayrı tabloda; yalnız /sonuc ucuyla değişir
         eski['picks'] = temiz
         row.veri = json.dumps(eski, ensure_ascii=False)
         row.guncelleme = datetime.utcnow()
+        db.session.flush()
+        sonuc_esitle(row)
         db.session.commit()
         return jsonify(ok=True, mesaj='Kaydedildi. Video zaten üretildiyse "Yeniden üret" ile yenile.')
 
@@ -636,16 +693,14 @@ def init_komplike(app, db, csrf):
             return jsonify(errors=['Kupon bulunamadı']), 404
         d = body()
         sn = d.get('sonuc')
-        v = json.loads(row.veri)
-        picks = v.get('picks') or []
+        picks = json.loads(row.veri).get('picks') or []
         i = d.get('i')
         if not isinstance(i, int) or isinstance(i, bool) or not 0 <= i < len(picks) or sn not in ('tuttu', 'tutmadi', None):
             return jsonify(errors=['Geçersiz maç ya da sonuç']), 422
-        if sn:
-            picks[i]['sonuc'] = sn
-        else:
-            picks[i].pop('sonuc', None)
-        row.veri = json.dumps(v, ensure_ascii=False)
+        sonuc_esitle(row)
+        db.session.flush()
+        r = KomplikeSonuc.query.filter_by(hafta=row.anahtar, sahip=row.sahip, mac_key=mac_anahtarlari(picks)[i]).first()
+        r.sonuc = sn  # kupon kaydına ve video durumuna dokunulmaz
         db.session.commit()
         return jsonify(ok=True)
 
