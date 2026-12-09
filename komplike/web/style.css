@@ -4,17 +4,20 @@
   --txt:#eef2fb;--mut:#a9b5d2;--neon:#35e8ac;--cyan:#53c8f5;--gold:#ffd166;--red:#ff6f91;
   --input:rgba(255,255,255,.08);--input-line:rgba(255,255,255,.16);--shadow:0 10px 30px rgba(6,10,28,.35);
   --blob1:rgba(53,232,172,.20);--blob2:rgba(83,200,245,.18);--blob3:rgba(255,209,102,.10);--on:#08231a;
+  color-scheme:dark;
 }
 :root[data-theme=light]{
   --bg:#eef3fb;--bg2:#dde8f8;--card:rgba(255,255,255,.82);--card-solid:#ffffff;--line:#d3deef;
   --txt:#17213a;--mut:#5d6c8c;--neon:#00a878;--cyan:#0b8fd1;--gold:#b97f00;--red:#d4325a;
   --input:#f5f8ff;--input-line:#cdd9ec;--shadow:0 10px 28px rgba(60,86,140,.14);
   --blob1:rgba(0,168,120,.14);--blob2:rgba(11,143,209,.14);--blob3:rgba(255,196,60,.16);--on:#ffffff;
+  color-scheme:light;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
+/* Zemin html'de: iOS Safari'de body'deki 'fixed' gradient bazen hiç çizilmiyor ve zemin beyaz kalıyordu. Düz renk her zaman yedek. */
+html{scroll-behavior:smooth;min-height:100%;background-color:var(--bg2);background-image:linear-gradient(160deg,var(--bg) 0%,var(--bg2) 100%);background-repeat:no-repeat;background-size:100% 100%}
 body{margin:0;min-height:100vh;color:var(--txt);font:15px/1.5 -apple-system,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
-  background:linear-gradient(160deg,var(--bg) 0%,var(--bg2) 100%) fixed;position:relative;overflow-x:hidden;transition:background .4s,color .3s}
+  background:transparent;position:relative;overflow-x:hidden;transition:color .3s}
 /* yüzen renk lekeleri */
 body::before,body::after{content:"";position:fixed;z-index:-1;width:60vmax;height:60vmax;border-radius:50%;filter:blur(70px);pointer-events:none}
 body::before{background:radial-gradient(circle,var(--blob1),transparent 65%);top:-25vmax;left:-15vmax;animation:drift1 22s ease-in-out infinite alternate}
