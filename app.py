@@ -7,6 +7,7 @@ import uuid
 import random
 import secrets
 from test_icerikleri import MOD_REHBERLERI, TEST_YAZILARI, adaylari_cikar
+import re
 import string
 import threading
 from datetime import date
@@ -26,7 +27,7 @@ import json
 # --- GÜVENLİK VE ARAÇLAR ---
 from werkzeug.utils import secure_filename
 from werkzeug.security import generate_password_hash, check_password_hash
-from itsdangerous import URLSafeTimedSerializer, SignatureExpired
+from itsdangerous import URLSafeTimedSerializer, URLSafeSerializer, SignatureExpired, BadSignature
 from dotenv import load_dotenv
 from werkzeug.security import generate_password_hash
 from datetime import datetime, timedelta
@@ -1729,7 +1730,69 @@ def oyun_sayfasi(oyun_id):
     oyun.oynanma_sayisi += 1
     db.session.commit()
     return render_template(sablonlar.get(oyun.oyun_modu, 'index.html'), aktif_oyun=oyun_id, oyun_basligi=oyun.baslik,
-                           oyun=oyun, test_bilgisi=_test_bilgisi(oyun))
+                           oyun=oyun, test_bilgisi=_test_bilgisi(oyun),
+                           meydan=_meydan_coz(request.args.get('m'), oyun.id))
+
+
+# --- Meydan okuma: "X bu testte 8/10 yaptı, geçebilir misin?" linki ---
+# Skor imzalı bir token içinde taşınır; veritabanı gerekmez, sonradan değiştirilemez.
+MEYDAN_BIRIMLERI = {'puan', 'seri'}
+meydan_imzaci = URLSafeSerializer(app.config['SECRET_KEY'] or 'gelistirme', salt='meydan-okuma')
+
+
+def _meydan_isim_temizle(isim):
+    isim = re.sub(r'[<>"\'`\\]', '', (isim or '')).strip()
+    isim = re.sub(r'\s+', ' ', isim)[:20]
+    return isim or 'Bir arkadaşın'
+
+
+def _meydan_coz(token, oyun_id):
+    """Geçerli bir meydan okuma tokenını sözlüğe çevirir; geçersizse None."""
+    if not token or len(token) > 400:
+        return None
+    try:
+        v = meydan_imzaci.loads(token)
+        if int(v.get('o')) != oyun_id:
+            return None
+        meydan = {'isim': _meydan_isim_temizle(v.get('i')), 'skor': int(v.get('s', 0)),
+                  'dogru': v.get('d'), 'toplam': v.get('t'),
+                  'birim': v.get('b') if v.get('b') in MEYDAN_BIRIMLERI else 'puan'}
+        if meydan['toplam'] is not None:
+            meydan['toplam'] = int(meydan['toplam'])
+            meydan['dogru'] = int(meydan['dogru'] or 0)
+        return meydan
+    except (BadSignature, ValueError, TypeError, AttributeError):
+        return None
+
+
+@app.route('/api/meydan-okuma', methods=['POST'])
+@limiter.limit("60 per hour")
+def meydan_okuma_olustur():
+    veri = request.get_json(silent=True) or {}
+    try:
+        oyun = db.session.get(Oyun, int(veri.get('oyun_id')))
+        skor = max(0, min(int(veri.get('skor', 0)), 10_000_000))
+        toplam = veri.get('toplam')
+        dogru = veri.get('dogru')
+        if toplam is not None:
+            toplam = max(0, min(int(toplam), 1000))
+            dogru = max(0, min(int(dogru or 0), toplam))
+    except (TypeError, ValueError):
+        return jsonify({'hata': 'Geçersiz veri'}), 400
+    if not oyun:
+        return jsonify({'hata': 'Test bulunamadı'}), 404
+
+    kadi = session.get('kullanici_adi')
+    if kadi and not kadi.startswith('Misafir_'):
+        isim = kadi
+    else:
+        isim = veri.get('isim')
+    isim = _meydan_isim_temizle(isim)
+    birim = veri.get('birim') if veri.get('birim') in MEYDAN_BIRIMLERI else 'puan'
+
+    token = meydan_imzaci.dumps({'o': oyun.id, 'i': isim, 's': skor, 'd': dogru, 't': toplam, 'b': birim})
+    url = KANONIK_SITE + url_for('oyun_sayfasi', oyun_id=oyun.id) + '?m=' + token
+    return jsonify({'url': url, 'isim': isim})
 
 
 def _test_bilgisi(oyun):

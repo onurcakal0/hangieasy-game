@@ -233,6 +233,8 @@
         }
 
         function oyunuBitir() {
+            // Paylaşılabilir sonuç kartı + meydan okuma linki
+            if (typeof heSonuc === 'function') heSonuc({ skor: toplamSkor, dogru: benimCevaplar.filter(Boolean).length, toplam: SORULAR.length });
             let paneli = document.getElementById('oyun-paneli');
             if(paneli) paneli.style.display = 'none';
             let kapsayici = document.getElementById('oyun-kapsayici');
@@ -285,6 +287,7 @@
             }
         }
     </script>
+    {% include 'components/meydan_okuma.html' %}
     {% include 'components/test_hakkinda.html' %}
 </body>
 </html> 

@@ -223,6 +223,8 @@
         }
 
         function oyunuBitir() {
+            // Paylaşılabilir sonuç kartı + meydan okuma linki
+            if (typeof heSonuc === 'function') heSonuc({ skor: toplamSkor });
             clearInterval(oyunTimer);
             document.getElementById('oyun-paneli').style.display = 'none';
             document.getElementById('oyun-kapsayici').style.display = 'none';
@@ -257,6 +259,7 @@
             window.open(wpLink, '_blank');
         }
     </script>
+    {% include 'components/meydan_okuma.html' %}
     {% include 'components/test_hakkinda.html' %}
 </body>
 </html>
