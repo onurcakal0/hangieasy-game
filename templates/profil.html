@@ -184,7 +184,8 @@
         }
         .kart-baslik { font-size: 18px; font-weight: 600; margin-bottom: 25px; color: #fff; min-height: 50px;}
         
-        .aksiyon-grubu { display: flex; gap: 12px; }
+        .aksiyon-grubu { display: flex; gap: 12px; align-items: stretch; }
+        .aksiyon-grubu form { display: flex; }
         .oyna-btn { 
             flex: 1; text-align: center; background: rgba(61, 224, 255, 0.1); 
             color: #3de0ff; border: 1px solid rgba(61, 224, 255, 0.3);
@@ -195,7 +196,7 @@
         
         .sil-btn { 
             background: rgba(229, 72, 77, 0.1); color: #e5484d; border: 1px solid rgba(229, 72, 77, 0.3);
-            padding: 8px 15px; border-radius: 8px; cursor: pointer; transition: 0.3s;
+            padding: 0 18px; border-radius: 10px; cursor: pointer; transition: 0.3s;
             font-weight: 700;
         }
         .sil-btn:hover { background: #e5484d; color: #fff; box-shadow: 0 0 15px rgba(229, 72, 77, 0.5); }
@@ -433,7 +434,6 @@
                 {% else %}
                     <button class="btn" style="background: #334155; color: #94a3b8; margin-top: 15px; cursor: not-allowed;">Görev Devam Ediyor...</button>
                 {% endif %}
-            </div>
             </div>
         </div>
         {% endif %}
