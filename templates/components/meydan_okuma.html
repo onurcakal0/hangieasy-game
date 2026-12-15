@@ -1,0 +1,297 @@
+{#- Paylaşılabilir sonuç kartı + meydan okuma linki.
+    Puanlı modlar oyun bitince heSonuc({skor, dogru, toplam, birim}) çağırır.
+    Sayfa ?m=<token> ile açıldıysa üstte "X bu testte ... yaptı" bandı gösterilir. -#}
+{% if oyun is defined and oyun %}
+{%- set _kadi = session.get('kullanici_adi') %}
+{%- set _uye = _kadi and not _kadi.startswith('Misafir_') %}
+<style>
+    .mo-bant {
+        position: fixed; top: 14px; left: 50%; transform: translate(-50%, -140%);
+        z-index: 10000; display: flex; align-items: center; gap: 12px;
+        max-width: calc(100vw - 24px); padding: 12px 14px 12px 18px;
+        background: var(--he-surface-2, #2f1f57); color: var(--he-ink, #fff4ec);
+        border: 1px solid var(--he-accent, #ff9f1c); border-radius: 999px;
+        box-shadow: 0 14px 40px rgba(0, 0, 0, .45);
+        font: 600 14.5px/1.35 var(--he-f-body, system-ui, sans-serif);
+        transition: transform .45s cubic-bezier(.2, .9, .3, 1.2);
+    }
+    .mo-bant.acik { transform: translate(-50%, 0); }
+    .mo-bant b { color: var(--he-accent, #ff9f1c); }
+    .mo-bant button { all: unset; cursor: pointer; padding: 2px 6px; color: var(--he-ink-2, #c9bbe6); font-size: 18px; line-height: 1; }
+
+    .mo-perde {
+        position: fixed; inset: 0; z-index: 10001; display: none;
+        align-items: center; justify-content: center; padding: 16px;
+        background: rgba(10, 6, 24, .72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    }
+    .mo-perde.acik { display: flex; animation: moGir .3s ease-out; }
+    @keyframes moGir { from { opacity: 0; } to { opacity: 1; } }
+    .mo-kutu {
+        width: 100%; max-width: 420px; max-height: calc(100vh - 32px); overflow-y: auto;
+        background: var(--he-surface, #261847); border: 1px solid var(--he-line-2, #4a3580);
+        border-radius: 18px; padding: 18px; color: var(--he-ink, #fff4ec);
+        font-family: var(--he-f-body, system-ui, sans-serif); text-align: center; position: relative;
+    }
+    .mo-kapat {
+        all: unset; cursor: pointer; position: absolute; top: 10px; right: 14px;
+        font-size: 24px; line-height: 1; color: var(--he-ink-2, #c9bbe6);
+    }
+    .mo-kutu canvas { width: 100%; height: auto; border-radius: 12px; display: block; margin: 6px 0 14px; }
+    .mo-sonuc-baslik { font: 800 20px/1.25 var(--he-f-display, sans-serif); margin: 4px 30px 2px; }
+    .mo-sonuc-alt { color: var(--he-ink-2, #c9bbe6); font-size: 14px; margin: 0 0 6px; }
+    .mo-isim {
+        width: 100%; margin: 0 0 10px; padding: 11px 14px; border-radius: 10px;
+        background: var(--he-bg-2, #150d2b); color: var(--he-ink, #fff4ec);
+        border: 1px solid var(--he-line-2, #4a3580); font-size: 15px; outline: none;
+    }
+    .mo-isim:focus { border-color: var(--he-accent, #ff9f1c); }
+    .mo-btn {
+        display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
+        padding: 13px 16px; border-radius: 12px; border: 0; cursor: pointer; text-decoration: none;
+        font: 800 15px/1 var(--he-f-body, system-ui, sans-serif); transition: transform .15s, filter .15s;
+    }
+    .mo-btn:hover { transform: translateY(-2px); filter: brightness(1.08); }
+    .mo-btn.ana { background: var(--he-accent, #ff9f1c); color: var(--he-accent-ink, #2a1300); margin-bottom: 10px; }
+    .mo-satir { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .mo-btn.ikincil {
+        background: var(--he-bg-2, #150d2b); color: var(--he-ink, #fff4ec);
+        border: 1px solid var(--he-line-2, #4a3580); font-weight: 700; font-size: 13.5px; padding: 12px 8px;
+    }
+    .mo-btn.wa:hover { border-color: #25d366; }
+    .mo-btn.x:hover { border-color: #fff; }
+    .mo-btn.gorsel:hover { border-color: var(--he-chalk, #3de0ff); }
+    .mo-not { color: var(--he-ink-3, #9584b8); font-size: 12.5px; margin: 10px 0 0; min-height: 16px; }
+    .mo-ac-btn {
+        position: fixed; right: 16px; bottom: 16px; z-index: 9998; display: none;
+        padding: 12px 18px; border-radius: 999px; border: 0; cursor: pointer;
+        background: var(--he-accent, #ff9f1c); color: var(--he-accent-ink, #2a1300);
+        font: 800 14px/1 var(--he-f-body, system-ui, sans-serif); box-shadow: 0 10px 30px rgba(0, 0, 0, .4);
+    }
+    .mo-ac-btn.acik { display: block; }
+</style>
+
+{% if meydan %}
+<div class="mo-bant" id="mo-bant" role="status">
+    <span>🔥 <b>{{ meydan.isim }}</b> bu testte
+        <b>{% if meydan.toplam %}{{ meydan.dogru }}/{{ meydan.toplam }}{% else %}{{ meydan.skor }} {{ 'seri' if meydan.birim == 'seri' else 'puan' }}{% endif %}</b>
+        yaptı. Geçebilir misin?</span>
+    <button type="button" aria-label="Kapat" onclick="this.parentElement.classList.remove('acik')">×</button>
+</div>
+{% endif %}
+
+<div class="mo-perde" id="mo-perde" role="dialog" aria-modal="true" aria-labelledby="mo-sonuc-baslik">
+    <div class="mo-kutu">
+        <button type="button" class="mo-kapat" aria-label="Kapat" onclick="heSonucKapat()">×</button>
+        <div class="mo-sonuc-baslik" id="mo-sonuc-baslik">Sonucun hazır!</div>
+        <p class="mo-sonuc-alt" id="mo-sonuc-alt">Arkadaşlarına meydan oku, bakalım seni geçebilecekler mi?</p>
+        <canvas id="mo-kart" width="1080" height="1350" aria-label="Sonuç kartı"></canvas>
+        {% if not _uye %}
+        <input class="mo-isim" id="mo-isim" type="text" maxlength="20" placeholder="Adın (kartta ve linkte görünür)" autocomplete="nickname">
+        {% endif %}
+        <button type="button" class="mo-btn ana" onclick="heMeydanPaylas('genel')">⚔️ Arkadaşına meydan oku</button>
+        <div class="mo-satir">
+            <button type="button" class="mo-btn ikincil wa" onclick="heMeydanPaylas('whatsapp')">WhatsApp</button>
+            <button type="button" class="mo-btn ikincil x" onclick="heMeydanPaylas('x')">X</button>
+            <button type="button" class="mo-btn ikincil gorsel" onclick="heGorselPaylas()">📸 Görsel</button>
+        </div>
+        <p class="mo-not" id="mo-not"></p>
+    </div>
+</div>
+<button type="button" class="mo-ac-btn" id="mo-ac-btn" onclick="heSonucAc()">⚔️ Sonucunu paylaş</button>
+
+<script>
+(function () {
+    const OYUN = { id: {{ oyun.id }}, baslik: {{ oyun.baslik|tojson }} };
+    const UYE_ADI = {{ (_kadi if _uye else '')|tojson }};
+    const MEYDAN = {{ (meydan or none)|tojson }};
+    let sonuc = null, linkOnbellek = {};
+
+    if (MEYDAN) {
+        window.addEventListener('load', () => {
+            const b = document.getElementById('mo-bant');
+            if (!b) return;
+            setTimeout(() => b.classList.add('acik'), 500);
+            setTimeout(() => b.classList.remove('acik'), 9000);
+        });
+    }
+
+    const skorMetni = (s) => s.toplam ? `${s.dogru}/${s.toplam}` :
+        `${Number(s.skor).toLocaleString('tr-TR')} ${s.birim === 'seri' ? 'seri' : 'puan'}`;
+    const kiyasDegeri = (s) => s.toplam ? s.dogru : s.skor;
+
+    function kiyas() {
+        if (!MEYDAN || !sonuc) return null;
+        const ben = kiyasDegeri(sonuc), o = kiyasDegeri(MEYDAN);
+        const detay = `${MEYDAN.isim}: ${skorMetni(MEYDAN)}`;
+        if (ben > o) return { durum: 'gecti', metin: 'Kazandın! 🏆', detay };
+        if (ben === o) return { durum: 'esit', metin: 'Berabere! 🤝', detay };
+        return { durum: 'geride', metin: 'Az kaldı! 😤', detay };
+    }
+
+    function adim() {
+        const g = document.getElementById('mo-isim');
+        return UYE_ADI || (g && g.value.trim()) || '';
+    }
+
+    function satirlaraBol(ctx, metin, genislik) {
+        const kelimeler = metin.split(/\s+/), satirlar = [];
+        let satir = '';
+        for (const k of kelimeler) {
+            const dene = satir ? satir + ' ' + k : k;
+            if (ctx.measureText(dene).width > genislik && satir) { satirlar.push(satir); satir = k; }
+            else satir = dene;
+        }
+        if (satir) satirlar.push(satir);
+        return satirlar;
+    }
+
+    function kartCiz() {
+        const c = document.getElementById('mo-kart'); if (!c || !sonuc) return;
+        const x = c.getContext('2d'), W = c.width, H = c.height;
+        const dsp = getComputedStyle(document.documentElement).getPropertyValue('--he-f-display').trim() || 'Archivo, sans-serif';
+        const govde = getComputedStyle(document.documentElement).getPropertyValue('--he-f-body').trim() || 'sans-serif';
+
+        x.fillStyle = '#1a1033'; x.fillRect(0, 0, W, H);
+        const r1 = x.createRadialGradient(W * .15, H * .1, 0, W * .15, H * .1, W * .8);
+        r1.addColorStop(0, 'rgba(255,0,122,.35)'); r1.addColorStop(1, 'rgba(255,0,122,0)');
+        x.fillStyle = r1; x.fillRect(0, 0, W, H);
+        const r2 = x.createRadialGradient(W * .95, H * .95, 0, W * .95, H * .95, W * .8);
+        r2.addColorStop(0, 'rgba(61,224,255,.28)'); r2.addColorStop(1, 'rgba(61,224,255,0)');
+        x.fillStyle = r2; x.fillRect(0, 0, W, H);
+
+        x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+        x.font = `800 84px ${dsp}`;
+        const lg = x.createLinearGradient(W / 2 - 240, 0, W / 2 + 240, 0);
+        lg.addColorStop(0, '#ff9f1c'); lg.addColorStop(1, '#ff007a');
+        x.fillStyle = lg; x.fillText('HangiEasy', W / 2, 170);
+
+        x.fillStyle = '#c9bbe6'; x.font = `600 40px ${govde}`;
+        const isim = adim();
+        x.fillText(isim ? `${isim} bu testi çözdü` : 'Bu testi çözdüm', W / 2, 300);
+
+        x.fillStyle = '#fff4ec'; x.font = `800 64px ${dsp}`;
+        let y = 400;
+        satirlaraBol(x, OYUN.baslik, W - 160).slice(0, 3).forEach(s => { x.fillText(s, W / 2, y); y += 78; });
+
+        const kutuY = y + 30, kutuH = 400;
+        x.fillStyle = 'rgba(38,24,71,.85)'; x.strokeStyle = '#4a3580'; x.lineWidth = 3;
+        x.beginPath(); x.roundRect(120, kutuY, W - 240, kutuH, 36); x.fill(); x.stroke();
+
+        x.fillStyle = '#ff9f1c'; x.font = `900 190px ${dsp}`;
+        x.fillText(sonuc.toplam ? `${sonuc.dogru}/${sonuc.toplam}` : Number(sonuc.skor).toLocaleString('tr-TR'), W / 2, kutuY + 230);
+        x.fillStyle = '#c9bbe6'; x.font = `700 44px ${govde}`;
+        x.fillText(sonuc.toplam ? 'DOĞRU' : (sonuc.birim === 'seri' ? 'DOĞRU SERİ' : 'PUAN'), W / 2, kutuY + 320);
+
+        const k = kiyas();
+        let altY = kutuY + kutuH + 100;
+        if (k) {
+            x.fillStyle = k.durum === 'geride' ? '#ff6b8a' : '#3de0ff';
+            x.font = `800 56px ${dsp}`; x.fillText(k.metin, W / 2, altY); altY += 64;
+            x.fillStyle = '#c9bbe6'; x.font = `600 38px ${govde}`; x.fillText(k.detay, W / 2, altY);
+        } else {
+            x.fillStyle = '#3de0ff'; x.font = `800 52px ${dsp}`;
+            x.fillText('Beni geçebilir misin? ⚔️', W / 2, altY); altY += 80;
+        }
+        x.fillStyle = '#9584b8'; x.font = `600 38px ${govde}`;
+        x.fillText('hangieasy.com', W / 2, H - 70);
+    }
+
+    function yaz(metin) { const n = document.getElementById('mo-not'); if (n) n.textContent = metin; }
+
+    async function linkAl() {
+        const isim = adim();
+        if (linkOnbellek[isim]) return linkOnbellek[isim];
+        const r = await fetch('/api/meydan-okuma', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(Object.assign({ oyun_id: OYUN.id, isim }, sonuc))
+        });
+        if (!r.ok) throw new Error('link');
+        const v = await r.json();
+        linkOnbellek[isim] = v.url;
+        return v.url;
+    }
+
+    function paylasimMetni() {
+        const k = kiyas();
+        const bas = k && k.durum === 'gecti' ? 'Meydan okumayı kazandım! ' : '';
+        return `${bas}"${OYUN.baslik}" testinde ${skorMetni(sonuc)} yaptım. Beni geçebilir misin? ⚔️`;
+    }
+
+    window.heMeydanPaylas = async function (kanal) {
+        if (!sonuc) return;
+        yaz('Link hazırlanıyor…');
+        let url;
+        try { url = await linkAl(); } catch (e) { yaz('Link oluşturulamadı, tekrar dene.'); return; }
+        const metin = paylasimMetni();
+        if (kanal === 'whatsapp') {
+            window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(metin + '\n' + url), '_blank');
+            yaz('');
+        } else if (kanal === 'x') {
+            window.open('https://twitter.com/intent/tweet?text=' + encodeURIComponent(metin) + '&url=' + encodeURIComponent(url), '_blank');
+            yaz('');
+        } else if (navigator.share) {
+            try { await navigator.share({ title: OYUN.baslik, text: metin, url }); yaz(''); }
+            catch (e) { yaz(''); }
+        } else {
+            try { await navigator.clipboard.writeText(metin + ' ' + url); yaz('Link kopyalandı! İstediğin yere yapıştır.'); }
+            catch (e) { yaz(url); }
+        }
+    };
+
+    window.heGorselPaylas = function () {
+        kartCiz();
+        const c = document.getElementById('mo-kart');
+        c.toBlob(async (blob) => {
+            if (!blob) return;
+            const dosya = new File([blob], 'hangieasy-sonuc.png', { type: 'image/png' });
+            if (navigator.canShare && navigator.canShare({ files: [dosya] })) {
+                try { await navigator.share({ files: [dosya], text: paylasimMetni() }); return; } catch (e) { return; }
+            }
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob); a.download = dosya.name;
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+            yaz('Görsel indirildi. Instagram hikâyene ya da istediğin yere ekleyebilirsin.');
+        }, 'image/png');
+    };
+
+    window.heSonucAc = function () {
+        if (!sonuc) return;
+        const k = kiyas();
+        document.getElementById('mo-sonuc-baslik').textContent = k ? `${k.metin} ${skorMetni(sonuc)}` : `Sonucun: ${skorMetni(sonuc)}`;
+        document.getElementById('mo-sonuc-alt').textContent = !k
+            ? 'Arkadaşlarına meydan oku, bakalım seni geçebilecekler mi?'
+            : (k.durum === 'geride' ? `${k.detay}. Rövanş için tekrar oyna ya da başkasına meydan oku.`
+                                    : `${k.detay}. Şimdi sen başkasına meydan oku!`);
+        kartCiz();
+        document.getElementById('mo-perde').classList.add('acik');
+        document.getElementById('mo-ac-btn').classList.remove('acik');
+    };
+
+    window.heSonucKapat = function () {
+        document.getElementById('mo-perde').classList.remove('acik');
+        document.getElementById('mo-ac-btn').classList.add('acik');
+    };
+
+    window.heSonuc = function (s) {
+        if (!s || sonuc) return;
+        const sayi = (v) => (v === undefined || v === null || isNaN(v)) ? null : Math.max(0, Math.round(Number(v)));
+        sonuc = { skor: sayi(s.skor) || 0, dogru: sayi(s.dogru), toplam: sayi(s.toplam), birim: s.birim === 'seri' ? 'seri' : 'puan' };
+        if (!sonuc.toplam) { sonuc.toplam = null; sonuc.dogru = null; }
+        const hazir = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+        hazir.then(() => setTimeout(window.heSonucAc, 1100));
+    };
+
+    const isimKutusu = document.getElementById('mo-isim');
+    if (isimKutusu) {
+        try { isimKutusu.value = localStorage.getItem('heMeydanIsim') || ''; } catch (e) {}
+        isimKutusu.addEventListener('input', () => {
+            try { localStorage.setItem('heMeydanIsim', isimKutusu.value.trim()); } catch (e) {}
+            kartCiz();
+        });
+    }
+    document.getElementById('mo-perde').addEventListener('click', (e) => { if (e.target.id === 'mo-perde') window.heSonucKapat(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.getElementById('mo-perde').classList.contains('acik')) window.heSonucKapat(); });
+})();
+</script>
+{% endif %}

@@ -323,6 +323,8 @@
         }
 
         function oyunBitti(mesaj) {
+            // Paylaşılabilir sonuç kartı + meydan okuma linki
+            if (typeof heSonuc === 'function') heSonuc({ skor: skor, birim: 'seri' });
             let ekran = document.getElementById('oyun-sonu');
             if(ekran) {
                 ekran.style.display = 'flex';
@@ -351,6 +353,7 @@
             }).catch(err => console.log("Coin API Hatası:", err));
         }
     </script>
+    {% include 'components/meydan_okuma.html' %}
     {% include 'components/test_hakkinda.html' %}
 </body>
 </html>
