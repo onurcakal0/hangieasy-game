@@ -1,0 +1,127 @@
+{#- Yeni oyun modlarının ortak iskeleti.
+    Her mod bu şablonu genişletir: {% block mod_stil %}, {% block mod_icerik %}, {% block mod_js %}.
+    İçerik, sunucudan `icerik` (Oyun.icerik JSON'u) olarak gelir. -#}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    {% include 'components/seo_head.html' %}
+    <script src="{{ url_for('static', filename='js/csrf.js') }}"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ oyun_basligi }} | {% block mod_adi %}Oyun{% endblock %} - HangiEasy</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4362078981934571" crossorigin="anonymous"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #1a1033; color: #fff4ec; min-height: 100vh;
+            display: flex; flex-direction: column; align-items: center; overflow-x: hidden;
+        }
+        .md-ust {
+            width: 100%; display: flex; align-items: center; justify-content: space-between;
+            padding: 14px 5%; border-bottom: 1px solid var(--he-line, #3a2766);
+            background: rgba(26, 16, 51, .7); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            position: sticky; top: 0; z-index: 50;
+        }
+        .logo {
+            font-size: 24px; font-weight: 800; text-decoration: none;
+            background: linear-gradient(90deg, #ff9f1c, #ff007a);
+            -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .md-geri {
+            color: var(--he-ink-2, #c9bbe6); text-decoration: none; font-weight: 700; font-size: 14px;
+            border: 1px solid var(--he-line-2, #4a3580); border-radius: 999px; padding: 8px 16px;
+        }
+        .md-geri:hover { border-color: var(--he-accent, #ff9f1c); color: var(--he-ink, #fff4ec); }
+        .md-sahne { width: 100%; max-width: 760px; padding: 28px 18px 10px; }
+        .md-baslik { text-align: center; margin-bottom: 22px; }
+        .md-etiket {
+            display: inline-block; font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
+            color: var(--he-chalk, #3de0ff); background: rgba(61, 224, 255, .1);
+            border: 1px solid rgba(61, 224, 255, .3); border-radius: 999px; padding: 5px 12px; margin-bottom: 10px;
+        }
+        .md-baslik h1 { font-size: clamp(24px, 5vw, 34px); line-height: 1.15; }
+        .md-baslik p { color: var(--he-ink-2, #c9bbe6); margin-top: 8px; font-size: 15px; }
+        .md-kart {
+            background: var(--he-surface, #261847); border: 1px solid var(--he-line, #3a2766);
+            border-radius: 18px; padding: 22px;
+        }
+        .md-btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            padding: 13px 22px; border-radius: 12px; border: 0; cursor: pointer; text-decoration: none;
+            font-weight: 800; font-size: 15px; transition: transform .15s, filter .15s;
+            background: var(--he-accent, #ff9f1c); color: var(--he-accent-ink, #2a1300);
+        }
+        .md-btn:hover { transform: translateY(-2px); filter: brightness(1.07); }
+        .md-btn:disabled { opacity: .5; cursor: default; transform: none; }
+        .md-btn.ikincil {
+            background: var(--he-bg-2, #150d2b); color: var(--he-ink, #fff4ec);
+            border: 1px solid var(--he-line-2, #4a3580);
+        }
+        .md-girdi {
+            width: 100%; padding: 14px 16px; border-radius: 12px; font-size: 16px; outline: none;
+            background: var(--he-bg-2, #150d2b); color: var(--he-ink, #fff4ec);
+            border: 1px solid var(--he-line-2, #4a3580);
+        }
+        .md-girdi:focus { border-color: var(--he-accent, #ff9f1c); }
+        .md-sallan { animation: mdSallan .35s; }
+        @keyframes mdSallan { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+        @media (max-width: 600px) { .md-kart { padding: 16px; } .md-ust { padding: 12px 14px; } }
+        {% block mod_stil %}{% endblock %}
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+</head>
+<body>
+    <header class="md-ust">
+        <a href="/" class="logo">HangiEasy</a>
+        <a href="/" class="md-geri">← Tüm testler</a>
+    </header>
+
+    <main class="md-sahne">
+        <div class="md-baslik">
+            <span class="md-etiket">{% block mod_etiket %}{{ self.mod_adi() }}{% endblock %}</span>
+            <h1>{{ oyun.baslik }}</h1>
+            {% if oyun.aciklama %}<p>{{ oyun.aciklama }}</p>{% endif %}
+        </div>
+        {% block mod_icerik %}{% endblock %}
+    </main>
+
+    <script>
+        const ICERIK = {{ (icerik or {})|tojson }};
+        const OYUN_ID = {{ oyun.id }};
+        // Türkçe karakterleri ve noktalamayı yok sayan karşılaştırma anahtarı
+        function heAnahtar(m) {
+            return (m || '').toLocaleLowerCase('tr-TR')
+                .replace(/ç/g, 'c').replace(/ğ/g, 'g').replace(/ı/g, 'i').replace(/i̇/g, 'i')
+                .replace(/ö/g, 'o').replace(/ş/g, 's').replace(/ü/g, 'u')
+                .normalize('NFD').replace(/[̀-ͯ]/g, '')
+                .replace(/[^a-z0-9]/g, '');
+        }
+        function heKaristir(dizi) {
+            const d = dizi.slice();
+            for (let i = d.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; }
+            return d;
+        }
+        function heKacis(m) {
+            return String(m).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+        // Günlük bulmacalar: herkes aynı gün aynı bulmacayı görür (Türkiye saatiyle)
+        function heGunNo() {
+            const tr = new Date(Date.now() + 3 * 3600 * 1000);
+            return Math.floor(Date.UTC(tr.getUTCFullYear(), tr.getUTCMonth(), tr.getUTCDate()) / 86400000);
+        }
+        function heOdulAl(miktar) {
+            fetch('/api/odul_al', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ miktar: miktar || 10 }) }).catch(() => {});
+        }
+    </script>
+    {% block mod_js %}{% endblock %}
+
+    {% include 'components/meydan_okuma.html' %}
+    {% include 'components/test_hakkinda.html' %}
+</body>
+</html>

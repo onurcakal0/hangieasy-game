@@ -1,0 +1,125 @@
+{% extends 'modlar/temel.html' %}
+{% block mod_adi %}Ses Parçası{% endblock %}
+{% block mod_etiket %}Zor mod · Ses Parçası{% endblock %}
+{% block mod_stil %}
+    .sp-ust { display: flex; justify-content: space-between; color: var(--he-ink-2, #c9bbe6); font-weight: 700; font-size: 14px; margin-bottom: 16px; }
+    .sp-ust b { color: var(--he-accent, #ff9f1c); }
+    .sp-asamalar { display: grid; grid-template-columns: 1fr 2fr 4fr 8fr 16fr; gap: 4px; margin-bottom: 6px; }
+    .sp-asama { height: 14px; border-radius: 4px; background: var(--he-bg-2, #150d2b); border: 1px solid var(--he-line-2, #4a3580); position: relative; overflow: hidden; }
+    .sp-asama.acik { background: rgba(61, 224, 255, .25); border-color: var(--he-chalk, #3de0ff); }
+    .sp-asama .dolum { position: absolute; inset: 0; width: 0; background: var(--he-chalk, #3de0ff); }
+    .sp-etiketler { display: grid; grid-template-columns: 1fr 2fr 4fr 8fr 16fr; gap: 4px; font-size: 11px; color: var(--he-ink-3, #9584b8); margin-bottom: 18px; }
+    .sp-kontroller { display: flex; gap: 10px; justify-content: center; margin-bottom: 18px; flex-wrap: wrap; }
+    .sp-oynat { width: 64px; height: 64px; border-radius: 50%; padding: 0; font-size: 24px; }
+    .sp-secenekler { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .sp-secenek {
+        all: unset; box-sizing: border-box; cursor: pointer; padding: 14px 12px; border-radius: 14px; text-align: center;
+        background: var(--he-bg-2, #150d2b); border: 1px solid var(--he-line-2, #4a3580); font-weight: 700; font-size: 15px;
+    }
+    .sp-secenek:hover { border-color: var(--he-accent, #ff9f1c); }
+    .sp-secenek.dogru { background: rgba(61, 220, 151, .2); border-color: #3ddc97; }
+    .sp-secenek.yanlis { background: rgba(255, 107, 138, .2); border-color: #ff6b8a; }
+    .sp-mesaj { text-align: center; min-height: 24px; margin-top: 12px; font-weight: 800; }
+    .sp-son { text-align: center; }
+    .sp-son h2 { font-size: 40px; color: var(--he-accent, #ff9f1c); }
+    @media (max-width: 480px) { .sp-secenekler { grid-template-columns: 1fr; } }
+{% endblock %}
+{% block mod_icerik %}
+    <div class="md-kart" id="sp-alan"><p style="text-align:center;color:var(--he-ink-2)">Şarkılar yükleniyor…</p></div>
+    <p style="text-align:center;margin-top:14px"><a href="{{ url_for('oyun_sayfasi', oyun_id=oyun.id) }}" style="color:var(--he-ink-2)">← Normal moda dön</a></p>
+    <audio id="sp-ses" preload="auto"></audio>
+{% endblock %}
+{% block mod_js %}
+<script>
+window.HE_MEYDAN_MOD = 'ses_parcasi';
+(function () {
+    const SURELER = [1, 2, 4, 8, 16], PUANLAR = [100, 80, 60, 40, 20];
+    const ses = document.getElementById('sp-ses'), alan = document.getElementById('sp-alan');
+    let sorular = [], sira = 0, asama = 0, skor = 0, dogruSayi = 0, durdurucu = null, animasyon = null, kilit = false;
+
+    fetch(`/api/sorular/${OYUN_ID}`).then(r => r.json()).then(v => {
+        sorular = heKaristir(v.filter(s => s.resim_url && s.resim_url !== 'None' && s.dogru_cevap)).slice(0, 10);
+        if (!sorular.length) { alan.innerHTML = '<p style="text-align:center">Bu testte çalınabilir şarkı bulunamadı.</p>'; return; }
+        alan.innerHTML = `<div class="sp-son"><div style="font-size:56px">🎧</div>
+            <p style="color:var(--he-ink-2);margin:10px 0 18px">${sorular.length} şarkı. Her biri önce 1 saniye çalar; bilemezsen 2, 4, 8 ve 16 saniyeye uzatabilirsin. Ne kadar az dinlersen o kadar çok puan!</p>
+            <button class="md-btn" id="sp-basla">▶ Başla</button></div>`;
+        document.getElementById('sp-basla').addEventListener('click', soru);
+    }).catch(() => { alan.innerHTML = '<p style="text-align:center">Şarkılar yüklenemedi.</p>'; });
+
+    function soru() {
+        const s = sorular[sira];
+        asama = 0; kilit = false;
+        ses.src = s.resim_url; ses.load();
+        const secenekler = heKaristir(String(s.secenekler).split(',').map(x => x.trim()).filter(Boolean));
+        alan.innerHTML = `
+            <div class="sp-ust"><span>Şarkı ${sira + 1}/${sorular.length}</span><span>Puan: <b>${skor}</b></span></div>
+            <div class="sp-asamalar">${SURELER.map((_, i) => `<div class="sp-asama" id="sp-a${i}"><div class="dolum"></div></div>`).join('')}</div>
+            <div class="sp-etiketler">${SURELER.map(x => `<span>${x} sn</span>`).join('')}</div>
+            <div class="sp-kontroller">
+                <button class="md-btn sp-oynat" id="sp-oynat" aria-label="Çal">▶</button>
+                <button class="md-btn ikincil" id="sp-daha">+ Biraz daha (<span id="sp-sonraki">2</span> sn)</button>
+            </div>
+            <div class="sp-secenekler">${secenekler.map(c => `<button class="sp-secenek" data-c="${heKacis(c)}">${heKacis(c)}</button>`).join('')}</div>
+            <div class="sp-mesaj" id="sp-mesaj"></div>`;
+        document.getElementById('sp-oynat').addEventListener('click', cal);
+        document.getElementById('sp-daha').addEventListener('click', () => { if (asama < SURELER.length - 1) { asama++; asamaCiz(); cal(); } });
+        alan.querySelectorAll('.sp-secenek').forEach(b => b.addEventListener('click', () => cevap(b)));
+        asamaCiz();
+        cal();
+    }
+
+    function asamaCiz() {
+        SURELER.forEach((_, i) => document.getElementById('sp-a' + i).classList.toggle('acik', i <= asama));
+        const d = document.getElementById('sp-daha');
+        if (asama >= SURELER.length - 1) { d.disabled = true; d.textContent = 'Son parça'; }
+        else document.getElementById('sp-sonraki').textContent = SURELER[asama + 1];
+    }
+
+    function cal() {
+        clearTimeout(durdurucu); cancelAnimationFrame(animasyon);
+        ses.currentTime = 0;
+        ses.play().catch(() => {});
+        const bitis = SURELER[asama] * 1000, t0 = performance.now();
+        const ad = () => {
+            const gecen = performance.now() - t0;
+            let kalanMs = gecen;
+            SURELER.forEach((sn, i) => {
+                const dolum = document.querySelector(`#sp-a${i} .dolum`); if (!dolum) return;
+                const once = i ? SURELER[i - 1] * 1000 : 0, son = sn * 1000;
+                dolum.style.width = Math.max(0, Math.min(1, (kalanMs - once) / (son - once))) * 100 + '%';
+            });
+            if (gecen < bitis) animasyon = requestAnimationFrame(ad);
+        };
+        animasyon = requestAnimationFrame(ad);
+        durdurucu = setTimeout(() => ses.pause(), bitis);
+    }
+
+    function cevap(b) {
+        if (kilit) return; kilit = true;
+        const s = sorular[sira], dogru = b.dataset.c.trim() === String(s.dogru_cevap).trim();
+        alan.querySelectorAll('.sp-secenek').forEach(x => { if (x.dataset.c.trim() === String(s.dogru_cevap).trim()) x.classList.add('dogru'); });
+        const m = document.getElementById('sp-mesaj');
+        if (dogru) { skor += PUANLAR[asama]; dogruSayi++; m.style.color = '#3ddc97'; m.textContent = `+${PUANLAR[asama]} puan (${SURELER[asama]} sn'de bildin)`; }
+        else { b.classList.add('yanlis'); m.style.color = '#ff6b8a'; m.textContent = 'Yanlış!'; }
+        asama = SURELER.length - 1; clearTimeout(durdurucu); ses.currentTime = 0; ses.play().catch(() => {});
+        setTimeout(() => { ses.pause(); sira++; sira < sorular.length ? soru() : bitir(); }, 2200);
+    }
+
+    function bitir() {
+        ses.pause();
+        alan.innerHTML = `
+            <div class="sp-son">
+                <div style="font-size:48px">🎧</div>
+                <h2>${dogruSayi}/${sorular.length}</h2>
+                <div style="color:var(--he-ink-2)">${skor} puan</div>
+                <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px">
+                    <button class="md-btn" onclick="heSonucAc()">⚔️ Meydan oku</button>
+                    <button class="md-btn ikincil" onclick="location.reload()">↻ Tekrar oyna</button>
+                </div>
+            </div>`;
+        heOdulAl(15);
+        if (typeof heSonuc === 'function') heSonuc({ skor, dogru: dogruSayi, toplam: sorular.length });
+    }
+})();
+</script>
+{% endblock %}
