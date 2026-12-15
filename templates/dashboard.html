@@ -95,12 +95,6 @@
         .ub-ticket { color:#ef7d93; }
         .ub-boss { color:#e5484d; border-color: rgba(229,72,77,.4); }
 
-        /* YENİ MODLAR: mobilde yatay kaydırılan kompakt kartlar */
-        @media (max-width: 640px) {
-            .yeni-modlar .ozel-grid { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px; padding-bottom: 6px; }
-            .yeni-modlar .ozel-kart { flex: 0 0 78%; scroll-snap-align: start; }
-            .yeni-modlar .ozel-kart p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-        }
         /* ÖZEL OYUNLAR */
         .ozel-oyunlar { padding: 0 5% 56px; position:relative; z-index:10; }
         .ozel-baslik { font-family: 'Archivo', sans-serif; font-stretch: 110%; font-size:26px; font-weight:800; color:#fff4ec; margin-bottom:20px; display:flex; align-items:baseline; gap:12px; letter-spacing:-.01em; }
@@ -641,28 +635,8 @@
     </div>
     {% endif %}
 
-    <!-- 🆕 YENİ MODLAR: günlük bulmacalar, kişilik testleri, listeyi tamamla ... -->
-    {% set mod_bilgi = {
-        'kariyer_yolu': ('🧭', 'Günlük', '#3ddc97'), 'dortlu_gruplar': ('🧩', 'Günlük', '#c79bff'),
-        'kisilik_testi': ('✨', 'Kişilik Testi', '#ff007a'), 'listeyi_tamamla': ('📝', 'Listeyi Tamamla', '#3de0ff'),
-        'zaman_cizelgesi': ('⏳', 'Zaman Çizelgesi', '#ff9f1c'), 'emojiden_bil': ('😎', 'Emojiden Bil', '#ffd166')} %}
-    {% set yeni_modlar = oyunlar|selectattr('oyun_modu', 'in', mod_bilgi.keys()|list)|list %}
-    {% if yeni_modlar %}
-    <div class="ozel-oyunlar yeni-modlar">
-        <div class="ozel-baslik">Yeni Modlar</div>
-        <div class="ozel-grid">
-            {% for o in yeni_modlar|sort(attribute='id') %}
-            {% set mb = mod_bilgi[o.oyun_modu] %}
-            <a href="/oyun/{{ o.id }}" class="ozel-kart" style="--c1:{{ mb[2] }};--c2:#ff007a;">
-                <div class="ozel-ikon">{{ mb[0] }}</div>
-                <h3>{{ o.baslik }}</h3>
-                <p>{{ o.aciklama }}</p>
-                <span class="ozel-tag" style="background:rgba(255,255,255,0.06);color:{{ mb[2] }};border:1px solid {{ mb[2] }}55;">{{ mb[1] }}</span>
-            </a>
-            {% endfor %}
-        </div>
-    </div>
-    {% endif %}
+    <!-- 🆕 YENİ MODLAR: animasyonlu önizlemeli kartlar -->
+    {% include 'components/mod_kartlari.html' %}
 
     <!-- OYUN KATEGORİ LİSTESİ ALANI -->
     <div class="icerik">
