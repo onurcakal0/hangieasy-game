@@ -5,24 +5,24 @@
    ========================================================================== */
 
 :root {
-    /* Yüzeyler: hafif sıcak, mürekkep siyahı */
-    --he-bg: #0f0f0e;
-    --he-bg-2: #141413;
-    --he-surface: #1a1a18;
-    --he-surface-2: #22221f;
-    --he-line: #2b2a27;
-    --he-line-2: #3a3934;
+    /* Yüzeyler: "Gece partisi" — gri yerine mor-lacivert */
+    --he-bg: #1a1033;
+    --he-bg-2: #150d2b;
+    --he-surface: #261847;
+    --he-surface-2: #2f1f57;
+    --he-line: #3a2766;
+    --he-line-2: #4a3580;
 
     /* Yazı */
-    --he-ink: #f3efe6;
-    --he-ink-2: #b8b3a7;
-    --he-ink-3: #827c70;
+    --he-ink: #fff4ec;
+    --he-ink-2: #c9bbe6;
+    --he-ink-3: #9584b8;
 
     /* Marka */
-    --he-accent: #f39c12;
-    --he-accent-hi: #ffb43d;
-    --he-accent-ink: #1a1206;
-    --he-chalk: #ece6d6;
+    --he-accent: #ff9f1c;
+    --he-accent-hi: #ffb84d;
+    --he-accent-ink: #2a1300;
+    --he-chalk: #3de0ff;
     --he-good: #3a9d63;
     --he-bad: #e5484d;
 
@@ -106,7 +106,7 @@ input::placeholder, textarea::placeholder { color: var(--he-ink-3); opacity: 1; 
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--he-line-2); border-radius: 10px; border: 2px solid var(--he-bg); }
-::-webkit-scrollbar-thumb:hover { background: #4a4842; }
+::-webkit-scrollbar-thumb:hover { background: #5a4596; }
 
 /* Hareket hassasiyeti olanlar için animasyonları sakinleştir */
 @media (prefers-reduced-motion: reduce) {

@@ -15,7 +15,7 @@
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Instrument Sans', sans-serif; }
         
         body { 
-            background-color: #0f0f0e; color: #ffffff; 
+            background-color: #1a1033; color: #ffffff; 
             display: flex; justify-content: center; align-items: center; 
             min-height: 100vh; position: relative; overflow: hidden;
         }
@@ -26,7 +26,7 @@
             border-radius: 50%; filter: blur(140px); z-index: -1;
             animation: orbFloat 20s infinite alternate ease-in-out;
         }
-        body::before { background: rgba(236, 230, 214, 0.15); top: -20%; left: -20%; }
+        body::before { background: rgba(61, 224, 255, 0.15); top: -20%; left: -20%; }
         body::after { background: rgba(255, 0, 122, 0.15); bottom: -20%; right: -20%; animation-delay: -10s; }
         
         @keyframes orbFloat {
@@ -36,7 +36,7 @@
 
         /* Cam Efektli (Glassmorphism) Oyun Kutusu */
         .oyun-kutusu {
-            background: rgba(20, 20, 30, 0.6);
+            background: rgba(38, 24, 71, 0.6);
             backdrop-filter: blur(25px);
             -webkit-backdrop-filter: blur(25px);
             border: 1px solid rgba(255, 255, 255, 0.08);
@@ -62,8 +62,8 @@
         }
 
         .soru-sayaci {
-            background: rgba(236, 230, 214, 0.1);
-            color: #ece6d6;
+            background: rgba(61, 224, 255, 0.1);
+            color: #3de0ff;
             padding: 8px 16px;
             border-radius: 20px;
             font-weight: 800;
@@ -131,8 +131,8 @@
 
         .btn-secenek:hover {
             background: rgba(255, 255, 255, 0.1);
-            border-color: #ece6d6;
-            box-shadow: 0 0 25px rgba(236, 230, 214, 0.2);
+            border-color: #3de0ff;
+            box-shadow: 0 0 25px rgba(61, 224, 255, 0.2);
             transform: translateY(-3px);
         }
 
@@ -172,7 +172,7 @@
         
         /* Bitiş Ekranı Butonu */
         .btn-anasayfa {
-            background: linear-gradient(45deg, #ece6d6, #ece6d6);
+            background: linear-gradient(45deg, #3de0ff, #3de0ff);
             color: #fff;
             border: none;
             padding: 15px 30px;
@@ -183,10 +183,10 @@
             text-decoration: none;
             display: inline-block;
             margin-top: 20px;
-            box-shadow: 0 10px 25px rgba(236, 230, 214, 0.4);
+            box-shadow: 0 10px 25px rgba(61, 224, 255, 0.4);
             transition: 0.3s;
         }
-        .btn-anasayfa:hover { transform: translateY(-3px); box-shadow: 0 15px 30px rgba(236, 230, 214, 0.6); }
+        .btn-anasayfa:hover { transform: translateY(-3px); box-shadow: 0 15px 30px rgba(61, 224, 255, 0.6); }
 
     </style>
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
@@ -196,7 +196,7 @@
 <body>
     <!-- SEO İÇERİK KUTUSU (AdSense Botları İçin) -->
     <div class="seo-container" style="position: relative; margin: 20px auto; width: 90%; max-width: 800px; padding: 15px; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; text-align: center; z-index: 10; flex-shrink: 0;">
-        <h1 style="font-size: 18px; color: #ece6d6; margin-bottom: 10px;">{{ oyun_basligi }} - Klasik Bilgi Yarışması</h1>
+        <h1 style="font-size: 18px; color: #3de0ff; margin-bottom: 10px;">{{ oyun_basligi }} - Klasik Bilgi Yarışması</h1>
         <p style="font-size: 13px; color: #ccc; line-height: 1.5;">HangiEasy platformunda hazırlanan bu özel testte, <strong>{{ oyun_basligi }}</strong> konusu üzerine eğlenceli ve öğretici bir bilgi yarışması deneyimi yaşayacaksınız. Soruları dikkatle okuyun, en hızlı şekilde doğru şıkkı seçin ve puanları toplayarak liderlik tablosuna adınızı yazdırın. Zekanızı test etmeye hazırsanız başlayalım!</p>
     </div>
 
@@ -323,14 +323,14 @@
             
             alan.innerHTML = `
                 <div style="animation: fadeInScale 0.8s forwards;">
-                    <h2 style="color: #ece6d6; font-size: 36px; margin-bottom: 20px; font-weight: 900; text-transform: uppercase;">Mükemmel!</h2>
+                    <h2 style="color: #3de0ff; font-size: 36px; margin-bottom: 20px; font-weight: 900; text-transform: uppercase;">Mükemmel!</h2>
                     <div style="font-size: 70px; font-weight: 900; color: #facc15; margin-bottom: 20px; text-shadow: none;">
                         ${skor}
                     </div>
                     <p style="color: #aaa; font-size: 16px; margin-bottom: 30px; letter-spacing: 1px;">TOPLAM PUANIN</p>
                     
-                    <div id="ai-analiz-konteynir" style="display:none; background: rgba(0,0,0,0.4); padding: 25px; border-radius: 16px; margin-bottom: 30px; border: 1px solid rgba(236, 230, 214, 0.2); text-align: left;">
-                        <h4 style="color: #ece6d6; margin-bottom: 15px; font-weight: 800; display:flex; align-items:center; gap:10px;"><span style="font-size:24px;">🤖</span> HangiEasy AI Analizi</h4>
+                    <div id="ai-analiz-konteynir" style="display:none; background: rgba(0,0,0,0.4); padding: 25px; border-radius: 16px; margin-bottom: 30px; border: 1px solid rgba(61, 224, 255, 0.2); text-align: left;">
+                        <h4 style="color: #3de0ff; margin-bottom: 15px; font-weight: 800; display:flex; align-items:center; gap:10px;"><span style="font-size:24px;">🤖</span> HangiEasy AI Analizi</h4>
                         <p id="ai-analiz-metni" style="color: #ddd; font-size: 15px; line-height: 1.6;"></p>
                     </div>
                 </div>

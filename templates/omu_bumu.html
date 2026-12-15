@@ -20,7 +20,7 @@
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Instrument Sans', sans-serif; }
         
         body { 
-            background-color: #0f0f0e; color: #ffffff; 
+            background-color: #1a1033; color: #ffffff; 
             display: flex; flex-direction: column; align-items: center; 
             min-height: 100vh; padding: 50px 5%; overflow-x: hidden; position: relative;
         }
@@ -31,7 +31,7 @@
             border-radius: 50%; filter: blur(120px); z-index: -1;
             animation: orbFloat 10s infinite alternate ease-in-out;
         }
-        body::before { background: rgba(243, 156, 18, 0.15); top: -10%; left: -10%; } /* Sarı */
+        body::before { background: rgba(255, 159, 28, 0.15); top: -10%; left: -10%; } /* Sarı */
         body::after { background: rgba(229, 72, 77, 0.15); bottom: -10%; right: -10%; animation-delay: -3s; } /* Kırmızı */
         @keyframes orbFloat {
             0% { transform: translate(0, 0) scale(1); }
@@ -41,14 +41,14 @@
         /* 🧊 CAM EFEKTLİ BAŞLIK */
         .baslik { 
             text-align: center; margin-bottom: 40px; 
-            background: rgba(20, 20, 30, 0.6); backdrop-filter: blur(15px);
+            background: rgba(38, 24, 71, 0.6); backdrop-filter: blur(15px);
             border: 1px solid rgba(255, 255, 255, 0.05); padding: 25px 40px;
             border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
             width: 100%; max-width: 900px; margin-left: auto; margin-right: auto;
         }
         .baslik h2 { 
             font-size: 36px; font-weight: 900;
-            background: linear-gradient(90deg, #f39c12, #e5484d); 
+            background: linear-gradient(90deg, #ff9f1c, #e5484d); 
             -webkit-background-clip: text; -webkit-text-fill-color: transparent; 
             margin-bottom: 10px; text-transform: uppercase; letter-spacing: 2px;
         }
@@ -67,8 +67,8 @@
         }
         .kart:hover { 
             transform: translateY(-15px) scale(1.02); 
-            box-shadow: 0 20px 50px rgba(243, 156, 18, 0.3); 
-            border-color: #f39c12;
+            box-shadow: 0 20px 50px rgba(255, 159, 28, 0.3); 
+            border-color: #ff9f1c;
         }
         .kart img { 
             width: 100%; height: 350px; object-fit: cover; 
@@ -86,7 +86,7 @@
             display: flex; justify-content: center; align-items: center; 
             font-size: 32px; font-weight: 900; z-index: 10;
             box-shadow: 0 0 30px rgba(229, 72, 77, 0.6);
-            border: 4px solid #0f0f0e;
+            border: 4px solid #1a1033;
             animation: pulseVS 2s infinite;
         }
         @keyframes pulseVS {
@@ -105,7 +105,7 @@
         
         /* Reklam Alanı */
         .reklam-alani {
-            background: rgba(20, 20, 30, 0.5); backdrop-filter: blur(5px);
+            background: rgba(38, 24, 71, 0.5); backdrop-filter: blur(5px);
             border: 1px dashed rgba(255, 255, 255, 0.2); color: #555;
             text-align: center; display: flex; align-items: center; justify-content: center;
             margin: 40px auto 0; border-radius: 12px; font-size: 12px; text-transform: uppercase; letter-spacing: 2px;
@@ -113,17 +113,17 @@
         .reklam-kare { width: 100%; max-width: 300px; height: 250px; }
         
         .buton-mavi { 
-            background: linear-gradient(45deg, #ece6d6, #ece6d6); color: #fff;
+            background: linear-gradient(45deg, #3de0ff, #3de0ff); color: #fff;
             border: none; padding: 15px 30px; border-radius: 12px; font-weight: 800; 
             font-size: 16px; cursor: pointer; transition: 0.3s; text-transform: uppercase; margin-top: 30px;
         }
-        .buton-mavi:hover { box-shadow: 0 10px 20px rgba(236, 230, 214, 0.4); transform: translateY(-3px);}
+        .buton-mavi:hover { box-shadow: 0 10px 20px rgba(61, 224, 255, 0.4); transform: translateY(-3px);}
         /* 🪙 HE-COIN KAZANMA ANİMASYONU */
         #coin-bildirim {
             position: fixed; top: 20px; right: 20px; 
-            background: linear-gradient(45deg, #f39c12, #f39c12); color: #000; 
+            background: linear-gradient(45deg, #ff9f1c, #ff9f1c); color: #000; 
             padding: 15px 25px; border-radius: 50px; font-weight: 900; font-size: 18px;
-            box-shadow: 0 10px 30px rgba(243, 156, 18, 0.6); z-index: 9999;
+            box-shadow: 0 10px 30px rgba(255, 159, 28, 0.6); z-index: 9999;
             transform: translateX(150%); opacity: 0; 
             transition: all 0.6s cubic-bezier(0.68, -0.55, 0.27, 1.55);
             display: flex; align-items: center; gap: 10px; border: 2px solid #fff;
@@ -152,8 +152,8 @@
             Google AdSense<br>Kare Reklam (300x250)
         </div>
     </div>
-    <div id="ai-analiz-konteynir" style="max-width: 700px; margin: 30px auto; background: rgba(236, 230, 214, 0.05); border: 1px dashed #ece6d6; padding: 25px; border-radius: 20px; display: none;">
-            <h3 style="color: #ece6d6; font-size: 20px; margin-bottom: 15px; text-transform: uppercase;">🧠 Yapay Zeka Karakter Analizin</h3>
+    <div id="ai-analiz-konteynir" style="max-width: 700px; margin: 30px auto; background: rgba(61, 224, 255, 0.05); border: 1px dashed #3de0ff; padding: 25px; border-radius: 20px; display: none;">
+            <h3 style="color: #3de0ff; font-size: 20px; margin-bottom: 15px; text-transform: uppercase;">🧠 Yapay Zeka Karakter Analizin</h3>
             <p id="ai-analiz-metni" style="font-style: italic; color: #fff; font-size: 18px; line-height: 1.6;">Yapay zeka seçimlerini analiz ediyor...</p>
         </div>
 
@@ -295,11 +295,11 @@
             if(kapismaKutusu) {
                 kapismaKutusu.innerHTML = `
                     <div style="width: 100%; text-align: center; animation: 1s ease-out 0s 1 fadeIn;">
-                        <h2 style="background: linear-gradient(90deg, #f39c12, #e5484d); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-size:40px; margin-bottom:30px; font-weight: 900; text-transform: uppercase;">👑 ${T.favorin} 👑</h2>
+                        <h2 style="background: linear-gradient(90deg, #ff9f1c, #e5484d); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-size:40px; margin-bottom:30px; font-weight: 900; text-transform: uppercase;">👑 ${T.favorin} 👑</h2>
                         
-                        <div class="kart" style="max-width: 450px; margin: 0 auto; border-color: #f39c12; box-shadow: 0 20px 50px rgba(243, 156, 18, 0.4); cursor: default; transform: scale(1.05);">
-                            <img src="${sampiyon.resim}" onerror="this.src='https://via.placeholder.com/400x400/151520/FFFFFF?text=Resim+Yok'" style="height: 400px; border-bottom-color: #f39c12;">
-                            <h3 style="font-size: 32px; color: #f39c12; padding: 20px 0;">${sampiyon.isim}</h3>
+                        <div class="kart" style="max-width: 450px; margin: 0 auto; border-color: #ff9f1c; box-shadow: 0 20px 50px rgba(255, 159, 28, 0.4); cursor: default; transform: scale(1.05);">
+                            <img src="${sampiyon.resim}" onerror="this.src='https://via.placeholder.com/400x400/151520/FFFFFF?text=Resim+Yok'" style="height: 400px; border-bottom-color: #ff9f1c;">
+                            <h3 style="font-size: 32px; color: #ff9f1c; padding: 20px 0;">${sampiyon.isim}</h3>
                         </div>
                     </div>
                 `;
@@ -349,7 +349,7 @@
 
     <!-- 📝 SEO METNİ VE SCHEMA (AdSense İçin) -->
     <div style="max-width: 1000px; margin: 40px auto; padding: 30px 20px; text-align: center; border-top: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.4); border-radius: 12px;">
-        <h2 style="font-size: 22px; color: #f39c12; margin-bottom: 15px; font-weight: 800;">O mu, Bu mu? Psikolojik Tercihlerin Gücü</h2>
+        <h2 style="font-size: 22px; color: #ff9f1c; margin-bottom: 15px; font-weight: 800;">O mu, Bu mu? Psikolojik Tercihlerin Gücü</h2>
         <div style="color: #ccc; font-size: 14px; line-height: 1.6; text-align: left;">
             <p><strong>O mu, Bu mu?</strong> oyunu, basit iki seçenek üzerinden devasa sosyolojik veriler çıkartan eşsiz bir konsepttir. İnsan psikolojisi, ikilemler karşısında çoğu zaman mantıktan ziyade içgüdülere güvenir. Siz de ekranınızda beliren iki farklı seçenek (Örneğin: Kış mevsimi mi, Yaz mevsimi mi?) arasında seçim yaparken aslında kültürel arka planınızı yansıtırsınız.</p>
         <p>Her seçiminiz, HangiEasy'nin global veritabanına anlık olarak işlenir. Bu sayede sadece kendi tercihinizi değil, milyonlarca insanın bu konudaki eğilimini şeffaf yüzdelik dilimlerle görebilirsiniz. Hem beyin jimnastiği yapmak hem de toplumsal algıyı ölçmek için en çok tercih edilen formatlardan biridir.</p>

@@ -18,7 +18,7 @@
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Instrument Sans', sans-serif; }
         
         body { 
-            background-color: #0f0f0e; color: #ffffff; 
+            background-color: #1a1033; color: #ffffff; 
             overflow-x: hidden; position: relative; min-height: 100vh;
         }
         
@@ -26,7 +26,7 @@
         .orb-wrap { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
         .orb { position: absolute; border-radius: 50%; filter: blur(120px); animation: orbFloat 15s infinite alternate ease-in-out; }
         .orb-1 { width: 55vw; height: 55vw; background: rgba(138, 35, 135, 0.18); top: -12%; left: -12%; }
-        .orb-2 { width: 50vw; height: 50vw; background: rgba(236, 230, 214, 0.15); bottom: -12%; right: -12%; animation-delay: -6s; animation-direction: alternate-reverse; }
+        .orb-2 { width: 50vw; height: 50vw; background: rgba(61, 224, 255, 0.15); bottom: -12%; right: -12%; animation-delay: -6s; animation-direction: alternate-reverse; }
         
         @keyframes orbFloat {
             0% { transform: translate(0, 0) scale(1); }
@@ -36,13 +36,13 @@
         /* ---------------- NAVBAR ---------------- */
         .navbar {
             display: flex; justify-content: space-between; align-items: center;
-            padding: 15px 4%; background: rgba(15, 15, 20, 0.8);
+            padding: 15px 4%; background: rgba(26, 16, 51, 0.8);
             backdrop-filter: blur(15px); border-bottom: 1px solid rgba(255, 255, 255, 0.05);
             position: sticky; top: 0; z-index: 100; gap: 15px; flex-wrap: wrap;
         }
         .logo { 
             font-size: 26px; font-weight: 800; 
-            background: linear-gradient(90deg, #f39c12, #ff007a); 
+            background: linear-gradient(90deg, #ff9f1c, #ff007a); 
             -webkit-background-clip: text; -webkit-text-fill-color: transparent;
             text-decoration: none; letter-spacing: 1px; flex-shrink: 0;
         }
@@ -53,14 +53,14 @@
             font-weight: 700; transition: all 0.3s ease; font-size: 12px; text-transform: uppercase; white-space: nowrap;
         }
         .btn-yesil { background: linear-gradient(45deg, #3a9d63, #3a9d63); color: white; border: none;}
-        .btn-sari { background: linear-gradient(45deg, #f39c12, #f39c12); color: #000; border: none;}
+        .btn-sari { background: linear-gradient(45deg, #ff9f1c, #ff9f1c); color: #000; border: none;}
 
         /* BLOG DETAY YAPI */
         .makale-container {
             max-width: 900px;
             margin: 50px auto;
             padding: 40px;
-            background: rgba(20, 20, 30, 0.8);
+            background: rgba(38, 24, 71, 0.8);
             backdrop-filter: blur(15px);
             border: 1px solid rgba(255, 255, 255, 0.05);
             border-radius: 20px;
@@ -71,7 +71,7 @@
 
         .geri-don {
             display: inline-block;
-            color: #ece6d6;
+            color: #3de0ff;
             text-decoration: none;
             font-weight: 700;
             margin-bottom: 20px;
@@ -118,14 +118,14 @@
             font-weight: 400;
         }
         .makale-icerik h2 {
-            color: #ece6d6;
+            color: #3de0ff;
             font-size: 28px;
             margin-top: 40px;
             margin-bottom: 15px;
             font-weight: 800;
         }
         .makale-icerik h3 {
-            color: #f39c12;
+            color: #ff9f1c;
             font-size: 22px;
             margin-top: 30px;
             margin-bottom: 15px;

@@ -12,13 +12,13 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0f0f0e;--card:rgba(20,21,30,0.7);--border:rgba(255,255,255,0.06);--primary:#f39c12;--secondary:#ff007a;--cyan:#ece6d6;--text:#e2e8f0;--muted:#64748b;--coin:#eab308;}
+:root{--bg:#1a1033;--card:rgba(38, 24, 71,0.7);--border:rgba(255,255,255,0.06);--primary:#ff9f1c;--secondary:#ff007a;--cyan:#3de0ff;--text:#e2e8f0;--muted:#64748b;--coin:#eab308;}
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Instrument Sans',sans-serif;}
 body{background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
 
 /* ORBS & PARTICLES */
 .orb{position:fixed;border-radius:50%;filter:blur(140px);pointer-events:none;z-index:0;}
-.orb1{width:60vw;height:60vw;background:rgba(243,156,18,0.12);top:-15%;left:-10%;animation:of 15s infinite alternate ease-in-out;}
+.orb1{width:60vw;height:60vw;background:rgba(255, 159, 28,0.12);top:-15%;left:-10%;animation:of 15s infinite alternate ease-in-out;}
 .orb2{width:50vw;height:50vw;background:rgba(255,0,122,0.1);bottom:-10%;right:-10%;animation:of 20s infinite alternate-reverse ease-in-out;}
 @keyframes of{0%{transform:translate(0,0) scale(1);}100%{transform:translate(60px,80px) scale(1.15);}}
 .particles{position:fixed;inset:0;pointer-events:none;z-index:1;background-image:radial-gradient(1.5px 1.5px at 20px 30px,rgba(255,255,255,0.5),transparent),radial-gradient(2px 2px at 150px 10px,var(--primary),transparent),radial-gradient(1px 1px at 60px 130px,var(--secondary),transparent);background-size:250px 250px;animation:drift 80s linear infinite;}
@@ -50,7 +50,7 @@ main{position:relative;z-index:10;max-width:1200px;margin:0 auto;padding:0 20px 
 /* ITEM CARD */
 .item-card{background:var(--card);backdrop-filter:blur(10px);border:1px solid var(--border);border-radius:24px;padding:25px;text-align:center;transition:all .4s cubic-bezier(0.175,0.885,0.32,1.275);position:relative;overflow:hidden;display:flex;flex-direction:column;}
 .item-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,0.03),transparent);pointer-events:none;}
-.item-card:hover{transform:translateY(-8px);border-color:rgba(243,156,18,0.3);box-shadow:0 15px 35px rgba(0,0,0,0.4),0 0 20px rgba(243,156,18,0.1);}
+.item-card:hover{transform:translateY(-8px);border-color:rgba(255, 159, 28,0.3);box-shadow:0 15px 35px rgba(0,0,0,0.4),0 0 20px rgba(255, 159, 28,0.1);}
 
 .item-visual{height:120px;display:flex;align-items:center;justify-content:center;margin-bottom:20px;position:relative;}
 
@@ -84,7 +84,7 @@ main{position:relative;z-index:10;max-width:1200px;margin:0 auto;padding:0 20px 
 .item-desc{font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:20px;}
 
 .buy-btn{width:100%;padding:14px;background:rgba(255,255,255,0.03);border:1px solid var(--border);color:#fff;border-radius:14px;font-weight:800;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:.3s;}
-.buy-btn:hover{background:var(--primary);border-color:var(--primary);color:#000;box-shadow:0 5px 15px rgba(243,156,18,0.4);}
+.buy-btn:hover{background:var(--primary);border-color:var(--primary);color:#000;box-shadow:0 5px 15px rgba(255, 159, 28,0.4);}
 .price{color:var(--coin);font-size:16px;}
 .buy-btn:hover .price{color:#000;}
 
@@ -290,9 +290,9 @@ main{position:relative;z-index:10;max-width:1200px;margin:0 auto;padding:0 20px 
         </button>
       </div>
 
-      <div class="item-card" style="border-color:rgba(243,156,18,0.3);background:linear-gradient(180deg, rgba(243,156,18,0.05), transparent);">
+      <div class="item-card" style="border-color:rgba(255, 159, 28,0.3);background:linear-gradient(180deg, rgba(255, 159, 28,0.05), transparent);">
         <div class="item-visual">
-          <div class="ticket-icon" style="filter:drop-shadow(0 10px 20px rgba(243,156,18,0.4));">☠️</div>
+          <div class="ticket-icon" style="filter:drop-shadow(0 10px 20px rgba(255, 159, 28,0.4));">☠️</div>
         </div>
         <div class="item-info">
           <h3 class="item-name">Boss Arenası Anahtarı</h3>

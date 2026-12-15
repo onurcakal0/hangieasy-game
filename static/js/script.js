@@ -83,7 +83,7 @@ function oyunuBitir() {
             <h1 style="margin: 20px 0;">Skorun: ${mevcutSkor}</h1>
             <input type="text" id="oyuncu-ismi" placeholder="Adını yaz kral..." style="padding:12px; width:80%; margin-bottom:15px; border-radius:8px; border:none; text-align:center; font-size:16px; font-weight:bold; color:#333;">
             <br>
-            <button class="secenek-btn" style="background-color: #f39c12;" onclick="skoruKaydet()">Sıralamaya Katıl</button>
+            <button class="secenek-btn" style="background-color: #ff9f1c;" onclick="skoruKaydet()">Sıralamaya Katıl</button>
         </div>
         <div id="liderlik-alani" style="margin-top:20px; text-align:left;"></div>
     `;
@@ -102,7 +102,7 @@ function skoruKaydet() {
     })
     .then(response => response.json())
     .then(data => {
-        let liderlikHTML = "<h3 style='color:#f39c12; text-align:center; margin-bottom:10px;'>🏆 Top 5 Sıralama 🏆</h3><ul style='list-style:none; padding:0;'>";
+        let liderlikHTML = "<h3 style='color:#ff9f1c; text-align:center; margin-bottom:10px;'>🏆 Top 5 Sıralama 🏆</h3><ul style='list-style:none; padding:0;'>";
         data.forEach((kisi, index) => {
             liderlikHTML += `<li style="background:#2c3e50; margin:8px 0; padding:12px; border-radius:8px; display:flex; justify-content:space-between; align-items:center;"><span><b>${index + 1}.</b> ${kisi.isim}</span> <span style="color:#f1c40f; font-weight:bold;">${kisi.skor} Puan</span></li>`;
         });
