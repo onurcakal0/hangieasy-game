@@ -19,7 +19,7 @@
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Instrument Sans', sans-serif; }
         
         body { 
-            background-color: #0f0f0e; color: #ffffff; 
+            background-color: #1a1033; color: #ffffff; 
             display: flex; flex-direction: column; align-items: center; 
             min-height: 100vh; padding: 40px 5%; overflow-x: hidden; position: relative;
         }
@@ -31,7 +31,7 @@
             animation: orbFloat 8s infinite alternate ease-in-out;
         }
         body::before { background: rgba(229, 72, 77, 0.15); top: -10%; left: -10%; } 
-        body::after { background: rgba(243, 156, 18, 0.15); bottom: -10%; right: -10%; animation-delay: -2s; }
+        body::after { background: rgba(255, 159, 28, 0.15); bottom: -10%; right: -10%; animation-delay: -2s; }
         @keyframes orbFloat {
             0% { transform: translate(0, 0) scale(1); }
             100% { transform: translate(30px, 50px) scale(1.1); }
@@ -42,12 +42,12 @@
         /* ⏱️ ZAMAN SAYACI (NEON BAR) */
         .sayac-kutusu {
             width: 100%; max-width: 600px; margin: 0 auto 30px;
-            background: rgba(20, 20, 30, 0.8); border-radius: 20px;
+            background: rgba(38, 24, 71, 0.8); border-radius: 20px;
             border: 2px solid #333; overflow: hidden; position: relative;
             box-shadow: 0 0 20px rgba(229, 72, 77, 0.2);
         }
         .sayac-bar {
-            height: 15px; width: 100%; background: linear-gradient(90deg, #ece6d6, #ece6d6);
+            height: 15px; width: 100%; background: linear-gradient(90deg, #3de0ff, #3de0ff);
             transition: width 0.1s linear, background 0.3s;
         }
         .sayac-metin {
@@ -74,7 +74,7 @@
             background: #e5484d; color: #fff; width: 60px; height: 60px; border-radius: 50%; 
             display: flex; justify-content: center; align-items: center; 
             font-size: 24px; font-weight: 900; z-index: 10;
-            box-shadow: 0 0 25px rgba(229, 72, 77, 0.8); border: 3px solid #0f0f0e;
+            box-shadow: 0 0 25px rgba(229, 72, 77, 0.8); border: 3px solid #1a1033;
         }
 
         /* 🚨 GECİKTİN EFEKTİ (Ekran Titremesi) */
@@ -99,20 +99,20 @@
         }
         
         .buton-basla {
-            background: linear-gradient(45deg, #e5484d, #f39c12); color: white; border: none;
+            background: linear-gradient(45deg, #e5484d, #ff9f1c); color: white; border: none;
             padding: 20px 50px; font-size: 24px; font-weight: 900; border-radius: 15px;
             cursor: pointer; text-transform: uppercase; letter-spacing: 2px;
             box-shadow: 0 10px 30px rgba(229, 72, 77, 0.5); transition: 0.3s;
         }
-        .buton-basla:hover { transform: scale(1.1); box-shadow: 0 15px 40px rgba(243,156,18,0.6); }
+        .buton-basla:hover { transform: scale(1.1); box-shadow: 0 15px 40px rgba(255, 159, 28,0.6); }
 
-        .buton-mavi { margin-top: 30px; padding:15px 30px; font-size:16px; font-weight:800; background:linear-gradient(45deg, #ece6d6, #ece6d6); color:white; border:none; border-radius:12px; cursor:pointer; text-transform:uppercase; }
+        .buton-mavi { margin-top: 30px; padding:15px 30px; font-size:16px; font-weight:800; background:linear-gradient(45deg, #3de0ff, #3de0ff); color:white; border:none; border-radius:12px; cursor:pointer; text-transform:uppercase; }
         /* 🪙 HE-COIN KAZANMA ANİMASYONU */
         #coin-bildirim {
             position: fixed; top: 20px; right: 20px; 
-            background: linear-gradient(45deg, #f39c12, #f39c12); color: #000; 
+            background: linear-gradient(45deg, #ff9f1c, #ff9f1c); color: #000; 
             padding: 15px 25px; border-radius: 50px; font-weight: 900; font-size: 18px;
-            box-shadow: 0 10px 30px rgba(243, 156, 18, 0.6); z-index: 9999;
+            box-shadow: 0 10px 30px rgba(255, 159, 28, 0.6); z-index: 9999;
             transform: translateX(150%); opacity: 0; 
             transition: all 0.6s cubic-bezier(0.68, -0.55, 0.27, 1.55);
             display: flex; align-items: center; gap: 10px; border: 2px solid #fff;
@@ -136,7 +136,7 @@
         <div class="kapisma-alani" id="kapisma-kutusu" style="position: relative;">
             
             <div id="baslangic-ekrani">
-                <h2 style="font-size: 36px; color:#f39c12; margin-bottom: 10px;">⚡ SÜRAT YARIŞI</h2>
+                <h2 style="font-size: 36px; color:#ff9f1c; margin-bottom: 10px;">⚡ SÜRAT YARIŞI</h2>
                 <p style="color:#aaa; font-size: 18px; margin-bottom: 40px; text-align:center; max-width:400px;">
                     Sadece 3 saniyen var! Süre bitmeden en sevdiğini seç. Hazır mısın patron?
                 </p>
@@ -257,7 +257,7 @@
             let bar = document.getElementById('sayac-bar');
             if(bar) {
                 bar.style.width = "100%";
-                bar.style.background = "linear-gradient(90deg, #ece6d6, #ece6d6)";
+                bar.style.background = "linear-gradient(90deg, #3de0ff, #3de0ff)";
             }
 
             sayacInterval = setInterval(() => {
@@ -284,7 +284,7 @@
             let kazanan = sans ? sol : sag;
             let kazananKart = sans ? document.getElementById('sol-kart') : document.getElementById('sag-kart');
             
-            if(kazananKart) kazananKart.style.borderColor = "#f39c12";
+            if(kazananKart) kazananKart.style.borderColor = "#ff9f1c";
 
             setTimeout(() => {
                 document.body.classList.remove('geciktin');
@@ -312,10 +312,10 @@
             if(kapismaKutusu) {
                 kapismaKutusu.innerHTML = `
                     <div style="width: 100%; text-align: center; animation: 1s ease-out 0s 1 fadeIn;">
-                        <h2 style="color: #ece6d6; font-size:40px; margin-bottom:20px; font-weight:900; text-transform:uppercase;">⚡ ${T.favorin} ⚡</h2>
-                        <div class="kart" style="max-width: 400px; margin: 0 auto; border-color: #ece6d6; box-shadow: 0 15px 50px rgba(236, 230, 214, 0.4); transform:scale(1.05);">
+                        <h2 style="color: #3de0ff; font-size:40px; margin-bottom:20px; font-weight:900; text-transform:uppercase;">⚡ ${T.favorin} ⚡</h2>
+                        <div class="kart" style="max-width: 400px; margin: 0 auto; border-color: #3de0ff; box-shadow: 0 15px 50px rgba(61, 224, 255, 0.4); transform:scale(1.05);">
                             <img src="${sampiyon.resim}" onerror="this.src='https://via.placeholder.com/400x400/151520/FFFFFF?text=Resim+Yok'" style="height: 350px;">
-                            <h3 style="font-size: 30px; color: #ece6d6; padding: 20px 0;">${sampiyon.isim}</h3>
+                            <h3 style="font-size: 30px; color: #3de0ff; padding: 20px 0;">${sampiyon.isim}</h3>
                         </div>
                         <button class="buton-mavi" style="margin-top:30px;" onclick="location.href='/'">🏠 ANA SAYFAYA DÖN</button>
                     </div>

@@ -23,11 +23,11 @@
         .top-bar {
             display: flex; justify-content: space-between; align-items: center;
             padding: 15px 20px; background: rgba(0, 31, 63, 0.9);
-            border-bottom: 1px solid rgba(236, 230, 214, 0.2);
+            border-bottom: 1px solid rgba(61, 224, 255, 0.2);
         }
-        .back-btn { color: #ece6d6; text-decoration: none; font-weight: 800; display: flex; align-items: center; gap: 5px; }
+        .back-btn { color: #3de0ff; text-decoration: none; font-weight: 800; display: flex; align-items: center; gap: 5px; }
         .creator-badge {
-            background: rgba(236, 230, 214, 0.1); border: 1px solid rgba(236, 230, 214, 0.3);
+            background: rgba(61, 224, 255, 0.1); border: 1px solid rgba(61, 224, 255, 0.3);
             padding: 5px 12px; border-radius: 20px; font-size: 12px; color: #81d4fa;
         }
         .creator-badge span { color: #fff; font-weight: bold; }
@@ -44,7 +44,7 @@
         }
         
         .progress-bar { width: 100%; max-width: 600px; height: 8px; background: rgba(255,255,255,0.1); border-radius: 10px; margin-bottom: 15px; overflow: hidden; }
-        .progress-fill { height: 100%; background: linear-gradient(90deg, #ece6d6, #ece6d6); width: 0%; transition: 0.3s; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, #3de0ff, #3de0ff); width: 0%; transition: 0.3s; }
 
         /* TIMER BAR */
         .timer-bar-container { width: 100%; max-width: 600px; height: 15px; background: rgba(255,255,255,0.05); border-radius: 10px; margin-bottom: 20px; overflow: hidden; position: relative; border: 1px solid rgba(255,255,255,0.1); }
@@ -53,7 +53,7 @@
 
         .question-box {
             width: 100%; max-width: 800px; background: rgba(10, 20, 50, 0.8);
-            border: 1px solid rgba(236, 230, 214, 0.2); border-radius: 20px;
+            border: 1px solid rgba(61, 224, 255, 0.2); border-radius: 20px;
             padding: 30px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
             backdrop-filter: blur(10px); position: relative;
         }
@@ -72,7 +72,7 @@
             color: #fff; padding: 15px; border-radius: 15px; font-size: 16px; font-weight: 600;
             cursor: pointer; transition: 0.2s;
         }
-        .option-btn:hover { background: rgba(236, 230, 214, 0.1); border-color: #ece6d6; }
+        .option-btn:hover { background: rgba(61, 224, 255, 0.1); border-color: #3de0ff; }
         .option-btn.correct { background: rgba(46, 204, 113, 0.2); border-color: #2ecc71; color: #2ecc71; }
         .option-btn.wrong { background: rgba(231, 76, 60, 0.2); border-color: #e74c3c; color: #e74c3c; }
 
@@ -80,7 +80,7 @@
         .end-screen {
             display: none; width: 100%; max-width: 800px; text-align: center; z-index: 10;
         }
-        .score-display { font-size: 60px; font-weight: 900; color: #ece6d6; text-shadow: none; margin-bottom: 10px; }
+        .score-display { font-size: 60px; font-weight: 900; color: #3de0ff; text-shadow: none; margin-bottom: 10px; }
         
         /* KAYIT OL BUTONU (MİSAFİR İÇİN) */
         .guest-signup-box {
@@ -119,19 +119,19 @@
             border-radius: 10px; padding: 15px; text-decoration: none; color: #fff;
             display: flex; align-items: center; gap: 15px; transition: 0.2s;
         }
-        .related-card:hover { background: rgba(236, 230, 214, 0.1); border-color: #ece6d6; }
+        .related-card:hover { background: rgba(61, 224, 255, 0.1); border-color: #3de0ff; }
         .related-img { width: 60px; height: 60px; border-radius: 8px; object-fit: cover; }
         
         /* RIGHT SIDEBAR - LEADERBOARD */
         .right-sidebar {
-            width: 300px; background: rgba(0, 10, 30, 0.9); border-left: 1px solid rgba(236, 230, 214, 0.2);
+            width: 300px; background: rgba(0, 10, 30, 0.9); border-left: 1px solid rgba(61, 224, 255, 0.2);
             display: flex; flex-direction: column; padding: 20px; z-index: 3;
         }
         @media (max-width: 900px) {
             .right-sidebar { position: absolute; right: -300px; height: 100%; transition: 0.3s; }
             .right-sidebar.open { right: 0; }
         }
-        .lb-title { font-size: 18px; font-weight: 800; color: #ece6d6; margin-bottom: 20px; text-align: center; border-bottom: 1px solid rgba(236, 230, 214, 0.1); padding-bottom: 10px; }
+        .lb-title { font-size: 18px; font-weight: 800; color: #3de0ff; margin-bottom: 20px; text-align: center; border-bottom: 1px solid rgba(61, 224, 255, 0.1); padding-bottom: 10px; }
         .lb-list { flex-grow: 1; overflow-y: auto; }
         .lb-item { display: flex; justify-content: space-between; padding: 10px; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 14px; }
         .lb-item.top-1 { color: #f1c40f; font-weight: bold; }
@@ -140,9 +140,9 @@
 
         .lb-toggle {
             display: none; position: fixed; bottom: 20px; right: 20px;
-            background: #ece6d6; color: #000; width: 50px; height: 50px;
+            background: #3de0ff; color: #000; width: 50px; height: 50px;
             border-radius: 50%; text-align: center; line-height: 50px;
-            font-size: 20px; z-index: 100; box-shadow: 0 5px 15px rgba(236, 230, 214, 0.4);
+            font-size: 20px; z-index: 100; box-shadow: 0 5px 15px rgba(61, 224, 255, 0.4);
             cursor: pointer;
         }
         @media (max-width: 900px) {
@@ -153,15 +153,15 @@
         /* BACKGROUND DECOR */
         .bg-gradient {
             position: absolute; inset: 0; z-index: 0;
-            background: radial-gradient(circle at center, rgba(236, 230, 214, 0.05) 0%, transparent 70%);
+            background: radial-gradient(circle at center, rgba(61, 224, 255, 0.05) 0%, transparent 70%);
         }
         
         .btn-blue {
-            background: rgba(236, 230, 214, 0.1); border: 1px solid #ece6d6; color: #ece6d6;
+            background: rgba(61, 224, 255, 0.1); border: 1px solid #3de0ff; color: #3de0ff;
             padding: 8px 20px; border-radius: 20px; cursor: pointer; font-weight: bold;
             transition: 0.3s; margin-top: 15px;
         }
-        .btn-blue:hover { background: #ece6d6; color: #000; }
+        .btn-blue:hover { background: #3de0ff; color: #000; }
     </style>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
 </head>
@@ -212,7 +212,7 @@
                 <button class="btn-blue" onclick="cevaplarimiGoster()">Cevaplarımı Gör</button>
                 
                 <div class="answers-summary" id="answers-summary">
-                    <h3 style="margin-bottom:15px; color:#ece6d6;">Verdiğin Cevaplar:</h3>
+                    <h3 style="margin-bottom:15px; color:#3de0ff;">Verdiğin Cevaplar:</h3>
                     <div class="answers-grid" id="answers-grid"></div>
                 </div>
                 
@@ -236,7 +236,7 @@
                 </div>
                 
                 <div style="margin-top: 30px;">
-                    <a href="/hangisi" style="color: #ece6d6; text-decoration: none; font-weight: bold;">← Diğer Testlere Dön</a>
+                    <a href="/hangisi" style="color: #3de0ff; text-decoration: none; font-weight: bold;">← Diğer Testlere Dön</a>
                 </div>
             </div>
         </div>
@@ -381,7 +381,7 @@
                 // Dinamik Puan: Taban Puan (100) + Hız Bonusu (Kalan saniye * 10)
                 let kazanilanPuan = 100 + (kalanSure * 10);
                 puan += kazanilanPuan;
-                confetti({ particleCount: 50, spread: 60, origin: { y: 0.8 }, colors: ['#ece6d6', '#d6cfbd'] });
+                confetti({ particleCount: 50, spread: 60, origin: { y: 0.8 }, colors: ['#3de0ff', '#2fc4e0'] });
             } else {
                 document.getElementById('btn-' + secim).classList.add('wrong');
             }

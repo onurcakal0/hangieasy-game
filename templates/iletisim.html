@@ -18,45 +18,45 @@
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Instrument Sans', sans-serif; }
         
         body { 
-            background-color: #0f0f0e; color: #ffffff; 
+            background-color: #1a1033; color: #ffffff; 
             overflow-x: hidden; position: relative; min-height: 100vh;
         }
         
         .orb-wrap { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
         .orb { position: absolute; border-radius: 50%; filter: blur(120px); animation: orbFloat 15s infinite alternate ease-in-out; }
-        .orb-1 { width: 55vw; height: 55vw; background: rgba(236, 230, 214, 0.15); top: -12%; left: -12%; }
-        .orb-2 { width: 50vw; height: 50vw; background: rgba(243, 156, 18, 0.15); bottom: -12%; right: -12%; animation-delay: -6s; animation-direction: alternate-reverse; }
+        .orb-1 { width: 55vw; height: 55vw; background: rgba(61, 224, 255, 0.15); top: -12%; left: -12%; }
+        .orb-2 { width: 50vw; height: 50vw; background: rgba(255, 159, 28, 0.15); bottom: -12%; right: -12%; animation-delay: -6s; animation-direction: alternate-reverse; }
         
         @keyframes orbFloat { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(50px, 90px) scale(1.18); } }
 
-        .navbar { display: flex; justify-content: space-between; align-items: center; padding: 15px 4%; background: rgba(15, 15, 20, 0.8); backdrop-filter: blur(15px); border-bottom: 1px solid rgba(255, 255, 255, 0.05); position: sticky; top: 0; z-index: 100; gap: 15px; flex-wrap: wrap; }
-        .logo { font-size: 26px; font-weight: 800; background: linear-gradient(90deg, #f39c12, #ff007a); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-decoration: none; letter-spacing: 1px; flex-shrink: 0; }
+        .navbar { display: flex; justify-content: space-between; align-items: center; padding: 15px 4%; background: rgba(26, 16, 51, 0.8); backdrop-filter: blur(15px); border-bottom: 1px solid rgba(255, 255, 255, 0.05); position: sticky; top: 0; z-index: 100; gap: 15px; flex-wrap: wrap; }
+        .logo { font-size: 26px; font-weight: 800; background: linear-gradient(90deg, #ff9f1c, #ff007a); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-decoration: none; letter-spacing: 1px; flex-shrink: 0; }
         .sag-menu { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: flex-end; }
         .profil-btn { padding: 8px 15px; border-radius: 30px; text-decoration: none; font-weight: 700; transition: all 0.3s ease; font-size: 12px; text-transform: uppercase; white-space: nowrap; }
         .btn-yesil { background: linear-gradient(45deg, #3a9d63, #3a9d63); color: white; border: none;}
-        .btn-sari { background: linear-gradient(45deg, #f39c12, #f39c12); color: #000; border: none;}
+        .btn-sari { background: linear-gradient(45deg, #ff9f1c, #ff9f1c); color: #000; border: none;}
 
         .iletisim-container {
             max-width: 900px; margin: 60px auto; padding: 40px;
-            background: rgba(20, 20, 30, 0.7); backdrop-filter: blur(20px);
+            background: rgba(38, 24, 71, 0.7); backdrop-filter: blur(20px);
             border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 30px;
             box-shadow: 0 20px 60px rgba(0,0,0,0.6); position: relative; z-index: 10;
         }
 
         .iletisim-baslik { text-align: center; margin-bottom: 50px; }
         .iletisim-baslik h1 { font-size: 52px; font-weight: 900; color: #fff; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 2px; }
-        .iletisim-baslik h1 span { background: linear-gradient(90deg, #ece6d6, #ece6d6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .iletisim-baslik h1 span { background: linear-gradient(90deg, #3de0ff, #3de0ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
         .iletisim-baslik p { color: #aaa; font-size: 18px; max-width: 600px; margin: 0 auto; }
 
         .iletisim-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
         @media (max-width: 768px) { .iletisim-grid { grid-template-columns: 1fr; } }
         
         .iletisim-bilgi { background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.05); padding: 30px; border-radius: 20px; }
-        .iletisim-bilgi h3 { font-size: 24px; color: #fff; margin-bottom: 20px; font-weight: 800; border-bottom: 2px solid #ece6d6; padding-bottom: 10px; display: inline-block;}
+        .iletisim-bilgi h3 { font-size: 24px; color: #fff; margin-bottom: 20px; font-weight: 800; border-bottom: 2px solid #3de0ff; padding-bottom: 10px; display: inline-block;}
         
         .bilgi-item { display: flex; align-items: center; gap: 15px; margin-bottom: 20px; }
-        .bilgi-item i { font-size: 24px; color: #f39c12; width: 30px; text-align: center; }
-        .bilgi-item a { color: #ece6d6; text-decoration: none; font-size: 16px; font-weight: 600; }
+        .bilgi-item i { font-size: 24px; color: #ff9f1c; width: 30px; text-align: center; }
+        .bilgi-item a { color: #3de0ff; text-decoration: none; font-size: 16px; font-weight: 600; }
         .bilgi-item p { color: #ccc; font-size: 15px; }
 
         .iletisim-form { background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.05); padding: 30px; border-radius: 20px; }
@@ -64,9 +64,9 @@
         .form-group { margin-bottom: 15px; }
         .form-group label { display: block; margin-bottom: 5px; color: #aaa; font-size: 14px; font-weight: 600; }
         .form-group input, .form-group textarea { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.05); color: #fff; font-family: inherit; font-size: 15px; outline: none; transition: 0.3s; }
-        .form-group input:focus, .form-group textarea:focus { border-color: #ece6d6; background: rgba(236, 230, 214, 0.05); }
-        .submit-btn { width: 100%; padding: 15px; border: none; border-radius: 10px; background: linear-gradient(90deg, #f39c12, #e5484d); color: #fff; font-size: 16px; font-weight: 800; cursor: pointer; transition: 0.3s; text-transform: uppercase; }
-        .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(243, 156, 18, 0.4); }
+        .form-group input:focus, .form-group textarea:focus { border-color: #3de0ff; background: rgba(61, 224, 255, 0.05); }
+        .submit-btn { width: 100%; padding: 15px; border: none; border-radius: 10px; background: linear-gradient(90deg, #ff9f1c, #e5484d); color: #fff; font-size: 16px; font-weight: 800; cursor: pointer; transition: 0.3s; text-transform: uppercase; }
+        .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(255, 159, 28, 0.4); }
 
     </style>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
@@ -108,7 +108,7 @@
                     <i class="fas fa-map-marker-alt"></i>
                     <div>
                         <p>Genel Merkez:</p>
-                        <p style="color:#ece6d6; font-weight:600;">İstanbul, Türkiye (Onur Çakal A.Ş.)</p>
+                        <p style="color:#3de0ff; font-weight:600;">İstanbul, Türkiye (Onur Çakal A.Ş.)</p>
                     </div>
                 </div>
                 

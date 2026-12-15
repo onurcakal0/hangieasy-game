@@ -14,17 +14,17 @@
     <style>
         /* Yine Aynı Senin CSS Mimarisi */
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Instrument Sans', sans-serif; }
-        body { background-color: #0f0f0e; color: white; display: flex; justify-content: center; align-items: center; min-height: 100vh; overflow-x: hidden; position: relative; padding: 40px 20px; }
+        body { background-color: #1a1033; color: white; display: flex; justify-content: center; align-items: center; min-height: 100vh; overflow-x: hidden; position: relative; padding: 40px 20px; }
         body::before, body::after { content: ''; position: fixed; width: 50vw; height: 50vw; border-radius: 50%; filter: blur(120px); z-index: -1; animation: orbFloat 12s infinite alternate ease-in-out; }
         body::before { background: rgba(58, 157, 99, 0.15); top: -10%; left: -10%; }
-        body::after { background: rgba(236, 230, 214, 0.12); bottom: -10%; right: -10%; animation-delay: -4s; }
+        body::after { background: rgba(61, 224, 255, 0.12); bottom: -10%; right: -10%; animation-delay: -4s; }
         @keyframes orbFloat { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(40px, 60px) scale(1.15); } }
-        .form-kutusu { background: rgba(20, 20, 30, 0.6); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.05); padding: 50px 40px; border-radius: 20px; width: 100%; max-width: 450px; text-align: center; box-shadow: 0 15px 35px rgba(0,0,0,0.5), 0 0 20px rgba(58, 157, 99, 0.1); position: relative; z-index: 1; }
-        .logo { font-size: 32px; font-weight: 800; background: linear-gradient(90deg, #f39c12, #ff007a); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 15px; display: inline-block; letter-spacing: 1px; }
+        .form-kutusu { background: rgba(38, 24, 71, 0.6); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.05); padding: 50px 40px; border-radius: 20px; width: 100%; max-width: 450px; text-align: center; box-shadow: 0 15px 35px rgba(0,0,0,0.5), 0 0 20px rgba(58, 157, 99, 0.1); position: relative; z-index: 1; }
+        .logo { font-size: 32px; font-weight: 800; background: linear-gradient(90deg, #ff9f1c, #ff007a); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 15px; display: inline-block; letter-spacing: 1px; }
         .ikon { font-size: 50px; margin-bottom: 15px; }
         .metin { color: #aaa; font-size: 14px; line-height: 1.6; margin-bottom: 30px; }
-        button { width: 100%; padding: 16px; background: #f39c12; color: #1a1206; border: none; border-radius: 12px; font-weight: 800; font-size: 16px; text-transform: uppercase; letter-spacing: 1px; cursor: pointer; transition: all 0.3s ease; text-decoration: none; display: inline-block; }
-        button:hover { background: #ffb43d;}
+        button { width: 100%; padding: 16px; background: #ff9f1c; color: #2a1300; border: none; border-radius: 12px; font-weight: 800; font-size: 16px; text-transform: uppercase; letter-spacing: 1px; cursor: pointer; transition: all 0.3s ease; text-decoration: none; display: inline-block; }
+        button:hover { background: #ffb84d;}
     </style>
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4362078981934571" crossorigin="anonymous"></script>
@@ -36,7 +36,7 @@
         <div class="logo">Hesap Onaylandı!</div>
         <div class="metin">
             Tebrikler, e-posta adresini doğruladın ve HangiEasy arenasına resmi olarak giriş yaptın! <br><br>
-            🎁 <strong>Büyük Başlangıç:</strong> Hesabına <strong style="color: #f39c12;">100 HE-Coin</strong> eklendi! Artık zekanı konuşturup mağazadan dilediğini alabilirsin.
+            🎁 <strong>Büyük Başlangıç:</strong> Hesabına <strong style="color: #ff9f1c;">100 HE-Coin</strong> eklendi! Artık zekanı konuşturup mağazadan dilediğini alabilirsin.
         </div>
         <a href="/giris" style="text-decoration: none;">
             <button type="button">SİSTEME GİRİŞ YAP ➔</button>

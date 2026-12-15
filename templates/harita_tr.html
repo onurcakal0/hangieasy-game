@@ -16,7 +16,7 @@
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Instrument Sans', sans-serif; }
         
         body { 
-            background-color: #0f0f0e; color: #ffffff; 
+            background-color: #1a1033; color: #ffffff; 
             min-height: 100vh; position: relative; overflow-x: hidden;
             display: flex; flex-direction: column; align-items: center; padding: 40px 20px;
         }
@@ -26,7 +26,7 @@
             border-radius: 50%; filter: blur(140px); z-index: -1;
             animation: orbFloat 20s infinite alternate ease-in-out;
         }
-        body::before { background: rgba(236, 230, 214, 0.15); top: -20%; left: -20%; }
+        body::before { background: rgba(61, 224, 255, 0.15); top: -20%; left: -20%; }
         body::after { background: rgba(255, 0, 122, 0.15); bottom: -20%; right: -20%; animation-delay: -10s; }
         
         @keyframes orbFloat {
@@ -35,7 +35,7 @@
         }
 
         .oyun-kutusu {
-            background: rgba(20, 20, 30, 0.6);
+            background: rgba(38, 24, 71, 0.6);
             backdrop-filter: blur(25px);
             -webkit-backdrop-filter: blur(25px);
             border: 1px solid rgba(255, 255, 255, 0.08);
@@ -64,7 +64,7 @@
         .skor-kutusu {
             font-size: 24px;
             font-weight: 900;
-            color: #ece6d6;
+            color: #3de0ff;
             display: flex;
             align-items: center;
             gap: 10px;
@@ -93,8 +93,8 @@
         }
         
         .input-alani input:focus {
-            border-color: #ece6d6;
-            box-shadow: 0 0 15px rgba(236, 230, 214, 0.3);
+            border-color: #3de0ff;
+            box-shadow: 0 0 15px rgba(61, 224, 255, 0.3);
             background: rgba(255,255,255,0.1);
         }
 
@@ -129,7 +129,7 @@
 
         .il-path {
             fill: #2c3e50; /* Koyu gri/mavi varsayılan renk */
-            stroke: #0f0f0e;
+            stroke: #1a1033;
             stroke-width: 1px;
             transition: fill 0.4s ease, stroke-width 0.2s ease;
         }
@@ -204,7 +204,7 @@
         }
         
         .btn-anasayfa {
-            background: linear-gradient(45deg, #ece6d6, #ece6d6);
+            background: linear-gradient(45deg, #3de0ff, #3de0ff);
             color: #fff;
             border: none;
             padding: 15px 30px;
@@ -215,16 +215,16 @@
             text-decoration: none;
             display: inline-block;
             margin-top: 20px;
-            box-shadow: 0 10px 25px rgba(236, 230, 214, 0.4);
+            box-shadow: 0 10px 25px rgba(61, 224, 255, 0.4);
             transition: 0.3s;
         }
-        .btn-anasayfa:hover { transform: translateY(-3px); box-shadow: 0 15px 30px rgba(236, 230, 214, 0.6); }
+        .btn-anasayfa:hover { transform: translateY(-3px); box-shadow: 0 15px 30px rgba(61, 224, 255, 0.6); }
 
         #loading {
             position: absolute;
             top: 50%; left: 50%;
             transform: translate(-50%, -50%);
-            color: #ece6d6;
+            color: #3de0ff;
             font-weight: 800;
             font-size: 20px;
         }
@@ -259,7 +259,7 @@
         </div>
         
         <div id="bitis-ekrani">
-            <h2 style="color: #ece6d6; font-size: 36px; margin-bottom: 20px; font-weight: 900; text-transform: uppercase;" id="bitis-baslik">Süre Doldu!</h2>
+            <h2 style="color: #3de0ff; font-size: 36px; margin-bottom: 20px; font-weight: 900; text-transform: uppercase;" id="bitis-baslik">Süre Doldu!</h2>
             <div style="font-size: 60px; font-weight: 900; color: #facc15; margin-bottom: 20px; text-shadow: none;" id="bitis-skor">
                 0 / 81
             </div>
@@ -268,7 +268,7 @@
                 <p style="color: #aaa; font-size: 14px; margin-bottom: 10px;">Global sıralamaya katılmak için adını gir:</p>
                 <div style="display: flex; gap: 10px; max-width: 400px; margin: 0 auto;">
                     <input type="text" id="oyuncu-ismi" value="{% if session.get('kullanici_adi') and not session['kullanici_adi'].startswith('Misafir') %}{{ session['kullanici_adi'] }}{% endif %}" placeholder="Adın veya Rumuzun" style="flex: 1; padding: 12px; border-radius: 8px; border: none; background: rgba(255,255,255,0.1); color: white; outline: none;">
-                    <button onclick="skoruKaydet()" id="btn-skor-kaydet" style="padding: 12px 25px; border-radius: 8px; border: none; background: #ece6d6; color: black; font-weight: bold; cursor: pointer; transition: 0.3s;">Kaydet</button>
+                    <button onclick="skoruKaydet()" id="btn-skor-kaydet" style="padding: 12px 25px; border-radius: 8px; border: none; background: #3de0ff; color: black; font-weight: bold; cursor: pointer; transition: 0.3s;">Kaydet</button>
                 </div>
             </div>
 
@@ -276,7 +276,7 @@
                 <h3 style="color: #facc15; margin-bottom: 15px; font-size: 20px;">🏆 GÜNÜN LİDERLERİ (TR)</h3>
                 <table style="width: 100%; text-align: left; color: white; border-collapse: collapse;">
                     <thead>
-                        <tr style="border-bottom: 1px solid rgba(255,255,255,0.2); color: #ece6d6;">
+                        <tr style="border-bottom: 1px solid rgba(255,255,255,0.2); color: #3de0ff;">
                             <th style="padding: 10px;">Sıra</th>
                             <th style="padding: 10px;">Kullanıcı</th>
                             <th style="padding: 10px;">Skor</th>
