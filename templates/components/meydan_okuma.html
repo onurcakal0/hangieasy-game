@@ -1,5 +1,6 @@
 {#- Paylaşılabilir sonuç kartı + meydan okuma linki.
-    Puanlı modlar oyun bitince heSonuc({skor, dogru, toplam, birim}) çağırır.
+    Modlar oyun bitince heSonuc({skor, dogru, toplam, birim, metin, etiket, izgara}) çağırır.
+    birim: 'puan' | 'seri' | 'sonuc' (kişilik testi: metin = çıkan sonuç) | 'metin' (metin gösterilir, skor kıyaslanır).
     Sayfa ?m=<token> ile açıldıysa üstte "X bu testte ... yaptı" bandı gösterilir. -#}
 {% if oyun is defined and oyun %}
 {%- set _kadi = session.get('kullanici_adi') %}
@@ -72,9 +73,13 @@
 
 {% if meydan %}
 <div class="mo-bant" id="mo-bant" role="status">
+    {% if meydan.birim == 'sonuc' %}
+    <span>✨ <b>{{ meydan.isim }}</b> bu testte <b>{{ meydan.metin }}</b> çıktı. Sen ne çıkacaksın?</span>
+    {% else %}
     <span>🔥 <b>{{ meydan.isim }}</b> bu testte
-        <b>{% if meydan.toplam %}{{ meydan.dogru }}/{{ meydan.toplam }}{% else %}{{ meydan.skor }} {{ 'seri' if meydan.birim == 'seri' else 'puan' }}{% endif %}</b>
+        <b>{% if meydan.birim == 'metin' %}{{ meydan.metin }}{% elif meydan.toplam %}{{ meydan.dogru }}/{{ meydan.toplam }}{% else %}{{ meydan.skor }} {{ 'seri' if meydan.birim == 'seri' else 'puan' }}{% endif %}</b>
         yaptı. Geçebilir misin?</span>
+    {% endif %}
     <button type="button" aria-label="Kapat" onclick="this.parentElement.classList.remove('acik')">×</button>
 </div>
 {% endif %}
@@ -115,14 +120,20 @@
         });
     }
 
-    const skorMetni = (s) => s.toplam ? `${s.dogru}/${s.toplam}` :
+    const skorMetni = (s) => (s.birim === 'sonuc' || s.birim === 'metin') ? s.metin :
+        s.toplam ? `${s.dogru}/${s.toplam}` :
         `${Number(s.skor).toLocaleString('tr-TR')} ${s.birim === 'seri' ? 'seri' : 'puan'}`;
     const kiyasDegeri = (s) => s.toplam ? s.dogru : s.skor;
 
     function kiyas() {
         if (!MEYDAN || !sonuc) return null;
-        const ben = kiyasDegeri(sonuc), o = kiyasDegeri(MEYDAN);
         const detay = `${MEYDAN.isim}: ${skorMetni(MEYDAN)}`;
+        if (sonuc.birim === 'sonuc' || MEYDAN.birim === 'sonuc') {
+            return sonuc.metin === MEYDAN.metin
+                ? { durum: 'esit', metin: 'Aynı sonuç! 🤝', detay }
+                : { durum: 'farkli', metin: 'Farklı çıktınız! 👀', detay };
+        }
+        const ben = kiyasDegeri(sonuc), o = kiyasDegeri(MEYDAN);
         if (ben > o) return { durum: 'gecti', metin: 'Kazandın! 🏆', detay };
         if (ben === o) return { durum: 'esit', metin: 'Berabere! 🤝', detay };
         return { durum: 'geride', metin: 'Az kaldı! 😤', detay };
@@ -178,9 +189,15 @@
         x.beginPath(); x.roundRect(120, kutuY, W - 240, kutuH, 36); x.fill(); x.stroke();
 
         x.fillStyle = '#ff9f1c'; x.font = `900 190px ${dsp}`;
-        x.fillText(sonuc.toplam ? `${sonuc.dogru}/${sonuc.toplam}` : Number(sonuc.skor).toLocaleString('tr-TR'), W / 2, kutuY + 230);
+        if (sonuc.birim === 'sonuc' || sonuc.birim === 'metin') {
+            let boy = 150; x.font = `900 ${boy}px ${dsp}`;
+            while (x.measureText(sonuc.metin).width > W - 320 && boy > 60) { boy -= 6; x.font = `900 ${boy}px ${dsp}`; }
+            x.fillText(sonuc.metin, W / 2, kutuY + 200 + boy * 0.2);
+        } else {
+            x.fillText(sonuc.toplam ? `${sonuc.dogru}/${sonuc.toplam}` : Number(sonuc.skor).toLocaleString('tr-TR'), W / 2, kutuY + 230);
+        }
         x.fillStyle = '#c9bbe6'; x.font = `700 44px ${govde}`;
-        x.fillText(sonuc.toplam ? 'DOĞRU' : (sonuc.birim === 'seri' ? 'DOĞRU SERİ' : 'PUAN'), W / 2, kutuY + 320);
+        x.fillText(sonuc.etiket || (sonuc.birim === 'sonuc' ? 'SONUCUM' : sonuc.toplam ? 'DOĞRU' : (sonuc.birim === 'seri' ? 'DOĞRU SERİ' : 'PUAN')), W / 2, kutuY + 320);
 
         const k = kiyas();
         let altY = kutuY + kutuH + 100;
@@ -190,7 +207,7 @@
             x.fillStyle = '#c9bbe6'; x.font = `600 38px ${govde}`; x.fillText(k.detay, W / 2, altY);
         } else {
             x.fillStyle = '#3de0ff'; x.font = `800 52px ${dsp}`;
-            x.fillText('Beni geçebilir misin? ⚔️', W / 2, altY); altY += 80;
+            x.fillText(sonuc.birim === 'sonuc' ? 'Sen ne çıkacaksın? ✨' : 'Beni geçebilir misin? ⚔️', W / 2, altY); altY += 80;
         }
         x.fillStyle = '#9584b8'; x.font = `600 38px ${govde}`;
         x.fillText('hangieasy.com', W / 2, H - 70);
@@ -203,7 +220,7 @@
         if (linkOnbellek[isim]) return linkOnbellek[isim];
         const r = await fetch('/api/meydan-okuma', {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(Object.assign({ oyun_id: OYUN.id, isim }, sonuc))
+            body: JSON.stringify(Object.assign({ oyun_id: OYUN.id, isim, mod: window.HE_MEYDAN_MOD || '' }, sonuc))
         });
         if (!r.ok) throw new Error('link');
         const v = await r.json();
@@ -214,7 +231,9 @@
     function paylasimMetni() {
         const k = kiyas();
         const bas = k && k.durum === 'gecti' ? 'Meydan okumayı kazandım! ' : '';
-        return `${bas}"${OYUN.baslik}" testinde ${skorMetni(sonuc)} yaptım. Beni geçebilir misin? ⚔️`;
+        if (sonuc.birim === 'sonuc') return `"${OYUN.baslik}" testinde ${sonuc.metin} çıktım! Sen ne çıkacaksın? ✨`;
+        const izgara = sonuc.izgara ? `\n${sonuc.izgara}\n` : ' ';
+        return `${bas}"${OYUN.baslik}": ${skorMetni(sonuc)}${izgara}Beni geçebilir misin? ⚔️`;
     }
 
     window.heMeydanPaylas = async function (kanal) {
@@ -276,10 +295,15 @@
     window.heSonuc = function (s) {
         if (!s || sonuc) return;
         const sayi = (v) => (v === undefined || v === null || isNaN(v)) ? null : Math.max(0, Math.round(Number(v)));
-        sonuc = { skor: sayi(s.skor) || 0, dogru: sayi(s.dogru), toplam: sayi(s.toplam), birim: s.birim === 'seri' ? 'seri' : 'puan' };
+        const birim = ['seri', 'sonuc', 'metin'].includes(s.birim) ? s.birim : 'puan';
+        sonuc = { skor: sayi(s.skor) || 0, dogru: sayi(s.dogru), toplam: sayi(s.toplam), birim,
+                  metin: String(s.metin || '').slice(0, 40), etiket: s.etiket ? String(s.etiket).slice(0, 40) : '',
+                  izgara: s.izgara ? String(s.izgara).slice(0, 200) : '' };
         if (!sonuc.toplam) { sonuc.toplam = null; sonuc.dogru = null; }
         const hazir = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
-        hazir.then(() => setTimeout(window.heSonucAc, 1100));
+        // sessiz: sonuç önceden kaydedilmişse (günlük bulmaca) pencereyi kendiliğinden açma
+        if (s.sessiz) hazir.then(() => document.getElementById('mo-ac-btn').classList.add('acik'));
+        else hazir.then(() => setTimeout(window.heSonucAc, 1100));
     };
 
     const isimKutusu = document.getElementById('mo-isim');

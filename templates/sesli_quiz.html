@@ -73,6 +73,7 @@
     <div class="seo-container" style="position: relative; margin: 20px auto; width: 90%; max-width: 800px; padding: 15px; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; text-align: center; z-index: 10; flex-shrink: 0;">
         <h1 style="font-size: 18px; color: #ff007a; margin-bottom: 10px;">{{ oyun_basligi }} - Müzik ve Sesli Quiz</h1>
         <p style="font-size: 13px; color: #ccc; line-height: 1.5;">HangiEasy'nin en eğlenceli müzik testlerinden biri olan <strong>{{ oyun_basligi }}</strong> oyununa hoş geldiniz. Bu testte duyduğunuz sesleri ve şarkıları analiz edip en doğru şıkkı bulmaya çalışacaksınız. İşitsel zekanızı ve müzik bilginizi test ederek yüksek skorlar elde etmeye hemen başlayın!</p>
+        <a href="{{ url_for('ses_parcasi', oyun_id=oyun.id) }}" style="display: inline-block; margin-top: 12px; padding: 9px 18px; border-radius: 999px; background: #ff9f1c; color: #2a1300; font-weight: 800; font-size: 14px; text-decoration: none;">🔥 Zor mod: Ses Parçası (1 saniyede bil)</a>
     </div>
     <div id="coin-bildirim">🪙 <span id="coin-yazi"></span></div>
 

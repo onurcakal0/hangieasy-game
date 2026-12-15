@@ -1,0 +1,137 @@
+{% extends 'modlar/temel.html' %}
+{% block mod_adi %}Dörtlü Gruplar{% endblock %}
+{% block mod_etiket %}Günün bulmacası · <span id="dg-gun"></span>{% endblock %}
+{% block mod_stil %}
+    .dg-cozulen { display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; }
+    .dg-grup { border-radius: 12px; padding: 12px; text-align: center; animation: dgAc .4s; color: #1a1033; }
+    .dg-grup b { display: block; font-size: 15px; text-transform: uppercase; letter-spacing: .04em; }
+    .dg-grup span { font-size: 14px; font-weight: 600; }
+    .dg-grup.r0 { background: #ffd166; } .dg-grup.r1 { background: #3ddc97; }
+    .dg-grup.r2 { background: #7cc6ff; } .dg-grup.r3 { background: #c79bff; }
+    @keyframes dgAc { from { transform: scale(.94); opacity: 0; } }
+    .dg-izgara { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .dg-oge {
+        all: unset; box-sizing: border-box; cursor: pointer; min-height: 66px; padding: 6px; border-radius: 12px;
+        display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.15;
+        background: var(--he-surface-2, #2f1f57); border: 1px solid var(--he-line-2, #4a3580);
+        font-weight: 800; font-size: clamp(11.5px, 2.9vw, 15px); word-break: break-word; user-select: none;
+        transition: transform .12s, background .12s;
+    }
+    .dg-oge:hover { transform: translateY(-2px); }
+    .dg-oge.secili { background: var(--he-ink, #fff4ec); color: #1a1033; }
+    .dg-alt { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+    .dg-hatalar { color: var(--he-ink-2, #c9bbe6); font-weight: 700; font-size: 14px; }
+    .dg-hatalar i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: var(--he-ink-2, #c9bbe6); margin-left: 4px; vertical-align: -1px; }
+    .dg-hatalar i.gitti { background: var(--he-line-2, #4a3580); }
+    .dg-butonlar { display: flex; gap: 8px; flex-wrap: wrap; }
+    .dg-mesaj { text-align: center; min-height: 22px; margin-top: 10px; font-weight: 700; color: var(--he-accent, #ff9f1c); }
+    .dg-son { text-align: center; margin-top: 14px; }
+    .dg-son .izgara { font-size: 22px; line-height: 1.2; margin: 8px 0 14px; letter-spacing: 2px; }
+{% endblock %}
+{% block mod_icerik %}
+    <div class="md-kart">
+        <div class="dg-cozulen" id="dg-cozulen"></div>
+        <div class="dg-izgara" id="dg-izgara"></div>
+        <div class="dg-alt" id="dg-alt">
+            <div class="dg-hatalar" id="dg-hatalar"></div>
+            <div class="dg-butonlar">
+                <button class="md-btn ikincil" id="dg-karistir">🔀 Karıştır</button>
+                <button class="md-btn ikincil" id="dg-temizle">Seçimi kaldır</button>
+                <button class="md-btn" id="dg-gonder" disabled>Gönder</button>
+            </div>
+        </div>
+        <div class="dg-mesaj" id="dg-mesaj"></div>
+        <div id="dg-son"></div>
+    </div>
+{% endblock %}
+{% block mod_js %}
+<script>
+(function () {
+    const HATA = 4, havuz = ICERIK.bulmacalar || [];
+    if (!havuz.length) return;
+    const gun = heGunNo(), gruplar = havuz[gun % havuz.length];
+    const kayitAnahtari = `heDortlu_${OYUN_ID}_${gun}`;
+    document.getElementById('dg-gun').textContent = `#${gun % 1000}`;
+    const grupNo = {};
+    gruplar.forEach((g, i) => g.ogeler.forEach(o => grupNo[o] = i));
+
+    let durum = { cozulen: [], denemeler: [], bitti: false, sira: null };
+    try { durum = JSON.parse(localStorage.getItem(kayitAnahtari)) || durum; } catch (e) {}
+    if (!durum.sira) durum.sira = heKaristir(Object.keys(grupNo));
+    let secili = new Set();
+
+    const kaydet = () => { try { localStorage.setItem(kayitAnahtari, JSON.stringify(durum)); } catch (e) {} };
+    const hataSayisi = () => durum.denemeler.filter(d => new Set(d.map(o => grupNo[o])).size > 1).length;
+    const mesaj = (m) => { const e = document.getElementById('dg-mesaj'); e.textContent = m; if (m) setTimeout(() => { if (e.textContent === m) e.textContent = ''; }, 2200); };
+
+    function ciz() {
+        document.getElementById('dg-cozulen').innerHTML = durum.cozulen.map(i =>
+            `<div class="dg-grup r${i}"><b>${heKacis(gruplar[i].ad)}</b><span>${gruplar[i].ogeler.map(heKacis).join(', ')}</span></div>`).join('');
+        const kalan = durum.sira.filter(o => !durum.cozulen.includes(grupNo[o]));
+        document.getElementById('dg-izgara').innerHTML = kalan.map(o =>
+            `<button class="dg-oge ${secili.has(o) ? 'secili' : ''}" data-o="${heKacis(o)}">${heKacis(o)}</button>`).join('');
+        document.querySelectorAll('.dg-oge').forEach(b => b.addEventListener('click', () => {
+            const o = b.dataset.o;
+            if (secili.has(o)) secili.delete(o); else if (secili.size < 4) secili.add(o);
+            ciz();
+        }));
+        const h = hataSayisi();
+        document.getElementById('dg-hatalar').innerHTML = 'Kalan hata: ' + Array.from({ length: HATA }, (_, i) => `<i class="${i < h ? 'gitti' : ''}"></i>`).join('');
+        document.getElementById('dg-gonder').disabled = secili.size !== 4;
+        if (durum.bitti) sonGoster();
+    }
+
+    function izgara() {
+        const renk = ['🟨', '🟩', '🟦', '🟪'];
+        return durum.denemeler.map(d => d.map(o => renk[grupNo[o]]).join('')).join('\n');
+    }
+
+    let yeniBitti = false;
+    function sonGoster() {
+        document.getElementById('dg-alt').style.display = 'none';
+        const kazandi = durum.kaybetti === undefined, bulunan = kazandi ? 4 : durum.kaybetti, h = hataSayisi();
+        document.getElementById('dg-son').innerHTML = `
+            <div class="dg-son">
+                <h2 style="font-size:28px">${kazandi ? (h === 0 ? 'Kusursuz! 🏆' : 'Çözdün! 🎉') : 'Bu sefer olmadı 😔'}</h2>
+                <div class="izgara">${izgara().split('\n').join('<br>')}</div>
+                <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+                    <button class="md-btn" onclick="heSonucAc()">⚔️ Sonucumu paylaş</button>
+                    <a class="md-btn ikincil" href="/">Başka test çöz</a>
+                </div>
+            </div>`;
+        if (typeof heSonuc === 'function') heSonuc({
+            birim: 'metin', skor: kazandi ? 10 - h : bulunan,
+            metin: kazandi ? `${h} hata` : `${bulunan}/4 grup`,
+            etiket: 'DÖRTLÜ GRUPLAR', izgara: izgara(), sessiz: !yeniBitti
+        });
+    }
+
+    document.getElementById('dg-gonder').addEventListener('click', () => {
+        if (secili.size !== 4 || durum.bitti) return;
+        const deneme = [...secili];
+        if (durum.denemeler.some(d => d.length === 4 && d.every(o => secili.has(o)))) return mesaj('Bunu zaten denedin.');
+        durum.denemeler.push(deneme);
+        const nolar = deneme.map(o => grupNo[o]);
+        const sayim = {}; nolar.forEach(n => sayim[n] = (sayim[n] || 0) + 1);
+        if (Object.keys(sayim).length === 1) {
+            durum.cozulen.push(nolar[0]); secili = new Set();
+            if (durum.cozulen.length === 4) { durum.bitti = true; yeniBitti = true; heOdulAl(15); }
+        } else {
+            if (Math.max(...Object.values(sayim)) === 3) mesaj('Bir tane eksik! 👀');
+            document.getElementById('dg-izgara').classList.add('md-sallan');
+            setTimeout(() => document.getElementById('dg-izgara').classList.remove('md-sallan'), 400);
+            if (hataSayisi() >= HATA) {
+                durum.bitti = true; yeniBitti = true;
+                durum.kaybetti = durum.cozulen.length;  // kaç grubu kendisi buldu
+                gruplar.forEach((g, i) => { if (!durum.cozulen.includes(i)) durum.cozulen.push(i); });
+                secili = new Set();
+            }
+        }
+        kaydet(); ciz();
+    });
+    document.getElementById('dg-karistir').addEventListener('click', () => { durum.sira = heKaristir(durum.sira); kaydet(); ciz(); });
+    document.getElementById('dg-temizle').addEventListener('click', () => { secili = new Set(); ciz(); });
+    ciz();
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,96 @@
+{% extends 'modlar/temel.html' %}
+{% block mod_adi %}Emojiden Bil{% endblock %}
+{% block mod_stil %}
+    .eb-ust { display: flex; justify-content: space-between; color: var(--he-ink-2, #c9bbe6); font-weight: 700; font-size: 14px; margin-bottom: 10px; }
+    .eb-ust b { color: var(--he-accent, #ff9f1c); }
+    .eb-sure { height: 6px; border-radius: 99px; background: var(--he-bg-2, #150d2b); overflow: hidden; margin-bottom: 18px; }
+    .eb-sure div { height: 100%; width: 100%; background: linear-gradient(90deg, #3de0ff, #ff9f1c); transition: width .1s linear; }
+    .eb-emoji { text-align: center; font-size: clamp(54px, 14vw, 84px); line-height: 1.15; margin: 10px 0 22px; letter-spacing: 4px; animation: ebZipla .45s; }
+    @keyframes ebZipla { 0% { transform: scale(.7); opacity: 0; } 70% { transform: scale(1.06); } }
+    .eb-secenekler { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .eb-secenek {
+        all: unset; box-sizing: border-box; cursor: pointer; padding: 15px 12px; border-radius: 14px; text-align: center;
+        background: var(--he-bg-2, #150d2b); border: 1px solid var(--he-line-2, #4a3580); font-weight: 700; font-size: 15px; line-height: 1.3;
+        transition: border-color .15s, transform .15s;
+    }
+    .eb-secenek:hover { border-color: var(--he-accent, #ff9f1c); transform: translateY(-2px); }
+    .eb-secenek.dogru { background: rgba(61, 220, 151, .2); border-color: #3ddc97; }
+    .eb-secenek.yanlis { background: rgba(255, 107, 138, .2); border-color: #ff6b8a; }
+    .eb-puan { text-align: center; min-height: 24px; margin-top: 12px; font-weight: 800; color: #3ddc97; }
+    .eb-son { text-align: center; }
+    .eb-son h2 { font-size: 40px; color: var(--he-accent, #ff9f1c); }
+    .eb-son .butonlar { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
+    @media (max-width: 480px) { .eb-secenekler { grid-template-columns: 1fr; } }
+{% endblock %}
+{% block mod_icerik %}
+    <div class="md-kart" id="eb-alan"></div>
+{% endblock %}
+{% block mod_js %}
+<script>
+(function () {
+    const sorular = heKaristir(ICERIK.sorular || []), SURE = 15;
+    const tumCevaplar = [...new Set([...(ICERIK.sorular || []).map(s => s.cevap), ...(ICERIK.yedek || [])])];
+    const alan = document.getElementById('eb-alan');
+    let sira = 0, skor = 0, dogruSayi = 0, sayac = null, baslangic = 0, kilit = false;
+
+    function soru() {
+        const s = sorular[sira];
+        const yanlislar = heKaristir(tumCevaplar.filter(c => c !== s.cevap)).slice(0, 3);
+        const secenekler = heKaristir([s.cevap, ...yanlislar]);
+        alan.innerHTML = `
+            <div class="eb-ust"><span>Soru ${sira + 1}/${sorular.length}</span><span>Puan: <b id="eb-skor">${skor}</b></span></div>
+            <div class="eb-sure"><div id="eb-sure"></div></div>
+            <div class="eb-emoji">${heKacis(s.emoji)}</div>
+            <div class="eb-secenekler">${secenekler.map(c => `<button class="eb-secenek" data-c="${heKacis(c)}">${heKacis(c)}</button>`).join('')}</div>
+            <div class="eb-puan" id="eb-puan"></div>`;
+        alan.querySelectorAll('.eb-secenek').forEach(b => b.addEventListener('click', () => cevap(b)));
+        kilit = false; baslangic = Date.now();
+        clearInterval(sayac);
+        sayac = setInterval(() => {
+            const gecen = (Date.now() - baslangic) / 1000;
+            document.getElementById('eb-sure').style.width = Math.max(0, 100 - gecen / SURE * 100) + '%';
+            if (gecen >= SURE) cevap(null);
+        }, 100);
+    }
+
+    function cevap(buton) {
+        if (kilit) return; kilit = true; clearInterval(sayac);
+        const s = sorular[sira];
+        const dogru = buton && buton.dataset.c === s.cevap;
+        alan.querySelectorAll('.eb-secenek').forEach(b => { if (b.dataset.c === s.cevap) b.classList.add('dogru'); });
+        if (dogru) {
+            const kazanc = 50 + Math.round(Math.max(0, SURE - (Date.now() - baslangic) / 1000) / SURE * 50);
+            skor += kazanc; dogruSayi++;
+            document.getElementById('eb-puan').textContent = `+${kazanc} puan`;
+            document.getElementById('eb-skor').textContent = skor;
+        } else {
+            if (buton) buton.classList.add('yanlis');
+            const p = document.getElementById('eb-puan'); p.style.color = '#ff6b8a'; p.textContent = buton ? 'Yanlış!' : 'Süre doldu!';
+        }
+        setTimeout(() => { sira++; sira < sorular.length ? soru() : bitir(); }, 1300);
+    }
+
+    function bitir() {
+        alan.innerHTML = `
+            <div class="eb-son">
+                <div style="font-size:48px">${dogruSayi === sorular.length ? '🏆' : dogruSayi >= sorular.length / 2 ? '🎉' : '🤔'}</div>
+                <h2>${dogruSayi}/${sorular.length}</h2>
+                <div style="color:var(--he-ink-2)">${skor.toLocaleString('tr-TR')} puan</div>
+                <div class="butonlar">
+                    <button class="md-btn" onclick="heSonucAc()">⚔️ Meydan oku</button>
+                    <button class="md-btn ikincil" onclick="location.reload()">↻ Tekrar oyna</button>
+                </div>
+            </div>`;
+        heOdulAl(10);
+        if (typeof heSonuc === 'function') heSonuc({ skor, dogru: dogruSayi, toplam: sorular.length });
+    }
+
+    if (sorular.length) {
+        alan.innerHTML = `<div class="eb-son"><div style="font-size:56px">🤔🎬💬</div>
+            <p style="color:var(--he-ink-2);margin:10px 0 18px">${sorular.length} soru, her biri için ${SURE} saniye. Hızlı cevap daha çok puan!</p>
+            <button class="md-btn" id="eb-basla">▶ Başla</button></div>`;
+        document.getElementById('eb-basla').addEventListener('click', soru);
+    }
+})();
+</script>
+{% endblock %}

@@ -178,6 +178,8 @@ class Oyun(db.Model):
     sorular = db.relationship('Soru', backref='oyun', lazy=True)
     oynanma_sayisi = db.Column(db.Integer, default=0)
     bitirilme_sayisi = db.Column(db.Integer, default=0)
+    # Yeni modların (kişilik testi, listeyi tamamla, kariyer yolu ...) içeriği: JSON metni
+    icerik = db.Column(db.Text, nullable=True)
 
 class Soru(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -436,7 +438,8 @@ with app.app_context():
         "ALTER TABLE kullanici ADD COLUMN IF NOT EXISTS sahip_olunan_cerceveler TEXT DEFAULT ''",
         "ALTER TABLE kullanici ADD COLUMN IF NOT EXISTS sahip_olunan_unvanlar TEXT DEFAULT ''",
         "ALTER TABLE kullanici ADD COLUMN IF NOT EXISTS onay_kodu VARCHAR(10)",
-        "ALTER TABLE kullanici ADD COLUMN IF NOT EXISTS rol VARCHAR(80) DEFAULT 'uye'"
+        "ALTER TABLE kullanici ADD COLUMN IF NOT EXISTS rol VARCHAR(80) DEFAULT 'uye'",
+        "ALTER TABLE oyun ADD COLUMN IF NOT EXISTS icerik TEXT"
     ]
     with db.engine.connect() as conn:
         for sql in migrasyonlar:
@@ -446,6 +449,14 @@ with app.app_context():
                 print(f"Migration atlandı (zaten var): {mig_err}")
         conn.commit()
     print("✅ Migration tamamlandı.")
+
+    # Yeni oyun modlarının hazır testleri: eksikse eklenir, içerik değiştiyse güncellenir
+    try:
+        from yeni_modlar import varsayilan_testleri_esitle
+        varsayilan_testleri_esitle(db, Oyun)
+    except Exception as mod_err:
+        db.session.rollback()
+        print(f"Yeni mod testleri eklenemedi: {mod_err}")
 
 # --- 🔐 YETKİ YARDIMCILARI ---
 from functools import wraps
@@ -1723,20 +1734,44 @@ def oyun_sayfasi(oyun_id):
         'piksel_avcisi': 'piksel_avcisi.html',
         'casus_kim': 'casus_kim.html',
         'sesli_quiz': 'sesli_quiz.html',
-        'klasik_test': 'klasik_test.html'
+        'klasik_test': 'klasik_test.html',
+        'kisilik_testi': 'modlar/kisilik_testi.html',
+        'listeyi_tamamla': 'modlar/listeyi_tamamla.html',
+        'kariyer_yolu': 'modlar/kariyer_yolu.html',
+        'zaman_cizelgesi': 'modlar/zaman_cizelgesi.html',
+        'dortlu_gruplar': 'modlar/dortlu_gruplar.html',
+        'emojiden_bil': 'modlar/emojiden_bil.html',
     }
     if oyun.oynanma_sayisi is None:
         oyun.oynanma_sayisi = 0
     oyun.oynanma_sayisi += 1
     db.session.commit()
     return render_template(sablonlar.get(oyun.oyun_modu, 'index.html'), aktif_oyun=oyun_id, oyun_basligi=oyun.baslik,
-                           oyun=oyun, test_bilgisi=_test_bilgisi(oyun),
+                           oyun=oyun, test_bilgisi=_test_bilgisi(oyun), icerik=_oyun_icerigi(oyun),
+                           meydan=_meydan_coz(request.args.get('m'), oyun.id))
+
+
+def _oyun_icerigi(oyun):
+    try:
+        return json.loads(oyun.icerik) if oyun.icerik else {}
+    except (ValueError, TypeError):
+        return {}
+
+
+@app.route('/oyun/<int:oyun_id>/ses-parcasi')
+def ses_parcasi(oyun_id):
+    """Sesli quiz testlerinin zor modu: şarkı 1, 2, 4, 8 ve 16 saniyelik parçalarla açılır."""
+    oyun = Oyun.query.get_or_404(oyun_id)
+    if oyun.oyun_modu != 'sesli_quiz':
+        return redirect(url_for('oyun_sayfasi', oyun_id=oyun_id))
+    return render_template('modlar/ses_parcasi.html', aktif_oyun=oyun_id, oyun_basligi=oyun.baslik,
+                           oyun=oyun, test_bilgisi=_test_bilgisi(oyun, mod='ses_parcasi'), icerik={},
                            meydan=_meydan_coz(request.args.get('m'), oyun.id))
 
 
 # --- Meydan okuma: "X bu testte 8/10 yaptı, geçebilir misin?" linki ---
 # Skor imzalı bir token içinde taşınır; veritabanı gerekmez, sonradan değiştirilemez.
-MEYDAN_BIRIMLERI = {'puan', 'seri'}
+MEYDAN_BIRIMLERI = {'puan', 'seri', 'sonuc', 'metin'}
 meydan_imzaci = URLSafeSerializer(app.config['SECRET_KEY'] or 'gelistirme', salt='meydan-okuma')
 
 
@@ -1744,6 +1779,11 @@ def _meydan_isim_temizle(isim):
     isim = re.sub(r'[<>"\'`\\]', '', (isim or '')).strip()
     isim = re.sub(r'\s+', ' ', isim)[:20]
     return isim or 'Bir arkadaşın'
+
+
+def _meydan_metin_temizle(metin):
+    metin = re.sub(r'[<>"`\\]', '', str(metin or '')).strip()
+    return re.sub(r'\s+', ' ', metin)[:40]
 
 
 def _meydan_coz(token, oyun_id):
@@ -1755,6 +1795,7 @@ def _meydan_coz(token, oyun_id):
         if int(v.get('o')) != oyun_id:
             return None
         meydan = {'isim': _meydan_isim_temizle(v.get('i')), 'skor': int(v.get('s', 0)),
+                  'metin': _meydan_metin_temizle(v.get('r')),
                   'dogru': v.get('d'), 'toplam': v.get('t'),
                   'birim': v.get('b') if v.get('b') in MEYDAN_BIRIMLERI else 'puan'}
         if meydan['toplam'] is not None:
@@ -1790,14 +1831,25 @@ def meydan_okuma_olustur():
     isim = _meydan_isim_temizle(isim)
     birim = veri.get('birim') if veri.get('birim') in MEYDAN_BIRIMLERI else 'puan'
 
-    token = meydan_imzaci.dumps({'o': oyun.id, 'i': isim, 's': skor, 'd': dogru, 't': toplam, 'b': birim})
-    url = KANONIK_SITE + url_for('oyun_sayfasi', oyun_id=oyun.id) + '?m=' + token
+    veri_token = {'o': oyun.id, 'i': isim, 's': skor, 'd': dogru, 't': toplam, 'b': birim}
+    if birim in ('sonuc', 'metin'):
+        veri_token['r'] = _meydan_metin_temizle(veri.get('metin'))
+        if not veri_token['r']:
+            return jsonify({'hata': 'Sonuç metni eksik'}), 400
+    token = meydan_imzaci.dumps(veri_token)
+    if veri.get('mod') == 'ses_parcasi' and oyun.oyun_modu == 'sesli_quiz':
+        yol = url_for('ses_parcasi', oyun_id=oyun.id)
+    else:
+        yol = url_for('oyun_sayfasi', oyun_id=oyun.id)
+    url = KANONIK_SITE + yol + '?m=' + token
     return jsonify({'url': url, 'isim': isim})
 
 
-def _test_bilgisi(oyun):
+def _test_bilgisi(oyun, mod=None):
     """Test sayfasının altındaki "Bu test hakkında" bölümü için sunucuda üretilen içerik."""
+    mod = mod or oyun.oyun_modu
     try:
+        icerik = _oyun_icerigi(oyun)
         sorular = Soru.query.filter_by(oyun_id=oyun.id).all()
         benzerler = (Oyun.query.filter(Oyun.kategori == oyun.kategori, Oyun.id != oyun.id)
                      .order_by(Oyun.oynanma_sayisi.desc()).limit(6).all())
@@ -1806,10 +1858,10 @@ def _test_bilgisi(oyun):
             benzerler += (Oyun.query.filter(~Oyun.id.in_(haric))
                           .order_by(Oyun.oynanma_sayisi.desc()).limit(6 - len(benzerler)).all())
         return {
-            'yazi': TEST_YAZILARI.get(oyun.id, ''),
-            'rehber': MOD_REHBERLERI.get(oyun.oyun_modu) or MOD_REHBERLERI['normal'],
-            'soru_sayisi': len(sorular),
-            'adaylar': adaylari_cikar(oyun.oyun_modu, sorular),
+            'yazi': TEST_YAZILARI.get(oyun.id, '') or icerik.get('tanitim', ''),
+            'rehber': MOD_REHBERLERI.get(mod) or MOD_REHBERLERI['normal'],
+            'soru_sayisi': len(sorular) or icerik.get('oge_sayisi', 0),
+            'adaylar': adaylari_cikar(mod, sorular),
             'benzerler': benzerler,
             'hazirlayan': oyun.olusturan.kullanici_adi if getattr(oyun, 'olusturan', None) else 'HangiEasy',
         }

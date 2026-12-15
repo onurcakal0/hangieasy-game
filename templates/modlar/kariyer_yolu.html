@@ -1,0 +1,138 @@
+{% extends 'modlar/temel.html' %}
+{% block mod_adi %}Kariyer Yolu{% endblock %}
+{% block mod_etiket %}Günün futbolcusu · <span id="ky-gun"></span>{% endblock %}
+{% block mod_stil %}
+    .ky-yol { display: flex; flex-direction: column; gap: 6px; margin-bottom: 18px; counter-reset: ky; }
+    .ky-kulup {
+        display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 12px;
+        background: var(--he-bg-2, #150d2b); border: 1px solid var(--he-line, #3a2766);
+        font-weight: 700; font-size: 16px; counter-increment: ky; animation: kyGir .35s both;
+    }
+    .ky-kulup::before {
+        content: counter(ky); min-width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+        background: var(--he-surface-2, #2f1f57); color: var(--he-chalk, #3de0ff); font-size: 13px;
+    }
+    @keyframes kyGir { from { opacity: 0; transform: translateY(6px); } }
+    .ky-ipuclari { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .ky-ipucu {
+        padding: 7px 12px; border-radius: 999px; font-size: 13.5px; font-weight: 700;
+        border: 1px dashed var(--he-line-2, #4a3580); color: var(--he-ink-3, #9584b8);
+    }
+    .ky-ipucu.acik { border-style: solid; border-color: var(--he-accent, #ff9f1c); color: var(--he-ink, #fff4ec); }
+    .ky-form { display: flex; gap: 10px; }
+    .ky-form .md-girdi { flex: 1; }
+    .ky-haklar { display: flex; gap: 6px; margin: 14px 0 8px; justify-content: center; }
+    .ky-hak { width: 34px; height: 10px; border-radius: 99px; background: var(--he-bg-2, #150d2b); border: 1px solid var(--he-line-2, #4a3580); }
+    .ky-hak.yanlis { background: #ff6b8a; border-color: #ff6b8a; }
+    .ky-hak.dogru { background: #3ddc97; border-color: #3ddc97; }
+    .ky-tahminler { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+    .ky-tahmin { font-size: 14px; color: #ff9db1; text-decoration: line-through; text-align: center; }
+    .ky-sonuc { text-align: center; padding: 6px 0 4px; }
+    .ky-sonuc h2 { font-size: clamp(26px, 6vw, 36px); margin: 6px 0; }
+    .ky-sonuc .alt { color: var(--he-ink-2, #c9bbe6); margin-bottom: 14px; }
+    .ky-sonuc .butonlar { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .ky-geri-sayim { color: var(--he-ink-3, #9584b8); font-size: 13px; margin-top: 12px; }
+{% endblock %}
+{% block mod_icerik %}
+    <div class="md-kart">
+        <div class="ky-yol" id="ky-yol"></div>
+        <div class="ky-ipuclari">
+            <span class="ky-ipucu" id="ky-ulke">🌍 Uyruk: 2. yanlışta</span>
+            <span class="ky-ipucu" id="ky-mevki">🎽 Mevki: 4. yanlışta</span>
+        </div>
+        <div id="ky-oyun">
+            <form class="ky-form" id="ky-form" autocomplete="off">
+                <input class="md-girdi" id="ky-girdi" list="ky-oyuncular" placeholder="Futbolcunun adını yaz…" autocomplete="off" spellcheck="false">
+                <button class="md-btn" type="submit">Tahmin et</button>
+            </form>
+            <datalist id="ky-oyuncular"></datalist>
+        </div>
+        <div class="ky-haklar" id="ky-haklar"></div>
+        <div class="ky-tahminler" id="ky-tahminler"></div>
+    </div>
+{% endblock %}
+{% block mod_js %}
+<script>
+(function () {
+    const HAK = 6, havuz = ICERIK.bulmacalar || [];
+    if (!havuz.length) return;
+    const gun = heGunNo(), oyuncu = havuz[gun % havuz.length];
+    const kayitAnahtari = `heKariyer_${OYUN_ID}_${gun}`;
+    document.getElementById('ky-gun').textContent = `#${gun % 1000}`;
+
+    const kabul = new Set(oyuncu.kabul.map(heAnahtar));
+    const datalist = document.getElementById('ky-oyuncular');
+    datalist.innerHTML = [...new Set(havuz.map(p => p.cevap))].sort((a, b) => a.localeCompare(b, 'tr'))
+        .map(a => `<option value="${heKacis(a)}">`).join('');
+
+    let durum = { tahminler: [], bitti: false, bildi: false };
+    try { durum = JSON.parse(localStorage.getItem(kayitAnahtari)) || durum; } catch (e) {}
+
+    document.getElementById('ky-yol').innerHTML = oyuncu.kulupler
+        .map((k, i) => `<div class="ky-kulup" style="animation-delay:${i * 60}ms">${heKacis(k)}</div>`).join('');
+
+    function ciz(yeni) {
+        const yanlis = durum.tahminler.filter(t => !kabul.has(heAnahtar(t))).length;
+        if (yanlis >= 2 || durum.bitti) { const e = document.getElementById('ky-ulke'); e.classList.add('acik'); e.textContent = '🌍 ' + oyuncu.ulke; }
+        if (yanlis >= 4 || durum.bitti) { const e = document.getElementById('ky-mevki'); e.classList.add('acik'); e.textContent = '🎽 ' + oyuncu.mevki; }
+        document.getElementById('ky-haklar').innerHTML = Array.from({ length: HAK }, (_, i) => {
+            const t = durum.tahminler[i];
+            return `<span class="ky-hak ${t === undefined ? '' : kabul.has(heAnahtar(t)) ? 'dogru' : 'yanlis'}"></span>`;
+        }).join('');
+        document.getElementById('ky-tahminler').innerHTML = durum.tahminler
+            .filter(t => !kabul.has(heAnahtar(t))).map(t => `<div class="ky-tahmin">${heKacis(t)}</div>`).join('');
+        if (durum.bitti) sonucGoster(yeni);
+    }
+
+    function izgara() {
+        return durum.tahminler.map(t => kabul.has(heAnahtar(t)) ? '🟩' : '🟥').join('') +
+            '⬛'.repeat(Math.max(0, HAK - durum.tahminler.length));
+    }
+
+    function sonucGoster(yeni) {
+        const deneme = durum.tahminler.length;
+        document.getElementById('ky-oyun').innerHTML = `
+            <div class="ky-sonuc">
+                <div style="font-size:44px">${durum.bildi ? '🎉' : '😔'}</div>
+                <h2>${heKacis(oyuncu.cevap)}</h2>
+                <div class="alt">${durum.bildi ? `${deneme}. denemede bildin!` : 'Bu sefer olmadı.'} ${izgara()}</div>
+                <div class="butonlar">
+                    <button class="md-btn" onclick="heSonucAc()">⚔️ Sonucumu paylaş</button>
+                    <a class="md-btn ikincil" href="/">Başka test çöz</a>
+                </div>
+                <div class="ky-geri-sayim" id="ky-geri-sayim"></div>
+            </div>`;
+        geriSay();
+        if (typeof heSonuc === 'function') heSonuc({
+            birim: 'metin', skor: durum.bildi ? HAK + 1 - deneme : 0,
+            metin: durum.bildi ? `${deneme}/${HAK}` : `X/${HAK}`, etiket: 'GÜNÜN FUTBOLCUSU', izgara: izgara(),
+            sessiz: !yeni
+        });
+    }
+
+    function geriSay() {
+        const e = document.getElementById('ky-geri-sayim'); if (!e) return;
+        const tr = new Date(Date.now() + 3 * 3600 * 1000);
+        const kalan = 86400 - (tr.getUTCHours() * 3600 + tr.getUTCMinutes() * 60 + tr.getUTCSeconds());
+        e.textContent = `Yeni futbolcu ${Math.floor(kalan / 3600)} sa ${Math.floor(kalan % 3600 / 60)} dk sonra`;
+        setTimeout(geriSay, 30000);
+    }
+
+    document.getElementById('ky-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const girdi = document.getElementById('ky-girdi'), deger = girdi.value.trim();
+        if (!deger || durum.bitti) return;
+        if (durum.tahminler.some(t => heAnahtar(t) === heAnahtar(deger))) { girdi.classList.remove('md-sallan'); void girdi.offsetWidth; girdi.classList.add('md-sallan'); return; }
+        durum.tahminler.push(deger);
+        girdi.value = '';
+        if (kabul.has(heAnahtar(deger))) { durum.bitti = true; durum.bildi = true; heOdulAl(15); }
+        else if (durum.tahminler.length >= HAK) durum.bitti = true;
+        else { girdi.classList.remove('md-sallan'); void girdi.offsetWidth; girdi.classList.add('md-sallan'); }
+        try { localStorage.setItem(kayitAnahtari, JSON.stringify(durum)); } catch (err) {}
+        ciz(durum.bitti);
+    });
+
+    ciz();
+})();
+</script>
+{% endblock %}

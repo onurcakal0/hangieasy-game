@@ -110,6 +110,76 @@ MOD_REHBERLERI = {
         ],
         'ipucu': 'Acele etme, her soruyu dikkatlice oku.',
     },
+    'kisilik_testi': {
+        'ad': 'Kişilik Testi',
+        'adimlar': [
+            'Her soruda sana en yakın gelen seçeneği işaretlersin; doğru ya da yanlış cevap yoktur.',
+            'Her seçim, sonuçlardan birine puan ekler.',
+            'Son soruyu cevaplayınca en çok puan toplayan sonuç senin sonucun olur.',
+            'Sonucunu paylaşınca arkadaşların aynı testi çözüp ne çıktıklarını karşılaştırabilir.',
+        ],
+        'ipucu': 'Uzun uzun düşünme; ilk aklına gelen cevap genelde seni en iyi anlatan cevaptır.',
+    },
+    'listeyi_tamamla': {
+        'ad': 'Listeyi Tamamla',
+        'adimlar': [
+            'Başlat dediğinde süre işlemeye başlar.',
+            'Aklına gelen cevabı kutuya yazarsın; doğruysa Enter\'a basmana gerek kalmadan listede yerine oturur.',
+            'Türkçe karakter kullanmasan da olur, bilinen kısa adlar da kabul edilir.',
+            'Süre bitince ya da pes edince kaçırdığın cevaplar gösterilir.',
+        ],
+        'ipucu': 'Rastgele düşünmek yerine bir sıra izle: harita üzerinde bölge bölge ya da alfabetik gitmek çok daha fazla cevap hatırlatır.',
+    },
+    'kariyer_yolu': {
+        'ad': 'Kariyer Yolu',
+        'adimlar': [
+            'Günün futbolcusunun oynadığı kulüpleri sırasıyla görürsün.',
+            'Futbolcunun adını yazıp tahmin edersin; 6 deneme hakkın vardır.',
+            'İkinci yanlış tahminde uyruk, dördüncüde mevki ipucu açılır.',
+            'Her gün yeni bir futbolcu gelir; sonucunu cevabı ele vermeden paylaşabilirsin.',
+        ],
+        'ipucu': 'Önce kariyerin ortasındaki büyük kulüplere bak; bir oyuncuyu en çok onlar ele verir.',
+    },
+    'zaman_cizelgesi': {
+        'ad': 'Zaman Çizelgesi',
+        'adimlar': [
+            'Çizelgede yılıyla birlikte bir başlangıç kartı durur.',
+            'Her turda yeni bir olay çekilir; onu çizelgede doğru araya yerleştirirsin.',
+            'Doğru yerleştirince kartın yılı açılır. Yanlışta bir can kaybedersin ve kart doğru yerine gider.',
+            'Canların bitene ya da kartlar tükenene kadar devam edersin.',
+        ],
+        'ipucu': 'Emin olmadığın kartta en yakın bildiğin olayı referans al ve "ondan önce mi sonra mı?" diye sor.',
+    },
+    'dortlu_gruplar': {
+        'ad': 'Dörtlü Gruplar',
+        'adimlar': [
+            '16 kelimenin arasından ortak bir noktası olan dördünü seçersin.',
+            'Doğru grubu bulunca grup adıyla birlikte açılır.',
+            'Yanlış seçimde bir hata hakkın gider; toplam 4 hata hakkın vardır.',
+            'Her gün yeni bir bulmaca gelir; sonucunu renkli kutularla paylaşabilirsin.',
+        ],
+        'ipucu': 'Bazı kelimeler birden fazla gruba uyar gibi görünür. Önce sadece tek bir gruba uyabilecek kelimeleri bul.',
+    },
+    'emojiden_bil': {
+        'ad': 'Emojiden Bil',
+        'adimlar': [
+            'Her soruda emojilerle anlatılan bir film, atasözü ya da kavram görürsün.',
+            'Dört şıktan doğru olanı seçersin.',
+            'Ne kadar hızlı cevap verirsen o kadar çok puan alırsın.',
+            'Test sonunda skorunu paylaşıp arkadaşlarına meydan okuyabilirsin.',
+        ],
+        'ipucu': 'Emojileri tek tek değil bir cümle gibi oku; çoğu zaman sıralamaları da bir ipucudur.',
+    },
+    'ses_parcasi': {
+        'ad': 'Ses Parçası',
+        'adimlar': [
+            'Şarkının ilk 1 saniyesini dinlersin.',
+            'Bilemezsen "Biraz daha" diyerek 2, 4, 8 ve 16 saniyeye kadar uzatabilirsin.',
+            'Ne kadar kısa dinleyip bilirsen o kadar çok puan alırsın.',
+            'Yanlış şıkta o soruyu kaybedersin ve doğru cevap gösterilir.',
+        ],
+        'ipucu': 'İlk saniyede şarkının tınısına odaklan: giriş enstrümanı çoğu zaman şarkıyı ele verir.',
+    },
 }
 
 TEST_YAZILARI = {

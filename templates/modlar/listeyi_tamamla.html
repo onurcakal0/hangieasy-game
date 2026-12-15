@@ -1,0 +1,118 @@
+{% extends 'modlar/temel.html' %}
+{% block mod_adi %}Listeyi Tamamla{% endblock %}
+{% block mod_stil %}
+    .lt-ust { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+    .lt-ust .md-girdi { flex: 1 1 220px; }
+    .lt-bilgi { display: flex; gap: 10px; }
+    .lt-rozet {
+        min-width: 92px; text-align: center; padding: 8px 12px; border-radius: 12px;
+        background: var(--he-bg-2, #150d2b); border: 1px solid var(--he-line-2, #4a3580);
+    }
+    .lt-rozet small { display: block; font-size: 11px; color: var(--he-ink-3, #9584b8); font-weight: 700; letter-spacing: .08em; }
+    .lt-rozet b { font-size: 20px; font-variant-numeric: tabular-nums; }
+    .lt-rozet.az b { color: #ff6b8a; }
+    .lt-liste { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; }
+    @media (max-width: 420px) { .lt-liste { grid-template-columns: 1fr 1fr; } }
+    .lt-oge {
+        display: flex; gap: 8px; align-items: center; padding: 7px 10px; border-radius: 9px; min-height: 36px;
+        background: var(--he-bg-2, #150d2b); border: 1px solid var(--he-line, #3a2766); font-size: 14px;
+    }
+    .lt-oge small { color: var(--he-ink-3, #9584b8); font-variant-numeric: tabular-nums; font-size: 12px; }
+    .lt-oge.bulundu { border-color: rgba(61, 224, 255, .5); background: rgba(61, 224, 255, .1); font-weight: 700; animation: ltParla .6s; }
+    .lt-oge.kacti { border-color: rgba(255, 107, 138, .45); color: #ff9db1; }
+    @keyframes ltParla { from { background: rgba(61, 224, 255, .45); } }
+    .lt-baslat { text-align: center; padding: 30px 10px; }
+    .lt-baslat p { color: var(--he-ink-2, #c9bbe6); margin-bottom: 18px; }
+    .lt-son { text-align: center; margin-bottom: 16px; }
+    .lt-son h2 { font-size: 34px; color: var(--he-accent, #ff9f1c); }
+    .lt-son .kt-butonlar { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+{% endblock %}
+{% block mod_icerik %}
+    <div class="md-kart">
+        <div id="lt-son"></div>
+        <div class="lt-ust">
+            <input class="md-girdi" id="lt-girdi" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" disabled>
+            <div class="lt-bilgi">
+                <div class="lt-rozet"><small>BULUNAN</small><b id="lt-sayi">0</b></div>
+                <div class="lt-rozet" id="lt-sure-kutu"><small>SÜRE</small><b id="lt-sure">0:00</b></div>
+            </div>
+            <button class="md-btn ikincil" id="lt-pes" disabled>Pes et</button>
+        </div>
+        <div class="lt-baslat" id="lt-baslat">
+            <p id="lt-yonerge"></p>
+            <button class="md-btn" id="lt-basla">▶ Başlat</button>
+        </div>
+        <div class="lt-liste" id="lt-liste"></div>
+    </div>
+{% endblock %}
+{% block mod_js %}
+<script>
+(function () {
+    const ogeler = ICERIK.ogeler || [], toplamSure = ICERIK.sure || 300;
+    const girdi = document.getElementById('lt-girdi'), liste = document.getElementById('lt-liste');
+    const anahtarlar = new Map();
+    ogeler.forEach((o, i) => [o.ad, ...(o.kabul || [])].forEach(k => anahtarlar.set(heAnahtar(k), i)));
+    const bulunan = new Set();
+    let kalan = toplamSure, sayac = null, bitti = false;
+
+    const sureYaz = () => {
+        document.getElementById('lt-sure').textContent = `${Math.floor(kalan / 60)}:${String(kalan % 60).padStart(2, '0')}`;
+        document.getElementById('lt-sure-kutu').classList.toggle('az', kalan <= 30);
+    };
+    document.getElementById('lt-yonerge').textContent =
+        `${ogeler.length} cevabın hepsini ${Math.round(toplamSure / 60)} dakikada bulmaya çalış. Hazır olunca başlat.`;
+    girdi.placeholder = (ICERIK.yonerge || 'Bir cevap yaz') + '…';
+    liste.innerHTML = ogeler.map((o, i) =>
+        `<div class="lt-oge" id="lt-${i}">${o.etiket ? `<small>${heKacis(o.etiket)}</small>` : ''}<span></span></div>`).join('');
+    sureYaz();
+
+    function basla() {
+        document.getElementById('lt-baslat').remove();
+        girdi.disabled = false; document.getElementById('lt-pes').disabled = false; girdi.focus();
+        sayac = setInterval(() => { kalan--; sureYaz(); if (kalan <= 0) bitir(); }, 1000);
+    }
+
+    girdi.addEventListener('input', () => {
+        const i = anahtarlar.get(heAnahtar(girdi.value));
+        if (i === undefined || bulunan.has(i)) return;
+        bulunan.add(i);
+        const kutu = document.getElementById('lt-' + i);
+        kutu.classList.add('bulundu');
+        kutu.querySelector('span').textContent = ogeler[i].ad;
+        document.getElementById('lt-sayi').textContent = `${bulunan.size}/${ogeler.length}`;
+        girdi.value = '';
+        if (bulunan.size === ogeler.length) bitir();
+    });
+    girdi.addEventListener('keydown', e => {
+        if (e.key === 'Enter' && girdi.value.trim()) { girdi.classList.remove('md-sallan'); void girdi.offsetWidth; girdi.classList.add('md-sallan'); }
+    });
+
+    function bitir() {
+        if (bitti) return; bitti = true;
+        clearInterval(sayac);
+        girdi.disabled = true; document.getElementById('lt-pes').disabled = true;
+        ogeler.forEach((o, i) => {
+            if (bulunan.has(i)) return;
+            const kutu = document.getElementById('lt-' + i);
+            kutu.classList.add('kacti'); kutu.querySelector('span').textContent = o.ad;
+        });
+        const hepsi = bulunan.size === ogeler.length;
+        document.getElementById('lt-son').innerHTML = `
+            <div class="lt-son">
+                <h2>${bulunan.size}/${ogeler.length}</h2>
+                <div style="color:var(--he-ink-2)">${hepsi ? `Hepsini buldun! ${toplamSure - kalan} saniyede 🏆` : 'Kırmızılar kaçırdıkların.'}</div>
+                <div class="kt-butonlar">
+                    <button class="md-btn" onclick="heSonucAc()">⚔️ Meydan oku</button>
+                    <button class="md-btn ikincil" onclick="location.reload()">↻ Tekrar dene</button>
+                </div>
+            </div>`;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        heOdulAl(Math.max(5, Math.round(bulunan.size / ogeler.length * 20)));
+        if (typeof heSonuc === 'function') heSonuc({ skor: bulunan.size, dogru: bulunan.size, toplam: ogeler.length });
+    }
+
+    document.getElementById('lt-basla').addEventListener('click', basla);
+    document.getElementById('lt-pes').addEventListener('click', () => { if (confirm('Pes edip cevapları görmek istiyor musun?')) bitir(); });
+})();
+</script>
+{% endblock %}
