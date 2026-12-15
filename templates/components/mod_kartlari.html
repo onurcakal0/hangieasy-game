@@ -114,7 +114,9 @@
     {% endfor %}
     </div>
 </section>
+{% endif %}
 
+{# Stiller ve animasyon gözlemcisi her zaman basılır: Özel Oyunlar kartları da (.mk) bunları kullanır #}
 <style>
     .mk-vitrin { max-width: 1200px; margin: 0 auto; padding: 8px 5% 48px; position: relative; z-index: 10; }
     .mk-ust { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; }
@@ -311,13 +313,13 @@
     }
 </style>
 <script>
-(function () {
+document.addEventListener('DOMContentLoaded', function () {
+    // Sayfadaki tüm .mk kartları (Yeni Modlar + Özel Oyunlar) yalnızca ekrandayken canlansın
     var kartlar = document.querySelectorAll('.mk');
     if (!('IntersectionObserver' in window)) { kartlar.forEach(function (k) { k.classList.add('mk-canli'); }); return; }
     var io = new IntersectionObserver(function (girdiler) {
         girdiler.forEach(function (g) { g.target.classList.toggle('mk-canli', g.isIntersecting); });
     }, { threshold: 0.35 });
     kartlar.forEach(function (k) { io.observe(k); });
-})();
+});
 </script>
-{% endif %}

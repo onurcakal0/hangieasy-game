@@ -1,0 +1,226 @@
+{#
+  Ana sayfa "Özel Oyunlar" vitrini (Guess The ..., Passaparola).
+  Kart iskeleti ve ortak stiller components/mod_kartlari.html'den gelir (.mk, .mk-sahne, .mk-govde ...);
+  bu dosya önce o bileşenin sayfaya eklenmiş olmasını bekler.
+#}
+{% set ozel_oyunlar = [
+    {'url': '/guess-valorant', 'renk': '#ff4655', 'tur': 'Valorant', 'baslik': 'Guess The Valorant Agent',
+     'aciklama': '26 Valorant ajanından birini tahmin et! 8 hakkın var, ipuçlarını takip et.', 'meta': '8 tahmin hakkı', 'sahne': 'tablo',
+     'basliklar': ['Ajan', 'Rol', 'Ülke', 'Yıl'],
+     'satirlar': [[('Sova', ''), ('Gözcü', 'k'), ('Rusya', 'k'), ('2020', 'y')], [('Jett', ''), ('Düellocu', 'y'), ('G. Kore', 'y'), ('2020', 'y')]]},
+    {'url': '/guess-lol', 'renk': '#c89b3c', 'tur': 'League of Legends', 'baslik': 'Guess The LoL Champion',
+     'aciklama': '172 League of Legends şampiyonundan birini tahmin et! Rol, menzil ve yıl ipuçlarıyla.', 'meta': '172 şampiyon', 'sahne': 'tablo',
+     'basliklar': ['Şampiyon', 'Rol', 'Menzil', 'Yıl'],
+     'satirlar': [[('Garen', ''), ('Savaşçı', 'k'), ('Yakın', 'k'), ('2010 ↑', 's')], [('Ahri', ''), ('Büyücü', 'y'), ('Uzak', 'y'), ('2011', 'y')]]},
+    {'url': '/guess-turkey', 'renk': '#2ecc71', 'tur': 'Harita Zekası', 'baslik': 'Guess The Turkey City',
+     'aciklama': 'Türkiye coğrafyasına ne kadar hakimsin? 10 dakikada 81 ili bul.', 'meta': '10 dk · 81 il', 'sahne': 'turkiye'},
+    {'url': '/guess-world', 'renk': '#3fa9f5', 'tur': 'Global Coğrafya', 'baslik': 'Guess The World Country',
+     'aciklama': 'Dünya coğrafyası seni çağırıyor. 30 dakikada kıtalardaki ülkeleri bil!', 'meta': '30 dk · tüm kıtalar', 'sahne': 'dunya'},
+    {'url': '/guess-word', 'renk': '#b36bff', 'tur': 'Kelime Oyunu', 'baslik': 'Guess The Word',
+     'aciklama': 'Türkçe kelime dağarcığını test et. 4, 5 veya 6 harfli modlarla zihnini zorla!', 'meta': '4 · 5 · 6 harf', 'sahne': 'kelime'},
+    {'url': '/passaparola', 'renk': '#8b7bff', 'tur': 'Kelime Çarkı', 'baslik': 'Passaparola (Parolla)',
+     'aciklama': "A'dan Z'ye harf çemberi! Soruları yanıtla, takıldığında pas de ve zamana karşı yarış.", 'meta': "A'dan Z'ye", 'sahne': 'cark'}
+] %}
+<section class="mk-vitrin" aria-labelledby="oz-baslik">
+    <div class="mk-ust">
+        <h2 id="oz-baslik">Özel Oyunlar</h2>
+        <span class="mk-alt">Tahmin et, haritayı doldur, çemberi tamamla</span>
+    </div>
+    <div class="mk-grid">
+    {% for g in ozel_oyunlar %}
+        <a href="{{ g.url }}" class="mk" style="--c: {{ g.renk }};">
+            <div class="mk-sahne" aria-hidden="true">
+
+            {% if g.sahne == 'tablo' %}
+                <div class="oz-tb">
+                    <div class="oz-tb-satir oz-tb-bas">{% for b in g.basliklar %}<span>{{ b }}</span>{% endfor %}</div>
+                    {% for satir in g.satirlar %}
+                    {% set si = loop.index0 %}
+                    <div class="oz-tb-satir">
+                        {% for hucre in satir %}
+                        <span class="oz-tb-h oz-tb-{{ hucre[1] or 'ad' }}" style="--d: {{ si * 1.6 + loop.index0 * 0.22 }}s">{{ hucre[0] }}</span>
+                        {% endfor %}
+                    </div>
+                    {% endfor %}
+                    <div class="oz-tb-kazandi">✓ {{ g.satirlar[-1][0][0] }}</div>
+                </div>
+
+            {% elif g.sahne == 'turkiye' %}
+                <div class="oz-tr">
+                    <svg viewBox="0 0 200 84" class="oz-tr-harita">
+                        <path d="M6 30 L12 18 L24 14 L31 21 L35 22 L52 17 L78 14 L104 10 L130 12 L152 13 L170 8 L188 15 L195 28 L187 39 L192 52 L178 59 L156 56 L136 62 L116 60 L100 67 L84 72 L70 63 L54 69 L40 63 L27 66 L17 56 L9 47 L14 38 Z" />
+                    </svg>
+                    {% for il in [('İstanbul', 25, 20), ('Ankara', 72, 34), ('İzmir', 15, 48), ('Antalya', 56, 63), ('Trabzon', 152, 17), ('Van', 182, 44), ('Diyarbakır', 152, 52)] %}
+                    <span class="oz-tr-pin" style="left: {{ il[1] / 2 }}%; top: {{ il[2] / 84 * 100 }}%; --i: {{ loop.index0 }}"><b>{{ il[0] }}</b></span>
+                    {% endfor %}
+                    <div class="oz-tr-sayac"><i></i></div>
+                </div>
+
+            {% elif g.sahne == 'dunya' %}
+                <div class="oz-dn">
+                    <div class="oz-dn-kure"><div class="oz-dn-kita"></div></div>
+                    {% for u in ['🇯🇵 Japonya', '🇧🇷 Brezilya', '🇪🇬 Mısır', '🇨🇦 Kanada'] %}
+                    <span class="oz-dn-ulke oz-dn-u{{ loop.index0 }}" style="--i: {{ loop.index0 }}">{{ u }} ✓</span>
+                    {% endfor %}
+                </div>
+
+            {% elif g.sahne == 'kelime' %}
+                <div class="oz-wd">
+                    {% for satir in [('MASAL', 'syggs'), ('KALEM', 'yyyyy'), ('', '')] %}
+                    {% set si = loop.index0 %}
+                    <div class="oz-wd-satir">
+                        {% for i in range(5) %}
+                        {% set renk = {'y': 'yesil', 's': 'sari', 'g': 'gri'}.get(satir[1][i] if satir[1] else '', '') %}
+                        <span class="oz-wd-h {% if renk %}oz-wd-{{ renk }}{% endif %}" style="--d: {{ si * 1.5 + i * 0.18 }}s">{{ satir[0][i] if satir[0] else '' }}</span>
+                        {% endfor %}
+                    </div>
+                    {% endfor %}
+                </div>
+
+            {% elif g.sahne == 'cark' %}
+                {% set harfler = 'ABCÇDEFGHIİKLMNOÖPRSŞTUÜVYZ' %}
+                <div class="oz-pp">
+                    {% for h in harfler %}
+                    <span class="oz-pp-h {% if loop.index0 in [4, 11, 19] %}oz-pp-yanlis{% endif %}"
+                          style="--a: {{ (loop.index0 / harfler|length * 360)|round(1) }}deg; --i: {{ loop.index0 }}">{{ h }}</span>
+                    {% endfor %}
+                    <div class="oz-pp-orta"><b>A</b><small>ile başlar…</small></div>
+                </div>
+            {% endif %}
+
+            </div>
+            <div class="mk-govde">
+                <span class="mk-tur">{{ g.tur }}</span>
+                <h3>{{ g.baslik }}</h3>
+                <p>{{ g.aciklama }}</p>
+                <div class="mk-alt-satir">
+                    <span class="mk-meta">{{ g.meta }}</span>
+                    <span class="mk-oyna">Oyna
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                    </span>
+                </div>
+            </div>
+        </a>
+    {% endfor %}
+    </div>
+</section>
+
+<style>
+    /* ---------- Tahmin tablosu (Valorant / LoL) ---------- */
+    .oz-tb { position: absolute; inset: 16px 14px; display: flex; flex-direction: column; gap: 5px; perspective: 400px; }
+    .oz-tb-satir { display: grid; grid-template-columns: 1.1fr 1fr 1fr .8fr; gap: 4px; }
+    .oz-tb-bas span { font-size: 9px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #9584b8; text-align: center; }
+    .oz-tb-h {
+        padding: 8px 2px; border-radius: 7px; text-align: center; font-size: 10.5px; font-weight: 800;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .08); color: #fff4ec;
+        opacity: 0; transform: rotateX(90deg); animation: ozCevir 6s infinite; animation-delay: var(--d);
+    }
+    .oz-tb-ad { background: rgba(255, 255, 255, .12); }
+    .oz-tb-k { --r: #e5484d; } .oz-tb-y { --r: #2fbf71; } .oz-tb-s { --r: #e8a317; }
+    .oz-tb-k, .oz-tb-y, .oz-tb-s { animation-name: ozCevirRenk; }
+    @keyframes ozCevir { 0% { opacity: 0; transform: rotateX(90deg); } 6%, 82% { opacity: 1; transform: none; } 92%, 100% { opacity: 0; } }
+    @keyframes ozCevirRenk {
+        0% { opacity: 0; transform: rotateX(90deg); }
+        6%, 82% { opacity: 1; transform: none; background: var(--r); border-color: var(--r); color: #fff; }
+        92%, 100% { opacity: 0; }
+    }
+    .oz-tb-kazandi {
+        align-self: center; margin-top: 4px; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 900;
+        background: var(--c); color: #fff; opacity: 0; transform: scale(.6); animation: ozKazandi 6s infinite;
+    }
+    @keyframes ozKazandi { 0%, 48% { opacity: 0; transform: scale(.6); } 54%, 82% { opacity: 1; transform: scale(1); } 92%, 100% { opacity: 0; } }
+
+    /* ---------- Türkiye haritası ---------- */
+    .oz-tr { position: absolute; inset: 22px 16px 26px; }
+    .oz-tr-harita { width: 100%; height: 100%; overflow: visible; }
+    .oz-tr-harita path {
+        fill: color-mix(in srgb, var(--c) 14%, #1a1033); stroke: color-mix(in srgb, var(--c) 70%, transparent);
+        stroke-width: 1.4; stroke-linejoin: round;
+    }
+    .oz-tr-pin {
+        position: absolute; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%;
+        background: var(--c); box-shadow: 0 0 0 0 var(--c); opacity: 0;
+        animation: ozPin 7s infinite; animation-delay: calc(var(--i) * .75s);
+    }
+    .oz-tr-pin b {
+        position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); white-space: nowrap;
+        font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 6px; background: #fff4ec; color: #1a1033;
+        opacity: 0; animation: ozPinEtiket 7s infinite; animation-delay: calc(var(--i) * .75s);
+    }
+    @keyframes ozPin {
+        0% { opacity: 0; transform: scale(0); }
+        4% { opacity: 1; transform: scale(1.6); box-shadow: 0 0 0 0 color-mix(in srgb, var(--c) 80%, transparent); }
+        10% { transform: scale(1); box-shadow: 0 0 0 9px transparent; }
+        10%, 80% { opacity: 1; }
+        90%, 100% { opacity: 0; }
+    }
+    @keyframes ozPinEtiket { 0%, 2% { opacity: 0; } 5%, 12% { opacity: 1; } 16%, 100% { opacity: 0; } }
+    .oz-tr-sayac { position: absolute; left: 0; right: 0; bottom: -16px; height: 4px; border-radius: 9px; background: rgba(255, 255, 255, .08); overflow: hidden; }
+    .oz-tr-sayac i { display: block; height: 100%; width: 0; background: var(--c); animation: ozDolum 7s infinite; }
+    @keyframes ozDolum { 0% { width: 0; } 75%, 88% { width: 62%; } 100% { width: 0; } }
+
+    /* ---------- Dönen dünya ---------- */
+    .oz-dn { position: absolute; inset: 0; }
+    .oz-dn-kure {
+        position: absolute; left: 50%; top: 50%; width: 112px; height: 112px; margin: -56px 0 0 -56px; border-radius: 50%; overflow: hidden;
+        background: radial-gradient(circle at 34% 30%, #6cc4ff, #1d5fa8 55%, #0c2d5c 100%);
+        box-shadow: inset -14px -10px 26px rgba(0, 0, 0, .55), 0 0 40px -6px color-mix(in srgb, var(--c) 70%, transparent);
+    }
+    .oz-dn-kita {
+        position: absolute; inset: 0 -100% 0 0; opacity: .9;
+        background:
+            radial-gradient(14px 20px at 12% 38%, #3ddc97 98%, transparent) ,
+            radial-gradient(10px 16px at 20% 68%, #3ddc97 98%, transparent),
+            radial-gradient(18px 12px at 36% 30%, #3ddc97 98%, transparent),
+            radial-gradient(9px 18px at 40% 60%, #3ddc97 98%, transparent),
+            radial-gradient(20px 14px at 62% 34%, #3ddc97 98%, transparent),
+            radial-gradient(8px 8px at 78% 70%, #3ddc97 98%, transparent),
+            radial-gradient(14px 20px at 62% 38%, #3ddc97 98%, transparent),
+            radial-gradient(10px 16px at 70% 68%, #3ddc97 98%, transparent);
+        background-size: 50% 100%; background-repeat: repeat-x;
+        animation: ozDon 9s linear infinite;
+    }
+    @keyframes ozDon { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+    .oz-dn-ulke {
+        position: absolute; padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; white-space: nowrap;
+        background: #fff4ec; color: #1a1033; box-shadow: 0 6px 16px -6px rgba(0, 0, 0, .6);
+        opacity: 0; animation: ozUlke 6s infinite; animation-delay: calc(var(--i) * 1.3s);
+    }
+    .oz-dn-u0 { left: 8%; top: 22%; } .oz-dn-u1 { right: 7%; top: 30%; } .oz-dn-u2 { left: 10%; bottom: 20%; } .oz-dn-u3 { right: 9%; bottom: 14%; }
+    @keyframes ozUlke { 0% { opacity: 0; transform: translateY(8px) scale(.8); } 5%, 30% { opacity: 1; transform: none; } 38%, 100% { opacity: 0; transform: translateY(-6px); } }
+
+    /* ---------- Kelime (5 harf) ---------- */
+    .oz-wd { position: absolute; inset: 16px 0; display: flex; flex-direction: column; align-items: center; gap: 5px; perspective: 400px; }
+    .oz-wd-satir { display: flex; gap: 5px; }
+    .oz-wd-h {
+        width: 32px; height: 34px; display: grid; place-items: center; border-radius: 7px; font-size: 16px; font-weight: 900;
+        border: 1.5px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .03); color: transparent;
+    }
+    .oz-wd-yesil, .oz-wd-sari, .oz-wd-gri { animation: ozHarf 6s infinite; animation-delay: var(--d); }
+    .oz-wd-yesil { --r: #2fbf71; } .oz-wd-sari { --r: #e8a317; } .oz-wd-gri { --r: #4a3f66; }
+    @keyframes ozHarf {
+        0%, 2% { transform: rotateX(0); color: transparent; }
+        6% { transform: rotateX(90deg); color: transparent; }
+        10%, 82% { transform: rotateX(0); background: var(--r); border-color: var(--r); color: #fff; }
+        92%, 100% { background: rgba(255, 255, 255, .03); border-color: rgba(255, 255, 255, .14); color: transparent; }
+    }
+
+    /* ---------- Passaparola harf çemberi ---------- */
+    .oz-pp { position: absolute; left: 50%; top: 50%; width: 136px; height: 136px; margin: -68px 0 0 -68px; }
+    .oz-pp-h {
+        position: absolute; left: 50%; top: 50%; width: 15px; height: 15px; margin: -7.5px 0 0 -7.5px; border-radius: 50%;
+        display: grid; place-items: center; font-size: 8.5px; font-weight: 900; color: #fff;
+        background: #4b3c8f; transform: rotate(var(--a)) translateY(-60px) rotate(calc(-1 * var(--a)));
+        animation: ozPpDogru 8s infinite; animation-delay: calc(var(--i) * .2s);
+    }
+    .oz-pp-yanlis { animation-name: ozPpYanlis; }
+    @keyframes ozPpDogru { 0%, 2% { background: #4b3c8f; } 4% { background: #fff; color: #1a1033; } 7%, 80% { background: #2fbf71; color: #fff; } 90%, 100% { background: #4b3c8f; } }
+    @keyframes ozPpYanlis { 0%, 2% { background: #4b3c8f; } 4% { background: #fff; color: #1a1033; } 7%, 80% { background: #e5484d; color: #fff; } 90%, 100% { background: #4b3c8f; } }
+    .oz-pp-orta {
+        position: absolute; inset: 24px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        background: radial-gradient(circle, color-mix(in srgb, var(--c) 30%, #1a1033), #1a1033 75%);
+    }
+    .oz-pp-orta b { font-size: 34px; font-weight: 900; color: var(--c); line-height: 1; }
+    .oz-pp-orta small { font-size: 9.5px; font-weight: 700; color: #c9bbe6; }
+</style>
