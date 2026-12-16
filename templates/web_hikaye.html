@@ -1,0 +1,93 @@
+<!doctype html>
+<html ⚡ lang="{{ he_dil() }}">
+<head>
+    <meta charset="utf-8">
+    <title>{{ oyun.baslik }}{{ L(': Bunu biliyor musun?', ': Do you know this?') }}</title>
+    <link rel="canonical" href="{{ seo_canonical }}">
+    <meta name="viewport" content="width=device-width,minimum-scale=1,initial-scale=1">
+    <meta name="description" content="{{ (oyun.aciklama or oyun.baslik)|truncate(155, true, '…', 0) }}">
+    <meta property="og:title" content="{{ oyun.baslik }}">
+    <meta property="og:image" content="{{ poster }}">
+    <script async src="https://cdn.ampproject.org/v0.js"></script>
+    <script async custom-element="amp-story" src="https://cdn.ampproject.org/v0/amp-story-1.0.js"></script>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;900&family=Instrument+Sans:wght@500;700&display=swap" rel="stylesheet">
+    <style amp-boilerplate>body{-webkit-animation:-amp-start 8s steps(1,end) 0s 1 normal both;-moz-animation:-amp-start 8s steps(1,end) 0s 1 normal both;-ms-animation:-amp-start 8s steps(1,end) 0s 1 normal both;animation:-amp-start 8s steps(1,end) 0s 1 normal both}@-webkit-keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}@-moz-keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}@-ms-keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}@-o-keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}@keyframes -amp-start{from{visibility:hidden}to{visibility:visible}}</style><noscript><style amp-boilerplate>body{-webkit-animation:none;-moz-animation:none;-ms-animation:none;animation:none}</style></noscript>
+    <style amp-custom>
+        amp-story { font-family: 'Instrument Sans', system-ui, sans-serif; color: #fff4ec; }
+        amp-story-page { background: #1a1033; }
+        .zemin { background: radial-gradient(120% 70% at 10% 0%, rgba(255, 0, 122, .45), transparent 60%),
+                             radial-gradient(120% 70% at 100% 100%, rgba(61, 224, 255, .35), transparent 60%), #1a1033; }
+        .zemin.cevap { background: radial-gradient(120% 70% at 50% 0%, rgba(61, 220, 151, .4), transparent 60%),
+                                   radial-gradient(120% 70% at 100% 100%, rgba(255, 159, 28, .3), transparent 60%), #1a1033; }
+        .karart { background: linear-gradient(180deg, rgba(26, 16, 51, .2) 0%, rgba(26, 16, 51, .55) 45%, rgba(26, 16, 51, .96) 100%); }
+        .ic { padding: 48px 28px 60px; justify-content: center; text-align: center; }
+        .alt-ic { padding: 0 28px 70px; align-content: end; text-align: center; }
+        .logo { font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 22px; color: #ff9f1c; }
+        .ust { font-weight: 700; font-size: 15px; letter-spacing: .12em; color: #3de0ff; text-transform: uppercase; margin: 0 0 14px; }
+        .buyuk { font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 40px; line-height: 1.12; margin: 0; }
+        .buyuk.dev { font-size: 64px; }
+        .cevap .buyuk { color: #3ddc97; }
+        .not { font-size: 18px; line-height: 1.45; color: #e7dcff; margin: 18px 0 0; }
+        .kapak-baslik { font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 38px; line-height: 1.1; margin: 10px 0 12px; }
+        .rozet { display: inline-block; padding: 6px 14px; border-radius: 999px; background: #ff9f1c; color: #1a1033; font-weight: 700; font-size: 14px; }
+        .istat { font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 88px; color: #ff9f1c; line-height: 1; margin: 0; }
+        .son-btn { display: inline-block; margin-top: 22px; padding: 14px 26px; border-radius: 999px; background: linear-gradient(90deg, #ff9f1c, #ff3d9a); color: #1a1033; font-weight: 700; font-size: 18px; }
+    </style>
+</head>
+<body>
+<amp-story standalone
+    title="{{ oyun.baslik }}"
+    publisher="HangiEasy"
+    publisher-logo-src="https://www.hangieasy.com/static/img/favicon.png"
+    poster-portrait-src="{{ poster }}">
+
+    <amp-story-page id="kapak">
+        <amp-story-grid-layer template="fill" class="zemin">
+            <amp-img src="{{ poster }}" width="720" height="960" layout="fill" object-fit="cover" alt="{{ oyun.baslik }}"></amp-img>
+        </amp-story-grid-layer>
+        <amp-story-grid-layer template="fill" class="karart"></amp-story-grid-layer>
+        <amp-story-grid-layer template="vertical" class="alt-ic">
+            <div class="logo">HangiEasy</div>
+            <h1 class="kapak-baslik">{{ oyun.baslik }}</h1>
+            <p><span class="rozet">{{ L('Bunu biliyor musun? 👉', 'Do you know this? 👉') }}</span></p>
+        </amp-story-grid-layer>
+    </amp-story-page>
+
+    {% for s in sayfalar %}
+    <amp-story-page id="s{{ loop.index }}"{% if s.tur == 'soru' %} auto-advance-after="6s"{% endif %}>
+        <amp-story-grid-layer template="fill" class="zemin{% if s.tur == 'cevap' %} cevap{% endif %}"></amp-story-grid-layer>
+        <amp-story-grid-layer template="vertical" class="ic{% if s.tur == 'cevap' %} cevap{% endif %}">
+            <p class="ust" animate-in="fade-in">{{ s.ust }}</p>
+            <h2 class="buyuk{% if s.buyuk|length <= 8 %} dev{% endif %}" animate-in="{{ 'zoom-in' if s.tur == 'cevap' else 'fly-in-bottom' }}" animate-in-delay="0.2s">{{ s.buyuk }}</h2>
+            {% if s.alt %}<p class="not" animate-in="fade-in" animate-in-delay="0.5s">{{ s.alt }}</p>{% endif %}
+        </amp-story-grid-layer>
+    </amp-story-page>
+    {% endfor %}
+
+    {% if ozet %}
+    <amp-story-page id="istatistik">
+        <amp-story-grid-layer template="fill" class="zemin"></amp-story-grid-layer>
+        <amp-story-grid-layer template="vertical" class="ic">
+            <p class="ust">{{ L('OYUNCULAR NASIL YAPTI?', 'HOW DID PLAYERS DO?') }}</p>
+            <p class="istat" animate-in="zoom-in">{{ L('%' ~ ozet.ort, ozet.ort ~ '%') }}</p>
+            <p class="not">{{ L(ozet.n ~ ' oyuncunun ortalama doğru oranı. Tamamını bilen: %' ~ ozet.tam, 'Average score of ' ~ ozet.n ~ ' players. Perfect scores: ' ~ ozet.tam ~ '%') }}</p>
+        </amp-story-grid-layer>
+    </amp-story-page>
+    {% endif %}
+
+    <amp-story-page id="son">
+        <amp-story-grid-layer template="fill" class="zemin"></amp-story-grid-layer>
+        <amp-story-grid-layer template="vertical" class="ic">
+            <div class="logo">HangiEasy</div>
+            <h2 class="buyuk">{{ L('Şimdi sıra sende!', 'Your turn!') }}</h2>
+            <p class="not">{{ L('Testin tamamını ücretsiz çöz, skorunu arkadaşlarınla karşılaştır.', 'Play the full quiz for free and compare scores with friends.') }}</p>
+            <p><span class="son-btn">{{ L('Yukarı kaydır, testi çöz ⬆', 'Swipe up to play ⬆') }}</span></p>
+        </amp-story-grid-layer>
+        <amp-story-page-outlink layout="nodisplay">
+            <a href="https://www.hangieasy.com/oyun/{{ oyun.id }}?kaynak=hikaye">{{ L('Testi çöz', 'Play the quiz') }}</a>
+        </amp-story-page-outlink>
+    </amp-story-page>
+</amp-story>
+</body>
+</html>

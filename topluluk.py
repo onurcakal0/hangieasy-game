@@ -12,7 +12,10 @@ from datetime import datetime, timedelta
 
 from flask import abort, g, jsonify, render_template, request, session
 
+from gunluk import GUNLUK_MODLAR
+
 GUN = timedelta(days=1)
+YUZDELIK_ALT_SINIR = 10   # bu kadar sonuç birikmeden yüzdelik gösterilmez
 YORUM_UZUNLUK = 500
 _REKLAM_DESENLERI = [
     re.compile(r'<script[^>]*pagead2\.googlesyndication\.com[^>]*>\s*</script>', re.I),
@@ -95,11 +98,49 @@ def rotalari_kur(app, db, csrf, limiter, Kullanici, Oyun, OyunSonuc, Yorum, Bege
         if toplam and dogru is not None and dogru > toplam:
             dogru = toplam
         kullanici = aktif_kullanici_getir()
+        skor, metin = sayi(v.get('skor')) or 0, str(v.get('metin') or '')[:40] or None
         db.session.add(OyunSonuc(oyun_id=oyun_id, kullanici_id=kullanici.id if kullanici else None,
-                                 skor=sayi(v.get('skor')) or 0, dogru=dogru, toplam=toplam or None, birim=birim,
-                                 metin=str(v.get('metin') or '')[:40] or None, gomulu=bool(v.get('gomulu'))))
+                                 skor=skor, dogru=dogru, toplam=toplam or None, birim=birim,
+                                 metin=metin, gomulu=bool(v.get('gomulu'))))
         db.session.commit()
-        return jsonify(tamam=True)
+        return jsonify(tamam=True, yuzdelik=yuzdelik_hesapla(oyun_id, birim, skor, dogru, toplam, metin))
+
+    @app.route('/api/oyun-yuzdelik/<int:oyun_id>')
+    @limiter.limit('120 per hour')
+    def oyun_yuzdelik(oyun_id):
+        """Kaydetmeden yüzdelik (günlük bulmacada sonucu önceden kaydedilmiş oyuncu için)."""
+        a = request.args
+        birim = a.get('birim') if a.get('birim') in ('puan', 'seri', 'sonuc', 'metin') else 'puan'
+        toplam = a.get('toplam', type=int)
+        return jsonify(yuzdelik=yuzdelik_hesapla(oyun_id, birim, a.get('skor', 0, type=int), a.get('dogru', type=int),
+                                                 toplam if toplam and toplam > 0 else None, (a.get('metin') or '')[:40]))
+
+    def yuzdelik_hesapla(oyun_id, birim, skor, dogru, toplam, metin):
+        """Oyuncunun bu testteki yeri. Yeterli veri yoksa None.
+        skor/oran: {'tur': 'skor', 'ust': ilk %X, 'gecti': geçtiği oyuncu %, 'n': oyuncu sayısı}
+        kişilik:   {'tur': 'sonuc', 'oran': aynı sonucu alanların %, 'n': ...}"""
+        oyun = db.session.get(Oyun, oyun_id)
+        if not oyun:
+            return None
+        q = OyunSonuc.query.filter(OyunSonuc.oyun_id == oyun_id, OyunSonuc.birim == birim)
+        if oyun.oyun_modu in GUNLUK_MODLAR:   # günlük bulmaca her gün değişir: son 24 saat
+            q = q.filter(OyunSonuc.tarih >= datetime.utcnow() - GUN)
+        if birim == 'sonuc':
+            n = q.count()
+            if n < YUZDELIK_ALT_SINIR or not metin:
+                return None
+            return {'tur': 'sonuc', 'oran': round(100 * q.filter(OyunSonuc.metin == metin).count() / n), 'n': n}
+        if toplam:
+            q = q.filter(OyunSonuc.toplam > 0, OyunSonuc.dogru.isnot(None))
+            deger, benim = OyunSonuc.dogru * 1.0 / OyunSonuc.toplam, (dogru or 0) / toplam
+            ust_kosul, alt_kosul = deger > benim + 1e-9, deger < benim - 1e-9
+        else:
+            ust_kosul, alt_kosul = OyunSonuc.skor > skor, OyunSonuc.skor < skor
+        n = q.count()
+        if n < YUZDELIK_ALT_SINIR:
+            return None
+        daha_iyi, daha_kotu = q.filter(ust_kosul).count(), q.filter(alt_kosul).count()
+        return {'tur': 'skor', 'ust': max(1, -(-100 * (daha_iyi + 1) // n)), 'gecti': round(100 * daha_kotu / n), 'n': n}
 
     # ---------------------------------------------------------------- istatistik
     @app.route('/test/<int:oyun_id>/istatistik')

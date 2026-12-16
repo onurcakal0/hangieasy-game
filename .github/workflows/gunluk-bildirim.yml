@@ -32,3 +32,14 @@ jobs:
             -H "X-Cron-Token: $TOKEN" \
             -H "User-Agent: hangieasy-cron" \
             https://www.hangieasy.com/api/telegram/gunluk-paylas || true
+      - name: Arama motorlarına bildir (IndexNow)
+        if: always()
+        env:
+          TOKEN: ${{ secrets.BILDIRIM_CRON_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then echo "BILDIRIM_CRON_TOKEN secret tanımlı değil, atlanıyor."; exit 0; fi
+          # INDEXNOW_KEY tanımlı değilse sunucu 503 döner; bu bir hata sayılmaz
+          curl -sS -X POST \
+            -H "X-Cron-Token: $TOKEN" \
+            -H "User-Agent: hangieasy-cron" \
+            https://www.hangieasy.com/api/indexnow/gunluk || true
