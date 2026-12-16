@@ -303,6 +303,13 @@
                   metin: String(s.metin || '').slice(0, 40), etiket: s.etiket ? String(s.etiket).slice(0, 40) : '',
                   izgara: s.izgara ? String(s.izgara).slice(0, 200) : '' };
         if (!sonuc.toplam) { sonuc.toplam = null; sonuc.dogru = null; }
+        // İstatistik için bitirme kaydı (sessiz: önceden kaydedilmiş günlük sonuç, tekrar sayılmaz)
+        if (!s.sessiz) {
+            try {
+                fetch('/api/oyun-sonuc/' + OYUN.id, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(Object.assign({}, sonuc, { gomulu: {{ 'true' if he_embed() else 'false' }} })) }).catch(() => {});
+            } catch (e) {}
+        }
         const hazir = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
         // sessiz: sonuç önceden kaydedilmişse (günlük bulmaca) pencereyi kendiliğinden açma
         if (s.sessiz) hazir.then(() => document.getElementById('mo-ac-btn').classList.add('acik'));

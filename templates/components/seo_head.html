@@ -9,6 +9,18 @@
 <link rel="alternate" hreflang="x-default" href="https://www.hangieasy.com/">
 {%- endif %}
 <meta property="og:locale" content="{{ L('tr_TR', 'en_US') }}">
+{%- if he_embed() %}
+<base target="_blank">
+<style>
+    .test-hakkinda, .seo-container, .md-ust, .site-footer, footer, .pwa-yukle, #coin-bildirim { display: none !important; }
+    body { padding-bottom: 40px !important; }
+    .he-gomulu-rozet {
+        position: fixed; right: 10px; bottom: 10px; z-index: 99999; padding: 7px 12px; border-radius: 999px;
+        background: #1a1033; border: 1px solid #ff9f1c; color: #fff4ec; font: 800 12.5px system-ui, sans-serif;
+        text-decoration: none; box-shadow: 0 6px 18px rgba(0, 0, 0, .4);
+    }
+</style>
+{%- endif %}
 {%- if meydan is defined and meydan and oyun is defined and oyun %}
 {#- Meydan okuma linki: WhatsApp / X önizlemesi skoru göstersin #}
 {%- if meydan.birim in ('sonuc', 'metin') %}{% set _skor_metni = meydan.metin %}

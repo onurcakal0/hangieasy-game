@@ -78,7 +78,7 @@
     <script>
         // Daha önce bu cihazda çözülen günleri işaretle
         (function () {
-            const anahtar = {{ ('heKariyer_' if oyun.oyun_modu == 'kariyer_yolu' else 'heDortlu_')|tojson }} + {{ oyun.id }} + '_';
+            const anahtar = {{ {'kariyer_yolu': 'heKariyer_', 'gunun_ulkesi': 'heUlke_'}.get(oyun.oyun_modu, 'heDortlu_')|tojson }} + {{ oyun.id }} + '_';
             document.querySelectorAll('.gun').forEach(function (a) {
                 let d = null;
                 try { d = JSON.parse(localStorage.getItem(anahtar + a.dataset.gun)); } catch (e) {}

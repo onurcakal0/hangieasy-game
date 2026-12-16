@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>Analiz Paneli - HangiEasy</title>
+    {% include 'components/panel_stil.html' %}
+</head>
+<body>
+    <header class="pu">
+        <a href="/" class="logo">HangiEasy</a>
+        <a href="{{ url_for('god_mode') }}">← God Mode</a>
+    </header>
+    <main>
+        <small style="color:#3de0ff;font-weight:800;letter-spacing:.12em;font-size:12px">📈 ADMİN</small>
+        <h1>Analiz paneli</h1>
+        <p class="alt">Aktif kullanıcı: o dönemde en az bir test bitiren ya da günlük bulmaca çözen giriş yapmış üye. Bitirme verisi bu özellik eklendiği günden itibaren toplanıyor.</p>
+
+        <div class="kartlar">
+            <div class="k"><b>{{ v.gau }}</b><span>Günlük aktif üye (24 sa)</span></div>
+            <div class="k mavi"><b>{{ v.hau }}</b><span>Haftalık aktif üye</span></div>
+            <div class="k yesil"><b>{{ v.aau }}</b><span>Aylık aktif üye</span></div>
+            <div class="k pembe"><b>{{ v.gunluk_bulmaca_bugun }}</b><span>Günlük bulmaca (24 sa)</span></div>
+            <div class="k"><b>{{ '{:,}'.format(v.kullanici) }}</b><span>Toplam üye</span></div>
+            <div class="k mavi"><b>{{ '{:,}'.format(v.test) }}</b><span>Test ({{ v.kullanici_testi }} üye testi)</span></div>
+            <div class="k"><b>{{ '{:,}'.format(v.oynanma) }}</b><span>Toplam açılma</span></div>
+            <div class="k yesil"><b>{{ '{:,}'.format(v.bitirme) }}</b><span>Kayıtlı bitirme</span></div>
+            <div class="k mavi"><b>{{ v.gomulu }}</b><span>Gömülü oynanma</span></div>
+            <div class="k pembe"><b>{{ v.begeni }}</b><span>Beğeni</span></div>
+            <div class="k"><b>{{ v.yorum }}</b><span>Yorum</span></div>
+            <div class="k mavi"><b>{{ v.abone }}</b><span>Bildirim abonesi</span></div>
+            <div class="k yesil"><b>{{ v.haftalik_eposta }}</b><span>Haftalık e-posta onayı</span></div>
+        </div>
+
+        <div class="iki">
+            {% for baslik, seri in [('🎮 Günlük bitirme (30 gün)', v.oyun_gunluk), ('👥 Günlük aktif üye (30 gün)', v.aktif_gunluk)] %}
+            <div class="bolum">
+                <h2>{{ baslik }}</h2>
+                {% set tepe = (seri|map(attribute='adet')|max) or 1 %}
+                <div class="cubuklar">
+                    {% for d in seri %}<div class="cubuk" style="height: {{ (100 * d.adet / tepe)|round(1) }}%" data-t="{{ d.gun }}: {{ d.adet }}"></div>{% endfor %}
+                </div>
+                <div class="cubuk-alt"><span>{{ seri[0].gun }}</span><span>{{ seri[-1].gun }}</span></div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="iki">
+            <div class="bolum">
+                <h2>🔥 Son 7 günün en çok bitirilenleri</h2>
+                {% if v.populer7 %}
+                <table><tr><th>Test</th><th class="sag">Bitirme</th></tr>
+                {% for o, n in v.populer7 %}<tr><td><a href="{{ url_for('test_istatistik', oyun_id=o.id) }}">{{ o.baslik }}</a></td><td class="sag">{{ n }}</td></tr>{% endfor %}
+                </table>
+                {% else %}<p class="bos">Henüz veri yok.</p>{% endif %}
+            </div>
+            <div class="bolum">
+                <h2>🚪 En çok yarıda bırakılanlar <small style="color:#9584b8;font-weight:600">(≥30 açılma)</small></h2>
+                {% if v.terk %}
+                <table><tr><th>Test</th><th class="sag">Açılma</th><th class="sag">Bitirme</th></tr>
+                {% for o, n in v.terk %}<tr><td><a href="{{ url_for('test_istatistik', oyun_id=o.id) }}">{{ o.baslik }}</a></td><td class="sag">{{ o.oynanma_sayisi }}</td><td class="sag">{{ n }}</td></tr>{% endfor %}
+                </table>
+                {% else %}<p class="bos">Henüz veri yok.</p>{% endif %}
+            </div>
+        </div>
+
+        <div class="bolum">
+            <h2>❤️ En çok beğenilenler</h2>
+            {% if v.begenilen %}
+            <table><tr><th>Test</th><th class="sag">Beğeni</th></tr>
+            {% for o, n in v.begenilen %}<tr><td><a href="{{ url_for('oyun_sayfasi', oyun_id=o.id) }}">{{ o.baslik }}</a></td><td class="sag">{{ n }}</td></tr>{% endfor %}
+            </table>
+            {% else %}<p class="bos">Henüz beğeni yok.</p>{% endif %}
+        </div>
+    </main>
+</body>
+</html>

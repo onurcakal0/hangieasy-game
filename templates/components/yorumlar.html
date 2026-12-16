@@ -1,0 +1,137 @@
+{#- Test sayfası: beğeni, yorumlar, "sitene ekle" (embed) kodu ve sahibine istatistik linki.
+    test_hakkinda.html içinden çağrılır; oyun bağlamda olmalı. -#}
+<style>
+    .ty-ust { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    .ty-begen {
+        display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 999px; cursor: pointer;
+        background: transparent; color: var(--he-ink, #fff4ec); font: 800 15px inherit; font-family: inherit;
+        border: 1.5px solid var(--he-line-2, #4a3580); transition: transform .15s, border-color .15s, background .15s;
+    }
+    .ty-begen:hover { border-color: #ff3d9a; }
+    .ty-begen.aktif { background: rgba(255, 61, 154, .16); border-color: #ff3d9a; }
+    .ty-begen.aktif i { animation: tyKalp .4s; }
+    .ty-begen i { font-style: normal; }
+    @keyframes tyKalp { 50% { transform: scale(1.5); } }
+    .ty-link { color: var(--he-chalk, #3de0ff); font-weight: 800; font-size: 14px; text-decoration: none; }
+    .ty-form textarea {
+        width: 100%; min-height: 76px; resize: vertical; padding: 12px 14px; border-radius: 12px; font: inherit; font-size: 15px;
+        background: var(--he-bg-2, #150d2b); color: var(--he-ink, #fff4ec); border: 1px solid var(--he-line-2, #4a3580); box-sizing: border-box;
+    }
+    .ty-form textarea:focus { outline: none; border-color: var(--he-accent, #ff9f1c); }
+    .ty-form-alt { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 8px; }
+    .ty-form-alt small { color: var(--he-ink-3, #9584b8); }
+    .ty-gonder {
+        padding: 9px 18px; border-radius: 999px; border: 0; cursor: pointer; font: 800 14px inherit; font-family: inherit; color: #fff;
+        background: linear-gradient(90deg, #ff9f1c, #ff007a);
+    }
+    .ty-gonder:disabled { opacity: .5; cursor: default; }
+    .ty-hata { color: #ff6b8a; font-size: 14px; margin-top: 6px; min-height: 1em; }
+    .ty-liste { list-style: none; padding: 0; margin: 16px 0 0; display: flex; flex-direction: column; gap: 12px; }
+    .ty-yorum { display: flex; gap: 12px; padding: 12px 14px; border-radius: 12px; background: var(--he-bg-2, #150d2b); }
+    .ty-avatar {
+        width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0; display: grid; place-items: center; overflow: hidden;
+        background: linear-gradient(135deg, #ff9f1c, #ff007a); color: #fff; font-weight: 900;
+    }
+    .ty-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .ty-yorum b { font-size: 14px; }
+    .ty-yorum b a { color: inherit; text-decoration: none; }
+    .ty-yorum time { color: var(--he-ink-3, #9584b8); font-size: 12px; margin-left: 6px; }
+    .ty-yorum p { margin: 4px 0 0; white-space: pre-wrap; word-break: break-word; font-size: 15px; }
+    .ty-sil { margin-left: auto; align-self: flex-start; background: none; border: 0; color: var(--he-ink-3, #9584b8); cursor: pointer; font-size: 13px; }
+    .ty-sil:hover { color: #ff6b8a; }
+    .ty-bos { color: var(--he-ink-3, #9584b8); font-size: 14px; }
+    .ty-gom textarea {
+        width: 100%; height: 64px; padding: 10px 12px; border-radius: 10px; font: 12.5px ui-monospace, Menlo, monospace; box-sizing: border-box;
+        background: var(--he-bg-2, #150d2b); color: var(--he-ink-2, #c9bbe6); border: 1px solid var(--he-line-2, #4a3580); resize: none;
+    }
+</style>
+
+<div class="th-kart" id="ty-kart">
+    <div class="ty-ust">
+        <button type="button" class="ty-begen" id="ty-begen" aria-pressed="false"><i>❤️</i> <span id="ty-begeni">0</span></button>
+        <span style="color: var(--he-ink-3, #9584b8); font-size: 14px;">{{ L('Testi beğendiysen kalbe bas', 'Tap the heart if you liked it') }}</span>
+        {% if session.get('kullanici_adi') and (session.get('kullanici_adi') == 'onur' or (oyun.olusturan and oyun.olusturan.kullanici_adi == session.get('kullanici_adi'))) %}
+        <a class="ty-link" style="margin-left:auto" href="{{ url_for('test_istatistik', oyun_id=oyun.id) }}">📊 {{ L('Test istatistikleri', 'Quiz stats') }}</a>
+        {% endif %}
+    </div>
+    <h3 style="margin-top:6px">💬 {{ L('Yorumlar', 'Comments') }} <small id="ty-sayi" style="color:var(--he-ink-3,#9584b8);font-weight:600"></small></h3>
+    <form class="ty-form" id="ty-form" hidden>
+        <textarea id="ty-metin" maxlength="500" placeholder="{{ L('Bu test hakkında ne düşünüyorsun?', 'What did you think of this quiz?') }}"></textarea>
+        <div class="ty-form-alt">
+            <small id="ty-kalan">0/500</small>
+            <button type="submit" class="ty-gonder" id="ty-gonder">{{ L('Gönder', 'Post') }}</button>
+        </div>
+        <div class="ty-hata" id="ty-hata" role="alert"></div>
+    </form>
+    <p class="ty-bos" id="ty-giris" hidden><a class="ty-link" href="/giris">{{ L('Giriş yap', 'Log in') }}</a> {{ L('ve yorum yaz.', 'to comment.') }}</p>
+    <ul class="ty-liste" id="ty-liste"></ul>
+</div>
+
+<div class="th-kart ty-gom">
+    <h3>🧩 {{ L('Bu testi sitene ekle', 'Embed this quiz on your site') }}</h3>
+    <p style="color:var(--he-ink-2,#c9bbe6);font-size:14px;margin:0 0 10px">{{ L('Aşağıdaki kodu blogunun ya da sitenin HTML’ine yapıştır. Ziyaretçilerin testi sayfandan çıkmadan oynar.', 'Paste this code into your blog or website. Visitors play without leaving your page.') }}</p>
+    <textarea readonly id="ty-gom-kod" onclick="this.select()">&lt;iframe src="https://www.hangieasy.com/embed/{{ oyun.id }}" width="100%" height="680" style="border:0;border-radius:16px;max-width:720px" loading="lazy" title="{{ oyun.baslik }}" allow="clipboard-write; autoplay"&gt;&lt;/iframe&gt;</textarea>
+    <button type="button" class="ty-gonder" style="margin-top:8px" onclick="(function(b){var t=document.getElementById('ty-gom-kod');t.select();(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(function(){b.textContent={{ L('✓ Kopyalandı', '✓ Copied')|tojson }};},function(){document.execCommand('copy');b.textContent={{ L('✓ Kopyalandı', '✓ Copied')|tojson }};});})(this)">{{ L('Kodu kopyala', 'Copy code') }}</button>
+</div>
+
+<script>
+(function () {
+    const OID = {{ oyun.id }}, EN = {{ 'true' if he_dil() == 'en' else 'false' }};
+    const T = (tr, en) => EN ? en : tr;
+    const kacis = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const $ = (id) => document.getElementById(id);
+    let yorumlar = [];
+
+    function ciz() {
+        $('ty-sayi').textContent = yorumlar.length ? `(${yorumlar.length})` : '';
+        $('ty-liste').innerHTML = yorumlar.length ? yorumlar.map((y) => `
+            <li class="ty-yorum" data-id="${y.id}">
+                <span class="ty-avatar">${y.resim ? `<img src="${kacis(y.resim)}" alt="" loading="lazy">` : kacis(y.kullanici.charAt(0).toUpperCase())}</span>
+                <div style="min-width:0;flex:1"><b><a href="/profil/${encodeURIComponent(y.kullanici)}">${kacis(y.kullanici)}</a></b><time>${kacis(y.tarih)}</time><p>${kacis(y.metin)}</p></div>
+                ${y.silebilir ? `<button type="button" class="ty-sil" data-sil="${y.id}">${T('Sil', 'Delete')}</button>` : ''}
+            </li>`).join('') : `<li class="ty-bos">${T('Henüz yorum yok. İlk yorumu sen yaz!', 'No comments yet. Be the first!')}</li>`;
+    }
+
+    function begeniCiz(v) {
+        $('ty-begeni').textContent = v.begeni;
+        $('ty-begen').classList.toggle('aktif', !!v.begendim);
+        $('ty-begen').setAttribute('aria-pressed', v.begendim ? 'true' : 'false');
+    }
+
+    let girisli = false;
+    fetch('/api/yorumlar/' + OID).then((r) => r.json()).then((v) => {
+        yorumlar = v.yorumlar || []; girisli = v.girisli;
+        $('ty-form').hidden = !girisli; $('ty-giris').hidden = girisli;
+        begeniCiz(v); ciz();
+    }).catch(() => {});
+
+    $('ty-begen').addEventListener('click', () => {
+        if (!girisli) { location.href = '/giris'; return; }
+        fetch('/api/begeni/' + OID, { method: 'POST' }).then((r) => r.json()).then((v) => { if (v.begeni !== undefined) begeniCiz(v); });
+    });
+
+    $('ty-metin').addEventListener('input', () => { $('ty-kalan').textContent = `${$('ty-metin').value.length}/500`; });
+
+    $('ty-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const metin = $('ty-metin').value.trim();
+        if (metin.length < 2) return;
+        $('ty-gonder').disabled = true; $('ty-hata').textContent = '';
+        try {
+            const r = await fetch('/api/yorum/' + OID, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ metin }) });
+            const v = await r.json().catch(() => ({}));
+            if (!r.ok) throw new Error(v.hata || T('Yorum gönderilemedi.', 'Could not post the comment.'));
+            yorumlar.unshift(v.yorum); $('ty-metin').value = ''; $('ty-kalan').textContent = '0/500'; ciz();
+        } catch (err) { $('ty-hata').textContent = err.message; }
+        $('ty-gonder').disabled = false;
+    });
+
+    $('ty-liste').addEventListener('click', (e) => {
+        const id = e.target.dataset && e.target.dataset.sil;
+        if (!id || !confirm(T('Bu yorum silinsin mi?', 'Delete this comment?'))) return;
+        fetch('/api/yorum-sil/' + id, { method: 'POST' }).then((r) => {
+            if (r.ok) { yorumlar = yorumlar.filter((y) => String(y.id) !== id); ciz(); }
+        });
+    });
+})();
+</script>

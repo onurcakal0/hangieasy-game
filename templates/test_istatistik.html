@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="{{ he_dil() }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>{{ L('İstatistikler', 'Stats') }}: {{ oyun.baslik }} - HangiEasy</title>
+    {% include 'components/panel_stil.html' %}
+</head>
+<body>
+    <header class="pu">
+        <a href="{{ L('/', '/en') }}" class="logo">HangiEasy</a>
+        <a href="{{ url_for('oyun_sayfasi', oyun_id=oyun.id) }}">← {{ L('Teste dön', 'Back to quiz') }}</a>
+    </header>
+    <main>
+        <small style="color:#3de0ff;font-weight:800;letter-spacing:.12em;font-size:12px">📊 {{ L('TEST İSTATİSTİKLERİ', 'QUIZ STATS') }}</small>
+        <h1>{{ oyun.baslik }}</h1>
+        <p class="alt">{{ L('Yalnızca sen ve yöneticiler görebilir. Bitirme verisi bu özellik eklendikten sonra toplanmaya başladı.', 'Only you and admins can see this. Completion data is collected from the day this feature launched.') }}</p>
+
+        <div class="kartlar">
+            <div class="k"><b>{{ '{:,}'.format(v.oynanma) }}</b><span>{{ L('Açılma', 'Opens') }}</span></div>
+            <div class="k mavi"><b>{{ '{:,}'.format(v.bitiren) }}</b><span>{{ L('Bitirme', 'Completions') }}</span></div>
+            <div class="k yesil"><b>%{{ v.bitirme_orani }}</b><span>{{ L('Bitirme oranı', 'Completion rate') }}</span></div>
+            {% if v.ortalama_yuzde is not none %}<div class="k"><b>%{{ v.ortalama_yuzde }}</b><span>{{ L('Ortalama doğru', 'Average correct') }}</span></div>{% endif %}
+            {% if v.ortalama_skor is not none %}<div class="k"><b>{{ '{:,}'.format(v.ortalama_skor) }}</b><span>{{ L('Ortalama skor', 'Average score') }}</span></div>
+            <div class="k mavi"><b>{{ '{:,}'.format(v.en_yuksek_skor) }}</b><span>{{ L('En yüksek skor', 'Top score') }}</span></div>{% endif %}
+            <div class="k pembe"><b>{{ v.begeni }}</b><span>❤️ {{ L('Beğeni', 'Likes') }}</span></div>
+            <div class="k"><b>{{ v.yorum }}</b><span>💬 {{ L('Yorum', 'Comments') }}</span></div>
+            <div class="k mavi"><b>{{ v.gomulu }}</b><span>🧩 {{ L('Başka sitelerde oynanma', 'Plays on other sites') }}</span></div>
+        </div>
+
+        <div class="bolum">
+            <h2>📅 {{ L('Son 30 gün: günlük bitirme', 'Last 30 days: completions per day') }}</h2>
+            {% set tepe = (v.gunluk|map(attribute='adet')|max) or 1 %}
+            <div class="cubuklar">
+                {% for d in v.gunluk %}<div class="cubuk" style="height: {{ (100 * d.adet / tepe)|round(1) }}%" data-t="{{ d.gun }}: {{ d.adet }}"></div>{% endfor %}
+            </div>
+            <div class="cubuk-alt"><span>{{ v.gunluk[0].gun }}</span><span>{{ v.gunluk[-1].gun }}</span></div>
+        </div>
+
+        <div class="iki">
+            {% if v.dagilim|sum %}
+            <div class="bolum">
+                <h2>🎯 {{ L('Doğru oranı dağılımı', 'Score distribution') }}</h2>
+                {% set tepe2 = v.dagilim|max or 1 %}
+                <div class="yatay">
+                    {% for n in v.dagilim %}
+                    <div class="satir"><span>%{{ loop.index0 * 20 }}–{{ loop.index * 20 }}</span><div class="bar"><i style="width: {{ (100 * n / tepe2)|round(1) }}%"></i></div><b>{{ n }}</b></div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+            {% if v.metinler %}
+            <div class="bolum">
+                <h2>🏷️ {{ L('En sık sonuçlar', 'Most common results') }}</h2>
+                {% set tepe3 = v.metinler[0][1] %}
+                <div class="yatay">
+                    {% for ad, n in v.metinler %}
+                    <div class="satir"><span title="{{ ad }}">{{ ad }}</span><div class="bar"><i style="width: {{ (100 * n / tepe3)|round(1) }}%"></i></div><b>{{ n }}</b></div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        {% if not v.bitiren %}<p class="bos">{{ L('Henüz bitirme kaydı yok. Testi paylaş, veriler burada birikecek.', 'No completions yet. Share the quiz and data will show up here.') }}</p>{% endif %}
+    </main>
+</body>
+</html>
