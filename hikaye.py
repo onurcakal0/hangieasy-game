@@ -9,6 +9,7 @@ ve testi çözmeye çağıran son sayfa. Google Discover ve görsel aramada dike
 import json
 import os
 import random
+import time
 
 from flask import abort, g, render_template, url_for
 
@@ -110,10 +111,33 @@ def rotalari_kur(app, db, Oyun):
     @app.route('/hikayeler')
     def hikayeler():
         g.he_dil = 'tr'
-        return render_template('hikayeler.html', oyunlar=hikayeli_oyunlar())
+        hepsi = hikayeli_oyunlar()
+        return render_template('hikayeler.html',
+                               oyunlar=[o for o in hepsi if o.dil != 'en'],
+                               en_oyunlar=[o for o in hepsi if o.dil == 'en'])
+
+    _onbellek = {}
+
+    def hikaye_listesi(dil='tr', adet=12):
+        """Ana sayfadaki hikâye halkaları için hafif liste (5 dk önbellek)."""
+        anahtar = (dil, adet)
+        kayit = _onbellek.get(anahtar)
+        if kayit and time.time() - kayit[0] < 300:
+            return kayit[1]
+        try:
+            liste = [dict(id=o.id, baslik=o.baslik, poster=poster(o))
+                     for o in hikayeli_oyunlar() if (o.dil == 'en') == (dil == 'en')][:adet]
+        except Exception as e:
+            db.session.rollback()
+            print(f"⚠️ Hikâye listesi alınamadı: {e!r}")
+            liste = []
+        _onbellek[anahtar] = (time.time(), liste)
+        return liste
 
     def hikaye_var_mi(oyun):
         return bool(oyun is not None and oyun.oyun_modu in HIKAYE_MODLARI and sayfalari_uret(oyun, oyun.dil == 'en'))
 
     app.jinja_env.globals['hikaye_var_mi'] = hikaye_var_mi
+    app.jinja_env.globals['hikaye_listesi'] = hikaye_listesi
+    app.jinja_env.globals['hikaye_posteri'] = poster
     return dict(sitemap_adresleri=lambda: ['/hikaye/%d' % o.id for o in hikayeli_oyunlar()])

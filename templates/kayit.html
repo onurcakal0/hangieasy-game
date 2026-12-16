@@ -6,136 +6,89 @@
     {% include 'components/seo_head.html' %}
     <script src="{{ url_for('static', filename='js/csrf.js') }}"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hangieasy | Aramıza Katıl</title>
+    <title>Kayıt Ol | HangiEasy</title>
     <meta name="robots" content="noindex">
-    
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
-    
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Instrument Sans', sans-serif; }
-        
-        body { 
-            background-color: #1a1033; color: white; 
-            display: flex; justify-content: center; align-items: center; 
-            min-height: 100vh; overflow-x: hidden; position: relative; padding: 40px 20px;
-        }
-        
-        body::before, body::after {
-            content: ''; position: fixed; width: 50vw; height: 50vw;
-            border-radius: 50%; filter: blur(120px); z-index: -1;
-            animation: orbFloat 12s infinite alternate ease-in-out;
-        }
-        body::before { background: rgba(58, 157, 99, 0.15); top: -10%; left: -10%; }
-        body::after { background: rgba(61, 224, 255, 0.12); bottom: -10%; right: -10%; animation-delay: -4s; }
-        @keyframes orbFloat {
-            0% { transform: translate(0, 0) scale(1); }
-            100% { transform: translate(40px, 60px) scale(1.15); }
-        }
-
-        .form-kutusu { 
-            background: rgba(38, 24, 71, 0.6); backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.05); padding: 50px 40px; 
-            border-radius: 20px; width: 100%; max-width: 450px; 
-            text-align: center; box-shadow: 0 15px 35px rgba(0,0,0,0.5), 0 0 20px rgba(58, 157, 99, 0.1); 
-            position: relative; z-index: 1;
-        }
-        
-        .logo { 
-            font-size: 36px; font-weight: 800; 
-            background: linear-gradient(90deg, #ff9f1c, #ff007a); 
-            -webkit-background-clip: text; -webkit-text-fill-color: transparent; 
-            margin-bottom: 5px; display: inline-block; letter-spacing: 1px;
-        }
-        .form-kutusu p { color: #888; font-size: 14px; margin-bottom: 30px; letter-spacing: 0.5px;}
-
-        input[type="text"], input[type="email"], input[type="password"], input[type="date"] { 
-            width: 100%; padding: 15px 20px; margin-bottom: 15px; 
-            border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.1); 
-            background-color: rgba(0, 0, 0, 0.4); color: white; outline: none; 
-            font-size: 14px; transition: all 0.3s ease;
-        }
-        input:focus { border-color: #ff9f1c; box-shadow: none; background-color: rgba(0, 0, 0, 0.6);}
-        input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1); cursor: pointer; }
-
-        .sartlar-grup {
-            display: flex; align-items: flex-start; gap: 10px; margin-bottom: 20px; text-align: left;
-        }
-        .sartlar-grup input[type="checkbox"] {
-            margin-top: 4px; width: 18px; height: 18px; cursor: pointer; accent-color: #ff9f1c;
-        }
-        .sartlar-grup label { font-size: 12px; color: #aaa; line-height: 1.5; cursor: pointer;}
-        .sartlar-grup a { color: #ff9f1c; text-decoration: none; font-weight: 600; }
-        .sartlar-grup a:hover { text-decoration: underline; color: #4caf72;}
-
-        button { 
-            width: 100%; padding: 16px; background: #ff9f1c;
-            color: #2a1300; border: none; border-radius: 12px; font-weight: 800; font-size: 16px; 
-            text-transform: uppercase; letter-spacing: 1px; cursor: pointer; transition: all 0.3s ease;
-        }
-        button:hover { background: #ffb84d;}
-
-        .alt-linkler { margin-top: 25px; display: flex; flex-direction: column; gap: 12px; }
-        .alt-linkler a { color: #aaa; text-decoration: none; font-size: 13px; font-weight: 600; transition: 0.3s; }
-        .alt-linkler a:hover { color: #fff; }
-    </style>
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4362078981934571" crossorigin="anonymous"></script>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+    {% include 'components/auth_stil.html' %}
+    {% import 'components/auth_stil.html' as au with context %}
 </head>
 <body>
-    <div class="form-kutusu">
-        <div class="logo">HangiEasy</div>
-        <p>Aramıza Katıl ve Krallığını Kur</p>
+    {{ au.vitrin('Bil, yarış,<br><em>zirveye çık.</em>', 'Ücretsiz hesap aç: günlük serini koru, rozet topla, skorlarını sakla ve arkadaşlarınla sıralamada yarış.') }}
 
-        {% with messages = get_flashed_messages(with_categories=true) %}
-        {% if messages %}
-            {% for category, message in messages %}
-            <div style="background: rgba(229, 72, 77, 0.1); border: 1px solid rgba(229, 72, 77, 0.4); color: #ff5577;
-                        border-radius: 10px; padding: 12px 15px; margin-bottom: 20px; font-size: 13px; font-weight: 600;">
-                ⚠️ {{ message }}
-            </div>
-            {% endfor %}
-        {% endif %}
-        {% endwith %}
-        
-        <form method="POST">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
-            <input type="text" name="ad_soyad" placeholder="Ad Soyad" required>
-            <input type="text" name="kullanici_adi" placeholder="Kullanıcı Adı" required>
-            <input type="email" name="eposta" placeholder="E-posta Adresi" required>
-            
-            <input type="date" name="dogum_tarihi" id="dogum-tarihi" required title="En az 13 yaşında olmalısın.">
-            
-            <input type="password" name="sifre" placeholder="Şifre Oluştur" required minlength="6">
-            
-            <div style="background: rgba(58, 157, 99, 0.1); border: 1px dashed #3a9d63; padding: 12px; border-radius: 10px; margin-bottom: 20px;">
-                <input type="text" name="referans_kodu" placeholder="Davet Kodun (Opsiyonel)" style="margin-bottom: 5px; text-align: center; border:none; background: rgba(0,0,0,0.2); text-transform: uppercase;">
-                <p style="font-size: 11px; color: #4caf72; margin: 0;">Kodu gir, +50 HE-Coin bonusla başla!</p>
-            </div>
+    <main class="au-form-alani">
+        <div class="au-kutu">
+            <a href="/" class="au-logo au-mobil-logo">HangiEasy</a>
+            <h1>Hesap oluştur</h1>
+            <p>Zaten üye misin? <a href="/giris">Giriş yap</a></p>
 
-            <div class="sartlar-grup">
-                <input type="checkbox" id="sartlar" name="sartlar_kabul" required>
-                <label for="sartlar">
-                    <a href="/kullanici-sozlesmesi" target="_blank">Kullanıcı Sözleşmesi</a>'ni ve <a href="/veri-gizlilik" target="_blank">Gizlilik Politikası</a>'nı okudum, kabul ediyorum.
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                    <div class="au-hata" role="alert">⚠️ <span>{{ message }}</span></div>
+                {% endfor %}
+            {% endwith %}
+
+            <form method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                <div class="au-alan">
+                    <input type="text" name="ad_soyad" id="k-ad" placeholder=" " required autocomplete="name" value="{{ request.form.get('ad_soyad', '') }}">
+                    <label for="k-ad">Ad soyad</label>
+                    {{ au.ikon('kimlik') }}
+                </div>
+                <div class="au-alan">
+                    <input type="text" name="kullanici_adi" id="k-kadi" placeholder=" " required autocomplete="username" autocapitalize="none" spellcheck="false" value="{{ request.form.get('kullanici_adi', '') }}">
+                    <label for="k-kadi">Kullanıcı adı</label>
+                    {{ au.ikon('kisi') }}
+                </div>
+                <div class="au-alan">
+                    <input type="email" name="eposta" id="k-eposta" placeholder=" " required autocomplete="email" value="{{ request.form.get('eposta', '') }}">
+                    <label for="k-eposta">E-posta</label>
+                    {{ au.ikon('posta') }}
+                </div>
+                <div class="au-alan">
+                    <input type="date" name="dogum_tarihi" id="dogum-tarihi" required title="En az 13 yaşında olmalısın." value="{{ request.form.get('dogum_tarihi', '') }}">
+                    <label for="dogum-tarihi">Doğum tarihi</label>
+                    {{ au.ikon('takvim') }}
+                </div>
+                <div class="au-alan">
+                    <input type="password" name="sifre" id="k-sifre" placeholder=" " required minlength="6" autocomplete="new-password">
+                    <label for="k-sifre">Şifre</label>
+                    {{ au.ikon('kilit') }}
+                    {{ au.goz() }}
+                </div>
+                <small class="au-ipucu">En az 6 karakter.</small>
+
+                <div class="au-davet">
+                    <div class="au-alan">
+                        <input type="text" name="referans_kodu" id="k-davet" placeholder=" " autocomplete="off">
+                        <label for="k-davet">Davet kodu (isteğe bağlı)</label>
+                        {{ au.ikon('hediye') }}
+                    </div>
+                    <small>Kodu gir, +50 HE-Coin ile başla 🎁</small>
+                </div>
+
+                <label class="au-onay">
+                    <input type="checkbox" id="sartlar" name="sartlar_kabul" required>
+                    <i><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></i>
+                    <span><a href="/kullanici-sozlesmesi" target="_blank">Kullanıcı Sözleşmesi</a>'ni ve <a href="/veri-gizlilik" target="_blank">Gizlilik Politikası</a>'nı okudum, kabul ediyorum.</span>
                 </label>
-            </div>
 
-            <button type="submit">Kayıt Ol</button>
-        </form>
-        
-        <div class="alt-linkler">
-            <a href="/giris">Zaten VIP misin? Sisteme Giriş Yap</a>
-            <a href="/">← Ana Sayfaya Dön</a>
+                <button type="submit" class="au-btn">Hesabımı oluştur
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </button>
+            </form>
+
+            <a href="/" class="au-geri">← Ana sayfaya dön</a>
         </div>
-    </div>
+    </main>
 
     <script>
-        // 🚀 CTO Dokunuşu: Dinamik 13 Yaş Kontrolü
-        // Bugünün tarihinden tam 13 yıl öncesini hesaplar ve takvimden sonrasını seçtirmez.
+        // En az 13 yaş: takvimde bugünden 13 yıl sonrası seçilemez
         const bugun = new Date();
-        let maxTarih = new Date(bugun.getFullYear() - 13, bugun.getMonth(), bugun.getDate());
+        const maxTarih = new Date(bugun.getFullYear() - 13, bugun.getMonth(), bugun.getDate());
         document.getElementById('dogum-tarihi').max = maxTarih.toISOString().split('T')[0];
     </script>
 </body>

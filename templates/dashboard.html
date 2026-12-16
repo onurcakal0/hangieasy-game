@@ -281,6 +281,41 @@
         .kat-chip:active { transform: scale(.95); }
         .kat-chip.aktif-kat { color: #2a1300; background: linear-gradient(135deg, #ffb84d, #ff9f1c); border-color: transparent; }
 
+
+        /* ---------------- HİKÂYE HALKALARI ---------------- */
+        .hk-serit { max-width: 1200px; margin: 22px auto 0; padding: 0 5%; position: relative; }
+        .hk-kaydir {
+            display: flex; gap: 16px; overflow-x: auto; padding: 6px 2px 8px; scroll-snap-type: x proximity;
+            scrollbar-width: none; -webkit-overflow-scrolling: touch;
+            mask-image: linear-gradient(90deg, #000 92%, transparent); -webkit-mask-image: linear-gradient(90deg, #000 92%, transparent);
+        }
+        .hk-kaydir::-webkit-scrollbar { display: none; }
+        .hk-oge { flex: 0 0 auto; width: 82px; display: flex; flex-direction: column; align-items: center; gap: 7px; text-decoration: none; color: #e6dcf7; scroll-snap-align: start; }
+        .hk-halka {
+            position: relative; width: 76px; height: 76px; border-radius: 50%; padding: 3px;
+            background: conic-gradient(from 210deg, #ff9f1c, #ff3d6e, #ff007a, #8b5cf6, #ff9f1c);
+            transition: transform .25s cubic-bezier(.2,.8,.2,1);
+        }
+        .hk-oge:hover .hk-halka { transform: scale(1.06) rotate(-3deg); }
+        .hk-oge:active .hk-halka { transform: scale(.94); }
+        .hk-halka img, .hk-halka .hk-ic {
+            width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block;
+            border: 3px solid #1a1033; background: #261847;
+        }
+        .hk-halka .hk-ic { display: grid; place-items: center; font-size: 26px; background: linear-gradient(135deg, #2f1f57, #1d1238); }
+        .hk-oge.izlendi .hk-halka { background: #4a3580; }
+        .hk-oge.izlendi span { color: #9584b8; }
+        .hk-oge span { width: 100%; font-size: 12px; font-weight: 600; text-align: center; line-height: 1.25; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+        .hk-oge.tumu .hk-halka { background: linear-gradient(135deg, #3de0ff, #8b5cf6); }
+        .hk-yeni { position: absolute; bottom: -3px; left: 50%; transform: translateX(-50%); font-size: 9.5px; font-weight: 900; letter-spacing: .05em; padding: 2px 7px; border-radius: 999px; color: #fff; background: linear-gradient(135deg, #ff9f1c, #ff007a); border: 2px solid #1a1033; }
+        .hk-oge.izlendi .hk-yeni { display: none; }
+        @media (max-width: 768px) {
+            .hk-serit { padding: 0 14px; margin-top: 16px; }
+            .hk-kaydir { gap: 12px; }
+            .hk-oge { width: 70px; }
+            .hk-halka { width: 66px; height: 66px; }
+        }
+
         /* YouTube kanal kartları (Hangi Hikaye / Komplike) */
         .sidebar-link { display: flex; padding: 11px 12px; border-radius: 14px; text-decoration: none; font-size: 14px; transition: transform .2s, background .2s; }
 
@@ -782,6 +817,39 @@
             {% endif %}
         </div>
     </nav>
+
+    <!-- HİKÂYE HALKALARI -->
+    {% set _hikayeler = hikaye_listesi('tr', 14) %}
+    {% if _hikayeler %}
+    <section class="hk-serit" aria-label="Hikâyeler">
+        <div class="hk-kaydir">
+            <a href="/hikayeler" class="hk-oge tumu">
+                <span class="hk-halka"><span class="hk-ic">📱</span></span>
+                <span>Tümü</span>
+            </a>
+            {% for h in _hikayeler %}
+            <a href="{{ url_for('web_hikaye', oyun_id=h.id) }}" class="hk-oge" data-hikaye="{{ h.id }}">
+                <span class="hk-halka"><img src="{{ h.poster }}" alt="" loading="lazy" width="70" height="70">{% if loop.index <= 3 %}<i class="hk-yeni">YENİ</i>{% endif %}</span>
+                <span>{{ h.baslik }}</span>
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+    <script>
+        (function () {
+            var A = 'he_izlenen_hikaye', izl = [];
+            try { izl = JSON.parse(localStorage.getItem(A) || '[]'); } catch (e) {}
+            var kap = document.querySelector('.hk-kaydir'), son = [];
+            document.querySelectorAll('.hk-oge[data-hikaye]').forEach(function (a) {
+                if (izl.indexOf(a.dataset.hikaye) > -1) { a.classList.add('izlendi'); son.push(a); }
+                a.addEventListener('click', function () {
+                    if (izl.indexOf(a.dataset.hikaye) < 0) { izl.push(a.dataset.hikaye); try { localStorage.setItem(A, JSON.stringify(izl.slice(-200))); } catch (e) {} }
+                });
+            });
+            son.forEach(function (a) { kap.appendChild(a); });
+        })();
+    </script>
+    {% endif %}
 
 
 

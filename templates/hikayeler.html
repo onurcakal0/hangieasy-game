@@ -24,12 +24,32 @@
         .bas small { color: #3de0ff; font-weight: 800; letter-spacing: .12em; font-size: 12px; }
         .bas h1 { font-size: clamp(28px, 5vw, 40px); margin: 8px 0; }
         .bas p { color: #c9bbe6; }
-        .izgara { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; }
-        .hk { position: relative; display: block; aspect-ratio: 3 / 4; border-radius: 18px; overflow: hidden; text-decoration: none; color: #fff4ec; background: #261847; border: 2px solid #3a2766; transition: transform .15s, border-color .15s; }
-        .hk:hover { transform: translateY(-4px); border-color: #ff9f1c; }
-        .hk img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-        .hk span { position: absolute; inset: auto 0 0 0; padding: 40px 12px 12px; font-weight: 800; font-size: 15px; line-height: 1.25; background: linear-gradient(180deg, transparent, rgba(26, 16, 51, .95)); }
-        .hk em { position: absolute; top: 10px; left: 10px; font-style: normal; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: #ff9f1c; color: #1a1033; }
+        .bolum-bas { display: flex; align-items: baseline; gap: 10px; margin: 34px 4px 14px; font-size: 20px; font-weight: 800; }
+        .bolum-bas small { color: #9584b8; font-size: 13px; font-weight: 600; }
+        .izgara { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; }
+        .hk {
+            position: relative; display: block; aspect-ratio: 3 / 4; border-radius: 20px; overflow: hidden; text-decoration: none; color: #fff4ec;
+            background: #261847; isolation: isolate;
+            box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 18px 40px -22px rgba(0,0,0,.9);
+            transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s;
+        }
+        .hk::before {
+            content: ''; position: absolute; inset: 0; z-index: 2; border-radius: inherit; padding: 2px; pointer-events: none;
+            background: linear-gradient(135deg, #ff9f1c, #ff007a, #8b5cf6);
+            -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+            opacity: 0; transition: opacity .25s;
+        }
+        .hk:hover { transform: translateY(-5px); box-shadow: 0 0 0 1px rgba(255,255,255,.12), 0 26px 50px -22px rgba(255,0,122,.55); }
+        .hk:hover::before { opacity: 1; }
+        .hk img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .5s cubic-bezier(.2,.8,.2,1); }
+        .hk:hover img { transform: scale(1.05); }
+        .hk-ust { position: absolute; top: 10px; left: 10px; right: 10px; z-index: 1; display: flex; gap: 3px; }
+        .hk-ust i { flex: 1; height: 3px; border-radius: 3px; background: rgba(255,255,255,.35); }
+        .hk-ust i:first-child { background: #fff; }
+        .hk span { position: absolute; inset: auto 0 0 0; z-index: 1; padding: 56px 14px 14px; font-weight: 800; font-size: 15.5px; line-height: 1.25; background: linear-gradient(180deg, transparent, rgba(20, 11, 42, .92) 55%); }
+        .hk b { position: absolute; top: 50%; left: 50%; z-index: 1; width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 50%; display: grid; place-items: center; background: rgba(20,11,42,.55); backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,.25); opacity: 0; transform: scale(.8); transition: opacity .2s, transform .25s; }
+        .hk:hover b { opacity: 1; transform: none; }
+        @media (max-width: 520px) { .izgara { grid-template-columns: 1fr 1fr; gap: 10px; } .hk span { font-size: 13.5px; padding: 44px 10px 10px; } }
     </style>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
     {% include 'components/pwa_head.html' %}
@@ -48,12 +68,26 @@
         <div class="izgara">
             {% for o in oyunlar %}
             <a class="hk" href="{{ url_for('web_hikaye', oyun_id=o.id) }}">
-                {% if o.resim_url %}<img src="{{ o.resim_url }}" alt="" loading="lazy">{% endif %}
-                {% if o.dil == 'en' %}<em>EN</em>{% endif %}
+                <img src="{{ hikaye_posteri(o) }}" alt="" loading="lazy">
+                <div class="hk-ust"><i></i><i></i><i></i><i></i><i></i></div>
+                <b><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></b>
                 <span>{{ o.baslik }}</span>
             </a>
             {% endfor %}
         </div>
+        {% if en_oyunlar %}
+        <h2 class="bolum-bas" lang="en">🇬🇧 English stories <small>{{ en_oyunlar|length }}</small></h2>
+        <div class="izgara" lang="en">
+            {% for o in en_oyunlar %}
+            <a class="hk" href="{{ url_for('web_hikaye', oyun_id=o.id) }}">
+                <img src="{{ hikaye_posteri(o) }}" alt="" loading="lazy">
+                <div class="hk-ust"><i></i><i></i><i></i><i></i><i></i></div>
+                <b><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></b>
+                <span>{{ o.baslik }}</span>
+            </a>
+            {% endfor %}
+        </div>
+        {% endif %}
     </main>
     {% include 'components/pwa.html' %}
 </body>

@@ -11,6 +11,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
     <script src="/static/words_tr.js"></script>
+    <script src="/static/words_tr_gunluk.js"></script>
     <style>
         :root {
             --bg: #1a1033;
@@ -268,7 +269,12 @@
                     return;
                 }
 
-                const liste = TR_WORDS[HARF_SAYISI.toString()];
+                // Hedef: gündelik kelime listesi (yoksa tam sözlük). Bu kelimeler tahminde de geçerli sayılır.
+                const tam = TR_WORDS[HARF_SAYISI.toString()] || [];
+                const gunluk = (typeof TR_GUNLUK !== 'undefined' ? (TR_GUNLUK[HARF_SAYISI.toString()] || []) : [])
+                    .filter(w => [...w].length === HARF_SAYISI);
+                gunluk.forEach(w => { if (!tam.includes(w)) tam.push(w); });
+                const liste = gunluk.length >= 20 ? gunluk : tam;
                 if(liste && liste.length > 0) {
                     hedefKelime = liste[Math.floor(Math.random() * liste.length)].toLowerCase();
                 } else {
