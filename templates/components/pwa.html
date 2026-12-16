@@ -1,0 +1,39 @@
+{#- PWA: service worker kaydı ve "Uygulamayı yükle" düğmesi. Sayfanın </body> öncesine eklenir. -#}
+<style>
+    .pwa-yukle {
+        position: fixed; left: 50%; bottom: 18px; transform: translate(-50%, 140%); z-index: 9998;
+        display: flex; align-items: center; gap: 10px; padding: 10px 12px 10px 16px; border-radius: 999px;
+        background: #261847; border: 1px solid rgba(255, 159, 28, .55); color: #fff4ec; font: 700 14px system-ui, sans-serif;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, .45); transition: transform .35s cubic-bezier(.2, .9, .3, 1.2);
+    }
+    .pwa-yukle.acik { transform: translate(-50%, 0); }
+    .pwa-yukle button { border: 0; cursor: pointer; font: inherit; border-radius: 999px; }
+    .pwa-yukle .evet { padding: 8px 14px; background: linear-gradient(90deg, #ff9f1c, #ff007a); color: #fff; }
+    .pwa-yukle .hayir { background: none; color: #9584b8; font-size: 18px; padding: 0 6px; }
+</style>
+<div class="pwa-yukle" id="pwa-yukle" role="dialog" aria-live="polite" hidden>
+    <span>📲 {{ L('HangiEasy’yi ana ekrana ekle', 'Add HangiEasy to your home screen') }}</span>
+    <button type="button" class="evet" id="pwa-evet">{{ L('Yükle', 'Install') }}</button>
+    <button type="button" class="hayir" id="pwa-hayir" aria-label="{{ L('Kapat', 'Close') }}">×</button>
+</div>
+<script>
+(function () {
+    if (!('serviceWorker' in navigator)) return;
+    window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
+    var bekleyen = null, kutu = document.getElementById('pwa-yukle');
+    window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault(); bekleyen = e;
+        var son = +localStorage.getItem('hePwaKapat') || 0;
+        if (Date.now() - son < 14 * 864e5 || !kutu) return;   // reddettiyse 2 hafta sorma
+        kutu.hidden = false; requestAnimationFrame(function () { kutu.classList.add('acik'); });
+    });
+    function kapat() { if (kutu) kutu.classList.remove('acik'); }
+    document.getElementById('pwa-evet').addEventListener('click', function () {
+        kapat(); if (!bekleyen) return; bekleyen.prompt(); bekleyen = null;
+    });
+    document.getElementById('pwa-hayir').addEventListener('click', function () {
+        kapat(); localStorage.setItem('hePwaKapat', Date.now());
+    });
+    window.addEventListener('appinstalled', kapat);
+})();
+</script>

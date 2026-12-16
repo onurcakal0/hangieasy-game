@@ -1,5 +1,5 @@
 {% extends 'modlar/temel.html' %}
-{% block mod_adi %}Zaman Çizelgesi{% endblock %}
+{% block mod_adi %}{{ L('Zaman Çizelgesi', 'Timeline') }}{% endblock %}
 {% block mod_stil %}
     .zc-ust { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 10px; flex-wrap: wrap; }
     .zc-canlar { font-size: 20px; letter-spacing: 3px; }
@@ -40,7 +40,7 @@
     <div class="md-kart">
         <div class="zc-ust">
             <div class="zc-canlar" id="zc-canlar"></div>
-            <div class="zc-skor">Doğru: <b id="zc-skor">0</b></div>
+            <div class="zc-skor">{{ L('Doğru', 'Correct') }}: <b id="zc-skor">0</b></div>
         </div>
         <div id="zc-ust-alan"></div>
         <div class="zc-cizgi" id="zc-cizgi"></div>
@@ -54,7 +54,7 @@
     const cizgi = [deste.shift()];
     let can = CAN, skor = 0, toplam = deste.length, aktif = null, bitti = false, sonEklenen = null, sonDurum = '';
 
-    function yuva(i) { return `<button class="zc-yuva" data-i="${i}">⬇ Buraya koy</button>`; }
+    function yuva(i) { return `<button class="zc-yuva" data-i="${i}">⬇ ${L('Buraya koy', 'Place here')}</button>`; }
 
     function ciz() {
         document.getElementById('zc-canlar').textContent = '❤️'.repeat(can) + '🖤'.repeat(CAN - can);
@@ -62,7 +62,7 @@
         const ust = document.getElementById('zc-ust-alan');
         if (!bitti) {
             ust.innerHTML = `<div class="zc-yeni"><span class="emoji">${heKacis(aktif.emoji || '📌')}</span>
-                <div><small>BU OLAY NE ZAMAN?</small><b>${heKacis(aktif.ad)}</b></div></div>`;
+                <div><small>${L('BU OLAY NE ZAMAN?', 'WHEN DID THIS HAPPEN?')}</small><b>${heKacis(aktif.ad)}</b></div></div>`;
         }
         let html = bitti ? '' : yuva(0);
         cizgi.forEach((o, i) => {
@@ -99,10 +99,10 @@
         document.getElementById('zc-ust-alan').innerHTML = `
             <div class="zc-son">
                 <h2>${skor}/${toplam}</h2>
-                <div style="color:var(--he-ink-2)">${can > 0 ? 'Tüm kartları yerleştirdin! 🏆' : 'Canların bitti. Doğru sıralama aşağıda.'}</div>
+                <div style="color:var(--he-ink-2)">${can > 0 ? L('Tüm kartları yerleştirdin! 🏆', 'You placed every card! 🏆') : L('Canların bitti. Doğru sıralama aşağıda.', 'Out of lives. The correct order is below.')}</div>
                 <div class="butonlar">
-                    <button class="md-btn" onclick="heSonucAc()">⚔️ Meydan oku</button>
-                    <button class="md-btn ikincil" onclick="location.reload()">↻ Tekrar oyna</button>
+                    <button class="md-btn" onclick="heSonucAc()">⚔️ ${L('Meydan oku', 'Challenge a friend')}</button>
+                    <button class="md-btn ikincil" onclick="location.reload()">↻ ${L('Tekrar oyna', 'Play again')}</button>
                 </div>
             </div>`;
         heOdulAl(Math.max(5, skor * 2));

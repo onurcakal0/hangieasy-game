@@ -13,3 +13,4 @@ itsdangerous
 psycopg2-binary
 Flask-WTF
 Flask-Limiter
+pywebpush

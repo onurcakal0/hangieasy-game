@@ -454,6 +454,347 @@ VARSAYILAN_TESTLER = [
 ]
 
 
+
+# ---------------------------------------------------------------------------
+# DÜNYA KUPASI PAKETİ — /world-cup-2026 sayfasında listelenir (kategori 'World Cup 2026').
+# 2026 turnuvasının sonuçlarına dayanan içerik yok; şampiyonlar listesi 1930–2022'yi kapsar.
+# ---------------------------------------------------------------------------
+DK_KATEGORI = 'World Cup 2026'
+
+DK_SEHIRLER = [
+    {'ad': 'New York / New Jersey', 'kabul': ['New York', 'New Jersey', 'NY', 'NYNJ', 'East Rutherford'], 'etiket': '🇺🇸'},
+    {'ad': 'Los Angeles', 'kabul': ['LA', 'L.A.'], 'etiket': '🇺🇸'},
+    {'ad': 'Dallas', 'kabul': ['Arlington'], 'etiket': '🇺🇸'},
+    {'ad': 'Houston', 'kabul': [], 'etiket': '🇺🇸'},
+    {'ad': 'Atlanta', 'kabul': [], 'etiket': '🇺🇸'},
+    {'ad': 'Miami', 'kabul': [], 'etiket': '🇺🇸'},
+    {'ad': 'Seattle', 'kabul': [], 'etiket': '🇺🇸'},
+    {'ad': 'San Francisco', 'kabul': ['SF', 'Bay Area', 'San Francisco Bay Area', 'Santa Clara'], 'etiket': '🇺🇸'},
+    {'ad': 'Boston', 'kabul': ['Foxborough'], 'etiket': '🇺🇸'},
+    {'ad': 'Philadelphia', 'kabul': ['Philly', 'Filadelfiya'], 'etiket': '🇺🇸'},
+    {'ad': 'Kansas City', 'kabul': ['Kansas'], 'etiket': '🇺🇸'},
+    {'ad': 'Toronto', 'kabul': [], 'etiket': '🇨🇦'},
+    {'ad': 'Vancouver', 'kabul': [], 'etiket': '🇨🇦'},
+    {'ad': 'Mexico City', 'kabul': ['Meksiko', 'Meksiko City', 'Meksika Şehri', 'Ciudad de Mexico', 'Mexico'], 'etiket': '🇲🇽'},
+    {'ad': 'Guadalajara', 'kabul': [], 'etiket': '🇲🇽'},
+    {'ad': 'Monterrey', 'kabul': ['Monterey'], 'etiket': '🇲🇽'},
+]
+
+DK_SAMPIYONLAR = [
+    {'ad': 'Brezilya', 'kabul': ['Brazil', 'Brasil'], 'etiket': '5×'},
+    {'ad': 'Almanya', 'kabul': ['Germany', 'Batı Almanya', 'Bati Almanya'], 'etiket': '4×'},
+    {'ad': 'İtalya', 'kabul': ['Italya', 'Italy'], 'etiket': '4×'},
+    {'ad': 'Arjantin', 'kabul': ['Argentina'], 'etiket': '3×'},
+    {'ad': 'Fransa', 'kabul': ['France'], 'etiket': '2×'},
+    {'ad': 'Uruguay', 'kabul': [], 'etiket': '2×'},
+    {'ad': 'İngiltere', 'kabul': ['Ingiltere', 'England'], 'etiket': '1×'},
+    {'ad': 'İspanya', 'kabul': ['Ispanya', 'Spain'], 'etiket': '1×'},
+]
+
+DK_TARIH = [
+    _olay('İlk Dünya Kupası Uruguay\'da oynandı', 1930, '🏆'),
+    _olay('Uruguay, Maracanã\'da Brezilya\'yı yenip şampiyon oldu', 1950, '😱'),
+    _olay('Türkiye ilk kez Dünya Kupası\'nda sahaya çıktı', 1954, '🇹🇷'),
+    _olay('17 yaşındaki Pelé ilk Dünya Kupası\'nı kazandı', 1958, '👑'),
+    _olay('İngiltere evinde şampiyon oldu', 1966, '🦁'),
+    _olay('Brezilya üçüncü kupasını kazandı', 1970, '🇧🇷'),
+    _olay('Maradona\'nın "Tanrı\'nın Eli" golü', 1986, '✋'),
+    _olay('Fransa ilk Dünya Kupası şampiyonluğunu kazandı', 1998, '🇫🇷'),
+    _olay('Türkiye Dünya Kupası\'nı üçüncü bitirdi', 2002, '🥉'),
+    _olay('Afrika kıtasında ilk Dünya Kupası (Güney Afrika)', 2010, '🌍'),
+    _olay('Almanya yarı finalde Brezilya\'yı 7-1 yendi', 2014, '😵'),
+    _olay('VAR ilk kez Dünya Kupası\'nda kullanıldı', 2018, '📺'),
+    _olay('Messi Katar\'da Dünya Kupası\'nı kaldırdı', 2022, '🐐'),
+    _olay('48 takımlı ilk Dünya Kupası (ABD, Kanada, Meksika)', 2026, '🌎'),
+]
+
+DK_EFSANE_TESTI = {
+    'tanitim': ('Pelé\'nin zarafeti mi, Maradona\'nın dehası mı, Zidane\'ın soğukkanlılığı mı, Messi\'nin '
+                'sabrı mı? Sekiz soruya içinden geldiği gibi cevap ver, karakterine en yakın Dünya Kupası '
+                'efsanesini bul. Doğru ya da yanlış cevap yok; sonucunu paylaş, arkadaşların kim çıkacak gör.'),
+    'sonuclar': {
+        'pele': {'ad': 'Pelé', 'emoji': '👑',
+                 'aciklama': 'Doğal bir lidersin; başarı sana kolay geliyor gibi görünür ama arkasında disiplin var. '
+                             'Üç Dünya Kupası kazanan tek oyuncu gibi, sen de zirveyi alışkanlık hâline getirirsin.'},
+        'maradona': {'ad': 'Maradona', 'emoji': '🔥',
+                     'aciklama': 'Tutkulu, cesur ve biraz asisin. Kurallara değil içgüdülerine güvenirsin; '
+                                 'tek başına bir maçı çevirebilecek o kıvılcım sende var.'},
+        'zidane': {'ad': 'Zidane', 'emoji': '🎩',
+                   'aciklama': 'Sakin, zarif ve büyük anların adamısın. Az konuşur, çok şey yaparsın; '
+                               'final gecesi herkes heyecanlanırken sen topu ayağının altına alırsın.'},
+        'messi': {'ad': 'Messi', 'emoji': '🐐',
+                  'aciklama': 'Sabırlı ve inatçısın; düşsen de vazgeçmezsin. Yeteneğini gösterişle değil '
+                              'istikrarla konuşturursun ve sonunda hak ettiğin kupayı kaldırırsın.'},
+    },
+    'sorular': [
+        {'metin': 'Maçtan önce soyunma odasında ne yaparsın?', 'secenekler': [
+            {'metin': 'Takıma kısa bir moral konuşması yaparım', 'sonuc': 'pele'},
+            {'metin': 'Müziği açar, ortamı coştururum', 'sonuc': 'maradona'},
+            {'metin': 'Sessizce kendi ritüelimi yaparım', 'sonuc': 'zidane'},
+            {'metin': 'Kulaklığımı takar, maçı kafamda oynarım', 'sonuc': 'messi'}]},
+        {'metin': 'Takımın 1-0 geride, son 10 dakika.', 'secenekler': [
+            {'metin': 'Takımı toplar, herkese görev veririm', 'sonuc': 'pele'},
+            {'metin': 'Topu alır, beş kişiyi tek başıma geçerim', 'sonuc': 'maradona'},
+            {'metin': 'Panik yapmam, doğru anı beklerim', 'sonuc': 'zidane'},
+            {'metin': 'Defalarca denerim, bir tanesi mutlaka girer', 'sonuc': 'messi'}]},
+        {'metin': 'Hafta sonu planın?', 'secenekler': [
+            {'metin': 'Kalabalık bir sofra, herkes davetli', 'sonuc': 'pele'},
+            {'metin': 'Plan yok, nereye çekerse', 'sonuc': 'maradona'},
+            {'metin': 'Şık bir akşam yemeği, az ama öz', 'sonuc': 'zidane'},
+            {'metin': 'Ailemle evde, sakin bir gün', 'sonuc': 'messi'}]},
+        {'metin': 'Bir tartışmada genelde...', 'secenekler': [
+            {'metin': 'Arabulucu olurum', 'sonuc': 'pele'},
+            {'metin': 'Sesim en çok çıkan olur', 'sonuc': 'maradona'},
+            {'metin': 'Az konuşur, tek cümleyle bitiririm', 'sonuc': 'zidane'},
+            {'metin': 'Dinlerim, sonra işimle cevap veririm', 'sonuc': 'messi'}]},
+        {'metin': 'En sevdiğin gol türü?', 'secenekler': [
+            {'metin': 'Takım oyunuyla gelen pas pas gol', 'sonuc': 'pele'},
+            {'metin': 'Orta sahadan başlayan solo çalım golü', 'sonuc': 'maradona'},
+            {'metin': 'Finalde kafa golü', 'sonuc': 'zidane'},
+            {'metin': 'Ceza sahası dışından kıvrılan şut', 'sonuc': 'messi'}]},
+        {'metin': 'Seni en çok ne motive eder?', 'secenekler': [
+            {'metin': 'Kazanmak ve tarihe geçmek', 'sonuc': 'pele'},
+            {'metin': 'Taraftarın sevgisi', 'sonuc': 'maradona'},
+            {'metin': 'İşi kusursuz yapmak', 'sonuc': 'zidane'},
+            {'metin': 'Eksik kalan o son hedef', 'sonuc': 'messi'}]},
+        {'metin': 'Hangi kelime seni en iyi anlatır?', 'secenekler': [
+            {'metin': 'Karizma', 'sonuc': 'pele'},
+            {'metin': 'Tutku', 'sonuc': 'maradona'},
+            {'metin': 'Zarafet', 'sonuc': 'zidane'},
+            {'metin': 'Azim', 'sonuc': 'messi'}]},
+        {'metin': 'Kupayı kaldırdın! İlk ne yaparsın?', 'secenekler': [
+            {'metin': 'Takım arkadaşlarımı omuzlarıma alırım', 'sonuc': 'pele'},
+            {'metin': 'Tribüne koşar, taraftarla kutlarım', 'sonuc': 'maradona'},
+            {'metin': 'Gülümser, anın tadını sessizce çıkarırım', 'sonuc': 'zidane'},
+            {'metin': 'Gözlerim dolar, ailemi ararım', 'sonuc': 'messi'}]},
+    ],
+}
+
+DK_ULKELER = [
+    _emoji('🍁🏒', 'Kanada'), _emoji('🌮🌵', 'Meksika'), _emoji('🗽🍔', 'ABD'), _emoji('🗼🥐', 'Fransa'),
+    _emoji('🍕🍝', 'İtalya'), _emoji('🥨🏰', 'Almanya'), _emoji('🌷🚲', 'Hollanda'), _emoji('🦘🏄', 'Avustralya'),
+    _emoji('🍣🗻', 'Japonya'), _emoji('🥁🏖️☀️', 'Brezilya'), _emoji('💃🐂', 'İspanya'), _emoji('🥩🧉', 'Arjantin'),
+]
+DK_ULKELER_YEDEK = ['Portekiz', 'Belçika', 'Hırvatistan', 'Uruguay', 'Kolombiya', 'Fas', 'Güney Kore', 'İsviçre']
+
+VARSAYILAN_TESTLER += [
+    {'baslik': '2026 Dünya Kupası Ev Sahibi Şehirlerini Say', 'oyun_modu': 'listeyi_tamamla', 'kategori': DK_KATEGORI,
+     'aciklama': 'ABD, Kanada ve Meksika\'daki 16 ev sahibi şehrin kaçını 3 dakikada sayabilirsin?',
+     'kapak': 'dk_sehirler',
+     'icerik': {'sure': 180, 'yonerge': 'Bir ev sahibi şehir yaz', 'ogeler': DK_SEHIRLER,
+                'tanitim': ('2026 Dünya Kupası üç ülkede, 16 şehirde oynandı: 11\'i ABD\'de, 2\'si Kanada\'da, '
+                            '3\'ü Meksika\'da. 3 dakika içinde kaçını sayabilirsin? New York, LA gibi kısa '
+                            'yazımlar da kabul edilir; kutulardaki bayraklar şehrin ülkesini gösterir.')}},
+    {'baslik': 'Dünya Kupası Şampiyonlarını Say (1930–2022)', 'oyun_modu': 'listeyi_tamamla', 'kategori': DK_KATEGORI,
+     'aciklama': '1930\'dan 2022\'ye Dünya Kupası kazanan 8 ülkenin hepsini 90 saniyede bulabilir misin?',
+     'kapak': 'dk_sampiyonlar',
+     'icerik': {'sure': 90, 'yonerge': 'Şampiyon bir ülke yaz', 'ogeler': DK_SAMPIYONLAR,
+                'tanitim': ('1930\'daki ilk turnuvadan 2022 Katar\'a kadar Dünya Kupası\'nı yalnızca 8 ülke '
+                            'kazandı. Hepsini 90 saniyede yazabilir misin? Kutulardaki sayı, o ülkenin 2022\'ye '
+                            'kadar kaç kez şampiyon olduğunu gösterir. Batı Almanya da Almanya olarak sayılır.')}},
+    {'baslik': 'Dünya Kupası Tarihi Zaman Çizelgesi', 'oyun_modu': 'zaman_cizelgesi', 'kategori': DK_KATEGORI,
+     'aciklama': 'Maracanazo\'dan Tanrı\'nın Eli\'ne, Türkiye\'nin üçüncülüğünden 48 takıma: doğru sıraya koy.',
+     'kapak': 'dk_tarih',
+     'icerik': {'ogeler': DK_TARIH, 'can': 3,
+                'tanitim': ('Dünya Kupası\'nın yaklaşık yüz yıllık tarihindeki unutulmaz anları doğru sıraya '
+                            'koyabilir misin? Her kartı zaman çizelgesindeki doğru boşluğa yerleştir; üç yanlışta '
+                            'oyun biter. Türkiye\'nin ilk katılımı ve 2002 üçüncülüğü de destede.')}},
+    {'baslik': 'Hangi Dünya Kupası Efsanesisin?', 'oyun_modu': 'kisilik_testi', 'kategori': DK_KATEGORI,
+     'aciklama': 'Pelé mi, Maradona mı, Zidane mı, Messi mi? Sekiz soruda karakterine en yakın efsaneyi bul.',
+     'kapak': 'dk_efsane', 'icerik': DK_EFSANE_TESTI},
+    {'baslik': 'Emojilerle Futbol Ülkeleri', 'oyun_modu': 'emojiden_bil', 'kategori': DK_KATEGORI,
+     'aciklama': 'Emojilere bak, futbol ülkesini bil! 12 soru, 4 şık.',
+     'kapak': 'dk_ulkeler', 'icerik': {'sorular': DK_ULKELER, 'yedek': DK_ULKELER_YEDEK,
+                                       'tanitim': ('Akçaağaç yaprağı ve hokey sopası hangi ülke? Emojilerle anlatılan '
+                                                   'futbol ülkelerini tanıyabilecek misin? Hızlı cevap daha çok puan getirir.')}},
+]
+
+
+
+# ---------------------------------------------------------------------------
+# ENGLISH — /en sayfasında listelenir; testler 'dil': 'en' ile işaretlenir
+# ---------------------------------------------------------------------------
+_EN_ULKE = {'Türkiye': 'Turkey', 'Romanya': 'Romania', 'İsveç': 'Sweden', 'Hollanda': 'Netherlands',
+            'Almanya': 'Germany', 'Fildişi Sahili': 'Ivory Coast', 'Uruguay': 'Uruguay', 'Portekiz': 'Portugal',
+            'Brezilya': 'Brazil', 'Arjantin': 'Argentina', 'Kamerun': 'Cameroon', 'Fransa': 'France',
+            'Belçika': 'Belgium', 'İtalya': 'Italy'}
+_EN_MEVKI = {'Forvet': 'Forward', 'Orta saha': 'Midfielder', 'Kanat': 'Winger', 'Kaleci': 'Goalkeeper'}
+_EN_KULUP = {'Steaua Bükreş': 'Steaua Bucharest', 'Bayern Münih': 'Bayern Munich'}
+EN_KARIYERLER = [dict(k, ulke=_EN_ULKE.get(k['ulke'], k['ulke']), mevki=_EN_MEVKI.get(k['mevki'], k['mevki']),
+                      kulupler=[_EN_KULUP.get(c, c) for c in k['kulupler']]) for k in KARIYERLER]
+
+EN_DORTLU = [
+    [_grup('Planets', 'Mercury', 'Venus', 'Mars', 'Saturn'),
+     _grup('Coffee drinks', 'Latte', 'Mocha', 'Espresso', 'Americano'),
+     _grup('Card games', 'Poker', 'Bridge', 'Rummy', 'Blackjack'),
+     _grup('Chess pieces', 'King', 'Queen', 'Bishop', 'Rook')],
+    [_grup('Fruits', 'Apple', 'Mango', 'Cherry', 'Peach'),
+     _grup('Phone brands', 'Samsung', 'Nokia', 'Xiaomi', 'Huawei'),
+     _grup('Colours', 'Purple', 'Orange', 'Navy', 'Maroon'),
+     _grup('Instruments', 'Guitar', 'Violin', 'Flute', 'Drums')],
+    [_grup('Weather', 'Rain', 'Snow', 'Fog', 'Hail'),
+     _grup('Seasons', 'Spring', 'Summer', 'Autumn', 'Winter'),
+     _grup('Directions', 'North', 'South', 'East', 'West'),
+     _grup('Zodiac signs', 'Aries', 'Taurus', 'Cancer', 'Leo')],
+    [_grup('Italian cities', 'Rome', 'Milan', 'Naples', 'Turin'),
+     _grup('Pasta', 'Penne', 'Lasagna', 'Fusilli', 'Ravioli'),
+     _grup('Painters', 'Picasso', 'Monet', 'Dalí', 'Rembrandt'),
+     _grup('English football clubs', 'Arsenal', 'Chelsea', 'Liverpool', 'Everton')],
+    [_grup('Gemstones', 'Diamond', 'Ruby', 'Emerald', 'Sapphire'),
+     _grup('Currencies', 'Dollar', 'Euro', 'Yen', 'Pound'),
+     _grup('Card suits', 'Hearts', 'Spades', 'Clubs', 'Diamonds'),
+     _grup('Team sports', 'Basketball', 'Volleyball', 'Handball', 'Rugby')],
+    [_grup('Organs', 'Heart', 'Lung', 'Kidney', 'Liver'),
+     _grup('Insects', 'Bee', 'Ant', 'Butterfly', 'Beetle'),
+     _grup('Kitchen tools', 'Pan', 'Ladle', 'Grater', 'Whisk'),
+     _grup('Metals', 'Iron', 'Copper', 'Zinc', 'Tin')],
+]
+
+EN_AB = [_il(*x) for x in [
+    ('Austria',), ('Belgium',), ('Bulgaria',), ('Croatia',), ('Cyprus',), ('Czechia', 'Czech Republic'),
+    ('Denmark',), ('Estonia',), ('Finland',), ('France',), ('Germany',), ('Greece',), ('Hungary',),
+    ('Ireland', 'Republic of Ireland'), ('Italy',), ('Latvia',), ('Lithuania',), ('Luxembourg',), ('Malta',),
+    ('Netherlands', 'Holland', 'The Netherlands'), ('Poland',), ('Portugal',), ('Romania',), ('Slovakia',),
+    ('Slovenia',), ('Spain',), ('Sweden',)]]
+
+EN_SAMPIYONLAR = [
+    {'ad': 'Brazil', 'kabul': ['Brasil'], 'etiket': '5×'},
+    {'ad': 'Germany', 'kabul': ['West Germany'], 'etiket': '4×'},
+    {'ad': 'Italy', 'kabul': [], 'etiket': '4×'},
+    {'ad': 'Argentina', 'kabul': [], 'etiket': '3×'},
+    {'ad': 'France', 'kabul': [], 'etiket': '2×'},
+    {'ad': 'Uruguay', 'kabul': [], 'etiket': '2×'},
+    {'ad': 'England', 'kabul': [], 'etiket': '1×'},
+    {'ad': 'Spain', 'kabul': [], 'etiket': '1×'},
+]
+
+EN_TEKNOLOJI = [
+    _olay('Microsoft is founded', 1975, '🪟'), _olay('Apple is founded', 1976, '🍎'),
+    _olay('The first website goes live', 1991, '🌐'), _olay('The first PlayStation launches in Japan', 1994, '🎮'),
+    _olay('Windows 95 is released', 1995, '💾'), _olay('Netflix is founded', 1997, '🎬'), _olay('Google is founded', 1998, '🔍'),
+    _olay('Wikipedia goes live', 2001, '📚'), _olay('Facebook is founded', 2004, '👍'), _olay('YouTube is founded', 2005, '▶️'),
+    _olay('Twitter is founded', 2006, '🐦'), _olay('The first iPhone is unveiled', 2007, '📱'),
+    _olay('The first Android phone goes on sale', 2008, '🤖'), _olay('WhatsApp is founded', 2009, '💬'),
+    _olay('Instagram launches', 2010, '📸'), _olay('ChatGPT is released', 2022, '🧠'),
+]
+
+EN_FILMLER = [
+    _emoji('🚢🧊💔', 'Titanic'), _emoji('🦁👑', 'The Lion King'), _emoji('🧙‍♂️⚡👓', 'Harry Potter'),
+    _emoji('🕷️🧑', 'Spider-Man'), _emoji('🦖🏝️🚙', 'Jurassic Park'), _emoji('🧸🤠🚀', 'Toy Story'),
+    _emoji('🐠🔍🌊', 'Finding Nemo'), _emoji('❄️👸⛄', 'Frozen'), _emoji('🦇🃏🌃', 'The Dark Knight'),
+    _emoji('💍🌋🧝', 'The Lord of the Rings'), _emoji('👻🚫🔫', 'Ghostbusters'),
+    _emoji('🍫🏭🎩', 'Charlie and the Chocolate Factory'),
+]
+EN_FILMLER_YEDEK = ['Avatar', 'The Matrix', 'Shrek', 'Star Wars', 'Gladiator', 'The Godfather', 'Inception', 'Joker']
+
+EN_MEVKI_TESTI = {
+    'tanitim': ('Where would you play on the pitch? Answer eight quick questions, football and otherwise, and '
+                'find out whether you are a goalkeeper, a defender, a midfielder or a striker. There are no right '
+                'or wrong answers. Share your result and build a five-a-side team with your friends.'),
+    'sonuclar': {
+        'kaleci': {'ad': 'Goalkeeper', 'emoji': '🧤',
+                   'aciklama': 'Calm, cool and reliable. When everyone panics, you hold the line; you are the '
+                               'friend people call when something goes wrong.'},
+        'defans': {'ad': 'Defender', 'emoji': '🛡️',
+                   'aciklama': 'Loyal and protective. You read trouble before it happens and you never leave '
+                               'a teammate alone.'},
+        'ortasaha': {'ad': 'Midfielder', 'emoji': '🧠',
+                     'aciklama': 'The brain of the group. You connect people, plan ahead and make everyone '
+                                 'around you play better.'},
+        'forvet': {'ad': 'Striker', 'emoji': '⚡',
+                   'aciklama': 'Bold and hungry. You love the spotlight, you take your chances and you live for '
+                               'the big moments.'},
+    },
+    'sorular': [
+        {'metin': 'Your plan for Saturday night?', 'secenekler': [
+            {'metin': 'A film and a blanket at home', 'sonuc': 'kaleci'},
+            {'metin': 'Dinner with close friends', 'sonuc': 'defans'},
+            {'metin': 'I organise the whole group', 'sonuc': 'ortasaha'},
+            {'metin': 'Wherever the party is', 'sonuc': 'forvet'}]},
+        {'metin': 'In a group project you are...', 'secenekler': [
+            {'metin': 'The one who double-checks everything', 'sonuc': 'kaleci'},
+            {'metin': 'The one who protects the deadline', 'sonuc': 'defans'},
+            {'metin': 'The one who splits the tasks', 'sonuc': 'ortasaha'},
+            {'metin': 'The one who presents it', 'sonuc': 'forvet'}]},
+        {'metin': 'Pick a superpower.', 'secenekler': [
+            {'metin': 'Seeing the future', 'sonuc': 'kaleci'},
+            {'metin': 'Being unbreakable', 'sonuc': 'defans'},
+            {'metin': 'Reading minds', 'sonuc': 'ortasaha'},
+            {'metin': 'Super speed', 'sonuc': 'forvet'}]},
+        {'metin': 'A penalty in the last minute. You...', 'secenekler': [
+            {'metin': 'Want to be the one saving it', 'sonuc': 'kaleci'},
+            {'metin': 'Get ready for the rebound', 'sonuc': 'defans'},
+            {'metin': 'Calm the team down', 'sonuc': 'ortasaha'},
+            {'metin': 'Grab the ball and take it', 'sonuc': 'forvet'}]},
+        {'metin': 'Your friends describe you as...', 'secenekler': [
+            {'metin': 'Steady', 'sonuc': 'kaleci'},
+            {'metin': 'Loyal', 'sonuc': 'defans'},
+            {'metin': 'Smart', 'sonuc': 'ortasaha'},
+            {'metin': 'Fearless', 'sonuc': 'forvet'}]},
+        {'metin': 'Your favourite type of video game?', 'secenekler': [
+            {'metin': 'Puzzle', 'sonuc': 'kaleci'},
+            {'metin': 'Survival', 'sonuc': 'defans'},
+            {'metin': 'Strategy', 'sonuc': 'ortasaha'},
+            {'metin': 'Racing', 'sonuc': 'forvet'}]},
+        {'metin': 'What do you do first in a new city?', 'secenekler': [
+            {'metin': 'Find the hotel and rest', 'sonuc': 'kaleci'},
+            {'metin': 'Make sure everyone is together', 'sonuc': 'defans'},
+            {'metin': 'Open the map and plan the route', 'sonuc': 'ortasaha'},
+            {'metin': 'Get lost on purpose', 'sonuc': 'forvet'}]},
+        {'metin': 'Which feels best?', 'secenekler': [
+            {'metin': 'A clean sheet', 'sonuc': 'kaleci'},
+            {'metin': 'A perfect tackle', 'sonuc': 'defans'},
+            {'metin': 'A defence-splitting pass', 'sonuc': 'ortasaha'},
+            {'metin': 'The winning goal', 'sonuc': 'forvet'}]},
+    ],
+}
+
+VARSAYILAN_TESTLER += [
+    {'baslik': 'Career Path: Daily Footballer', 'oyun_modu': 'kariyer_yolu', 'kategori': 'Sports', 'dil': 'en',
+     'aciklama': 'Guess the footballer from their career path in 6 tries. A new player every day!',
+     'kapak': 'en_kariyer',
+     'icerik': {'bulmacalar': EN_KARIYERLER,
+                'tanitim': ('You see the clubs a footballer played for, in order. Guess who it is in six tries. '
+                            'The second wrong guess reveals the nationality, the fourth reveals the position. '
+                            'Everyone gets the same player each day, so compare your result with friends.')}},
+    {'baslik': 'Daily Groups: Find the Four Connections', 'oyun_modu': 'dortlu_gruplar', 'kategori': 'Puzzle', 'dil': 'en',
+     'aciklama': 'Sort 16 words into 4 hidden groups. 4 mistakes allowed, a new puzzle every day!',
+     'kapak': 'en_dortlu',
+     'icerik': {'bulmacalar': EN_DORTLU,
+                'tanitim': ('Sixteen words, four secret groups of four. Pick four words you think belong together '
+                            'and submit. Some words look like they fit more than one group, so watch out. You can '
+                            'make four mistakes. Everyone solves the same puzzle each day.')}},
+    {'baslik': 'Which Football Position Are You?', 'oyun_modu': 'kisilik_testi', 'kategori': 'Personality', 'dil': 'en',
+     'aciklama': 'Goalkeeper, defender, midfielder or striker? Eight questions to find your spot on the pitch.',
+     'kapak': 'en_mevki', 'icerik': EN_MEVKI_TESTI},
+    {'baslik': 'Name All 27 EU Countries', 'oyun_modu': 'listeyi_tamamla', 'kategori': 'Geography', 'dil': 'en',
+     'aciklama': 'Can you name every member of the European Union in 5 minutes?',
+     'kapak': 'en_ab',
+     'icerik': {'sure': 300, 'yonerge': 'Type an EU country', 'ogeler': EN_AB,
+                'tanitim': ('The European Union has 27 member states. How many can you name in five minutes? '
+                            'Germany and France are easy; the Baltics, Slovakia and Slovenia, and the small island '
+                            'nations are where it gets hard. The UK left in 2020, so it does not count.')}},
+    {'baslik': 'Name Every World Cup Winner (1930–2022)', 'oyun_modu': 'listeyi_tamamla', 'kategori': 'Sports', 'dil': 'en',
+     'aciklama': 'Only 8 countries won the World Cup from 1930 to 2022. Name them all in 90 seconds.',
+     'kapak': 'en_wc',
+     'icerik': {'sure': 90, 'yonerge': 'Type a winning country', 'ogeler': EN_SAMPIYONLAR,
+                'tanitim': ('From the first tournament in 1930 to Qatar 2022, only eight countries lifted the '
+                            'World Cup. Name all of them in 90 seconds. The number on each box shows how many '
+                            'titles that country had won by 2022. West Germany counts as Germany.')}},
+    {'baslik': 'Tech History Timeline', 'oyun_modu': 'zaman_cizelgesi', 'kategori': 'Tech', 'dil': 'en',
+     'aciklama': 'iPhone or YouTube first? Put tech history in the right order. 3 lives.',
+     'kapak': 'en_tech',
+     'icerik': {'ogeler': EN_TEKNOLOJI, 'can': 3,
+                'tanitim': ('Was Google founded before Netflix? Did the iPhone come before Android? Place each '
+                            'card in the right spot on the timeline. Three wrong placements and the game is over.')}},
+    {'baslik': 'Guess the Movie from Emojis', 'oyun_modu': 'emojiden_bil', 'kategori': 'Movies', 'dil': 'en',
+     'aciklama': 'Look at the emojis, name the movie! 12 famous films, 4 options.',
+     'kapak': 'en_emoji', 'icerik': {'sorular': EN_FILMLER, 'yedek': EN_FILMLER_YEDEK,
+                                     'tanitim': ('Can you recognise famous films told in three or four emojis? Pick '
+                                                 'the right title out of four. Faster answers score more points.')}},
+]
+
+
 def _oge_sayisi(mod, icerik):
     if mod == 'kisilik_testi':
         return len(icerik.get('sorular', []))
@@ -475,12 +816,117 @@ def varsayilan_testleri_esitle(db, Oyun):
         if not oyun:
             db.session.add(Oyun(baslik=t['baslik'], aciklama=t['aciklama'], kategori=t['kategori'],
                                 oyun_modu=t['oyun_modu'], resim_url=resim, icerik=icerik_json,
-                                oynanma_sayisi=0, bitirilme_sayisi=0))
+                                oynanma_sayisi=0, bitirilme_sayisi=0, dil=t.get('dil', 'tr')))
             eklenen += 1
-        elif (oyun.icerik != icerik_json or oyun.aciklama != t['aciklama']
-              or oyun.resim_url != resim or oyun.kategori != t['kategori']):
+        elif (oyun.icerik != icerik_json or oyun.aciklama != t['aciklama'] or oyun.resim_url != resim
+              or oyun.kategori != t['kategori'] or (oyun.dil or 'tr') != t.get('dil', 'tr')):
             oyun.icerik, oyun.aciklama, oyun.resim_url, oyun.kategori = icerik_json, t['aciklama'], resim, t['kategori']
+            oyun.dil = t.get('dil', 'tr')
             guncellenen += 1
     if eklenen or guncellenen:
         db.session.commit()
     print(f"✅ Yeni mod testleri: {eklenen} eklendi, {guncellenen} güncellendi.")
+
+
+# ---------------------------------------------------------------------------
+# Kullanıcıların kendi testleri: test oluşturucudan gelen içeriği doğrula
+# ---------------------------------------------------------------------------
+DUZENLENEBILIR_MODLAR = ('kisilik_testi', 'listeyi_tamamla', 'zaman_cizelgesi', 'emojiden_bil')
+
+
+def _bas_harf(alan):
+    return alan[:1].upper() + alan[1:]
+
+
+def _metin(deger, alan, en_az=1, en_cok=100):
+    m = ' '.join(str(deger or '').split())
+    if len(m) < en_az:
+        raise ValueError('%s boş olamaz.' % _bas_harf(alan))
+    if len(m) > en_cok:
+        raise ValueError('%s en fazla %d karakter olabilir.' % (_bas_harf(alan), en_cok))
+    return m
+
+
+def _adet(liste, alan, en_az, en_cok):
+    if not isinstance(liste, list):
+        raise ValueError('%s listesi bozuk.' % _bas_harf(alan))
+    if len(liste) < en_az:
+        raise ValueError('En az %d %s gerekli.' % (en_az, alan))
+    if len(liste) > en_cok:
+        raise ValueError('En fazla %d %s eklenebilir.' % (en_cok, alan))
+    return liste
+
+
+def icerik_dogrula(mod, veri):
+    """Kullanıcının gönderdiği içeriği temizler; sorun varsa ValueError (Türkçe mesaj)."""
+    if mod not in DUZENLENEBILIR_MODLAR or not isinstance(veri, dict):
+        raise ValueError('Bu mod düzenlenemiyor.')
+    temiz = {}
+    if veri.get('tanitim'):
+        temiz['tanitim'] = _metin(veri['tanitim'], 'Tanıtım', 0, 600)
+
+    if mod == 'kisilik_testi':
+        sonuclar = {}
+        for i, s in enumerate(_adet(veri.get('sonuclar'), 'sonuç', 2, 8)):
+            anahtar = 's%d' % (i + 1)
+            sonuclar[anahtar] = {'ad': _metin(s.get('ad'), 'Sonuç adı', 1, 40),
+                                 'emoji': _metin(s.get('emoji'), 'Emoji', 0, 8) or '✨',
+                                 'aciklama': _metin(s.get('aciklama'), 'Sonuç açıklaması', 0, 300)}
+        sira = list(sonuclar)
+        sorular = []
+        for s in _adet(veri.get('sorular'), 'soru', 3, 20):
+            secenekler = []
+            for c in _adet(s.get('secenekler'), 'seçenek (her soruda)', 2, 6):
+                try:
+                    hedef = sira[int(c.get('sonuc'))]
+                except (TypeError, ValueError, IndexError):
+                    raise ValueError('Her seçeneğin bir sonuca bağlanması gerekli.')
+                secenekler.append({'metin': _metin(c.get('metin'), 'Seçenek', 1, 80), 'sonuc': hedef})
+            sorular.append({'metin': _metin(s.get('metin'), 'Soru', 1, 150), 'secenekler': secenekler})
+        temiz.update(sonuclar=sonuclar, sorular=sorular)
+
+    elif mod == 'listeyi_tamamla':
+        try:
+            sure = int(veri.get('sure') or 300)
+        except (TypeError, ValueError):
+            raise ValueError('Süre sayı olmalı.')
+        ogeler, gorulen = [], set()
+        for o in _adet(veri.get('ogeler'), 'cevap', 3, 300):
+            ad = _metin(o.get('ad'), 'Cevap', 1, 60)
+            if ad.lower() in gorulen:
+                raise ValueError('"%s" iki kez yazılmış.' % ad)
+            gorulen.add(ad.lower())
+            kabul = [_metin(k, 'Alternatif yazım', 1, 60) for k in (o.get('kabul') or [])[:5] if str(k).strip()]
+            oge = {'ad': ad, 'kabul': [ad] + kabul}
+            if o.get('etiket'):
+                oge['etiket'] = _metin(o['etiket'], 'Etiket', 0, 10)
+            ogeler.append(oge)
+        temiz.update(sure=max(30, min(sure, 1800)), ogeler=ogeler,
+                     yonerge=_metin(veri.get('yonerge') or 'Cevabı yaz…', 'Yönerge', 1, 100))
+
+    elif mod == 'zaman_cizelgesi':
+        ogeler = []
+        for o in _adet(veri.get('ogeler'), 'olay', 4, 60):
+            try:
+                yil = int(o.get('yil'))
+            except (TypeError, ValueError):
+                raise ValueError('Her olayın yılı sayı olmalı.')
+            if not -5000 <= yil <= 2100:
+                raise ValueError('Yıl -5000 ile 2100 arasında olmalı.')
+            ogeler.append({'ad': _metin(o.get('ad'), 'Olay', 1, 80), 'yil': yil,
+                           'emoji': _metin(o.get('emoji'), 'Emoji', 0, 8) or '📌'})
+        temiz.update(ogeler=ogeler, can=3)
+
+    elif mod == 'emojiden_bil':
+        sorular, gorulen = [], set()
+        for s in _adet(veri.get('sorular'), 'soru', 4, 40):
+            cevap = _metin(s.get('cevap'), 'Cevap', 1, 60)
+            if cevap.lower() in gorulen:
+                raise ValueError('"%s" cevabı iki kez yazılmış.' % cevap)
+            gorulen.add(cevap.lower())
+            sorular.append({'emoji': _metin(s.get('emoji'), 'Emoji', 1, 20), 'cevap': cevap})
+        yedek = [_metin(y, 'Yanlış şık', 1, 60) for y in (veri.get('yedek') or [])[:40] if str(y).strip()]
+        temiz.update(sorular=sorular, yedek=yedek)
+
+    temiz['oge_sayisi'] = _oge_sayisi(mod, temiz)
+    return temiz

@@ -2,7 +2,7 @@
     Her mod bu şablonu genişletir: {% block mod_stil %}, {% block mod_icerik %}, {% block mod_js %}.
     İçerik, sunucudan `icerik` (Oyun.icerik JSON'u) olarak gelir. -#}
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="{{ he_dil() }}">
 <head>
     <meta charset="UTF-8">
     <meta name="csrf-token" content="{{ csrf_token() }}">
@@ -71,14 +71,55 @@
         .md-sallan { animation: mdSallan .35s; }
         @keyframes mdSallan { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
         @media (max-width: 600px) { .md-kart { padding: 16px; } .md-ust { padding: 12px 14px; } }
+        /* Günlük bulmaca paneli: seri, rozet, sıralama */
+        .gp { margin-top: 16px; }
+        .gp-ust { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+        .gp-seri { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; font-size: 16px; }
+        .gp-seri b { font-size: 26px; color: var(--he-accent, #ff9f1c); }
+        .gp-seri small { color: var(--he-ink-3, #9584b8); font-weight: 700; font-size: 12px; }
+        .gp-link { color: var(--he-chalk, #3de0ff); font-weight: 800; font-size: 14px; text-decoration: none; }
+        .gp-bildirim {
+            display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+            margin-top: 16px; padding: 12px 14px; border-radius: 14px; font-size: 14px; font-weight: 700;
+            background: rgba(61, 224, 255, .08); border: 1px dashed rgba(61, 224, 255, .4);
+        }
+        .gp-bildirim .md-btn { padding: 8px 16px; font-size: 14px; }
+        .gp-rozet {
+            display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; margin-bottom: 14px;
+            background: linear-gradient(135deg, rgba(255, 159, 28, .18), rgba(255, 0, 122, .14)); border: 1px solid rgba(255, 159, 28, .5);
+            animation: gpRozet .6s cubic-bezier(.2, .8, .2, 1.4);
+        }
+        .gp-rozet .e { font-size: 32px; }
+        .gp-rozet small { display: block; font-size: 11px; font-weight: 800; letter-spacing: .1em; color: var(--he-accent, #ff9f1c); }
+        @keyframes gpRozet { from { transform: scale(.7); opacity: 0; } }
+        .gp h3 { font-size: 15px; margin-bottom: 8px; color: var(--he-ink-2, #c9bbe6); }
+        .gp-liste { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+        .gp-liste li {
+            display: grid; grid-template-columns: 28px 1fr auto auto; gap: 10px; align-items: center;
+            padding: 8px 12px; border-radius: 10px; background: var(--he-bg-2, #150d2b); font-size: 14px;
+        }
+        .gp-liste li.ben { outline: 1.5px solid var(--he-accent, #ff9f1c); }
+        .gp-liste .s { font-weight: 900; color: var(--he-ink-3, #9584b8); }
+        .gp-liste li:nth-child(1) .s { color: #ffd166; } .gp-liste li:nth-child(2) .s { color: #d9d9e8; } .gp-liste li:nth-child(3) .s { color: #e3a066; }
+        .gp-liste .i { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .gp-liste .d, .gp-liste .t { color: var(--he-ink-2, #c9bbe6); font-size: 13px; font-variant-numeric: tabular-nums; }
+        .gp-alt { margin-top: 10px; color: var(--he-ink-2, #c9bbe6); font-size: 14px; text-align: center; }
+        .gp-alt a { color: var(--he-accent, #ff9f1c); font-weight: 800; }
+        .md-arsiv-serit {
+            display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+            padding: 10px 14px; border-radius: 12px; margin-bottom: 14px; font-size: 14px; font-weight: 700;
+            background: rgba(61, 224, 255, .08); border: 1px solid rgba(61, 224, 255, .3);
+        }
+        .md-arsiv-serit a { color: var(--he-chalk, #3de0ff); }
         {% block mod_stil %}{% endblock %}
     </style>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+    {% include 'components/pwa_head.html' %}
 </head>
 <body>
     <header class="md-ust">
-        <a href="/" class="logo">HangiEasy</a>
-        <a href="/" class="md-geri">← Tüm testler</a>
+        <a href="{{ L('/', '/en') }}" class="logo">HangiEasy</a>
+        <a href="{{ L('/', '/en') }}" class="md-geri">← {{ L('Tüm testler', 'All games') }}</a>
     </header>
 
     <main class="md-sahne">
@@ -87,12 +128,50 @@
             <h1>{{ oyun.baslik }}</h1>
             {% if oyun.aciklama %}<p>{{ oyun.aciklama }}</p>{% endif %}
         </div>
+        {% if arsiv_gun %}
+        <div class="md-arsiv-serit">
+            <span>📚 {{ L('Arşivden oynuyorsun', 'Playing from the archive') }}: {{ gunluk_tarih(arsiv_gun) }}</span>
+            <a href="{{ url_for('oyun_sayfasi', oyun_id=oyun.id) }}">{{ L('Bugünün bulmacasına dön →', 'Back to today’s puzzle →') }}</a>
+        </div>
+        {% endif %}
+        {% if not icerik %}
+        <div class="md-kart" style="text-align:center; margin-bottom:14px;">
+            <p style="font-size:40px">🛠️</p>
+            <p style="color:var(--he-ink-2); margin:8px 0 14px">{{ L('Bu testin içeriği henüz hazırlanıyor.', 'This quiz is still being prepared.') }}</p>
+            {% if oyun.oyun_modu in ('kisilik_testi', 'listeyi_tamamla', 'zaman_cizelgesi', 'emojiden_bil') %}
+            <a class="md-btn ikincil" href="{{ url_for('mod_duzenle', oyun_id=oyun.id) }}">Testin sahibiysen: içeriği düzenle</a>
+            {% endif %}
+        </div>
+        {% endif %}
         {% block mod_icerik %}{% endblock %}
+        {% if oyun.oyun_modu in ('kariyer_yolu', 'dortlu_gruplar') %}
+        <section class="md-kart gp" id="gunluk-panel" hidden>
+            <div class="gp-ust">
+                <span class="gp-seri">🔥 <b id="gp-seri">0</b> {{ L('gün seri', 'day streak') }} <small id="gp-en-uzun"></small></span>
+                <a class="gp-link" href="{{ url_for('gunluk_arsiv', oyun_id=oyun.id) }}">📚 {{ L('Geçmiş bulmacalar', 'Archive') }}</a>
+            </div>
+            <div id="gp-rozetler"></div>
+            <div id="gp-siralama">
+                <h3>🏆 {{ L('Bugünün sıralaması', 'Today’s leaderboard') }}</h3>
+                <ol class="gp-liste" id="gp-liste"></ol>
+                <div class="gp-alt" id="gp-alt"></div>
+            </div>
+            {% if vapid_acik_anahtar() %}
+            <div class="gp-bildirim" id="gp-bildirim" hidden>
+                <span>🔔 {{ L('Yeni bulmaca gelince haber verelim mi?', 'Get a reminder when the new puzzle is out?') }}</span>
+                <button type="button" class="md-btn ikincil" id="gp-bildirim-btn">{{ L('Hatırlat', 'Remind me') }}</button>
+            </div>
+            {% endif %}
+        </section>
+        {% endif %}
     </main>
 
     <script>
         const ICERIK = {{ (icerik or {})|tojson }};
         const OYUN_ID = {{ oyun.id }};
+        // İki dilli metin: L('Türkçe', 'English') — testin diline göre
+        const HE_EN = {{ 'true' if he_dil() == 'en' else 'false' }};
+        function L(tr, en) { return HE_EN ? en : tr; }
         // Türkçe karakterleri ve noktalamayı yok sayan karşılaştırma anahtarı
         function heAnahtar(m) {
             return (m || '').toLocaleLowerCase('tr-TR')
@@ -109,19 +188,123 @@
         function heKacis(m) {
             return String(m).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         }
-        // Günlük bulmacalar: herkes aynı gün aynı bulmacayı görür (Türkiye saatiyle)
-        function heGunNo() {
+        // Günlük bulmacalar: herkes aynı gün aynı bulmacayı görür (Türkiye saatiyle).
+        // Arşivden oynanırken (?gun=N) o günün bulmacası gelir.
+        const HE_ARSIV_GUN = {{ arsiv_gun|tojson if arsiv_gun else 'null' }};
+        function heBugunNo() {
             const tr = new Date(Date.now() + 3 * 3600 * 1000);
             return Math.floor(Date.UTC(tr.getUTCFullYear(), tr.getUTCMonth(), tr.getUTCDate()) / 86400000);
         }
+        function heGunNo() { return HE_ARSIV_GUN !== null ? HE_ARSIV_GUN : heBugunNo(); }
+        const HE_GIRISLI = {{ 'true' if session.get('kullanici_adi') and not session.get('kullanici_adi', '').startswith('Misafir_') else 'false' }};
         function heOdulAl(miktar) {
             fetch('/api/odul_al', { method: 'POST', headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ miktar: miktar || 10 }) }).catch(() => {});
         }
     </script>
+    {% if oyun.oyun_modu in ('kariyer_yolu', 'dortlu_gruplar') %}
+    <script>
+    /* Günlük bulmaca: süre, yerel seri, sunucuya sonuç, sıralama paneli */
+    {% if vapid_acik_anahtar() %}
+    // Günlük bildirim aboneliği: sonuç panelindeki "Hatırlat" düğmesi
+    (function () {
+        const ANAHTAR = {{ vapid_acik_anahtar()|tojson }};
+        const kutu = document.getElementById('gp-bildirim');
+        if (!kutu || !('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return;
+        if (Notification.permission === 'denied') return;
+        const b64 = (s) => { const p = '='.repeat((4 - s.length % 4) % 4), r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/'));
+                             return Uint8Array.from(r, (c) => c.charCodeAt(0)); };
+        navigator.serviceWorker.ready.then((kayit) => kayit.pushManager.getSubscription()).then((abone) => {
+            if (abone) return;           // zaten abone
+            kutu.hidden = false;
+        }).catch(() => {});
+        document.getElementById('gp-bildirim-btn').addEventListener('click', async () => {
+            const btn = document.getElementById('gp-bildirim-btn');
+            btn.disabled = true;
+            try {
+                if (await Notification.requestPermission() !== 'granted') { kutu.hidden = true; return; }
+                const kayit = await navigator.serviceWorker.ready;
+                const abone = await kayit.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(ANAHTAR) });
+                const c = await fetch('/api/bildirim/abone', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+                                                             body: JSON.stringify({ abonelik: abone.toJSON(), dil: HE_EN ? 'en' : 'tr' }) });
+                if (!c.ok) throw new Error();
+                kutu.innerHTML = `<span>✅ ${L('Tamam! Her gün yeni bulmaca gelince haber vereceğiz.', 'Done! We will remind you when each new puzzle is out.')}</span>`;
+            } catch (e) {
+                btn.disabled = false;
+                btn.textContent = L('Tekrar dene', 'Try again');
+            }
+        });
+    })();
+    {% endif %}
+
+    window.heGunluk = (function () {
+        const gun = heGunNo(), arsiv = HE_ARSIV_GUN !== null;
+        const basKey = `heBasla_${OYUN_ID}_${gun}`;
+        try { if (!localStorage.getItem(basKey)) localStorage.setItem(basKey, Date.now()); } catch (e) {}
+
+        function yerelGunler() { try { return JSON.parse(localStorage.getItem('heGunlukGunler')) || []; } catch (e) { return []; } }
+        function yerelSeri() {
+            const k = new Set(yerelGunler()), bugun = heBugunNo();
+            let g = k.has(bugun) ? bugun : bugun - 1, n = 0;
+            while (k.has(g)) { n++; g--; }
+            return n;
+        }
+        function gunEkle() {
+            if (arsiv) return;
+            const d = yerelGunler(); if (!d.includes(gun)) d.push(gun);
+            try { localStorage.setItem('heGunlukGunler', JSON.stringify(d.slice(-120))); } catch (e) {}
+        }
+        function sure() {
+            const b = +localStorage.getItem(basKey) || Date.now();
+            return Math.max(1, Math.round((Date.now() - b) / 1000));
+        }
+        function sureMetni(sn) { return sn >= 3600 ? '1 sa+' : `${Math.floor(sn / 60)}:${String(sn % 60).padStart(2, '0')}`; }
+        const DORTLU = {{ 'true' if oyun.oyun_modu == 'dortlu_gruplar' else 'false' }};
+        function denemeMetni(r) {
+            if (!r.bildi) return DORTLU ? '—' : '✗';
+            return DORTLU ? L(`${r.deneme} hata`, `${r.deneme} mistakes`) : L(`${r.deneme}. tahmin`, `guess ${r.deneme}`);
+        }
+
+        function ciz(v) {
+            const p = document.getElementById('gunluk-panel'); p.hidden = false;
+            document.getElementById('gp-seri').textContent = v.seri != null ? v.seri : yerelSeri();
+            document.getElementById('gp-en-uzun').textContent = v.en_uzun ? L(`· en uzun ${v.en_uzun}`, `· best ${v.en_uzun}`) : '';
+            document.getElementById('gp-rozetler').innerHTML = (v.yeni_rozetler || []).map(r =>
+                `<div class="gp-rozet"><span class="e">${r.emoji}</span><div><small>${L('YENİ ROZET', 'NEW BADGE')}</small><b>${heKacis(r.ad)}</b> · ${heKacis(r.aciklama)}</div></div>`).join('');
+            const liste = v.liste || [];
+            document.getElementById('gp-liste').innerHTML = liste.length ? liste.map(r =>
+                `<li class="${v.sira === r.sira ? 'ben' : ''}"><span class="s">${r.sira}</span><span class="i">${heKacis(r.isim)}</span><span class="d">${denemeMetni(r)}</span><span class="t">${sureMetni(r.sure)}</span></li>`).join('')
+                : `<li><span></span><span class="i" style="color:var(--he-ink-3)">${L('Bugün henüz kimse sıralamaya girmedi. İlk sen ol!', 'No one on the board yet today. Be the first!')}</span></li>`;
+            const alt = document.getElementById('gp-alt');
+            if (arsiv) { document.getElementById('gp-siralama').hidden = true; }
+            else if (!HE_GIRISLI) alt.innerHTML = L(`<a href="/giris">Giriş yap</a>, sonucun sıralamaya girsin ve serin kaybolmasın.`, `<a href="/giris">Log in</a> to join the leaderboard and keep your streak.`);
+            else if (v.sira) alt.textContent = L(`Sıralaman: ${v.sira} / ${v.toplam}`, `Your rank: ${v.sira} / ${v.toplam}`);
+            else alt.textContent = v.toplam ? L(`${v.toplam} kişi bugün çözdü.`, `${v.toplam} players solved it today.`) : '';
+        }
+
+        return {
+            gun, arsiv,
+            // Oyun bitti. yeni: bu oturumda bitti (false: sayfa yenilendi, kayıtlı sonuç gösteriliyor)
+            bitti(sonuc, yeni) {
+                gunEkle();
+                if (arsiv) { ciz({}); return; }
+                if (yeni && HE_GIRISLI) {
+                    fetch('/api/gunluk-sonuc', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ oyun_id: OYUN_ID, gun, bildi: !!sonuc.bildi, deneme: sonuc.deneme || 0, sure: sure() }) })
+                        .then(r => r.json()).then(ciz).catch(() => ciz({}));
+                } else {
+                    fetch(`/api/gunluk-siralama/${OYUN_ID}?gun=${gun}`).then(r => r.json())
+                        .then(v => ciz(Object.assign(v, HE_GIRISLI ? {} : { seri: yerelSeri() }))).catch(() => ciz({}));
+                }
+            }
+        };
+    })();
+    </script>
+    {% endif %}
     {% block mod_js %}{% endblock %}
 
     {% include 'components/meydan_okuma.html' %}
     {% include 'components/test_hakkinda.html' %}
+    {% include 'components/pwa.html' %}
 </body>
 </html>

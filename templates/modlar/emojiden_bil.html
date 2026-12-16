@@ -1,5 +1,5 @@
 {% extends 'modlar/temel.html' %}
-{% block mod_adi %}Emojiden Bil{% endblock %}
+{% block mod_adi %}{{ L('Emojiden Bil', 'Emoji Quiz') }}{% endblock %}
 {% block mod_stil %}
     .eb-ust { display: flex; justify-content: space-between; color: var(--he-ink-2, #c9bbe6); font-weight: 700; font-size: 14px; margin-bottom: 10px; }
     .eb-ust b { color: var(--he-accent, #ff9f1c); }
@@ -38,7 +38,7 @@
         const yanlislar = heKaristir(tumCevaplar.filter(c => c !== s.cevap)).slice(0, 3);
         const secenekler = heKaristir([s.cevap, ...yanlislar]);
         alan.innerHTML = `
-            <div class="eb-ust"><span>Soru ${sira + 1}/${sorular.length}</span><span>Puan: <b id="eb-skor">${skor}</b></span></div>
+            <div class="eb-ust"><span>${L('Soru', 'Question')} ${sira + 1}/${sorular.length}</span><span>${L('Puan', 'Score')}: <b id="eb-skor">${skor}</b></span></div>
             <div class="eb-sure"><div id="eb-sure"></div></div>
             <div class="eb-emoji">${heKacis(s.emoji)}</div>
             <div class="eb-secenekler">${secenekler.map(c => `<button class="eb-secenek" data-c="${heKacis(c)}">${heKacis(c)}</button>`).join('')}</div>
@@ -61,11 +61,11 @@
         if (dogru) {
             const kazanc = 50 + Math.round(Math.max(0, SURE - (Date.now() - baslangic) / 1000) / SURE * 50);
             skor += kazanc; dogruSayi++;
-            document.getElementById('eb-puan').textContent = `+${kazanc} puan`;
+            document.getElementById('eb-puan').textContent = `+${kazanc} ${L('puan', 'pts')}`;
             document.getElementById('eb-skor').textContent = skor;
         } else {
             if (buton) buton.classList.add('yanlis');
-            const p = document.getElementById('eb-puan'); p.style.color = '#ff6b8a'; p.textContent = buton ? 'Yanlış!' : 'Süre doldu!';
+            const p = document.getElementById('eb-puan'); p.style.color = '#ff6b8a'; p.textContent = buton ? L('Yanlış!', 'Wrong!') : L('Süre doldu!', 'Time is up!');
         }
         setTimeout(() => { sira++; sira < sorular.length ? soru() : bitir(); }, 1300);
     }
@@ -75,10 +75,10 @@
             <div class="eb-son">
                 <div style="font-size:48px">${dogruSayi === sorular.length ? '🏆' : dogruSayi >= sorular.length / 2 ? '🎉' : '🤔'}</div>
                 <h2>${dogruSayi}/${sorular.length}</h2>
-                <div style="color:var(--he-ink-2)">${skor.toLocaleString('tr-TR')} puan</div>
+                <div style="color:var(--he-ink-2)">${skor.toLocaleString(L('tr-TR', 'en-US'))} ${L('puan', 'points')}</div>
                 <div class="butonlar">
-                    <button class="md-btn" onclick="heSonucAc()">⚔️ Meydan oku</button>
-                    <button class="md-btn ikincil" onclick="location.reload()">↻ Tekrar oyna</button>
+                    <button class="md-btn" onclick="heSonucAc()">⚔️ ${L('Meydan oku', 'Challenge a friend')}</button>
+                    <button class="md-btn ikincil" onclick="location.reload()">↻ ${L('Tekrar oyna', 'Play again')}</button>
                 </div>
             </div>`;
         heOdulAl(10);
@@ -87,8 +87,8 @@
 
     if (sorular.length) {
         alan.innerHTML = `<div class="eb-son"><div style="font-size:56px">🤔🎬💬</div>
-            <p style="color:var(--he-ink-2);margin:10px 0 18px">${sorular.length} soru, her biri için ${SURE} saniye. Hızlı cevap daha çok puan!</p>
-            <button class="md-btn" id="eb-basla">▶ Başla</button></div>`;
+            <p style="color:var(--he-ink-2);margin:10px 0 18px">${L(`${sorular.length} soru, her biri için ${SURE} saniye. Hızlı cevap daha çok puan!`, `${sorular.length} questions, ${SURE} seconds each. Faster answers score more!`)}</p>
+            <button class="md-btn" id="eb-basla">▶ ${L('Başla', 'Start')}</button></div>`;
         document.getElementById('eb-basla').addEventListener('click', soru);
     }
 })();

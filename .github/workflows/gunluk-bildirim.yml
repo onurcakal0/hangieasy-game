@@ -1,0 +1,22 @@
+name: Günlük bulmaca bildirimi
+
+# Her sabah 10:00'da (Türkiye saati, UTC+3) abonelere "günün bulmacaları hazır" bildirimi gönderir.
+# Gerekli GitHub secret: BILDIRIM_CRON_TOKEN (sunucudaki .env ile aynı değer).
+on:
+  schedule:
+    - cron: '0 7 * * *'
+  workflow_dispatch:
+
+jobs:
+  gonder:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Bildirimleri gönder
+        env:
+          TOKEN: ${{ secrets.BILDIRIM_CRON_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then echo "BILDIRIM_CRON_TOKEN secret tanımlı değil, atlanıyor."; exit 0; fi
+          curl -sS --fail-with-body -X POST \
+            -H "X-Cron-Token: $TOKEN" \
+            -H "User-Agent: hangieasy-cron" \
+            https://www.hangieasy.com/api/bildirim/gunluk-gonder
