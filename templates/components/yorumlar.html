@@ -86,8 +86,8 @@
         $('ty-sayi').textContent = yorumlar.length ? `(${yorumlar.length})` : '';
         $('ty-liste').innerHTML = yorumlar.length ? yorumlar.map((y) => `
             <li class="ty-yorum" data-id="${y.id}">
-                <span class="ty-avatar">${y.resim ? `<img src="${kacis(y.resim)}" alt="" loading="lazy">` : kacis(y.kullanici.charAt(0).toUpperCase())}</span>
-                <div style="min-width:0;flex:1"><b><a href="/profil/${encodeURIComponent(y.kullanici)}">${kacis(y.kullanici)}</a></b><time>${kacis(y.tarih)}</time><p>${kacis(y.metin)}</p></div>
+                <span class="he-av he-av-md">${y.resim ? `<img src="${kacis(y.resim)}" alt="" loading="lazy">` : `<span class="he-av-harf">${kacis(y.kullanici.charAt(0))}</span>`}${y.cerceve ? `<i class="cerceve-ring cerceve-${kacis(y.cerceve)}"></i>` : ''}</span>
+                <div style="min-width:0;flex:1"><b><a href="/profil/${encodeURIComponent(y.kullanici)}">${kacis(y.kullanici)}</a></b>${y.unvan ? ` <span class="he-unvan" style="--u:${kacis(y.unvan.renk)}">${kacis(y.unvan.emoji)} ${kacis(y.unvan.ad)}</span>` : ''}<time>${kacis(y.tarih)}</time><p>${kacis(y.metin)}</p></div>
                 ${y.silebilir ? `<button type="button" class="ty-sil" data-sil="${y.id}">${T('Sil', 'Delete')}</button>` : ''}
             </li>`).join('') : `<li class="ty-bos">${T('Henüz yorum yok. İlk yorumu sen yaz!', 'No comments yet. Be the first!')}</li>`;
     }

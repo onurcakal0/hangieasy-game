@@ -169,6 +169,7 @@ class Kullanici(db.Model):
     # --- MAĞAZA ENVANTERİ ---
     sahip_olunan_cerceveler = db.Column(db.Text, default="") # Örn: "siber_komuta,cehennem_atesi"
     sahip_olunan_unvanlar = db.Column(db.Text, default="") # Örn: "siber_korsan,ceo"
+    aktif_unvan = db.Column(db.String(60), nullable=True)  # Envanterden kuşanılan ünvan (boş: yok)
 class Oyun(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     baslik = db.Column(db.String(100), nullable=False)
@@ -452,6 +453,7 @@ with app.app_context():
         "ALTER TABLE kullanici ADD COLUMN IF NOT EXISTS gunluk_odul_alindi BOOLEAN DEFAULT FALSE",
         "ALTER TABLE kullanici ADD COLUMN IF NOT EXISTS sahip_olunan_cerceveler TEXT DEFAULT ''",
         "ALTER TABLE kullanici ADD COLUMN IF NOT EXISTS sahip_olunan_unvanlar TEXT DEFAULT ''",
+        "ALTER TABLE kullanici ADD COLUMN IF NOT EXISTS aktif_unvan VARCHAR(60)",
         "ALTER TABLE kullanici ADD COLUMN IF NOT EXISTS onay_kodu VARCHAR(10)",
         "ALTER TABLE kullanici ADD COLUMN IF NOT EXISTS rol VARCHAR(80) DEFAULT 'uye'",
         "ALTER TABLE oyun ADD COLUMN IF NOT EXISTS icerik TEXT",
@@ -516,6 +518,8 @@ MAGAZA_URUNLERI = {
     ('haftalik_turnuva', 'bilet'): 500,
     ('boss_arena', 'boss_bileti'): 250,
 }
+import kozmetik
+MAGAZA_URUNLERI.update(kozmetik.magaza_fiyatlari())
 
 ODUL_UST_SINIR = 81          # Tek oyun sonu ödülü (Türkiye haritası: il başına 1)
 HANGISI_SORU_BASI_PUAN = 300 # 100 taban + 20 sn x 10 hız bonusu
@@ -1852,6 +1856,34 @@ import gundem
 GUNDEM = gundem.rotalari_kur(app, db, csrf, Oyun, admin_gerekli, CEVAPLAR['gunluk_adresleri'])
 import hikaye
 HIKAYE = hikaye.rotalari_kur(app, db, Oyun)
+kozmetik.rotalari_kur(app, db, aktif_kullanici_getir)
+
+
+def _rozet_verisi(kullanici_id):
+    """Günlük bulmaca dışındaki rozetler ve seri için kullanıcının genel etkinliği."""
+    k = db.session.get(Kullanici, kullanici_id)
+    sonuclar = (OyunSonuc.query.filter_by(kullanici_id=kullanici_id)
+                .with_entities(OyunSonuc.oyun_id, OyunSonuc.dogru, OyunSonuc.toplam, OyunSonuc.birim, OyunSonuc.tarih).all())
+    modlar = set()
+    if sonuclar:
+        idler = list({s.oyun_id for s in sonuclar})
+        modlar = {m for (m,) in Oyun.query.filter(Oyun.id.in_(idler)).with_entities(Oyun.oyun_modu).all()}
+    takipci = 0
+    try:
+        takipci = k.takipcileri.count() if k else 0
+    except Exception:
+        db.session.rollback()
+    return dict(
+        sonuclar=sonuclar, modlar=modlar,
+        olusturulan=Oyun.query.filter_by(olusturan_id=kullanici_id).count(),
+        yorum=Yorum.query.filter_by(kullanici_id=kullanici_id).count(),
+        begeni=Begeni.query.filter_by(kullanici_id=kullanici_id).count(),
+        takipci=takipci, coin=(k.he_coin or 0) if k else 0,
+        kozmetik=len([x for x in ((k.sahip_olunan_cerceveler or '') + ',' + (k.sahip_olunan_unvanlar or '')).split(',') if x]) if k else 0,
+    )
+
+
+gunluk.EK_VERI = _rozet_verisi
 
 
 # --- Kullanıcıların yeni mod testleri: içerik düzenleyici ---
@@ -2097,7 +2129,7 @@ def satin_al():
             return jsonify({"status": "error", "mesaj": "Bu unvana zaten sahipsiniz!"}), 400
         envanter.append(urun_id)
         kullanici.sahip_olunan_unvanlar = ','.join(envanter)
-        kullanici.rutbe = urun_id # Otomatik kuşan
+        kullanici.aktif_unvan = urun_id # Otomatik kuşan (rütbe ayrı sistem, ona dokunma)
         
     elif urun_tipi == 'boss_bileti':
         if kullanici.boss_bileti_alindi:

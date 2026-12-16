@@ -10,8 +10,10 @@ import re
 from collections import Counter
 from datetime import datetime, timedelta
 
+import kozmetik
 from flask import abort, g, jsonify, render_template, request, session
 
+import gunluk
 from gunluk import GUNLUK_MODLAR
 
 GUN = timedelta(days=1)
@@ -99,11 +101,27 @@ def rotalari_kur(app, db, csrf, limiter, Kullanici, Oyun, OyunSonuc, Yorum, Bege
             dogru = toplam
         kullanici = aktif_kullanici_getir()
         skor, metin = sayi(v.get('skor')) or 0, str(v.get('metin') or '')[:40] or None
+        once = None
+        if kullanici:
+            try:
+                once = {r['anahtar'] for r in gunluk.kullanici_ozeti(kullanici.id, Oyun)['rozetler'] if r['var']}
+            except Exception as e:
+                db.session.rollback()
+                print(f"⚠️ Rozet özeti alınamadı: {e!r}")
         db.session.add(OyunSonuc(oyun_id=oyun_id, kullanici_id=kullanici.id if kullanici else None,
                                  skor=skor, dogru=dogru, toplam=toplam or None, birim=birim,
                                  metin=metin, gomulu=bool(v.get('gomulu'))))
         db.session.commit()
-        return jsonify(tamam=True, yuzdelik=yuzdelik_hesapla(oyun_id, birim, skor, dogru, toplam, metin))
+        cevap = dict(tamam=True, yuzdelik=yuzdelik_hesapla(oyun_id, birim, skor, dogru, toplam, metin))
+        if once is not None:
+            try:
+                ozet = gunluk.kullanici_ozeti(kullanici.id, Oyun, g.get('he_dil') or 'tr')
+                cevap.update(seri=ozet['seri'],
+                             yeni_rozetler=[r for r in ozet['rozetler'] if r['var'] and r['anahtar'] not in once])
+            except Exception as e:
+                db.session.rollback()
+                print(f"⚠️ Rozet özeti alınamadı: {e!r}")
+        return jsonify(cevap)
 
     @app.route('/api/oyun-yuzdelik/<int:oyun_id>')
     @limiter.limit('120 per hour')
@@ -180,8 +198,10 @@ def rotalari_kur(app, db, csrf, limiter, Kullanici, Oyun, OyunSonuc, Yorum, Bege
 
     # ---------------------------------------------------------------- yorum ve beğeni
     def yorum_json(y, k, ben, sahip_id):
+        kim = kozmetik.kimlik(k)
         return {'id': y.id, 'metin': y.metin, 'kullanici': k.kullanici_adi if k else '?',
-                'resim': (k.profil_resmi if k else None) or None, 'tarih': y.tarih.strftime('%d.%m.%Y'),
+                'resim': kim['resim'], 'cerceve': kim['cerceve'], 'unvan': kim['unvan'],
+                'tarih': y.tarih.strftime('%d.%m.%Y'),
                 'silebilir': bool(ben and (ben.id == y.kullanici_id or ben.id == sahip_id
                                            or ben.kullanici_adi == admin_adi))}
 
