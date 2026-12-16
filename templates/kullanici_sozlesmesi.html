@@ -90,16 +90,6 @@
         }
 
         /* 🥷 STEALTH MODE UYUMU */
-        body.stealth-mode { background-color: #050505; }
-        body.stealth-mode::before, body.stealth-mode::after { display: none; }
-        body.stealth-mode .navbar { background: rgba(10, 10, 10, 0.9); border-bottom: 1px solid #222; }
-        body.stealth-mode .logo { background: linear-gradient(90deg, #fff, #888); -webkit-background-clip: text; text-shadow: none; }
-        body.stealth-mode .cam-pano { background: #0a0a0c; border-color: #1a1a1a; box-shadow: none; color: #999;}
-        body.stealth-mode .baslik-alani p { color: #888; }
-        body.stealth-mode .madde-baslik { color: #fff; }
-        body.stealth-mode .dikkat-kutu { background: #111; border-color: #e5484d; color: #ccc;}
-        body.stealth-mode .btn-geri { border-color: #333; color: #fff; background: transparent; }
-        body.stealth-mode .btn-geri:hover { background: #fff; color: #000; box-shadow: none;}
     </style>
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4362078981934571" crossorigin="anonymous"></script>
@@ -157,11 +147,6 @@
         </div>
     </div>
 
-    <script>
-        if(localStorage.getItem('stealthMode') === 'aktif') {
-            document.body.classList.add('stealth-mode');
-        }
-    </script>
 
 </body>
 </html>

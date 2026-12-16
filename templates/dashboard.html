@@ -23,70 +23,293 @@
             overflow-x: hidden; position: relative; min-height: 100vh;
         }
 
-        /* ---------------- NAVBAR ---------------- */
+        /* ---------------- NAVBAR (yeni nesil) ---------------- */
         .navbar {
-            display: flex; justify-content: space-between; align-items: center;
-            padding: 12px 4%; background: rgba(26, 16, 51, 0.92);
-            backdrop-filter: saturate(140%) blur(10px); border-bottom: 1px solid #3a2766;
-            position: sticky; top: 0; z-index: 100; gap: 16px; flex-wrap: wrap;
+            display: flex; align-items: center; gap: 14px;
+            padding: 12px 4%; position: sticky; top: 0; z-index: 100;
+            background: rgba(21, 13, 43, .78);
+            backdrop-filter: saturate(160%) blur(16px); -webkit-backdrop-filter: saturate(160%) blur(16px);
+            border-bottom: 1px solid rgba(255, 255, 255, .06);
         }
-
-        .sol-grup { display: flex; align-items: center; gap: 14px; }
-
-        .menu-btn {
-            background: transparent; border: 1px solid #3a2766;
-            color: #fff4ec; font-size: 18px; cursor: pointer; width: 38px; height: 38px;
-            border-radius: 9px; display: flex; align-items: center; justify-content: center;
-            transition: background .15s, border-color .15s;
+        .navbar::after {
+            content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; pointer-events: none;
+            background: linear-gradient(90deg, transparent, #ff9f1c 30%, #ff007a 70%, transparent); opacity: .5;
         }
-        .menu-btn:hover { background: #261847; border-color: #4a3580; }
+        .sol-grup { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
 
         .logo {
             font-size: 25px; font-weight: 800;
             background: linear-gradient(90deg, #ff9f1c, #ff007a);
-            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
             text-decoration: none; flex-shrink: 0;
         }
 
-        .arama-kiti { flex: 1; max-width: 420px; min-width: 200px; }
+        /* Menü düğmesi: degrade çerçeveli, üç çizgi → çarpı */
+        .hx-menu {
+            width: 42px; height: 42px; border-radius: 13px; cursor: pointer; position: relative; flex-shrink: 0;
+            border: 1.5px solid transparent;
+            background: linear-gradient(#21143f, #21143f) padding-box, linear-gradient(135deg, #ff9f1c, #ff007a) border-box;
+            transition: transform .2s cubic-bezier(.2,.8,.2,1), box-shadow .2s;
+        }
+        .hx-menu:hover { transform: translateY(-1px); box-shadow: 0 10px 24px -10px rgba(255, 0, 122, .8); }
+        .hx-menu:active { transform: scale(.94); }
+        .hx-menu i {
+            position: absolute; left: 11px; height: 2px; border-radius: 2px; background: #fff4ec;
+            transition: transform .3s cubic-bezier(.2,.8,.2,1), width .25s, opacity .2s, top .3s;
+        }
+        .hx-menu i:nth-child(1) { top: 13px; width: 17px; }
+        .hx-menu i:nth-child(2) { top: 19px; width: 11px; background: #ff9f1c; }
+        .hx-menu i:nth-child(3) { top: 25px; width: 14px; }
+        .hx-menu:hover i { width: 17px; }
+        body.menu-acik .hx-menu i:nth-child(1) { top: 19px; transform: rotate(45deg); width: 17px; }
+        body.menu-acik .hx-menu i:nth-child(2) { opacity: 0; }
+        body.menu-acik .hx-menu i:nth-child(3) { top: 19px; transform: rotate(-45deg); width: 17px; }
+
+        /* Arama */
+        .arama-kiti { flex: 1; max-width: 460px; min-width: 200px; position: relative; margin: 0 auto; }
         .arama-kiti input {
-            width: 100%; padding: 10px 14px 10px 38px; border-radius: 9px; border: 1px solid #3a2766;
-            background: #261847 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23827c70' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 13px center;
-            color: #fff4ec; outline: none; transition: border-color .15s, background-color .15s; font-size: 14px;
+            width: 100%; height: 44px; padding: 0 44px 0 42px; border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, .09);
+            background: rgba(255, 255, 255, .05) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23b6a6dc' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 16px center;
+            color: #fff4ec; outline: none; font-size: 14px;
+            transition: border-color .2s, background-color .2s, box-shadow .2s;
         }
-        .arama-kiti input:focus { border-color: #ff9f1c; background-color: #150d2b; }
-
-        .sag-menu { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
-
-        .profil-btn {
-            padding: 9px 16px; border-radius: 9px; text-decoration: none;
-            font-weight: 700; transition: background .15s, color .15s, border-color .15s; font-size: 13px; white-space: nowrap;
+        .arama-kiti input::placeholder { color: #9584b8; }
+        .arama-kiti input:focus {
+            border-color: rgba(255, 159, 28, .7); background-color: rgba(21, 13, 43, .9);
+            box-shadow: 0 0 0 4px rgba(255, 159, 28, .14);
         }
-        .btn-yesil { background: #fff4ec; color: #1a1033; border: 1px solid #fff4ec; }
-        .btn-yesil:hover { background: #fff; }
-        .btn-sari { background: #ff9f1c; color: #2a1300; border: 1px solid #ff9f1c; }
-        .btn-sari:hover { background: #ffb84d; border-color: #ffb84d; }
-        .btn-kirmizi { background: transparent; border: 1px solid #3a2766; color: #c9bbe6; }
-        .btn-kirmizi:hover { border-color: #e5484d; color: #e5484d; }
-
-        .dil-secici { display: flex; gap: 8px; border-right: 1px solid #3a2766; padding-right: 12px; align-items: center;}
-
-        .cuzdan-kapsulu {
-            display: flex; align-items: center; background: #261847;
-            border: 1px solid #4a3580; border-radius: 9px; text-decoration: none;
-            overflow: hidden; transition: border-color .15s;
+        .arama-kisayol {
+            position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+            font: 700 11px/1 var(--he-f-body, sans-serif); color: #9584b8;
+            border: 1px solid rgba(255, 255, 255, .14); border-radius: 6px; padding: 4px 7px; pointer-events: none;
         }
-        .cuzdan-kapsulu:hover { border-color: #ff9f1c; }
-        .cuzdan-bakiye { padding: 8px 12px; color: #ff9f1c; font-weight: 800; font-size: 13px; display: flex; align-items: center; gap: 5px; font-variant-numeric: tabular-nums; }
-        .cuzdan-magaza { background: #ff9f1c; padding: 8px 14px; color: #2a1300; font-weight: 800; font-size: 12px; }
+        .arama-kiti input:focus + .arama-kisayol { opacity: 0; }
 
-        .stealth-btn {
-            background: transparent; border: 1px solid #3a2766;
-            color: #c9bbe6; padding: 8px 13px; border-radius: 9px; cursor: pointer;
-            font-weight: 700; transition: background .15s, color .15s, border-color .15s; display: flex; align-items: center; gap: 6px;
-            font-size: 12px; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap;
+        /* Sağ taraf */
+        .sag-menu { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+
+        .hx-hangisi {
+            position: relative; display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 16px 0 6px;
+            border-radius: 999px; text-decoration: none; color: #fff4ec; font-weight: 800; font-size: 14px;
+            background: linear-gradient(#1d1238, #1d1238) padding-box,
+                        conic-gradient(from var(--hx-aci, 0deg), #3de0ff, #8b5cf6, #ff007a, #ff9f1c, #3de0ff) border-box;
+            border: 1.5px solid transparent; animation: hxDon 6s linear infinite;
+            transition: transform .2s cubic-bezier(.2,.8,.2,1), box-shadow .2s;
         }
-        .stealth-btn:hover { background: #261847; color: #fff4ec; border-color: #4a3580; }
+        .hx-hangisi:hover { transform: translateY(-1px); box-shadow: 0 10px 26px -10px rgba(61, 224, 255, .8); }
+        .hx-hangisi .hx-ikon {
+            width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 16px;
+            background: radial-gradient(circle at 30% 30%, rgba(61,224,255,.35), rgba(61,224,255,.08));
+        }
+        @property --hx-aci { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+        @keyframes hxDon { to { --hx-aci: 360deg; } }
+
+        .hx-coin {
+            display: inline-flex; align-items: center; gap: 6px; height: 42px; padding: 0 14px; border-radius: 999px;
+            text-decoration: none; color: #ffcf7a; font-weight: 800; font-size: 14px; font-variant-numeric: tabular-nums;
+            background: rgba(255, 159, 28, .1); border: 1px solid rgba(255, 159, 28, .28);
+            transition: background .2s, border-color .2s;
+        }
+        .hx-coin:hover { background: rgba(255, 159, 28, .18); border-color: rgba(255, 159, 28, .55); }
+
+        .hx-giris {
+            height: 42px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 999px;
+            color: #fff4ec; text-decoration: none; font-weight: 700; font-size: 14px; transition: background .2s;
+        }
+        .hx-giris:hover { background: rgba(255, 255, 255, .07); }
+        .hx-kayit {
+            height: 42px; display: inline-flex; align-items: center; padding: 0 20px; border-radius: 999px;
+            color: #fff; text-decoration: none; font-weight: 800; font-size: 14px;
+            background: linear-gradient(135deg, #ff9f1c, #ff3d6e 60%, #ff007a);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 10px 24px -10px rgba(255, 0, 122, .9);
+            transition: transform .2s cubic-bezier(.2,.8,.2,1), filter .2s;
+        }
+        .hx-kayit:hover { transform: translateY(-1px); filter: brightness(1.08); }
+
+        /* Profil: avatar + açılır menü */
+        .hx-profil { position: relative; }
+        .hx-avatar-btn {
+            display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 10px 0 4px; border-radius: 999px;
+            cursor: pointer; color: #fff4ec; font-weight: 700; font-size: 14px;
+            background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .1);
+            transition: background .2s, border-color .2s;
+        }
+        .hx-avatar-btn:hover, .hx-profil.acik .hx-avatar-btn { background: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .22); }
+        .hx-avatar {
+            width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0;
+            font: 800 15px/1 var(--he-f-display, sans-serif); color: #fff; text-transform: uppercase;
+            background: linear-gradient(135deg, #ff9f1c, #ff007a);
+            box-shadow: 0 0 0 2px #1a1033, 0 0 0 3.5px rgba(255, 159, 28, .55);
+        }
+        .hx-avatar.buyuk { width: 48px; height: 48px; font-size: 20px; }
+        .hx-ok { width: 10px; height: 10px; transition: transform .25s; opacity: .7; }
+        .hx-profil.acik .hx-ok { transform: rotate(180deg); }
+        .hx-isim { max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+        .hx-acilir {
+            position: absolute; right: 0; top: calc(100% + 10px); width: 250px; padding: 8px; border-radius: 18px;
+            background: rgba(29, 18, 56, .96); border: 1px solid rgba(255, 255, 255, .1);
+            backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+            box-shadow: 0 24px 60px -16px rgba(0, 0, 0, .85);
+            opacity: 0; transform: translateY(-6px) scale(.97); transform-origin: top right; pointer-events: none;
+            transition: opacity .18s, transform .22s cubic-bezier(.2,.8,.2,1); z-index: 120;
+        }
+        .hx-profil.acik .hx-acilir { opacity: 1; transform: none; pointer-events: auto; }
+        .hx-acilir-ust { padding: 10px 10px 12px; border-bottom: 1px solid rgba(255, 255, 255, .08); margin-bottom: 6px; }
+        .hx-acilir-ust b { display: block; font-size: 15px; color: #fff4ec; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .hx-acilir-ust span { font-size: 12.5px; color: #ffcf7a; font-weight: 700; }
+        .hx-acilir a {
+            display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 11px;
+            color: #e6dcf7; text-decoration: none; font-size: 14px; font-weight: 600; transition: background .15s, color .15s;
+        }
+        .hx-acilir a:hover { background: rgba(255, 255, 255, .07); color: #fff; }
+        .hx-acilir a em { font-style: normal; width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; background: rgba(255,255,255,.06); font-size: 14px; }
+        .hx-acilir a.cikis { color: #ff8a8d; margin-top: 4px; border-top: 1px solid rgba(255,255,255,.08); border-radius: 0 0 11px 11px; }
+        .hx-acilir a.cikis:hover { background: rgba(229, 72, 77, .12); }
+
+        /* ---------------- SOL ÇEKMECE MENÜ ---------------- */
+        .sidebar-overlay {
+            position: fixed; inset: 0; z-index: 2000; opacity: 0; pointer-events: none;
+            background: rgba(8, 4, 20, .55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+            transition: opacity .3s ease;
+        }
+        .sidebar-overlay.aktif { opacity: 1; pointer-events: auto; }
+
+        .sidebar {
+            position: fixed; top: 10px; left: 10px; bottom: 10px; width: min(370px, calc(100vw - 20px)); z-index: 2001;
+            display: flex; flex-direction: column; overflow: hidden; border-radius: 24px;
+            background:
+                radial-gradient(120% 45% at 0% 0%, rgba(255, 0, 122, .18), transparent 60%),
+                radial-gradient(100% 40% at 100% 0%, rgba(255, 159, 28, .16), transparent 60%),
+                #140b2a;
+            border: 1px solid rgba(255, 255, 255, .09);
+            box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .85);
+            transform: translateX(calc(-100% - 30px)); visibility: hidden;
+            transition: transform .45s cubic-bezier(.22, 1, .36, 1), visibility 0s linear .45s;
+        }
+        .sidebar.aktif { transform: none; visibility: visible; transition: transform .45s cubic-bezier(.22, 1, .36, 1), visibility 0s; }
+
+        .sb-ust { display: flex; align-items: center; justify-content: space-between; padding: 18px 18px 14px; flex-shrink: 0; }
+        .sb-kapat {
+            width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .12); cursor: pointer;
+            background: rgba(255, 255, 255, .05); color: #fff4ec; display: grid; place-items: center;
+            transition: background .2s, transform .3s cubic-bezier(.2,.8,.2,1);
+        }
+        .sb-kapat:hover { background: rgba(255, 255, 255, .12); transform: rotate(90deg); }
+        .sb-govde { flex: 1; overflow-y: auto; padding: 0 14px 18px; scrollbar-width: thin; scrollbar-color: #3a2766 transparent; }
+
+        /* Kademeli giriş animasyonu */
+        .sb-blok { opacity: 0; transform: translateX(-16px); transition: opacity .4s ease, transform .5s cubic-bezier(.22, 1, .36, 1); margin-bottom: 18px; }
+        .sidebar.aktif .sb-blok { opacity: 1; transform: none; transition-delay: calc(var(--i, 0) * 45ms + 80ms); }
+
+        .sb-baslik {
+            font-size: 11px; color: #9584b8; font-weight: 800; text-transform: uppercase; letter-spacing: .12em;
+            margin: 0 6px 9px; font-family: var(--he-f-body, sans-serif) !important; font-stretch: normal !important;
+        }
+
+        /* Profil kartı */
+        .sb-profil {
+            display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 18px; text-decoration: none;
+            background: linear-gradient(135deg, rgba(255, 159, 28, .14), rgba(255, 0, 122, .12));
+            border: 1px solid rgba(255, 159, 28, .25); transition: border-color .2s, transform .2s;
+        }
+        .sb-profil:hover { border-color: rgba(255, 159, 28, .55); transform: translateY(-1px); }
+        .sb-profil-bilgi { flex: 1; min-width: 0; }
+        .sb-profil-bilgi b { display: block; color: #fff4ec; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .sb-profil-bilgi span { color: #ffcf7a; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+        .sb-rozet { display: inline-block; margin-left: 6px; padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 800; background: rgba(239, 125, 147, .18); color: #ff9db1; }
+        .sb-profil-ok { color: #ffcf7a; font-size: 18px; }
+
+        .sb-misafir { padding: 16px; border-radius: 18px; background: linear-gradient(135deg, rgba(255, 159, 28, .14), rgba(255, 0, 122, .12)); border: 1px solid rgba(255, 159, 28, .25); }
+        .sb-misafir b { display: block; color: #fff4ec; font-size: 16px; margin-bottom: 4px; }
+        .sb-misafir p { color: #c9bbe6; font-size: 13px; line-height: 1.5; margin-bottom: 12px; }
+        .sb-misafir-btnler { display: flex; gap: 8px; }
+        .sb-misafir-btnler a { flex: 1; text-align: center; justify-content: center; }
+
+        /* Hızlı erişim kutucukları */
+        .sb-izgara { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .sb-kutu {
+            --c: #ff9f1c; position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 10px;
+            padding: 13px; border-radius: 16px; text-decoration: none; color: #fff4ec;
+            background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .08);
+            transition: transform .2s cubic-bezier(.2,.8,.2,1), border-color .2s, background .2s;
+        }
+        .sb-kutu::after {
+            content: ''; position: absolute; right: -30px; top: -30px; width: 80px; height: 80px; border-radius: 50%;
+            background: var(--c); opacity: .12; filter: blur(14px); transition: opacity .25s;
+        }
+        .sb-kutu:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--c) 55%, transparent); background: rgba(255, 255, 255, .07); }
+        .sb-kutu:hover::after { opacity: .3; }
+        .sb-kutu em {
+            font-style: normal; width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; font-size: 18px;
+            background: color-mix(in srgb, var(--c) 20%, transparent); border: 1px solid color-mix(in srgb, var(--c) 40%, transparent);
+        }
+        .sb-kutu b { font-size: 14px; font-weight: 800; line-height: 1.2; }
+        .sb-kutu small { display: block; color: #9584b8; font-size: 11.5px; font-weight: 600; margin-top: 2px; }
+
+        /* Oda kodu */
+        .sb-oda { display: flex; gap: 6px; padding: 5px; border-radius: 999px; background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .09); transition: border-color .2s, box-shadow .2s; }
+        .sb-oda:focus-within { border-color: rgba(61, 224, 255, .6); box-shadow: 0 0 0 4px rgba(61, 224, 255, .12); }
+        .sb-oda input { flex: 1; min-width: 0; background: transparent; border: 0; outline: none; color: #fff4ec; padding: 0 12px; font-size: 14px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+        .sb-oda input::placeholder { color: #9584b8; letter-spacing: 0; text-transform: none; font-weight: 500; }
+        .sb-oda button { border: 0; cursor: pointer; padding: 9px 16px; border-radius: 999px; font-weight: 800; font-size: 13px; color: #04212a; background: linear-gradient(135deg, #3de0ff, #7cf0ff); transition: filter .2s; }
+        .sb-oda button:hover { filter: brightness(1.1); }
+
+        /* Liste satırları */
+        .sb-satir {
+            display: flex; align-items: center; gap: 12px; padding: 8px 10px 8px 8px; border-radius: 14px;
+            color: #e6dcf7; text-decoration: none; font-size: 14px; font-weight: 650; cursor: pointer;
+            transition: background .15s, color .15s, transform .2s cubic-bezier(.2,.8,.2,1);
+        }
+        .sb-satir:hover { background: rgba(255, 255, 255, .06); color: #fff; transform: translateX(3px); }
+        .sb-satir em { font-style: normal; width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; font-size: 16px; background: rgba(255, 255, 255, .06); flex-shrink: 0; }
+        .sb-satir span { flex: 1; min-width: 0; }
+        .sb-satir small { display: block; color: #9584b8; font-size: 11.5px; font-weight: 500; margin-top: 1px; }
+        .sb-satir::after { content: '›'; color: #6f5f96; font-size: 20px; line-height: 1; transition: color .15s, transform .2s; }
+        .sb-satir:hover::after { color: #ff9f1c; transform: translateX(2px); }
+        .sb-yeni { font-style: normal; font-size: 10px; font-weight: 900; padding: 2px 7px; border-radius: 999px; background: linear-gradient(135deg, #ff9f1c, #ff007a); color: #fff; letter-spacing: .04em; }
+
+        /* Kategori çipleri */
+        .sb-cipler { display: flex; flex-wrap: wrap; gap: 6px; }
+        .kat-chip {
+            padding: 8px 13px; border-radius: 999px; font-size: 13px; font-weight: 700; cursor: pointer; color: #d9cdef;
+            background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .09);
+            transition: background .15s, border-color .15s, color .15s, transform .15s;
+        }
+        .kat-chip:hover { border-color: rgba(255, 255, 255, .25); color: #fff; }
+        .kat-chip:active { transform: scale(.95); }
+        .kat-chip.aktif-kat { color: #2a1300; background: linear-gradient(135deg, #ffb84d, #ff9f1c); border-color: transparent; }
+
+        /* YouTube kanal kartları (Hangi Hikaye / Komplike) */
+        .sidebar-link { display: flex; padding: 11px 12px; border-radius: 14px; text-decoration: none; font-size: 14px; transition: transform .2s, background .2s; }
+
+        /* Alt bilgi */
+        .sb-alt { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 4px 6px 0; }
+        .sb-alt a { color: #9584b8; font-size: 12.5px; text-decoration: none; transition: color .15s; }
+        .sb-alt a:hover { color: #fff4ec; }
+
+        @media (max-width: 768px) {
+            .navbar { flex-wrap: wrap; padding: 10px 14px; gap: 10px; }
+            .logo { font-size: 22px; }
+            .sag-menu { margin-left: auto; gap: 6px; }
+            .arama-kiti { flex: 1 1 100%; order: 3; max-width: none; }
+            .arama-kisayol { display: none; }
+            .hx-hangisi { padding: 0 4px; width: 42px; justify-content: center; }
+            .hx-hangisi .hx-yazi { display: none; }
+            .hx-coin { display: none; }
+            .hx-isim, .hx-ok { display: none; }
+            .hx-avatar-btn { padding: 0 3px; }
+            .hx-giris { padding: 0 10px; font-size: 13px; }
+            .hx-kayit { padding: 0 14px; font-size: 13px; }
+        }
+        @media (max-width: 380px) {
+            .hx-giris { display: none; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .hx-hangisi { animation: none; }
+            .sidebar, .sb-blok { transition: none !important; }
+        }
 
         /* USER SUB-BAR */
         .user-bar { display:flex; align-items:center; justify-content:flex-end; gap:8px; padding:8px 4%; background:#150d2b; border-bottom:1px solid #3a2766; position:sticky; top:62px; z-index:99; flex-wrap:wrap; }
@@ -109,44 +332,6 @@
         .ozel-kart p { font-size:13.5px; color:#a29d91; line-height:1.55; margin-bottom:16px; flex:1; }
         .ozel-tag { display:inline-flex; padding:4px 9px; border-radius:6px; font-size:11px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; }
 
-        /* ---------------- SOL AÇILIR MENÜ (SİDEBAR) ---------------- */
-        .sidebar-overlay {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.6);
-            z-index: 2000; opacity: 0; pointer-events: none; transition: opacity .25s ease;
-        }
-        .sidebar-overlay.aktif { opacity: 1; pointer-events: auto; }
-
-        .sidebar {
-            position: fixed; top: 0; left: -330px; width: 310px; height: 100%;
-            background: #150d2b;
-            border-right: 1px solid #3a2766; z-index: 2001;
-            transition: left .3s cubic-bezier(.2,.8,.2,1);
-            display: flex; flex-direction: column; overflow-y: auto;
-        }
-        .sidebar.aktif { left: 0; }
-
-        .sidebar-header {
-            padding: 18px 20px; display: flex; justify-content: space-between; align-items: center;
-            border-bottom: 1px solid #3a2766;
-        }
-        .sidebar-kapat {
-            font-size: 16px; color: #c9bbe6; cursor: pointer; transition: background .15s, color .15s;
-            background: transparent; border: 1px solid #3a2766; width: 34px; height: 34px;
-            display: flex; justify-content: center; align-items: center; border-radius: 8px;
-        }
-        .sidebar-kapat:hover { background: #2f1f57; color: #fff4ec; }
-
-        .sidebar-bolum { padding: 18px 16px; border-bottom: 1px solid #2f1f57; }
-        .sidebar-bolum-baslik { font-size: 11px; color: #9584b8; font-weight: 700; text-transform: uppercase; margin-bottom: 10px; letter-spacing: .09em; padding: 0 10px; font-family: 'Instrument Sans', sans-serif; font-stretch: normal; }
-
-        .sidebar-link {
-            display: block; color: #d6d1c5; text-decoration: none; font-size: 14px; font-weight: 600;
-            padding: 9px 10px; border-radius: 8px; transition: background .15s, color .15s; margin-bottom: 2px; cursor: pointer;
-            border-left: 2px solid transparent;
-        }
-        .sidebar-link:hover { background: #1e1e1c; color: #fff; }
-        .sidebar-link.aktif-kat { background: #2f1f57; color: #fff; border-left-color: #ff9f1c; border-radius: 0 8px 8px 0; }
 
         .vizyon-kutusu {
             background: #261847; border: 1px solid #3a2766; border-left: 3px solid #ff9f1c;
@@ -271,35 +456,9 @@
         .btn-yayin { background: #2f1f57; border-color: #4a3580; }
         .btn-yayin:hover { border-color: #9584b8; }
 
-        /* STEALTH MODE (GİZLİ MOD): tamamen gri tonlar */
-        body.stealth-mode { background-color: #0a0a0a; }
-        body.stealth-mode .navbar { background: rgba(10, 10, 10, 0.95); border-bottom-color: #222; }
-        body.stealth-mode .logo { background: linear-gradient(90deg, #fff, #888); -webkit-background-clip: text; }
-        body.stealth-mode .oyun-karti, body.stealth-mode .kart-icerik { background: #111; border-color: #222; }
-        body.stealth-mode .gurur-baslik span, body.stealth-mode .rozet-coin { color: #aaa; }
-        body.stealth-mode .slide-etiket, body.stealth-mode .slide-btn, body.stealth-mode .btn-tek, body.stealth-mode .btn-sari { background: #fff4ec; border-color: #fff4ec; color: #000; }
-        body.stealth-mode .kategori-baslik::before, body.stealth-mode .nokta.aktif { background: #fff; }
-        body.stealth-mode .sidebar { background: #080808; border-color: #222; }
-        body.stealth-mode .sidebar-link.aktif-kat { border-left-color: #fff; }
-        body.stealth-mode .vizyon-kutusu { border-left-color: #fff; }
 
         /* MOBİL */
         @media (max-width: 768px) {
-            .navbar { padding: 10px 14px; flex-wrap: wrap; gap: 10px; height: auto; justify-content: center; }
-            .sol-grup { flex: 1 1 100%; display: flex; justify-content: space-between; align-items: center; }
-            .logo { font-size: 21px; margin: 0; }
-
-            .sag-menu { flex: 1 1 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; align-items: center; order: 2; }
-            .stealth-btn, .profil-btn { padding: 8px 12px; font-size: 12px; }
-            #stealth-yazi { display: none; }
-
-            .cuzdan-kapsulu { flex: 1 1 100%; order: 3; margin-top: 4px; }
-            .cuzdan-kapsulu form { display: flex; width: 100%; }
-            .cuzdan-kapsulu input[name="oda_kodu"] { flex: 1; font-size: 12px !important; padding: 8px 15px !important; text-align: center; }
-            .cuzdan-kapsulu button[type="submit"] { padding: 8px 15px !important; font-size: 11px !important; flex-shrink: 0; }
-
-            .arama-kiti { flex: 1 1 100%; order: 4; }
-            .arama-kiti input { font-size: 14px; }
 
             .user-bar { padding: 10px; top: auto; position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; }
             .ub-pill { flex: 1 1 calc(50% - 6px); padding: 8px 5px; font-size: 11px; text-align: center; justify-content: center; }
@@ -440,160 +599,186 @@
 </head>
 <body>
 
-    <!-- 🚀 1. AŞAMA: SOL AÇILIR SİDEBAR -->
+    <!-- SOL ÇEKMECE MENÜ -->
     <div class="sidebar-overlay" id="sidebar-overlay" onclick="sidebarKapat()"></div>
-    <div class="sidebar" id="sol-sidebar">
-        <div class="sidebar-header">
-            <a href="/" class="logo" style="font-size: 22px;">HangiEasy</a>
-            <span class="sidebar-kapat" onclick="sidebarKapat()">✖</span>
+    <aside class="sidebar" id="sol-sidebar" aria-label="Menü" aria-hidden="true">
+        <div class="sb-ust">
+            <a href="/" class="logo" style="font-size: 23px;">HangiEasy</a>
+            <button type="button" class="sb-kapat" onclick="sidebarKapat()" aria-label="Menüyü kapat">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+            </button>
         </div>
-        
-        {% if session.kullanici_adi %}
-        <div class="sidebar-bolum">
-            <div class="sidebar-bolum-baslik">👤 Kullanıcı Paneli</div>
-            <div class="sidebar-link" style="color: #ff9f1c; font-weight: bold; font-size: 14px;">🪙 {{ bakiye }} HE-Coin</div>
-            {% if kullanici and kullanici.boss_bileti_alindi %}
-            <div class="sidebar-link" style="color: #ff5588; font-weight: bold; background: rgba(255,85,136,0.1);">🎫 Boss Bileti Aktif</div>
+
+        <div class="sb-govde">
+            {% if session.kullanici_adi %}
+            <div class="sb-blok" style="--i:0">
+                <a href="/profil" class="sb-profil">
+                    <span class="hx-avatar buyuk">{{ session.kullanici_adi[:1] }}</span>
+                    <span class="sb-profil-bilgi">
+                        <b>{{ session.kullanici_adi }}</b>
+                        <span>🪙 {{ bakiye }} HE-Coin</span>{% if kullanici and kullanici.boss_bileti_alindi %}<span class="sb-rozet">🎫 Boss bileti</span>{% endif %}
+                    </span>
+                    <span class="sb-profil-ok">›</span>
+                </a>
+            </div>
+            {% else %}
+            <div class="sb-blok" style="--i:0">
+                <div class="sb-misafir">
+                    <b>Skorların kaybolmasın 🔥</b>
+                    <p>Üye ol; serini, rozetlerini ve HE-Coin'lerini sakla, sıralamaya gir.</p>
+                    <div class="sb-misafir-btnler">
+                        <a href="/giris" class="hx-giris" style="background: rgba(255,255,255,.07);">{{ t.giris }}</a>
+                        <a href="/kayit" class="hx-kayit">{{ t.kayit }}</a>
+                    </div>
+                </div>
+            </div>
             {% endif %}
-            <a href="/boss-arenasi" class="sidebar-link" style="color: #ff4444; font-weight: bold;">👹 Boss Arenası</a>
-            <a href="/hangisi" class="sidebar-link" style="color: #3de0ff; font-weight: bold;">🤔 Hangisi (Trivia)</a>
-            <a href="/test-olustur" class="sidebar-link" style="color: #3a9d63; font-weight: bold;">＋ {{ t.yeni_test }}</a>
-            
-            <div style="margin-top: 15px; padding: 10px; background: rgba(61, 224, 255, 0.05); border: 1px solid rgba(61, 224, 255, 0.3); border-radius: 12px;">
-                <div style="font-size: 11px; color: #3de0ff; margin-bottom: 8px; text-transform: uppercase; font-weight: bold; letter-spacing: 1px;">Özel Odaya Katıl</div>
-                <form action="/odaya-katil" method="POST" style="display: flex; gap: 5px;">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
-                    <input type="text" name="oda_kodu" placeholder="Oda Kodu" style="flex: 1; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.1); color: white; padding: 8px 10px; border-radius: 6px; outline: none; font-size: 13px;" required autocomplete="off">
-                    <button type="submit" style="background: linear-gradient(45deg, #3de0ff, #3de0ff); border: none; padding: 8px 12px; border-radius: 6px; color: #000; font-weight: 900; cursor: pointer; font-size: 12px;">KATIL</button>
+
+            <div class="sb-blok" style="--i:1">
+                <div class="sb-izgara">
+                    <a href="/hangisi" class="sb-kutu" style="--c:#3de0ff"><em>🤔</em><span><b>Hangisi?</b><small>Canlı trivia</small></span></a>
+                    <a href="/boss-arenasi" class="sb-kutu" style="--c:#ff4d5e"><em>👹</em><span><b>Boss Arenası</b><small>Patronu yen</small></span></a>
+                    <a href="/test-olustur" class="sb-kutu" style="--c:#3ddc84"><em>✨</em><span><b>Test oluştur</b><small>Kendi quiz'in</small></span></a>
+                    <a href="/magaza" class="sb-kutu" style="--c:#ff9f1c"><em>🛒</em><span><b>Mağaza</b><small>Kozmetikler</small></span></a>
+                </div>
+            </div>
+
+            <div class="sb-blok" style="--i:2">
+                <div class="sb-baslik">Özel odaya katıl</div>
+                <form action="/odaya-katil" method="POST" class="sb-oda">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                    <input type="text" name="oda_kodu" placeholder="Oda kodunu yaz" required autocomplete="off" aria-label="Oda kodu">
+                    <button type="submit">Katıl</button>
                 </form>
             </div>
-        </div>
-        {% else %}
-        <div class="sidebar-bolum">
-            <div class="sidebar-bolum-baslik">🎮 Özel Odaya Katıl</div>
-            <form action="/odaya-katil" method="POST" style="display: flex; gap: 5px; padding: 0 10px;">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
-                <input type="text" name="oda_kodu" placeholder="Oda Kodu" style="flex: 1; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.1); color: white; padding: 8px 10px; border-radius: 6px; outline: none; font-size: 13px;" required autocomplete="off">
-                <button type="submit" style="background: linear-gradient(45deg, #3de0ff, #3de0ff); border: none; padding: 8px 12px; border-radius: 6px; color: #000; font-weight: 900; cursor: pointer; font-size: 12px;">KATIL</button>
-            </form>
-        </div>
-        {% endif %}
-        
-        {% if komplike_uye %}
-        <div class="sidebar-bolum">
-            <div class="sidebar-bolum-baslik">{% if komplike_rol == 'viewer' %}👁️ Co-Admin · İzleme{% else %}⚽ Analist &amp; Bahisçi{% endif %}</div>
-            <a href="/komplike" class="sidebar-link">Komplike Futbol Paneli</a>
-        </div>
-        {% endif %}
 
-        <div class="sidebar-bolum">
-            <div class="sidebar-bolum-baslik">🎬 Resmi YouTube Kanallarımız</div>
-            <a href="/hangi-hikaye" class="sidebar-link sidebar-link-hh" style="margin-bottom: 8px;">
-                <span class="sidebar-hh-left">
-                    <img src="{{ url_for('static', filename='img/hangi_hikaye_logo.png') }}" alt="Hangi Hikaye">
-                    <span>Hangi Hikaye</span>
-                </span>
-                <span class="sidebar-hh-new">YENİ</span>
-            </a>
-            <a href="/komplike-futbol" class="sidebar-link sidebar-link-kf">
-                <span class="sidebar-hh-left">
-                    <img src="{{ url_for('static', filename='img/komplike_logo.png') }}" alt="Komplike Futbol">
-                    <span>Komplike Futbol</span>
-                </span>
-                <span class="sidebar-kf-new">YENİ</span>
-            </a>
-        </div>
-
-        <div class="sidebar-bolum">
-            <div class="sidebar-bolum-baslik">📂 Katolog & Filtreler</div>
-            <div class="sidebar-link aktif-kat" onclick="kategoriFiltrele('Hepsi', this)">🌍 Tüm Tesis (Hepsi)</div>
-            <div class="sidebar-link" onclick="kategoriFiltrele('Spor', this)">⚽ Spor & E-Spor</div>
-            <div class="sidebar-link" onclick="kategoriFiltrele('Araba', this)">🏎️ Motor Sporları & Araçlar</div>
-            <div class="sidebar-link" onclick="kategoriFiltrele('Eğlence', this)">🎭 Kültür & Eğlence</div>
-            <div class="sidebar-link" onclick="kategoriFiltrele('Genel Kültür', this)">🧠 Genel Kültür</div>
-            <div class="sidebar-link" onclick="kategoriFiltrele('Oyun', this)">🎮 Video Oyunları</div>
-        </div>
-
-        <div class="sidebar-bolum">
-            <div class="sidebar-bolum-baslik">🎮 Özel Oyunlar</div>
-            <a href="/guess-valorant" class="sidebar-link">🔫 Guess The Valorant Agent</a>
-            <a href="/guess-lol" class="sidebar-link">⚔️ Guess The LoL Champion</a>
-            <a href="/guess-turkey" class="sidebar-link">🇹🇷 Guess The Turkey City</a>
-            <a href="/guess-world" class="sidebar-link">🌍 Guess The World Country</a>
-            <a href="/guess-word" class="sidebar-link">🧠 Guess The Word</a>
-            <a href="/passaparola" class="sidebar-link">🔤 Passaparola (Parolla)</a>
-        </div>
-
-        <div class="sidebar-bolum">
-            <div class="sidebar-bolum-baslik">💎 Ekonomi &amp; Kozmetik</div>
-            <a href="/magaza" class="sidebar-link">🛒 Kozmetik Mağazası</a>
-        </div>
-
-        <div class="sidebar-bolum">
-            <div class="sidebar-bolum-baslik">📜 Hukuk & Kurumsal</div>
-            <a href="/aydinlatma-metni" class="sidebar-link">⚖️ Halka Açık Aydınlatma Metni</a>
-            <a href="/kullanici-sozlesmesi" class="sidebar-link">🤝 Terzi İşi Kullanıcı Sözleşmesi</a>
-            <a href="/veri-gizlilik" class="sidebar-link">🔒 Veri & Gizlilik Politikası</a>
-            <a href="/en" class="sidebar-link" hreflang="en" lang="en">🇬🇧 English version</a>
-            {% if telegram_kanal_url() %}<a href="{{ telegram_kanal_url() }}" class="sidebar-link" target="_blank" rel="noopener">📣 Telegram kanalı</a>{% endif %}
-        </div>
-
-        <div class="sidebar-bolum">
-            <div class="sidebar-bolum-baslik">📱 Sosyal Medya</div>
-            <a href="https://instagram.com/hangieasy" target="_blank" class="sidebar-link">📸 Instagram @hangieasy</a>
-        </div>
-
-        <div class="sidebar-bolum" style="border-bottom: none;">
-            <div class="vizyon-kutusu">
-                <h4>Hangieasy Amacı</h4>
-                <p>Klasik ve sıkıcı testleri unutun! Hangieasy; rekabet, zeka ve interaktif eğlenceyi tek bir çatı altında birleştiren yeni nesil bir içerik ekosistemidir. Milyonların buluştuğu bu global arenada, her seçiminiz sizi ya zirveye taşır ya da tarihe gömer. Vizyoner CTO Onur Çakal'ın vizyonuyla kodlanmıştır.</p>
+            <div class="sb-blok" style="--i:3">
+                <div class="sb-baslik">Keşfet</div>
+                <a href="/gundem" class="sb-satir"><em>🔥</em><span>Gündemdeki testler</span></a>
+                <a href="/gunun-cevabi" class="sb-satir"><em>💡</em><span>Günün cevapları<small>İpuçları ve dünün cevabı</small></span></a>
+                <a href="/hikayeler" class="sb-satir"><em>📱</em><span>Hikâyeler</span><i class="sb-yeni">YENİ</i></a>
+                <a href="/turkiye-ne-kadar-biliyor" class="sb-satir"><em>📊</em><span>Türkiye ne kadar biliyor?</span></a>
+                <a href="/world-cup-2026" class="sb-satir"><em>🏆</em><span>Dünya Kupası 2026</span></a>
+                <a href="/blog" class="sb-satir"><em>📚</em><span>Rehberler</span></a>
             </div>
-        </div>
 
-        <div class="sidebar-bolum" style="border-bottom: none; padding-top: 0;">
-            <div class="komplike-minimal">
-                <img src="{{ url_for('static', filename='img/komplike_logo.png') }}" alt="Komplike Futbol Logo" class="komplike-minimal-img">
-                <p class="komplike-minimal-desc">Futbolun en komplike, zeki ve eğlenceli hali!</p>
-                <div class="komplike-minimal-socials">
-                    <a href="https://instagram.com/komplikefutbol" target="_blank" class="komplike-min-btn inst">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
-                    </a>
-                    <a href="https://www.tiktok.com/@komplikefutbol0" target="_blank" class="komplike-min-btn tt">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>
-                    </a>
-                    <a href="https://twitter.com/komplikefutbol" target="_blank" class="komplike-min-btn tw">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-                    </a>
+            <div class="sb-blok" style="--i:4">
+                <div class="sb-baslik">Kategoriler</div>
+                <div class="sb-cipler">
+                    <button type="button" class="kat-chip aktif-kat" onclick="kategoriFiltrele('Hepsi', this)">🌍 Tümü</button>
+                    <button type="button" class="kat-chip" onclick="kategoriFiltrele('Spor', this)">⚽ Spor</button>
+                    <button type="button" class="kat-chip" onclick="kategoriFiltrele('Araba', this)">🏎️ Motor sporları</button>
+                    <button type="button" class="kat-chip" onclick="kategoriFiltrele('Eğlence', this)">🎭 Eğlence</button>
+                    <button type="button" class="kat-chip" onclick="kategoriFiltrele('Genel Kültür', this)">🧠 Genel kültür</button>
+                    <button type="button" class="kat-chip" onclick="kategoriFiltrele('Oyun', this)">🎮 Video oyunları</button>
+                </div>
+            </div>
+
+            <div class="sb-blok" style="--i:5">
+                <div class="sb-baslik">Özel oyunlar</div>
+                <a href="/guess-valorant" class="sb-satir"><em>🔫</em><span>Valorant ajanını bil</span></a>
+                <a href="/guess-lol" class="sb-satir"><em>⚔️</em><span>LoL şampiyonunu bil</span></a>
+                <a href="/guess-turkey" class="sb-satir"><em>🇹🇷</em><span>Türkiye şehrini bil</span></a>
+                <a href="/guess-world" class="sb-satir"><em>🌍</em><span>Dünya ülkesini bil</span></a>
+                <a href="/guess-word" class="sb-satir"><em>🧠</em><span>Kelimeyi bil</span></a>
+                <a href="/passaparola" class="sb-satir"><em>🔤</em><span>Passaparola</span></a>
+            </div>
+
+            {% if komplike_uye %}
+            <div class="sb-blok" style="--i:6">
+                <div class="sb-baslik">{% if komplike_rol == 'viewer' %}Co-Admin · İzleme{% else %}Analist &amp; Bahisçi{% endif %}</div>
+                <a href="/komplike" class="sb-satir"><em>⚽</em><span>Komplike Futbol Paneli</span></a>
+            </div>
+            {% endif %}
+
+            <div class="sb-blok" style="--i:6">
+                <div class="sb-baslik">YouTube kanallarımız</div>
+                <a href="/hangi-hikaye" class="sidebar-link sidebar-link-hh" style="margin-bottom: 8px;">
+                    <span class="sidebar-hh-left">
+                        <img src="{{ url_for('static', filename='img/hangi_hikaye_logo.png') }}" alt="Hangi Hikaye">
+                        <span>Hangi Hikaye</span>
+                    </span>
+                    <span class="sidebar-hh-new">YENİ</span>
+                </a>
+                <a href="/komplike-futbol" class="sidebar-link sidebar-link-kf">
+                    <span class="sidebar-hh-left">
+                        <img src="{{ url_for('static', filename='img/komplike_logo.png') }}" alt="Komplike Futbol">
+                        <span>Komplike Futbol</span>
+                    </span>
+                    <span class="sidebar-kf-new">YENİ</span>
+                </a>
+            </div>
+
+            <div class="sb-blok" style="--i:7">
+                <div class="vizyon-kutusu">
+                    <h4>Hangieasy Amacı</h4>
+                    <p>Klasik ve sıkıcı testleri unutun! Hangieasy; rekabet, zeka ve interaktif eğlenceyi tek bir çatı altında birleştiren yeni nesil bir içerik ekosistemidir. Milyonların buluştuğu bu global arenada, her seçiminiz sizi ya zirveye taşır ya da tarihe gömer. Vizyoner CTO Onur Çakal'ın vizyonuyla kodlanmıştır.</p>
+                </div>
+                <div class="komplike-minimal">
+                    <img src="{{ url_for('static', filename='img/komplike_logo.png') }}" alt="Komplike Futbol Logo" class="komplike-minimal-img">
+                    <p class="komplike-minimal-desc">Futbolun en komplike, zeki ve eğlenceli hali!</p>
+                    <div class="komplike-minimal-socials">
+                        <a href="https://instagram.com/komplikefutbol" target="_blank" class="komplike-min-btn inst">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+                        </a>
+                        <a href="https://www.tiktok.com/@komplikefutbol0" target="_blank" class="komplike-min-btn tt">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>
+                        </a>
+                        <a href="https://twitter.com/komplikefutbol" target="_blank" class="komplike-min-btn tw">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sb-blok" style="--i:8">
+                <div class="sb-alt">
+                    <a href="/en" hreflang="en" lang="en">🇬🇧 English</a>
+                    <a href="https://instagram.com/hangieasy" target="_blank" rel="noopener">Instagram</a>
+                    {% if telegram_kanal_url() %}<a href="{{ telegram_kanal_url() }}" target="_blank" rel="noopener">Telegram</a>{% endif %}
+                    <a href="/aydinlatma-metni">Aydınlatma metni</a>
+                    <a href="/kullanici-sozlesmesi">Kullanıcı sözleşmesi</a>
+                    <a href="/veri-gizlilik">Gizlilik</a>
                 </div>
             </div>
         </div>
-    </div>
+    </aside>
 
 
-    <!-- 2. AŞAMA: NAVBAR (TEMİZLENMİŞ) -->
+    <!-- NAVBAR -->
     <nav class="navbar">
         <div class="sol-grup">
-            <button class="menu-btn" onclick="sidebarAc()">☰</button>
+            <button type="button" class="hx-menu" onclick="sidebarAc()" aria-label="Menüyü aç" aria-controls="sol-sidebar"><i></i><i></i><i></i></button>
             <a href="/" class="logo">HangiEasy</a>
         </div>
-        
+
         <div class="arama-kiti">
-            <input type="text" id="arama-kutusu" placeholder="Test ara... (Örn: Arabalar, Futbol)">
+            <input type="text" id="arama-kutusu" placeholder="Test ara… (Örn: Arabalar, Futbol)" aria-label="Test ara">
+            <kbd class="arama-kisayol">/</kbd>
         </div>
-        
+
         <div class="sag-menu">
-            <button id="stealth-salteri" class="stealth-btn" onclick="stealthModunuTetikle()">
-                <span id="stealth-ikon">🏎️</span> <span id="stealth-yazi">RGB</span>
-            </button>
-            <a href="/hangisi" class="stealth-btn" style="border-color: #3de0ff; color: #3de0ff; text-decoration: none;">
-                🤔 HANGİSİ
-            </a>
+            <a href="/hangisi" class="hx-hangisi" aria-label="Hangisi? canlı trivia"><span class="hx-ikon">🤔</span><span class="hx-yazi">Hangisi?</span></a>
             {% if 'kullanici_adi' in session %}
-                <a href="/profil" class="profil-btn btn-sari">{{ t.studyo }}</a>
-                <a href="/cikis" class="profil-btn btn-kirmizi">{{ t.cikis }}</a>
+                <a href="/magaza" class="hx-coin" title="HE-Coin bakiyen">🪙 {{ bakiye }}</a>
+                <div class="hx-profil" id="hx-profil">
+                    <button type="button" class="hx-avatar-btn" onclick="profilMenu(event)" aria-haspopup="true" aria-expanded="false">
+                        <span class="hx-avatar">{{ session.kullanici_adi[:1] }}</span>
+                        <span class="hx-isim">{{ session.kullanici_adi }}</span>
+                        <svg class="hx-ok" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m3 4.5 3 3 3-3"/></svg>
+                    </button>
+                    <div class="hx-acilir" role="menu">
+                        <div class="hx-acilir-ust"><b>{{ session.kullanici_adi }}</b><span>🪙 {{ bakiye }} HE-Coin</span></div>
+                        <a href="/profil" role="menuitem"><em>👤</em>{{ t.studyo|replace('👤 ', '') }}</a>
+                        <a href="/test-olustur" role="menuitem"><em>✨</em>Test oluştur</a>
+                        <a href="/magaza" role="menuitem"><em>🛒</em>Mağaza</a>
+                        <a href="/boss-arenasi" role="menuitem"><em>👹</em>Boss Arenası</a>
+                        <a href="/cikis" class="cikis" role="menuitem"><em>↪</em>{{ t.cikis }}</a>
+                    </div>
+                </div>
             {% else %}
-                <a href="/giris" class="profil-btn btn-sari">{{ t.giris }}</a>
-                <a href="/kayit" class="profil-btn btn-yesil">{{ t.kayit }}</a>
+                <a href="/giris" class="hx-giris">{{ t.giris }}</a>
+                <a href="/kayit" class="hx-kayit">{{ t.kayit }}</a>
             {% endif %}
         </div>
     </nav>
@@ -724,20 +909,51 @@
 
 
     <script>
-        // --- 🚀 YENİ: SİDEBAR KONTROL MOTORU ---
+        // --- SOL ÇEKMECE MENÜ ---
         function sidebarAc() {
-            document.getElementById('sol-sidebar').classList.add('aktif');
+            const sb = document.getElementById('sol-sidebar');
+            sb.classList.add('aktif'); sb.setAttribute('aria-hidden', 'false');
             document.getElementById('sidebar-overlay').classList.add('aktif');
+            document.body.classList.add('menu-acik');
+            document.body.style.overflow = 'hidden';
         }
 
         function sidebarKapat() {
-            document.getElementById('sol-sidebar').classList.remove('aktif');
+            const sb = document.getElementById('sol-sidebar');
+            sb.classList.remove('aktif'); sb.setAttribute('aria-hidden', 'true');
             document.getElementById('sidebar-overlay').classList.remove('aktif');
+            document.body.classList.remove('menu-acik');
+            document.body.style.overflow = '';
         }
+
+        // Profil açılır menüsü
+        function profilMenu(e) {
+            e.stopPropagation();
+            const p = document.getElementById('hx-profil');
+            const acik = p.classList.toggle('acik');
+            p.querySelector('.hx-avatar-btn').setAttribute('aria-expanded', acik);
+        }
+        document.addEventListener('click', function (e) {
+            const p = document.getElementById('hx-profil');
+            if (p && !p.contains(e.target)) p.classList.remove('acik');
+        });
+
+        // Klavye: Esc kapatır, "/" aramaya odaklar
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                sidebarKapat();
+                const p = document.getElementById('hx-profil'); if (p) p.classList.remove('acik');
+            }
+            const yaziyor = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) || document.activeElement.isContentEditable;
+            if (e.key === '/' && !yaziyor) { e.preventDefault(); document.getElementById('arama-kutusu').focus(); }
+        });
+
+        // Eski RGB modu kaldırıldı; kayıtlı tercihi temizle
+        try { localStorage.removeItem('stealthMode'); } catch (e) {}
 
         // Kategoriye Göre Filtreleme (Anında Çalışır)
         function kategoriFiltrele(kategori, element) {
-            document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('aktif-kat'));
+            document.querySelectorAll('.kat-chip').forEach(l => l.classList.remove('aktif-kat'));
             element.classList.add('aktif-kat');
             
             document.getElementById('vitrin-baslik').innerText = kategori === 'Hepsi' ? "Tüm Testler" : `${kategori}`;
@@ -855,26 +1071,6 @@
             }
         }
 
-        // --- STEALTH MODE ---
-        const stealthSalteri = document.getElementById('stealth-salteri');
-        const stealthIkon = document.getElementById('stealth-ikon');
-        const stealthYazi = document.getElementById('stealth-yazi');
-
-        if(localStorage.getItem('stealthMode') === 'aktif') {
-            document.body.classList.add('stealth-mode');
-            stealthIkon.innerText = '🥷'; stealthYazi.innerText = 'Mat';
-        }
-
-        function stealthModunuTetikle() {
-            document.body.classList.toggle('stealth-mode');
-            if(document.body.classList.contains('stealth-mode')) {
-                localStorage.setItem('stealthMode', 'aktif');
-                stealthIkon.innerText = '🥷'; stealthYazi.innerText = 'Mat';
-            } else {
-                localStorage.setItem('stealthMode', 'pasif');
-                stealthIkon.innerText = '🏎️'; stealthYazi.innerText = 'RGB';
-            }
-        }
     </script>
     <!-- BİLDİRİM TOAST -->
     <div id="bildirim-toast" style="position:fixed;bottom:30px;left:30px;background:#fff4ec;color:#1a1033;padding:13px 18px;border-radius:10px;font-weight:800;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,0.5);transform:translateY(150px);opacity:0;transition:all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);z-index:9999;">

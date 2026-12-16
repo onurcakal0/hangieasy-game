@@ -180,7 +180,7 @@ input::placeholder, textarea::placeholder { color: var(--he-ink-3); opacity: 1; 
     box-shadow: var(--he-btn-hi), 0 14px 30px -10px rgba(255, 110, 40, .85) !important;
 }
 /* İkincil: cam yüzey, ince ışıklı kenar */
-.btn-kirmizi, .btn-yesil, .stealth-btn, .menu-btn, .btn-vs, .btn-yayin, .md-btn.ikincil, .mo-btn.ikincil {
+.btn-kirmizi, .btn-yesil, .menu-btn, .btn-vs, .btn-yayin, .md-btn.ikincil, .mo-btn.ikincil {
     background: linear-gradient(180deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .03)) !important;
     border: 1px solid rgba(255, 255, 255, .12) !important;
     border-radius: 999px !important;
@@ -190,7 +190,7 @@ input::placeholder, textarea::placeholder { color: var(--he-ink-3); opacity: 1; 
     transition: transform .18s cubic-bezier(.2, .8, .2, 1), background .18s, border-color .18s, color .18s !important;
 }
 .btn-kirmizi, .btn-yesil, .btn-vs, .btn-yayin, .md-btn.ikincil, .mo-btn.ikincil { color: var(--he-ink) !important; }
-.btn-kirmizi:hover, .btn-yesil:hover, .stealth-btn:hover, .menu-btn:hover,
+.btn-kirmizi:hover, .btn-yesil:hover, .menu-btn:hover,
 .btn-vs:hover, .btn-yayin:hover, .md-btn.ikincil:hover, .mo-btn.ikincil:hover {
     background: linear-gradient(180deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .05)) !important;
     border-color: rgba(255, 255, 255, .28) !important;
@@ -199,11 +199,7 @@ input::placeholder, textarea::placeholder { color: var(--he-ink-3); opacity: 1; 
 .btn-kirmizi:hover { color: #ff8a8d !important; border-color: rgba(229, 72, 77, .6) !important; }
 /* Basınca tepki */
 .btn-sari:active, .slide-btn:active, .btn-tek:active, .md-btn:active, .mo-btn:active,
-.btn-kirmizi:active, .btn-yesil:active, .stealth-btn:active, .menu-btn:active, .btn-vs:active, .btn-yayin:active {
+.btn-kirmizi:active, .btn-yesil:active, .menu-btn:active, .btn-vs:active, .btn-yayin:active {
     transform: translateY(0) scale(.96) !important;
     transition-duration: .06s !important;
-}
-/* RGB (stealth) modunda ana butonlar sade beyaz kalsın */
-body.stealth-mode .btn-sari, body.stealth-mode .slide-btn, body.stealth-mode .btn-tek {
-    background: #fff4ec !important; color: #000 !important; box-shadow: none !important;
 }
