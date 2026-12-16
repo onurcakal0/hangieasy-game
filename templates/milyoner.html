@@ -8,6 +8,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Kim HE-Coin'er Olmak İster? | Bilgi Yarışması - HangiEasy</title>
     <meta name="description" content="15 soru, 3 joker, 1.000.000 puan. Yarı yarıya, seyirciye sor ve telefon jokeriyle Kim HE-Coin'er Olmak İster? bilgi yarışmasında zirveye çık. Ücretsiz oyna.">
+    {% if paylasim %}
+    <meta property="og:title" content="{{ paylasim.isim }} {{ paylasim.seviye }}/15 soru bildi ve {{ '{:,}'.format(paylasim.kazanc).replace(',', '.') }} puan kazandı. Sen kaç soru gidebilirsin?">
+    <meta property="og:image" content="https://www.hangieasy.com/og/milyoner.png?r={{ paylasim_token|urlencode }}">
+    {% else %}
+    <meta property="og:title" content="Kim HE-Coin'er Olmak İster? | Ücretsiz bilgi yarışması">
+    <meta property="og:image" content="https://www.hangieasy.com/static/img/trophy.png">
+    {% endif %}
+    <meta property="og:description" content="15 soru, 3 joker, 2 baraj. Ücretsiz bilgi yarışmasında 1.000.000 puana ulaşabilir misin?">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">{{ {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": "Kim HE-Coin'er Olmak İster? nasıl oynanır?", "acceptedAnswer": {"@type": "Answer", "text": "15 çoktan seçmeli soruyu sırayla cevaplarsın. Sorular gittikçe zorlaşır; 5. ve 10. sorular barajdır. Yanlış cevapta son geçtiğin barajdaki ödülü alırsın, istersen istediğin an çekilebilirsin."}},
+        {"@type": "Question", "name": "Hangi jokerler var?", "acceptedAnswer": {"@type": "Answer", "text": "Üç joker var: yarı yarıya iki yanlış şıkkı siler, seyirciye sor oranları grafikle gösterir, telefon jokerinde bir arkadaşın tahminini ve ne kadar emin olduğunu söyler. Her joker yarışmada bir kez kullanılır."}},
+        {"@type": "Question", "name": "Ücretli mi, ödül var mı?", "acceptedAnswer": {"@type": "Answer", "text": "Oyun tamamen ücretsizdir. Üye olarak oynarsan günün ilk yarışmasında kazandığın puanın yüzde biri HE-Coin olarak hesabına eklenir; HE-Coin ile mağazadan çerçeve ve ünvan alabilirsin."}},
+        {"@type": "Question", "name": "Kaç soru var, sorular değişiyor mu?", "acceptedAnswer": {"@type": "Answer", "text": "Soru bankasında beş zorluk seviyesinde 180'den fazla soru var. Her yarışma bu bankadan rastgele 15 soru seçer, şıkların sırası da her seferinde karışır."}}
+    ]}|tojson }}</script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
@@ -120,6 +136,8 @@
         .ekran { display: none; }
         .ekran.acik { display: block; animation: gir .4s ease; }
         @keyframes gir { from { opacity: 0; transform: translateY(10px); } }
+        .meydan { display: inline-block; margin-top: 12px; padding: 10px 18px; border-radius: 999px; background: rgba(255, 207, 90, .12); border: 1px solid rgba(255, 207, 90, .45); color: #ffe7a6; font-size: 14.5px; }
+        .meydan b { color: var(--altin); }
         .giris-kart { text-align: center; padding: 10px 0 0; }
         .giris-kart h1 { font: 900 clamp(30px, 5vw, 50px)/1.05 'Archivo', sans-serif; font-stretch: 110%; margin: 14px 0 10px; text-shadow: 0 0 30px rgba(90, 120, 255, .7); }
         .giris-kart h1 em { font-style: normal; color: var(--altin); }
@@ -202,6 +220,9 @@
             <!-- Giriş -->
             <div class="ekran acik" id="ekran-giris">
                 <div class="giris-kart">
+                    {% if paylasim %}
+                    <div class="meydan">⚔️ <b>{{ paylasim.isim }}</b> {{ paylasim.seviye }}/15 soru bildi ve <b>{{ '{:,}'.format(paylasim.kazanc).replace(',', '.') }}</b> puan kazandı. Geçebilir misin?</div>
+                    {% endif %}
                     <h1>Kim <em>HE-Coin'er</em> Olmak İster?</h1>
                     <p class="alt">15 soruyu doğru bil, 1.000.000 puanlık büyük ödüle ulaş. 5. ve 10. sorular baraj: yanlış cevapta son geçtiğin baraja düşersin. İstediğin an çekilip kazandığını alabilirsin.</p>
                     <div class="kurallar">
@@ -472,10 +493,13 @@
     }
     $('paylas').addEventListener('click', () => {
         const v = sonSonuc || { kazanc: 0, seviye: 0 };
-        const metin = `Kim HE-Coin'er Olmak İster?'de ${v.seviye}/15 soru bildim ve ${fmt(v.kazanc)} puan kazandım! Sen kaç soru gidebilirsin? 💰`;
-        const url = location.origin + '/kim-he-coiner-olmak-ister';
+        const merdiven = '🟩'.repeat(v.seviye) + (v.seviye < 15 && v.sebep !== 'cekildi' ? '🟥' : '') +
+            '⬛'.repeat(Math.max(0, 15 - v.seviye - (v.seviye < 15 && v.sebep !== 'cekildi' ? 1 : 0)));
+        const metin = `Kim HE-Coin'er Olmak İster? 💰\n${v.seviye}/15 soru · ${fmt(v.kazanc)} puan\n${merdiven}\nSen kaç soru gidebilirsin?`;
+        const url = v.paylas_url || (location.origin + '/kim-he-coiner-olmak-ister');
         if (navigator.share) navigator.share({ text: metin, url }).catch(() => {});
-        else window.open('https://wa.me/?text=' + encodeURIComponent(metin + ' ' + url), '_blank', 'noopener');
+        else if (navigator.clipboard) navigator.clipboard.writeText(metin + '\n' + url).then(() => alert('Sonucun kopyalandı! İstediğin yere yapıştır.')).catch(() => window.open('https://wa.me/?text=' + encodeURIComponent(metin + '\n' + url), '_blank', 'noopener'));
+        else window.open('https://wa.me/?text=' + encodeURIComponent(metin + '\n' + url), '_blank', 'noopener');
     });
 
     // ---------- Pencere

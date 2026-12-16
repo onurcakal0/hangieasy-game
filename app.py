@@ -626,7 +626,50 @@ def seo_verisi():
     if request.endpoint == 'oyun_gom':  # gömülü sürümün kanonik adresi testin kendi sayfası
         yol = yol.replace('/embed/', '/oyun/', 1)
     return dict(seo_canonical=KANONIK_SITE + yol,
-                seo_varsayilan_aciklama=SEO_ACIKLAMALARI.get(request.endpoint, ''))
+                seo_varsayilan_aciklama=SEO_ACIKLAMALARI.get(request.endpoint, ''),
+                seo_alternatifler=_seo_alternatifler())
+
+
+_GUNLUK_ESLER = {'zaman': 0, 'esler': {}}
+
+
+def _gunluk_esler():
+    """Günlük bulmacaların TR/EN eşleri: {oyun_id: {'tr': id, 'en': id}} (10 dk önbellek)."""
+    if time.time() - _GUNLUK_ESLER['zaman'] > 600:
+        esler, mod_dil = {}, {}
+        try:
+            for o in Oyun.query.with_entities(Oyun.id, Oyun.oyun_modu, Oyun.dil)\
+                    .filter(Oyun.oyun_modu.in_(gunluk.GUNLUK_MODLAR)).order_by(Oyun.id).all():
+                mod_dil.setdefault(o.oyun_modu, {}).setdefault('en' if o.dil == 'en' else 'tr', o.id)
+            for diller in mod_dil.values():
+                if len(diller) == 2:
+                    for oid in diller.values():
+                        esler[oid] = diller
+        except Exception:
+            db.session.rollback()
+        _GUNLUK_ESLER.update(zaman=time.time(), esler=esler)
+    return _GUNLUK_ESLER['esler']
+
+
+def _seo_alternatifler():
+    """hreflang için [(dil, adres)]: yalnızca gerçekten çevirisi olan sayfalarda dolu."""
+    try:
+        if request.endpoint == 'oyun_sayfasi':
+            diller = _gunluk_esler().get((request.view_args or {}).get('oyun_id'))
+            if diller:
+                return [(d, KANONIK_SITE + '/oyun/%d' % i) for d, i in sorted(diller.items(), reverse=True)]
+        if request.endpoint in ('gunun_cevabi', 'gunun_cevabi_en'):
+            slug, tarih = request.view_args.get('slug'), request.view_args.get('tarih')
+            mod_dil = cevaplar.SLUGLAR.get(slug)
+            if mod_dil:
+                es = cevaplar.slug_bul(mod_dil[0], 'en' if mod_dil[1] == 'tr' else 'tr')
+                if es:
+                    tr_slug, en_slug = (slug, es) if mod_dil[1] == 'tr' else (es, slug)
+                    return [('tr', '%s/gunun-cevabi/%s/%s' % (KANONIK_SITE, tr_slug, tarih)),
+                            ('en', '%s/en/daily-answer/%s/%s' % (KANONIK_SITE, en_slug, tarih))]
+    except Exception:
+        pass
+    return []
 
 
 def he_dil():
@@ -1870,7 +1913,8 @@ GUNDEM = gundem.rotalari_kur(app, db, csrf, Oyun, admin_gerekli, CEVAPLAR['gunlu
 import hikaye
 HIKAYE = hikaye.rotalari_kur(app, db, Oyun)
 kozmetik.rotalari_kur(app, db, aktif_kullanici_getir)
-milyoner.rotalari_kur(app, db, csrf, limiter, Kullanici, MilyonerSonuc, MilyonerAktif, aktif_kullanici_getir)
+MILYONER = milyoner.rotalari_kur(app, db, csrf, limiter, Kullanici, MilyonerSonuc, MilyonerAktif,
+                                 aktif_kullanici_getir, KANONIK_SITE)
 import hangisi_tasi
 with app.app_context():
     try:
@@ -1880,6 +1924,13 @@ with app.app_context():
     except Exception as e:
         db.session.rollback()
         print(f"⚠️ Hangisi testleri taşınamadı: {e!r}")
+    try:
+        import blog_ek
+        if blog_ek.ekle(db, BlogMakale):
+            print("✅ Yeni blog yazıları eklendi.")
+    except Exception as e:
+        db.session.rollback()
+        print(f"⚠️ Blog yazıları eklenemedi: {e!r}")
 
 
 def _rozet_verisi(kullanici_id):
@@ -1992,6 +2043,11 @@ def _meydan_coz(token, oyun_id):
         return meydan
     except (BadSignature, ValueError, TypeError, AttributeError):
         return None
+
+
+# Paylaşım önizleme görselleri (meydan okuma ve milyoner sonucu)
+import og_gorsel
+og_gorsel.rotalari_kur(app, db, Oyun, limiter, _meydan_coz, MILYONER['sonuc_coz'])
 
 
 @app.route('/api/meydan-okuma', methods=['POST'])

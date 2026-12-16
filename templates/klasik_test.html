@@ -320,7 +320,7 @@
 
         function oyunuBitir() {
             // Paylaşılabilir sonuç kartı + meydan okuma linki
-            if (typeof heSonuc === 'function') heSonuc({ skor: skor, dogru: benimCevaplar.filter(Boolean).length, toplam: SORULAR.length });
+            if (typeof heSonuc === 'function') heSonuc({ skor: skor, dogru: benimCevaplar.filter(Boolean).length, toplam: SORULAR.length, izgara: benimCevaplar.map((b, i) => (i && i % 10 === 0 ? '\n' : '') + (b ? '🟩' : '🟥')).join('') });
             let alan = document.getElementById('oyun-alani');
             
             alan.innerHTML = `

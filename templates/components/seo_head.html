@@ -9,6 +9,31 @@
 <link rel="alternate" hreflang="x-default" href="https://www.hangieasy.com/">
 {%- endif %}
 <meta property="og:locale" content="{{ L('tr_TR', 'en_US') }}">
+{%- if seo_alternatifler is defined and seo_alternatifler and not (seo_hreflang is defined and seo_hreflang) %}
+{%- for _dil, _adres in seo_alternatifler %}
+<link rel="alternate" hreflang="{{ _dil }}" href="{{ _adres }}">
+{%- endfor %}
+<link rel="alternate" hreflang="x-default" href="{{ seo_alternatifler[0][1] }}">
+{%- endif %}
+{%- if oyun is defined and oyun and oyun.id and not he_embed() and request.endpoint == 'oyun_sayfasi' %}
+{%- set _resim = (oyun.resim_url if (oyun.resim_url or '').startswith('http') else ('https://www.hangieasy.com' ~ (oyun.resim_url or '/static/img/favicon.png'))) %}
+<script type="application/ld+json">{{ {
+    "@context": "https://schema.org",
+    "@graph": [
+        {"@type": "Quiz", "name": oyun.baslik, "description": oyun.aciklama or oyun.baslik, "url": seo_canonical,
+         "image": _resim, "inLanguage": oyun.dil or 'tr', "educationalUse": "quiz", "learningResourceType": "Quiz",
+         "about": {"@type": "Thing", "name": oyun.kategori or 'Genel Kültür'},
+         "isAccessibleForFree": true, "interactionStatistic": {"@type": "InteractionCounter",
+            "interactionType": "https://schema.org/PlayAction", "userInteractionCount": oyun.oynanma_sayisi or 0},
+         "publisher": {"@type": "Organization", "name": "HangiEasy", "url": "https://www.hangieasy.com"}},
+        {"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "HangiEasy", "item": "https://www.hangieasy.com/" ~ ('en' if oyun.dil == 'en' else '')},
+            {"@type": "ListItem", "position": 2, "name": oyun.kategori or 'Quiz', "item": "https://www.hangieasy.com/" ~ ('en' if oyun.dil == 'en' else '')},
+            {"@type": "ListItem", "position": 3, "name": oyun.baslik, "item": seo_canonical}
+        ]}
+    ]
+}|tojson }}</script>
+{%- endif %}
 {%- if he_embed() %}
 <base target="_blank">
 <style>
@@ -33,9 +58,9 @@
 {%- endif %}
 <meta property="og:description" content="{{ oyun.baslik }} — {{ L('HangiEasy\'de çöz, skorunu karşılaştır.', 'Play free on HangiEasy and compare scores.') }}">
 <meta name="description" content="{{ oyun.baslik }} — {{ L(meydan.isim ~ ' bu testte ' ~ _skor_metni ~ ' yaptı. HangiEasy\'de çöz, skorunu karşılaştır.', meydan.isim ~ ' scored ' ~ _skor_metni ~ '. Play free on HangiEasy and compare scores.') }}">
-{%- if oyun.resim_url %}
-<meta property="og:image" content="{{ oyun.resim_url if oyun.resim_url.startswith('http') else ('https://www.hangieasy.com' ~ oyun.resim_url) }}">
-{%- endif %}
+<meta property="og:image" content="https://www.hangieasy.com/og/meydan/{{ oyun.id }}.png?m={{ request.args.get('m', '')|urlencode }}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 {%- elif not seo_aciklama_hazir %}
 {%- if oyun is defined and oyun and oyun.baslik %}
