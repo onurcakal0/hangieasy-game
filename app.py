@@ -320,6 +320,8 @@ import topluluk
 OyunSonuc, Yorum, Begeni = topluluk.modelleri_tanimla(db)
 import milyoner
 MilyonerSonuc, MilyonerAktif = milyoner.modelleri_tanimla(db)
+import lig
+LigUye, LigHafta, LigSonuc = lig.modelleri_tanimla(db)
 
 # Veritabanını kuran kodun (Burası doğru, kalsın)
 with app.app_context():
@@ -534,6 +536,7 @@ MAGAZA_URUNLERI = {
 }
 import kozmetik
 MAGAZA_URUNLERI.update(kozmetik.magaza_fiyatlari())
+MAGAZA_URUNLERI[lig.DONDURUCU_URUN] = lig.DONDURUCU_FIYAT
 
 ODUL_UST_SINIR = 81          # Tek oyun sonu ödülü (Türkiye haritası: il başına 1)
 IZINLI_GORSEL_UZANTILARI = {'png', 'jpg', 'jpeg', 'gif', 'webp'}
@@ -1913,6 +1916,7 @@ GUNDEM = gundem.rotalari_kur(app, db, csrf, Oyun, admin_gerekli, CEVAPLAR['gunlu
 import hikaye
 HIKAYE = hikaye.rotalari_kur(app, db, Oyun)
 kozmetik.rotalari_kur(app, db, aktif_kullanici_getir)
+LIG = lig.rotalari_kur(app, db, Kullanici, OyunSonuc, MilyonerSonuc, LigUye, LigHafta, LigSonuc, aktif_kullanici_getir)
 MILYONER = milyoner.rotalari_kur(app, db, csrf, limiter, Kullanici, MilyonerSonuc, MilyonerAktif,
                                  aktif_kullanici_getir, KANONIK_SITE)
 import hangisi_tasi
@@ -2212,6 +2216,12 @@ def satin_al():
         kullanici.sahip_olunan_unvanlar = ','.join(envanter)
         kullanici.aktif_unvan = urun_id # Otomatik kuşan (rütbe ayrı sistem, ona dokunma)
         
+    elif urun_tipi == 'guclendirici':
+        tamam, mesaj = LIG['dondurucu_ekle'](kullanici)
+        if not tamam:
+            db.session.rollback()
+            return jsonify({"status": "error", "mesaj": mesaj}), 400
+
     elif urun_tipi == 'boss_bileti':
         if kullanici.boss_bileti_alindi:
              return jsonify({"status": "error", "mesaj": "Zaten aktif bir Boss Arenası biletin var!"}), 400

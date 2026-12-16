@@ -127,6 +127,19 @@ main{position:relative;z-index:10;max-width:1200px;margin:0 auto;padding:0 20px 
 a.u-btn{display:block;}
 .u-kart.gizli{display:none;}
 @media(max-width:768px){.u-grid{grid-template-columns:1fr 1fr;}.u-rozet{font-size:13px;padding:8px 10px;}}
+/* Güçlendiriciler */
+.gc-kart{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:22px;padding:22px 24px;border-radius:22px;
+  background:radial-gradient(90% 140% at 0% 50%,rgba(61,224,255,.18),transparent 60%),var(--card);border:1px solid rgba(61,224,255,.35);}
+.gc-ikon{width:76px;height:76px;border-radius:22px;display:grid;place-items:center;font-size:42px;background:rgba(61,224,255,.12);border:1px solid rgba(61,224,255,.4);box-shadow:0 0 30px rgba(61,224,255,.25);}
+.gc-yazi h3{font-size:20px;margin-bottom:6px;}
+.gc-yazi p{color:var(--muted);font-size:14px;line-height:1.5;max-width:560px;}
+.gc-stok{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:13px;color:var(--muted);}
+.gc-stok i{width:22px;height:22px;border-radius:7px;background:rgba(255,255,255,.07);border:1px solid rgba(61,224,255,.3);}
+.gc-stok i.dolu{background:linear-gradient(135deg,#9be9ff,#3de0ff);box-shadow:0 0 10px rgba(61,224,255,.6);}
+.gc-stok span{margin-left:6px;}
+.gc-btn{width:auto;white-space:nowrap;}
+.gc-btn:disabled{opacity:.5;cursor:not-allowed;}
+@media(max-width:768px){.gc-kart{grid-template-columns:auto 1fr;}.gc-btn{grid-column:1/-1;width:100%;}}
 </style>
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4362078981934571" crossorigin="anonymous"></script>
@@ -156,6 +169,24 @@ a.u-btn{display:block;}
 <main>
   {% set _sahip_c = (kullanici.sahip_olunan_cerceveler or '').split(',') %}
   {% set _sahip_u = (kullanici.sahip_olunan_unvanlar or '').split(',') %}
+  {% set _lig = lig_durum(kullanici.id) %}
+  <!-- GÜÇLENDİRİCİLER -->
+  <section class="store-section" id="guclendiriciler">
+    <h2 class="section-title">⚡ Güçlendiriciler</h2>
+    <div class="gc-kart">
+      <div class="gc-ikon" aria-hidden="true">🧊</div>
+      <div class="gc-yazi">
+        <h3>Seri Dondurucu</h3>
+        <p>Bir gün oynamayı unutursan serin bozulmaz: dondurucu o gün kendiliğinden kullanılır. En fazla {{ _lig.sinir }} tane taşıyabilirsin; satın aldığın günden itibaren korur.</p>
+        <div class="gc-stok" id="gc-stok">{% for i in range(_lig.sinir) %}<i class="{{ 'dolu' if i < _lig.dondurucu else '' }}"></i>{% endfor %}<span><b id="gc-adet">{{ _lig.dondurucu }}</b>/{{ _lig.sinir }} elinde</span></div>
+      </div>
+      <button class="buy-btn gc-btn" id="gc-al" {{ 'disabled' if _lig.dondurucu >= _lig.sinir else '' }}
+              onclick="buyItem('seri_dondurucu', {{ _lig.fiyat }}, 'guclendirici', 'Seri Dondurucu', this)">
+        {{ 'Stok dolu' if _lig.dondurucu >= _lig.sinir else 'Satın Al' }} <span class="price">{{ _lig.fiyat }} 🪙</span>
+      </button>
+    </div>
+  </section>
+
   <!-- ÇERÇEVELER -->
   <section class="store-section" id="cerceveler">
     <h2 class="section-title">✨ Profil Çerçeveleri <small class="sec-say">{{ KOZMETIK_CERCEVELER|length }}</small></h2>
@@ -260,6 +291,13 @@ function buyItem(urun_id, fiyat, urun_tipi, gorunen_isim, btn) {
       toast.innerHTML = `✅ <b>${gorunen_isim}</b> alındı ve kuşanıldı! Profilinden değiştirebilirsin.`;
       toast.style.background = 'linear-gradient(45deg, #22c55e, #059669)';
       toast.style.boxShadow = '0 15px 30px rgba(34,197,94,0.4)';
+      if (urun_tipi === 'guclendirici') {
+        toast.innerHTML = `🧊 <b>Seri Dondurucu</b> alındı! Bir gün kaçırırsan serin korunacak.`;
+        const adet = document.getElementById('gc-adet'), yeni = (+adet.textContent || 0) + 1;
+        adet.textContent = yeni;
+        document.querySelectorAll('#gc-stok i').forEach((el, i) => el.classList.toggle('dolu', i < yeni));
+        if (yeni >= {{ _lig.sinir }}) { btn.disabled = true; btn.firstChild.textContent = 'Stok dolu '; }
+      }
       if (btn && (urun_tipi === 'cerceve' || urun_tipi === 'unvan')) {
         const a = document.createElement('a');
         a.href = '/profil#envanter'; a.className = btn.className + ' sahip-btn';

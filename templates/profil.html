@@ -441,7 +441,8 @@
 
         {% if gunluk_ozet %}
         {% set o = gunluk_ozet %}
-        <h3 class="seksiyon-basligi">🔥 Seri ve Rozetler</h3>
+        {% set _lp = lig_durum(kullanici.id) %}
+        <h3 class="seksiyon-basligi">🔥 Seri ve Rozetler <a class="lig-rozet" href="/lig" style="--r:{{ _lp.renk }}">{{ _lp.emoji }} {{ _lp.ad }} Ligi →</a></h3>
         <div class="rz-panel">
             <div class="sr-ust">
                 <div class="sr-alev {{ 'yanik' if o.bugun_oynadi else ('risk' if o.seri else 'sonuk') }}">
@@ -457,9 +458,12 @@
                         {% endif %}
                     </div>
                     {% if kendi_profili_mi and not o.bugun_oynadi %}<a class="sr-btn" href="/">Hemen oyna →</a>{% endif %}
+                    {% if kendi_profili_mi %}{% set _ld = lig_durum(kullanici.id) %}
+                    <a class="sr-dondurucu" href="/magaza#guclendiriciler" title="Seri dondurucu: bir gün kaçırırsan serin bozulmaz">🧊 <b>{{ _ld.dondurucu }}/{{ _ld.sinir }}</b> dondurucu{% if _ld.dondurucu < _ld.sinir %} · <u>al</u>{% endif %}</a>
+                    {% endif %}
                 </div>
                 <div class="sr-gunler" aria-label="Son 14 gün">
-                    {% for v in o.son_gunler %}<i class="{{ 'var' if v else '' }}{{ ' bugun' if loop.last else '' }}" title="{{ 'Bugün' if loop.last else (o.son_gunler|length - loop.index) ~ ' gün önce' }}"></i>{% endfor %}
+                    {% for v in o.son_gunler %}{% set _dn = o.donmus_gunler and o.donmus_gunler[loop.index0] %}<i class="{{ 'var' if v else ('donmus' if _dn else '') }}{{ ' bugun' if loop.last else '' }}" title="{{ 'Bugün' if loop.last else (o.son_gunler|length - loop.index) ~ ' gün önce' }}{{ ' · dondurucu kullanıldı' if _dn else '' }}"></i>{% endfor %}
                     <small>Son 14 gün</small>
                 </div>
             </div>
@@ -530,6 +534,13 @@
             .sr-gunler i { aspect-ratio: 1; border-radius: 8px; background: rgba(255, 255, 255, .06); }
             .sr-gunler i.var { background: linear-gradient(135deg, #ff9f1c, #ff3d6e); box-shadow: 0 0 10px rgba(255, 120, 40, .4); }
             .sr-gunler i.bugun { outline: 2px solid #fff4ec; outline-offset: 1px; }
+            .lig-rozet { margin-left: 10px; padding: 5px 12px; border-radius: 999px; font-size: 13px; font-weight: 800; text-decoration: none; vertical-align: middle;
+                color: var(--r); background: color-mix(in srgb, var(--r) 14%, transparent); border: 1px solid color-mix(in srgb, var(--r) 45%, transparent); }
+            .sr-gunler i.donmus { background: linear-gradient(135deg, #9be9ff, #3de0ff); box-shadow: 0 0 10px rgba(61, 224, 255, .45); }
+            .sr-dondurucu { margin-left: auto; padding: 7px 12px; border-radius: 999px; font-size: 13px; color: #bfefff; text-decoration: none;
+                background: rgba(61, 224, 255, .1); border: 1px solid rgba(61, 224, 255, .35); }
+            .sr-dondurucu b { color: #fff; }
+            .sr-dondurucu:hover { background: rgba(61, 224, 255, .2); }
             .sr-gunler small { grid-column: 1 / -1; text-align: center; color: #9584b8; font-size: 12px; font-weight: 700; margin-top: 2px; }
             .rz-sayilar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
             .rz-sayilar div { background: #261847; border: 1px solid #3a2766; border-radius: 14px; padding: 14px; text-align: center; }
