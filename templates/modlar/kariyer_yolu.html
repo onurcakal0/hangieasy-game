@@ -1,6 +1,6 @@
 {% extends 'modlar/temel.html' %}
-{% block mod_adi %}Kariyer Yolu{% endblock %}
-{% block mod_etiket %}Günün futbolcusu · <span id="ky-gun"></span>{% endblock %}
+{% block mod_adi %}{{ L('Kariyer Yolu', 'Career Path') }}{% endblock %}
+{% block mod_etiket %}{{ L('Günün futbolcusu', 'Daily footballer') }} · <span id="ky-gun"></span>{% endblock %}
 {% block mod_stil %}
     .ky-yol { display: flex; flex-direction: column; gap: 6px; margin-bottom: 18px; counter-reset: ky; }
     .ky-kulup {
@@ -37,13 +37,13 @@
     <div class="md-kart">
         <div class="ky-yol" id="ky-yol"></div>
         <div class="ky-ipuclari">
-            <span class="ky-ipucu" id="ky-ulke">🌍 Uyruk: 2. yanlışta</span>
-            <span class="ky-ipucu" id="ky-mevki">🎽 Mevki: 4. yanlışta</span>
+            <span class="ky-ipucu" id="ky-ulke">🌍 {{ L('Uyruk: 2. yanlışta', 'Nationality: after 2 misses') }}</span>
+            <span class="ky-ipucu" id="ky-mevki">🎽 {{ L('Mevki: 4. yanlışta', 'Position: after 4 misses') }}</span>
         </div>
         <div id="ky-oyun">
             <form class="ky-form" id="ky-form" autocomplete="off">
-                <input class="md-girdi" id="ky-girdi" list="ky-oyuncular" placeholder="Futbolcunun adını yaz…" autocomplete="off" spellcheck="false">
-                <button class="md-btn" type="submit">Tahmin et</button>
+                <input class="md-girdi" id="ky-girdi" list="ky-oyuncular" placeholder="{{ L('Futbolcunun adını yaz…', 'Type the player’s name…') }}" autocomplete="off" spellcheck="false">
+                <button class="md-btn" type="submit">{{ L('Tahmin et', 'Guess') }}</button>
             </form>
             <datalist id="ky-oyuncular"></datalist>
         </div>
@@ -95,26 +95,27 @@
             <div class="ky-sonuc">
                 <div style="font-size:44px">${durum.bildi ? '🎉' : '😔'}</div>
                 <h2>${heKacis(oyuncu.cevap)}</h2>
-                <div class="alt">${durum.bildi ? `${deneme}. denemede bildin!` : 'Bu sefer olmadı.'} ${izgara()}</div>
+                <div class="alt">${durum.bildi ? L(`${deneme}. denemede bildin!`, `Got it in ${deneme}!`) : L('Bu sefer olmadı.', 'Not this time.')} ${izgara()}</div>
                 <div class="butonlar">
-                    <button class="md-btn" onclick="heSonucAc()">⚔️ Sonucumu paylaş</button>
-                    <a class="md-btn ikincil" href="/">Başka test çöz</a>
+                    <button class="md-btn" onclick="heSonucAc()">⚔️ ${L('Sonucumu paylaş', 'Share my result')}</button>
+                    <a class="md-btn ikincil" href="${L('/', '/en')}">${L('Başka test çöz', 'More games')}</a>
                 </div>
                 <div class="ky-geri-sayim" id="ky-geri-sayim"></div>
             </div>`;
         geriSay();
         if (typeof heSonuc === 'function') heSonuc({
             birim: 'metin', skor: durum.bildi ? HAK + 1 - deneme : 0,
-            metin: durum.bildi ? `${deneme}/${HAK}` : `X/${HAK}`, etiket: 'GÜNÜN FUTBOLCUSU', izgara: izgara(),
+            metin: durum.bildi ? `${deneme}/${HAK}` : `X/${HAK}`, etiket: L('GÜNÜN FUTBOLCUSU', 'DAILY FOOTBALLER'), izgara: izgara(),
             sessiz: !yeni
         });
+        if (window.heGunluk) heGunluk.bitti({ bildi: durum.bildi, deneme }, !!yeni);
     }
 
     function geriSay() {
-        const e = document.getElementById('ky-geri-sayim'); if (!e) return;
+        const e = document.getElementById('ky-geri-sayim'); if (!e || HE_ARSIV_GUN !== null) return;
         const tr = new Date(Date.now() + 3 * 3600 * 1000);
         const kalan = 86400 - (tr.getUTCHours() * 3600 + tr.getUTCMinutes() * 60 + tr.getUTCSeconds());
-        e.textContent = `Yeni futbolcu ${Math.floor(kalan / 3600)} sa ${Math.floor(kalan % 3600 / 60)} dk sonra`;
+        e.textContent = L(`Yeni futbolcu ${Math.floor(kalan / 3600)} sa ${Math.floor(kalan % 3600 / 60)} dk sonra`, `Next player in ${Math.floor(kalan / 3600)}h ${Math.floor(kalan % 3600 / 60)}m`);
         setTimeout(geriSay, 30000);
     }
 

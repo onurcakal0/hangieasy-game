@@ -339,3 +339,68 @@ def adaylari_cikar(oyun_modu, sorular):
             if p and p not in adaylar and p.lower() != 'none':
                 adaylar.append(p)
     return adaylar[:60]
+
+
+# İngilizce testler için oyun rehberleri (/en sayfasındaki testler)
+MOD_REHBERLERI_EN = {
+    'kisilik_testi': {
+        'ad': 'Personality Quiz',
+        'adimlar': [
+            'Pick the answer that feels most like you; there are no right or wrong answers.',
+            'Each answer adds a point to one of the results.',
+            'After the last question, the result with the most points is yours.',
+            'Share it and your friends can take the same quiz to compare.',
+        ],
+        'ipucu': 'Do not overthink it; your first instinct usually describes you best.',
+    },
+    'listeyi_tamamla': {
+        'ad': 'Name Them All',
+        'adimlar': [
+            'The timer starts when you press Start.',
+            'Type an answer; if it is correct it drops into the list without pressing Enter.',
+            'Accents are optional and common short names are accepted.',
+            'When time runs out or you give up, the missed answers are shown.',
+        ],
+        'ipucu': 'Follow an order instead of guessing at random: go region by region on a map, or alphabetically.',
+    },
+    'kariyer_yolu': {
+        'ad': 'Career Path',
+        'adimlar': [
+            'You see the clubs the daily footballer played for, in order.',
+            'Type a name to guess; you have 6 tries.',
+            'The second miss reveals the nationality, the fourth reveals the position.',
+            'A new player arrives every day; share your result without spoiling the answer.',
+        ],
+        'ipucu': 'Look at the big clubs in the middle of the career first; they give a player away most often.',
+    },
+    'zaman_cizelgesi': {
+        'ad': 'Timeline',
+        'adimlar': [
+            'The timeline starts with one card and its year.',
+            'Each turn you draw a new event and place it in the right gap.',
+            'A correct placement reveals the year. A wrong one costs a life and the card moves to its place.',
+            'Keep going until you run out of lives or cards.',
+        ],
+        'ipucu': 'When unsure, pick the closest event you know and ask: before or after?',
+    },
+    'dortlu_gruplar': {
+        'ad': 'Daily Groups',
+        'adimlar': [
+            'Pick four of the 16 words that share something in common.',
+            'A correct group is revealed with its name.',
+            'A wrong pick costs a mistake; you have 4 in total.',
+            'A new puzzle arrives every day; share your result as coloured squares.',
+        ],
+        'ipucu': 'Some words seem to fit more than one group. Find the words that can only fit one group first.',
+    },
+    'emojiden_bil': {
+        'ad': 'Emoji Quiz',
+        'adimlar': [
+            'Each question shows a film or phrase told in emojis.',
+            'Pick the right answer out of four.',
+            'The faster you answer, the more points you score.',
+            'At the end, share your score and challenge your friends.',
+        ],
+        'ipucu': 'Read the emojis like a sentence, not one by one; their order is often a clue.',
+    },
+}

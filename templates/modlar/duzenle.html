@@ -1,0 +1,212 @@
+{#- Kullanıcıların yeni mod testleri için içerik düzenleyici.
+    Kaydet: POST /api/mod-icerik/<id> (JSON). Sunucu yeni_modlar.icerik_dogrula ile doğrular. -#}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <script src="{{ url_for('static', filename='js/csrf.js') }}"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>Düzenle: {{ oyun.baslik }} - HangiEasy</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: #1a1033; color: #fff4ec; min-height: 100vh; padding-bottom: 110px; }
+        .ust { display: flex; align-items: center; justify-content: space-between; padding: 14px 5%; border-bottom: 1px solid #3a2766; }
+        .logo { font-size: 24px; font-weight: 800; text-decoration: none; background: linear-gradient(90deg, #ff9f1c, #ff007a); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+        main { max-width: 820px; margin: 0 auto; padding: 26px 18px; }
+        h1 { font-size: clamp(24px, 5vw, 32px); margin: 6px 0 6px; }
+        .etiket { color: #3de0ff; font-weight: 800; letter-spacing: .12em; font-size: 12px; }
+        .alt { color: #c9bbe6; margin-bottom: 22px; }
+        .kart { background: #261847; border: 1px solid #3a2766; border-radius: 18px; padding: 20px; margin-bottom: 16px; }
+        .kart h2 { font-size: 18px; margin-bottom: 4px; }
+        .kart p.ipucu { color: #9584b8; font-size: 13.5px; margin-bottom: 14px; line-height: 1.5; }
+        label { display: block; font-size: 12px; font-weight: 800; letter-spacing: .06em; color: #c9bbe6; margin: 10px 0 6px; text-transform: uppercase; }
+        input, textarea, select {
+            width: 100%; padding: 11px 13px; border-radius: 11px; font-size: 15px; outline: none; font-family: inherit;
+            background: #150d2b; color: #fff4ec; border: 1px solid #4a3580;
+        }
+        input:focus, textarea:focus, select:focus { border-color: #ff9f1c; }
+        textarea { min-height: 220px; line-height: 1.6; font-family: ui-monospace, Menlo, monospace; font-size: 14px; }
+        textarea.kisa { min-height: 80px; font-family: inherit; }
+        .satir { display: grid; gap: 8px; align-items: start; margin-bottom: 8px; }
+        .satir-sonuc { grid-template-columns: 64px 1fr 36px; }
+        .satir-sonuc textarea { grid-column: 1 / 3; min-height: 60px; font-family: inherit; font-size: 14px; }
+        .soru { border: 1px solid #3a2766; border-radius: 14px; padding: 14px; margin-bottom: 10px; background: #1f1440; }
+        .soru-ust { display: grid; grid-template-columns: 1fr 36px; gap: 8px; margin-bottom: 8px; }
+        .secenek { display: grid; grid-template-columns: 1fr 160px 36px; gap: 8px; margin-bottom: 6px; }
+        .sil { all: unset; cursor: pointer; width: 36px; height: 42px; display: grid; place-items: center; border-radius: 10px; color: #ff8a8d; border: 1px solid #4a3580; }
+        .sil:hover { border-color: #e5484d; }
+        .ekle { all: unset; cursor: pointer; font-weight: 800; font-size: 14px; color: #3de0ff; padding: 6px 2px; }
+        .alt-cubuk {
+            position: fixed; left: 0; right: 0; bottom: 0; padding: 14px 5%; display: flex; gap: 12px; align-items: center; justify-content: flex-end;
+            background: rgba(21, 13, 43, .92); backdrop-filter: blur(10px); border-top: 1px solid #3a2766;
+        }
+        .durum { margin-right: auto; font-weight: 700; font-size: 14px; }
+        .durum.hata { color: #ff8a8d; } .durum.tamam { color: #3ddc97; }
+        .md-btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; text-decoration: none; cursor: pointer; font-size: 15px; }
+        @media (max-width: 600px) { .secenek { grid-template-columns: 1fr 36px; } .secenek select { grid-column: 1 / 2; } }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+</head>
+<body>
+    <header class="ust">
+        <a href="/" class="logo">HangiEasy</a>
+        <a href="/profil" class="md-btn ikincil" style="padding: 8px 16px; font-size: 14px;">← Stüdyom</a>
+    </header>
+    <main>
+        <span class="etiket">TEST DÜZENLEYİCİ</span>
+        <h1>{{ oyun.baslik }}</h1>
+        <p class="alt">İçeriği doldur, kaydet, testin hemen yayında olsun. İstediğin zaman geri gelip değiştirebilirsin.</p>
+
+        <section class="kart">
+            <h2>Tanıtım yazısı</h2>
+            <p class="ipucu">Test sayfasının altındaki "Bu test hakkında" bölümünde görünür. Testin ne olduğunu 2-3 cümleyle anlat (isteğe bağlı).</p>
+            <textarea id="tanitim" class="kisa" maxlength="600"></textarea>
+        </section>
+
+        <div id="editor"></div>
+    </main>
+
+    <div class="alt-cubuk">
+        <span class="durum" id="durum"></span>
+        <a class="md-btn ikincil" href="{{ url_for('oyun_sayfasi', oyun_id=oyun.id) }}" target="_blank">Testi gör</a>
+        <button class="md-btn" id="kaydet">💾 Kaydet</button>
+    </div>
+
+<script>
+(function () {
+    const MOD = {{ oyun.oyun_modu|tojson }}, OYUN_ID = {{ oyun.id }};
+    const V = {{ (icerik or {})|tojson }};
+    const ed = document.getElementById('editor');
+    const k = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    document.getElementById('tanitim').value = V.tanitim || '';
+    let topla;
+
+    if (MOD === 'kisilik_testi') {
+        const anahtarlar = Object.keys(V.sonuclar || {});
+        let sonuclar = anahtarlar.length ? anahtarlar.map(a => V.sonuclar[a])
+            : [{ emoji: '🦁', ad: '', aciklama: '' }, { emoji: '🦊', ad: '', aciklama: '' }];
+        let sorular = (V.sorular || []).map(s => ({ metin: s.metin, secenekler: s.secenekler.map(c => ({ metin: c.metin, sonuc: Math.max(0, anahtarlar.indexOf(c.sonuc)) })) }));
+        if (!sorular.length) sorular = [{ metin: '', secenekler: [{ metin: '', sonuc: 0 }, { metin: '', sonuc: 1 }] }];
+
+        function oku() {
+            sonuclar = [...ed.querySelectorAll('.satir-sonuc')].map(r => ({
+                emoji: r.querySelector('.e').value, ad: r.querySelector('.a').value, aciklama: r.querySelector('textarea').value }));
+            sorular = [...ed.querySelectorAll('.soru')].map(q => ({
+                metin: q.querySelector('.m').value,
+                secenekler: [...q.querySelectorAll('.secenek')].map(c => ({ metin: c.querySelector('input').value, sonuc: +c.querySelector('select').value })) }));
+        }
+        function ciz() {
+            const secim = i => sonuclar.map((s, j) => `<option value="${j}" ${i === j ? 'selected' : ''}>${k(s.emoji)} ${k(s.ad || 'Sonuç ' + (j + 1))}</option>`).join('');
+            ed.innerHTML = `
+            <section class="kart"><h2>1. Sonuçlar (2-8)</h2>
+                <p class="ipucu">Testi çözen kişi bunlardan birini "çıkar". Örn: Hangi mevkisin → Kaleci, Defans, Orta saha, Forvet.</p>
+                ${sonuclar.map((s, i) => `<div class="satir satir-sonuc">
+                    <input class="e" value="${k(s.emoji)}" maxlength="8" placeholder="🙂">
+                    <input class="a" value="${k(s.ad)}" maxlength="40" placeholder="Sonuç adı">
+                    <button class="sil" data-sonuc-sil="${i}" title="Sil">✕</button>
+                    <textarea maxlength="300" placeholder="Bu sonuç çıkan kişiyi anlatan 1-2 cümle">${k(s.aciklama)}</textarea></div>`).join('')}
+                <button class="ekle" id="sonuc-ekle">+ Sonuç ekle</button>
+            </section>
+            <section class="kart"><h2>2. Sorular (3-20)</h2>
+                <p class="ipucu">Her seçeneği bir sonuca bağla. En çok seçilen sonuç kişinin sonucu olur.</p>
+                ${sorular.map((q, i) => `<div class="soru">
+                    <div class="soru-ust"><input class="m" value="${k(q.metin)}" maxlength="150" placeholder="Soru ${i + 1}">
+                        <button class="sil" data-soru-sil="${i}" title="Soruyu sil">✕</button></div>
+                    ${q.secenekler.map((c, j) => `<div class="secenek"><input value="${k(c.metin)}" maxlength="80" placeholder="Seçenek">
+                        <select>${secim(c.sonuc)}</select><button class="sil" data-secenek-sil="${i}:${j}">✕</button></div>`).join('')}
+                    <button class="ekle" data-secenek-ekle="${i}">+ Seçenek</button></div>`).join('')}
+                <button class="ekle" id="soru-ekle">+ Soru ekle</button>
+            </section>`;
+        }
+        ed.addEventListener('click', e => {
+            const b = e.target.closest('button'); if (!b) return;
+            oku();
+            if (b.id === 'sonuc-ekle' && sonuclar.length < 8) sonuclar.push({ emoji: '✨', ad: '', aciklama: '' });
+            else if (b.id === 'soru-ekle' && sorular.length < 20) sorular.push({ metin: '', secenekler: sonuclar.slice(0, 4).map((_, j) => ({ metin: '', sonuc: j })) });
+            else if (b.dataset.sonucSil && sonuclar.length > 2) {
+                const i = +b.dataset.sonucSil; sonuclar.splice(i, 1);
+                sorular.forEach(q => q.secenekler.forEach(c => { if (c.sonuc === i) c.sonuc = 0; else if (c.sonuc > i) c.sonuc--; }));
+            }
+            else if (b.dataset.soruSil && sorular.length > 1) sorular.splice(+b.dataset.soruSil, 1);
+            else if (b.dataset.secenekEkle) { const q = sorular[+b.dataset.secenekEkle]; if (q.secenekler.length < 6) q.secenekler.push({ metin: '', sonuc: 0 }); }
+            else if (b.dataset.secenekSil) { const [i, j] = b.dataset.secenekSil.split(':').map(Number); if (sorular[i].secenekler.length > 2) sorular[i].secenekler.splice(j, 1); }
+            else return;
+            ciz();
+        });
+        // Sonuç adı değişince (alan bırakılınca) seçenek listelerindeki adlar yenilensin
+        ed.addEventListener('change', e => { if (e.target.matches('.satir-sonuc input')) { oku(); ciz(); } });
+        ciz();
+        topla = () => { oku(); return { sonuclar, sorular }; };
+    }
+
+    else if (MOD === 'listeyi_tamamla') {
+        const satirlar = (V.ogeler || []).map(o => [o.ad, (o.kabul || []).filter(x => x !== o.ad).join(', '), o.etiket || ''].filter((x, i) => x || i === 0).join(' | ')).join('\n');
+        ed.innerHTML = `<section class="kart"><h2>Cevaplar (3-300)</h2>
+            <p class="ipucu">Her satıra bir cevap. Farklı yazılışları "|" sonrasında virgülle ekle. İstersen ikinci "|" sonrasına kutuda görünecek kısa etiket (plaka no, yıl...) yaz.<br>
+            Örnek: <code>Kahramanmaraş | Maraş | 46</code></p>
+            <textarea id="ogeler" placeholder="Galatasaray | GS, Cimbom&#10;Fenerbahçe | FB&#10;Beşiktaş | BJK">${k(satirlar)}</textarea>
+            <label>Süre</label>
+            <select id="sure">${[60, 120, 180, 300, 480, 600, 900].map(s => `<option value="${s}" ${(V.sure || 300) === s ? 'selected' : ''}>${s / 60} dakika</option>`).join('')}</select>
+            <label>Kutudaki yönerge</label>
+            <input id="yonerge" maxlength="100" value="${k(V.yonerge || '')}" placeholder="Bir takım adı yaz…">
+        </section>`;
+        topla = () => ({
+            sure: +document.getElementById('sure').value, yonerge: document.getElementById('yonerge').value,
+            ogeler: document.getElementById('ogeler').value.split('\n').map(x => x.trim()).filter(Boolean).map(x => {
+                const [ad, kabul, etiket] = x.split('|').map(p => (p || '').trim());
+                return { ad, kabul: (kabul || '').split(',').map(p => p.trim()).filter(Boolean), etiket };
+            })
+        });
+    }
+
+    else if (MOD === 'zaman_cizelgesi') {
+        const satirlar = (V.ogeler || []).map(o => `${o.yil} | ${o.emoji || ''} | ${o.ad}`).join('\n');
+        ed.innerHTML = `<section class="kart"><h2>Olaylar (4-60)</h2>
+            <p class="ipucu">Her satıra bir olay: <code>yıl | emoji | olay</code>. Sırayla yazman gerekmez, oyun karıştırır. MÖ yıllar için eksi sayı kullan (-776).</p>
+            <textarea id="ogeler" placeholder="1453 | 🏰 | İstanbul'un fethi&#10;1923 | 🇹🇷 | Cumhuriyet ilan edildi&#10;1969 | 🌕 | Ay'a ilk adım">${k(satirlar)}</textarea>
+        </section>`;
+        topla = () => ({
+            ogeler: document.getElementById('ogeler').value.split('\n').map(x => x.trim()).filter(Boolean).map(x => {
+                const p = x.split('|').map(s => s.trim());
+                return p.length >= 3 ? { yil: p[0], emoji: p[1], ad: p.slice(2).join(' | ') } : { yil: p[0], emoji: '', ad: p[1] || '' };
+            })
+        });
+    }
+
+    else if (MOD === 'emojiden_bil') {
+        const satirlar = (V.sorular || []).map(s => `${s.emoji} | ${s.cevap}`).join('\n');
+        ed.innerHTML = `<section class="kart"><h2>Sorular (4-40)</h2>
+            <p class="ipucu">Her satıra: <code>emojiler | cevap</code>. Yanlış şıklar diğer cevaplardan seçilir.</p>
+            <textarea id="sorular" placeholder="🦁👑 | Aslan Kral&#10;🕷️🧑 | Örümcek Adam&#10;🚢🧊💔 | Titanik">${k(satirlar)}</textarea>
+            <label>Ekstra yanlış şıklar (isteğe bağlı, her satıra bir tane)</label>
+            <textarea id="yedek" class="kisa" placeholder="Matrix&#10;Yüzüklerin Efendisi">${k((V.yedek || []).join('\n'))}</textarea>
+        </section>`;
+        topla = () => ({
+            sorular: document.getElementById('sorular').value.split('\n').map(x => x.trim()).filter(Boolean).map(x => {
+                const i = x.indexOf('|'); return i < 0 ? { emoji: x, cevap: '' } : { emoji: x.slice(0, i).trim(), cevap: x.slice(i + 1).trim() };
+            }),
+            yedek: document.getElementById('yedek').value.split('\n').map(x => x.trim()).filter(Boolean)
+        });
+    }
+
+    const durum = document.getElementById('durum');
+    document.getElementById('kaydet').addEventListener('click', async () => {
+        const veri = Object.assign(topla(), { tanitim: document.getElementById('tanitim').value });
+        durum.className = 'durum'; durum.textContent = 'Kaydediliyor…';
+        try {
+            const r = await fetch(`/api/mod-icerik/${OYUN_ID}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(veri) });
+            const v = await r.json();
+            if (!r.ok) { durum.className = 'durum hata'; durum.textContent = '⚠️ ' + (v.hata || 'Kaydedilemedi'); return; }
+            durum.className = 'durum tamam'; durum.innerHTML = `✓ Kaydedildi. <a href="${v.url}" style="color:#ff9f1c">Testi oyna →</a>`;
+        } catch (e) { durum.className = 'durum hata'; durum.textContent = '⚠️ Bağlantı hatası'; }
+    });
+})();
+</script>
+</body>
+</html>

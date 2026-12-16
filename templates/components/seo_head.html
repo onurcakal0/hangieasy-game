@@ -3,25 +3,31 @@
 <link rel="canonical" href="{{ seo_canonical }}">
 <meta property="og:url" content="{{ seo_canonical }}">
 <meta property="og:site_name" content="HangiEasy">
+{%- if seo_hreflang is defined and seo_hreflang %}
+<link rel="alternate" hreflang="tr" href="https://www.hangieasy.com/">
+<link rel="alternate" hreflang="en" href="https://www.hangieasy.com/en">
+<link rel="alternate" hreflang="x-default" href="https://www.hangieasy.com/">
+{%- endif %}
+<meta property="og:locale" content="{{ L('tr_TR', 'en_US') }}">
 {%- if meydan is defined and meydan and oyun is defined and oyun %}
 {#- Meydan okuma linki: WhatsApp / X önizlemesi skoru göstersin #}
 {%- if meydan.birim in ('sonuc', 'metin') %}{% set _skor_metni = meydan.metin %}
 {%- elif meydan.toplam %}{% set _skor_metni = meydan.dogru ~ '/' ~ meydan.toplam %}
-{%- else %}{% set _skor_metni = meydan.skor ~ (' seri' if meydan.birim == 'seri' else ' puan') %}{% endif %}
+{%- else %}{% set _skor_metni = meydan.skor ~ ' ' ~ L('seri' if meydan.birim == 'seri' else 'puan', 'streak' if meydan.birim == 'seri' else 'points') %}{% endif %}
 {%- if meydan.birim == 'sonuc' %}
-<meta property="og:title" content="{{ meydan.isim }} bu testte {{ _skor_metni }} çıktı. Sen ne çıkacaksın?">
+<meta property="og:title" content="{{ L(meydan.isim ~ ' bu testte ' ~ _skor_metni ~ ' çıktı. Sen ne çıkacaksın?', meydan.isim ~ ' got ' ~ _skor_metni ~ '. What will you get?') }}">
 {%- else %}
-<meta property="og:title" content="{{ meydan.isim }} bu testte {{ _skor_metni }} yaptı. Geçebilir misin?">
+<meta property="og:title" content="{{ L(meydan.isim ~ ' bu testte ' ~ _skor_metni ~ ' yaptı. Geçebilir misin?', meydan.isim ~ ' scored ' ~ _skor_metni ~ '. Can you beat it?') }}">
 {%- endif %}
-<meta property="og:description" content="{{ oyun.baslik }} — HangiEasy'de çöz, skorunu karşılaştır.">
-<meta name="description" content="{{ oyun.baslik }} — {{ meydan.isim }} bu testte {{ _skor_metni }} yaptı. HangiEasy'de çöz, skorunu karşılaştır.">
+<meta property="og:description" content="{{ oyun.baslik }} — {{ L('HangiEasy\'de çöz, skorunu karşılaştır.', 'Play free on HangiEasy and compare scores.') }}">
+<meta name="description" content="{{ oyun.baslik }} — {{ L(meydan.isim ~ ' bu testte ' ~ _skor_metni ~ ' yaptı. HangiEasy\'de çöz, skorunu karşılaştır.', meydan.isim ~ ' scored ' ~ _skor_metni ~ '. Play free on HangiEasy and compare scores.') }}">
 {%- if oyun.resim_url %}
 <meta property="og:image" content="{{ oyun.resim_url if oyun.resim_url.startswith('http') else ('https://www.hangieasy.com' ~ oyun.resim_url) }}">
 {%- endif %}
 <meta name="twitter:card" content="summary_large_image">
 {%- elif not seo_aciklama_hazir %}
 {%- if oyun is defined and oyun and oyun.baslik %}
-{%- set _aciklama = oyun.baslik ~ ': ' ~ (oyun.aciklama or '') ~ ' HangiEasy\'da ücretsiz çöz, skorunu arkadaşlarınla karşılaştır.' %}
+{%- set _aciklama = oyun.baslik ~ ': ' ~ (oyun.aciklama or '') ~ L(' HangiEasy\'da ücretsiz çöz, skorunu arkadaşlarınla karşılaştır.', ' Play free on HangiEasy and compare scores with friends.') %}
 {%- else %}
 {%- set _aciklama = seo_varsayilan_aciklama %}
 {%- endif %}

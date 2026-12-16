@@ -25,12 +25,15 @@
     'emoji_film':    {'e': '🦁👑', 'o': ['Aslan Kral', 'Madagaskar', 'Zootropolis', 'Kral Arthur']},
     'emoji_atasozu': {'e': '💧💧🌊', 'o': ['Damlaya damlaya göl olur', 'Su testisi su yolunda kırılır', 'Akan su yosun tutmaz', 'Sabreden derviş muradına ermiş']}
 } %}
-{% set mk_liste = oyunlar|selectattr('oyun_modu', 'in', mk_modlar.keys()|list)|sort(attribute='id')|list %}
+{# Yalnızca sitenin kendi testleri (kullanıcıların yaptığı yeni mod testleri normal listede görünür) #}
+{% set mk_liste = oyunlar|selectattr('oyun_modu', 'in', mk_modlar.keys()|list)|selectattr('olusturan_id', 'none')
+                  |rejectattr('kategori', 'equalto', 'World Cup 2026')|sort(attribute='id')|list %}
 {% if mk_liste %}
 <section class="mk-vitrin" aria-labelledby="mk-baslik">
     <div class="mk-ust">
         <h2 id="mk-baslik">Yeni Modlar</h2>
         <span class="mk-alt">Quizden fazlası: tahmin et, sırala, grupla</span>
+        <a class="mk-dk" href="/world-cup-2026">🏆 Dünya Kupası paketi →</a>
     </div>
     <div class="mk-grid">
     {% for o in mk_liste %}
@@ -122,6 +125,11 @@
     .mk-ust { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; }
     .mk-ust h2 { font-size: 28px; font-weight: 800; color: #fff4ec; margin: 0; }
     .mk-alt { color: #9584b8; font-size: 14px; font-weight: 600; }
+    .mk-dk {
+        margin-left: auto; padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 800; text-decoration: none;
+        color: #ffd166; border: 1px solid rgba(255, 209, 102, .45); background: rgba(255, 209, 102, .08);
+    }
+    .mk-dk:hover { background: rgba(255, 209, 102, .16); }
     .mk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
 
     /* ---------- Kart ---------- */

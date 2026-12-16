@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="{{ he_dil() }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ oyun.baslik }} {{ L('Arşivi: Geçmiş Bulmacalar', 'Archive: Past Puzzles') }} - HangiEasy</title>
+    <meta name="description" content="{{ oyun.baslik }} {{ L('geçmiş günlerin bulmacaları. Kaçırdığın günleri ücretsiz oyna, serini tamamla.', 'archive. Play the puzzles you missed for free.') }}">
+    <link rel="canonical" href="{{ seo_canonical }}">
+    <meta property="og:title" content="{{ oyun.baslik }} {{ L('Arşivi', 'Archive') }}">
+    <meta property="og:description" content="{{ L('Kaçırdığın günlerin bulmacalarını oyna.', 'Play the puzzles you missed.') }}">
+    {% if oyun.resim_url %}<meta property="og:image" content="{{ oyun.resim_url if oyun.resim_url.startswith('http') else 'https://www.hangieasy.com' ~ oyun.resim_url }}">{% endif %}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4362078981934571" crossorigin="anonymous"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: #1a1033; color: #fff4ec; min-height: 100vh; }
+        .ust {
+            display: flex; align-items: center; justify-content: space-between; padding: 14px 5%;
+            border-bottom: 1px solid #3a2766; position: sticky; top: 0; z-index: 5;
+            background: rgba(26, 16, 51, .8); backdrop-filter: blur(12px);
+        }
+        .logo { font-size: 24px; font-weight: 800; text-decoration: none; background: linear-gradient(90deg, #ff9f1c, #ff007a); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+        main { max-width: 860px; margin: 0 auto; padding: 30px 18px 60px; }
+        .bas { text-align: center; margin-bottom: 26px; }
+        .bas small { color: #3de0ff; font-weight: 800; letter-spacing: .12em; font-size: 12px; }
+        .bas h1 { font-size: clamp(26px, 5vw, 36px); margin: 8px 0; }
+        .bas p { color: #c9bbe6; }
+        .bugun {
+            display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+            padding: 18px 20px; border-radius: 18px; margin-bottom: 22px;
+            background: linear-gradient(135deg, rgba(255, 159, 28, .2), rgba(255, 0, 122, .16)); border: 1px solid rgba(255, 159, 28, .5);
+        }
+        .bugun b { font-size: 18px; }
+        .bugun span { display: block; color: #c9bbe6; font-size: 14px; margin-top: 2px; }
+        .izgara { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+        .gun {
+            display: block; text-decoration: none; color: #fff4ec; padding: 14px; border-radius: 14px;
+            background: #261847; border: 1px solid #3a2766; transition: transform .15s, border-color .15s;
+        }
+        .gun:hover { transform: translateY(-3px); border-color: #ff9f1c; }
+        .gun .no { font-size: 12px; font-weight: 800; color: #9584b8; letter-spacing: .08em; }
+        .gun .tarih { display: block; font-weight: 800; font-size: 15px; margin: 4px 0 8px; }
+        .gun .durum { font-size: 12.5px; color: #c9bbe6; }
+        .gun.cozuldu { border-color: rgba(61, 220, 151, .55); }
+        .gun.cozuldu .durum { color: #3ddc97; font-weight: 800; }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+    {% include 'components/pwa_head.html' %}
+</head>
+<body>
+    <header class="ust">
+        <a href="{{ L('/', '/en') }}" class="logo">HangiEasy</a>
+        <a href="{{ L('/', '/en') }}" class="btn-kirmizi" style="padding: 8px 16px; text-decoration: none; font-weight: 700; font-size: 14px;">← {{ L('Tüm testler', 'All games') }}</a>
+    </header>
+    <main>
+        <div class="bas">
+            <small>📚 {{ L('ARŞİV', 'ARCHIVE') }}</small>
+            <h1>{{ oyun.baslik }}</h1>
+            <p>{{ L('Kaçırdığın günlerin bulmacaları. Arşivden oynananlar sıralamaya ve seriye sayılmaz.', 'Puzzles from days you missed. Archive games do not count toward the leaderboard or your streak.') }}</p>
+        </div>
+        <div class="bugun">
+            <div><b>{{ L('Bugünün bulmacası', 'Today’s puzzle') }} · #{{ bugun % 1000 }}</b><span>{{ gunluk_tarih(bugun) }}</span></div>
+            <a class="btn-sari" href="{{ url_for('oyun_sayfasi', oyun_id=oyun.id) }}" style="padding: 11px 20px; text-decoration: none;">{{ L('Bugünü oyna →', 'Play today →') }}</a>
+        </div>
+        <div class="izgara">
+            {% for g in gunler %}
+            <a class="gun" href="{{ url_for('oyun_sayfasi', oyun_id=oyun.id, gun=g.gun) }}" data-gun="{{ g.gun }}">
+                <span class="no">#{{ g.no }}</span>
+                <span class="tarih">{{ gunluk_tarih(g.gun) }}</span>
+                <span class="durum">{{ g.katilim }} {{ L('kişi çözdü', 'solved') }}</span>
+            </a>
+            {% endfor %}
+        </div>
+    </main>
+    <script>
+        // Daha önce bu cihazda çözülen günleri işaretle
+        (function () {
+            const anahtar = {{ ('heKariyer_' if oyun.oyun_modu == 'kariyer_yolu' else 'heDortlu_')|tojson }} + {{ oyun.id }} + '_';
+            document.querySelectorAll('.gun').forEach(function (a) {
+                let d = null;
+                try { d = JSON.parse(localStorage.getItem(anahtar + a.dataset.gun)); } catch (e) {}
+                if (d && d.bitti) { a.classList.add('cozuldu'); a.querySelector('.durum').textContent = {{ L('✓ Oynadın', '✓ Played')|tojson }}; }
+            });
+        })();
+    </script>
+    {% include 'components/pwa.html' %}
+</body>
+</html>

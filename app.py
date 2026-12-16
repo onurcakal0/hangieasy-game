@@ -6,7 +6,7 @@ import time
 import uuid
 import random
 import secrets
-from test_icerikleri import MOD_REHBERLERI, TEST_YAZILARI, adaylari_cikar
+from test_icerikleri import MOD_REHBERLERI, MOD_REHBERLERI_EN, TEST_YAZILARI, adaylari_cikar
 import re
 import string
 import threading
@@ -14,7 +14,7 @@ from datetime import date
 
 # --- FLASK VE EKLENTİLER ---
 from markupsafe import Markup
-from flask import Flask, render_template, jsonify, request, redirect, url_for, session, flash, send_from_directory
+from flask import Flask, render_template, jsonify, request, redirect, url_for, session, flash, send_from_directory, g
 from flask_sqlalchemy import SQLAlchemy
 from flask_socketio import SocketIO, emit, join_room
 from flask_cors import CORS
@@ -180,6 +180,8 @@ class Oyun(db.Model):
     bitirilme_sayisi = db.Column(db.Integer, default=0)
     # Yeni modların (kişilik testi, listeyi tamamla, kariyer yolu ...) içeriği: JSON metni
     icerik = db.Column(db.Text, nullable=True)
+    # Testin dili: 'tr' (ana site) ya da 'en' (/en sayfası)
+    dil = db.Column(db.String(5), nullable=True, default='tr')
 
 class Soru(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -290,6 +292,12 @@ try:
     init_komplike(app, db, csrf)
 except Exception as _komplike_hata:  # panel bozulsa bile site açılmaya devam eder
     print(f"⚠️ Komplike paneli yüklenemedi: {_komplike_hata!r}")
+
+# --- Günlük bulmacalar: sonuç / seri / rozet tablosu (gunluk.py) ---
+import gunluk
+gunluk.modelleri_tanimla(db, Kullanici)
+import bildirim
+BildirimAbonelik = bildirim.modelleri_tanimla(db)
 
 # Veritabanını kuran kodun (Burası doğru, kalsın)
 with app.app_context():
@@ -439,7 +447,8 @@ with app.app_context():
         "ALTER TABLE kullanici ADD COLUMN IF NOT EXISTS sahip_olunan_unvanlar TEXT DEFAULT ''",
         "ALTER TABLE kullanici ADD COLUMN IF NOT EXISTS onay_kodu VARCHAR(10)",
         "ALTER TABLE kullanici ADD COLUMN IF NOT EXISTS rol VARCHAR(80) DEFAULT 'uye'",
-        "ALTER TABLE oyun ADD COLUMN IF NOT EXISTS icerik TEXT"
+        "ALTER TABLE oyun ADD COLUMN IF NOT EXISTS icerik TEXT",
+        "ALTER TABLE oyun ADD COLUMN IF NOT EXISTS dil VARCHAR(5) DEFAULT 'tr'"
     ]
     with db.engine.connect() as conn:
         for sql in migrasyonlar:
@@ -528,7 +537,7 @@ YONLENDIRME_HARIC = ('/api/', '/socket.io', '/komplike/')
 # Arama sonuçlarında görünmemesi gereken sayfalar (X-Robots-Tag: noindex)
 NOINDEX_ENDPOINTLER = {
     'giris', 'kayit', 'dogrula', 'yeniden_dogrula', 'sifremi_unuttum', 'sifreyi_yenile',
-    'test_olustur', 'soru_ekle', 'magaza', 'profil', 'god_mode', 'boss_arenasi',
+    'test_olustur', 'soru_ekle', 'mod_duzenle', 'magaza', 'profil', 'god_mode', 'boss_arenasi',
     'baska_profil', 'duello_kur', 'duello_lobisi', 'canli_yayin_izle', 'yayin_baslat',
     'yayinci_odasi', 'istatistikler_sayfasi', 'gizli_oda', 'cikis',
 }
@@ -588,6 +597,19 @@ def seo_verisi():
     yol = '/' if request.endpoint == 'dashboard' else request.path
     return dict(seo_canonical=KANONIK_SITE + yol,
                 seo_varsayilan_aciklama=SEO_ACIKLAMALARI.get(request.endpoint, ''))
+
+
+def he_dil():
+    """Sayfanın dili: oyun sayfalarında testin dili, /en'de 'en', diğer her yerde 'tr'."""
+    return getattr(g, 'he_dil', 'tr')
+
+
+def L(tr, en):
+    """Şablonlarda iki dilli metin: {{ L('Türkçe', 'English') }}"""
+    return en if he_dil() == 'en' else tr
+
+
+app.jinja_env.globals.update(L=L, he_dil=he_dil)
 
 
 @app.context_processor
@@ -694,7 +716,8 @@ def profil():
         takip_edilen=aktif.takip_ettikleri.count(),
         takipci_sayisi=aktif.takipcileri.count(),
         kendi_profili_mi=True,
-        rutbe_bilgisi=get_rutbe_bilgisi(aktif.cozulen_test_sayisi)
+        rutbe_bilgisi=get_rutbe_bilgisi(aktif.cozulen_test_sayisi),
+        gunluk_ozet=GUNLUK['kullanici_ozeti'](aktif.id)
     )
 
 @app.route('/profil/<kullanici_adi>')
@@ -731,7 +754,8 @@ def baska_profil(kullanici_adi):
         takipci_sayisi=hedef_kullanici.takipcileri.count(),
         kendi_profili_mi=False,
         takip_ediyor_mu=takip_ediyor_mu,
-        rutbe_bilgisi=get_rutbe_bilgisi(hedef_kullanici.cozulen_test_sayisi)
+        rutbe_bilgisi=get_rutbe_bilgisi(hedef_kullanici.cozulen_test_sayisi),
+        gunluk_ozet=GUNLUK['kullanici_ozeti'](hedef_kullanici.id)
     )
 
 @app.route('/api/takip/<kullanici_adi>', methods=['POST'])
@@ -1097,8 +1121,9 @@ def get_rutbe_bilgisi(cozulen_test_sayisi):
 @app.route('/')
 @app.route('/dashboard')
 def dashboard():
-    # Tüm testleri oynanma sayısına göre sırala (en popüler üstte)
-    oyunlar = Oyun.query.order_by(Oyun.oynanma_sayisi.desc()).all()
+    # Tüm testleri oynanma sayısına göre sırala (en popüler üstte); İngilizce testler /en'de
+    oyunlar = (Oyun.query.filter(db.or_(Oyun.dil.is_(None), Oyun.dil != 'en'))
+               .order_by(Oyun.oynanma_sayisi.desc()).all())
     
     kullanici = None
     kadi = session.get('kullanici_adi')
@@ -1108,6 +1133,14 @@ def dashboard():
     son_makaleler = BlogMakale.query.order_by(BlogMakale.tarih.desc()).limit(4).all()
     
     return render_template('dashboard.html', oyunlar=oyunlar, kullanici=kullanici, son_makaleler=son_makaleler)
+
+@app.route('/en')
+def ingilizce_ana_sayfa():
+    """English landing page: yalnızca dil='en' testler."""
+    g.he_dil = 'en'
+    oyunlar = Oyun.query.filter(Oyun.dil == 'en').order_by(Oyun.id).all()
+    return render_template('en.html', oyunlar=oyunlar)
+
 
 @app.route('/world-cup-2026')
 def world_cup_2026():
@@ -1608,7 +1641,10 @@ def test_olustur():
                     oyun_modu=request.form['oyun_modu'], olusturan_id=aktif.id)
         db.session.add(yeni)
         db.session.commit()
-        
+
+        # Yeni modlar (kişilik testi, liste, zaman çizelgesi, emoji) kendi düzenleyicisinde hazırlanır
+        if yeni.oyun_modu in DUZENLENEBILIR_MODLAR:
+            return redirect(url_for('mod_duzenle', oyun_id=yeni.id))
         return redirect(url_for('soru_ekle', oyun_id=yeni.id))
         
     return render_template('test_olustur.html')
@@ -1623,6 +1659,8 @@ def soru_ekle(oyun_id):
     aktif = aktif_kullanici_getir()
     if not aktif or (oyun.olusturan_id != aktif.id and kadi != ADMIN_KULLANICI):
         return "Bu teste soru ekleme yetkiniz yok!", 403
+    if oyun.oyun_modu in DUZENLENEBILIR_MODLAR:
+        return redirect(url_for('mod_duzenle', oyun_id=oyun.id))
 
     if request.method == 'POST':
         
@@ -1746,9 +1784,11 @@ def oyun_sayfasi(oyun_id):
         oyun.oynanma_sayisi = 0
     oyun.oynanma_sayisi += 1
     db.session.commit()
+    g.he_dil = oyun.dil or 'tr'
     return render_template(sablonlar.get(oyun.oyun_modu, 'index.html'), aktif_oyun=oyun_id, oyun_basligi=oyun.baslik,
                            oyun=oyun, test_bilgisi=_test_bilgisi(oyun), icerik=_oyun_icerigi(oyun),
-                           meydan=_meydan_coz(request.args.get('m'), oyun.id))
+                           meydan=_meydan_coz(request.args.get('m'), oyun.id),
+                           arsiv_gun=GUNLUK['arsiv_gunu'](oyun))
 
 
 def _oyun_icerigi(oyun):
@@ -1756,6 +1796,62 @@ def _oyun_icerigi(oyun):
         return json.loads(oyun.icerik) if oyun.icerik else {}
     except (ValueError, TypeError):
         return {}
+
+
+# Günlük sonuç / sıralama / arşiv rotaları
+GUNLUK = gunluk.rotalari_kur(app, db, Kullanici, Oyun, limiter, _oyun_icerigi)
+
+
+def _gunluk_bildirim_url(dil):
+    """Bildirime tıklayınca açılacak sayfa: o dildeki Kariyer Yolu, yoksa ana sayfa."""
+    try:
+        filtre = (Oyun.dil == 'en') if dil == 'en' else db.or_(Oyun.dil.is_(None), Oyun.dil != 'en')
+        oyun = Oyun.query.filter(Oyun.oyun_modu == 'kariyer_yolu', Oyun.olusturan_id.is_(None), filtre).first()
+        if oyun:
+            return f'/oyun/{oyun.id}?kaynak=bildirim'
+    except Exception as e:
+        print(f"⚠️ Bildirim adresi bulunamadı: {e!r}")
+    return '/en' if dil == 'en' else '/'
+
+
+bildirim.rotalari_kur(app, db, BildirimAbonelik, limiter, csrf, _gunluk_bildirim_url)
+
+
+# --- Kullanıcıların yeni mod testleri: içerik düzenleyici ---
+from yeni_modlar import DUZENLENEBILIR_MODLAR, icerik_dogrula
+
+
+def _duzenleyebilir_mi(oyun):
+    kadi = session.get('kullanici_adi')
+    if not kadi or kadi.startswith('Misafir_'):
+        return False
+    aktif = aktif_kullanici_getir()
+    return bool(aktif and (oyun.olusturan_id == aktif.id or kadi == ADMIN_KULLANICI))
+
+
+@app.route('/mod-duzenle/<int:oyun_id>')
+def mod_duzenle(oyun_id):
+    oyun = Oyun.query.get_or_404(oyun_id)
+    if oyun.oyun_modu not in DUZENLENEBILIR_MODLAR:
+        return redirect(url_for('soru_ekle', oyun_id=oyun.id))
+    if not _duzenleyebilir_mi(oyun):
+        return redirect(url_for('giris'))
+    return render_template('modlar/duzenle.html', oyun=oyun, icerik=_oyun_icerigi(oyun))
+
+
+@app.route('/api/mod-icerik/<int:oyun_id>', methods=['POST'])
+@limiter.limit("60 per hour")
+def mod_icerik_kaydet(oyun_id):
+    oyun = Oyun.query.get_or_404(oyun_id)
+    if oyun.oyun_modu not in DUZENLENEBILIR_MODLAR or not _duzenleyebilir_mi(oyun):
+        return jsonify(hata='Bu testi düzenleme yetkin yok.'), 403
+    try:
+        temiz = icerik_dogrula(oyun.oyun_modu, request.get_json(silent=True) or {})
+    except ValueError as e:
+        return jsonify(hata=str(e)), 400
+    oyun.icerik = json.dumps(temiz, ensure_ascii=False)
+    db.session.commit()
+    return jsonify(tamam=True, url=url_for('oyun_sayfasi', oyun_id=oyun.id))
 
 
 @app.route('/oyun/<int:oyun_id>/ses-parcasi')
@@ -1851,15 +1947,18 @@ def _test_bilgisi(oyun, mod=None):
     try:
         icerik = _oyun_icerigi(oyun)
         sorular = Soru.query.filter_by(oyun_id=oyun.id).all()
-        benzerler = (Oyun.query.filter(Oyun.kategori == oyun.kategori, Oyun.id != oyun.id)
+        en = (oyun.dil or 'tr') == 'en'
+        ayni_dil = (Oyun.dil == 'en') if en else db.or_(Oyun.dil.is_(None), Oyun.dil != 'en')
+        benzerler = (Oyun.query.filter(Oyun.kategori == oyun.kategori, Oyun.id != oyun.id, ayni_dil)
                      .order_by(Oyun.oynanma_sayisi.desc()).limit(6).all())
         if len(benzerler) < 4:
             haric = [oyun.id] + [b.id for b in benzerler]
-            benzerler += (Oyun.query.filter(~Oyun.id.in_(haric))
+            benzerler += (Oyun.query.filter(~Oyun.id.in_(haric), ayni_dil)
                           .order_by(Oyun.oynanma_sayisi.desc()).limit(6 - len(benzerler)).all())
+        rehber = (MOD_REHBERLERI_EN.get(mod) if en else None) or MOD_REHBERLERI.get(mod) or MOD_REHBERLERI['normal']
         return {
-            'yazi': TEST_YAZILARI.get(oyun.id, '') or icerik.get('tanitim', ''),
-            'rehber': MOD_REHBERLERI.get(mod) or MOD_REHBERLERI['normal'],
+            'yazi': icerik.get('tanitim', '') if en else (TEST_YAZILARI.get(oyun.id, '') or icerik.get('tanitim', '')),
+            'rehber': rehber,
             'soru_sayisi': len(sorular) or icerik.get('oge_sayisi', 0),
             'adaylar': adaylari_cikar(mod, sorular),
             'benzerler': benzerler,
@@ -2116,6 +2215,7 @@ def _oyunu_tamamen_sil(oyun):
     """Oyunu ve ona bağlı tüm satırları siler (commit etmez)."""
     Soru.query.filter_by(oyun_id=oyun.id).delete()
     Istatistik.query.filter_by(oyun_id=oyun.id).delete()
+    gunluk.GunlukSonuc.query.filter_by(oyun_id=oyun.id).delete()
     DuelloOdasi.query.filter_by(oyun_id=oyun.id).delete()
     YayinOdasi.query.filter_by(oyun_id=oyun.id).delete()
     db.session.delete(oyun)
@@ -2823,12 +2923,14 @@ def serve_ads_txt():
 def serve_sitemap_xml():
     """Veritabanındaki tüm testler, Hangisi oyunları ve blog yazılarıyla güncel sitemap."""
     from xml.sax.saxutils import escape as xml_escape
-    sabit = ['/', '/passaparola', '/guess-valorant', '/guess-lol', '/guess-turkey',
+    sabit = ['/', '/en', '/passaparola', '/guess-valorant', '/guess-lol', '/guess-turkey',
              '/guess-world', '/guess-word', '/world-cup-2026', '/hangisi', '/blog',
              '/hangi-hikaye', '/komplike-futbol', '/hakkimizda', '/iletisim',
              '/veri-gizlilik', '/kullanici-sozlesmesi', '/aydinlatma-metni']
     adresler = [(yol, None) for yol in sabit]
     adresler += [('/oyun/%d' % o.id, None) for o in Oyun.query.with_entities(Oyun.id).order_by(Oyun.id).all()]
+    adresler += [('/gunluk/%d/arsiv' % o.id, None) for o in
+                 Oyun.query.with_entities(Oyun.id).filter(Oyun.oyun_modu.in_(gunluk.GUNLUK_MODLAR)).all()]
     adresler += [('/hangisi/%d' % o.id, o.tarih) for o in
                  HangisiOyun.query.with_entities(HangisiOyun.id, HangisiOyun.tarih).order_by(HangisiOyun.id).all()]
     adresler += [('/blog/%s' % m.slug, m.tarih) for m in
@@ -2859,6 +2961,8 @@ def hesabi_sil():
 
 def _kullaniciyi_tamamen_sil(kullanici):
     """Kullanıcıyı ve ona bağlı tüm verileri siler (commit etmez)."""
+    gunluk.GunlukSonuc.query.filter_by(kullanici_id=kullanici.id).delete()
+    BildirimAbonelik.query.filter_by(kullanici_id=kullanici.id).delete()
     for oyun in Oyun.query.filter_by(olusturan_id=kullanici.id).all():
         _oyunu_tamamen_sil(oyun)
 

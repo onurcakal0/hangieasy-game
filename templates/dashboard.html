@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    {% set seo_hreflang = true %}
     {% include 'components/seo_head.html' %}
     <script src="{{ url_for('static', filename='js/csrf.js') }}"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -435,6 +436,7 @@
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4362078981934571" crossorigin="anonymous"></script>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+    {% include 'components/pwa_head.html' %}
 </head>
 <body>
 
@@ -532,6 +534,7 @@
             <a href="/aydinlatma-metni" class="sidebar-link">⚖️ Halka Açık Aydınlatma Metni</a>
             <a href="/kullanici-sozlesmesi" class="sidebar-link">🤝 Terzi İşi Kullanıcı Sözleşmesi</a>
             <a href="/veri-gizlilik" class="sidebar-link">🔒 Veri & Gizlilik Politikası</a>
+            <a href="/en" class="sidebar-link" hreflang="en" lang="en">🇬🇧 English version</a>
         </div>
 
         <div class="sidebar-bolum">
@@ -1006,6 +1009,7 @@
                 <h3 class="footer-heading"><i class="fa-solid fa-info-circle"></i> BİLGİ</h3>
                 <ul>
                     <li><a href="/veri-gizlilik">Gizlilik Politikası</a></li>
+                    <li><a href="/en" hreflang="en" lang="en">🇬🇧 English</a></li>
                     <li><a href="/kullanici-sozlesmesi">Kullanım Koşulları</a></li>
                     <li><a href="/aydinlatma-metni">Veri Gizliliği</a></li>
                     <li><a href="/hakkimizda">Kurumsal (Hakkımızda)</a></li>
@@ -1245,5 +1249,6 @@
         }
 
     </script>
+    {% include 'components/pwa.html' %}
 </body>
 </html>

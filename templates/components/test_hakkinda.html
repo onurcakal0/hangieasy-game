@@ -65,29 +65,29 @@
 {% set tb = test_bilgisi %}
 <section class="test-hakkinda" aria-labelledby="th-baslik">
     <div class="th-kart">
-        <h2 id="th-baslik">{{ oyun.baslik }} hakkında</h2>
+        <h2 id="th-baslik">{{ L(oyun.baslik ~ ' hakkında', 'About ' ~ oyun.baslik) }}</h2>
         {% if oyun.aciklama %}<p class="th-ozet">{{ oyun.aciklama }}</p>{% endif %}
         {% if tb.yazi %}<p>{{ tb.yazi }}</p>{% endif %}
         <ul class="th-bilgiler">
-            {% if oyun.kategori %}<li>Kategori: <b>{{ oyun.kategori }}</b></li>{% endif %}
-            <li>Oyun türü: <b>{{ tb.rehber.ad }}</b></li>
-            {% if tb.soru_sayisi %}<li>{{ 'Aday' if tb.adaylar else 'Soru' }} sayısı: <b>{{ tb.adaylar|length if tb.adaylar else tb.soru_sayisi }}</b></li>{% endif %}
-            {% if oyun.oynanma_sayisi %}<li>Oynanma: <b>{{ '{:,}'.format(oyun.oynanma_sayisi).replace(',', '.') }}</b></li>{% endif %}
-            <li>Hazırlayan: <b>{{ tb.hazirlayan }}</b></li>
+            {% if oyun.kategori %}<li>{{ L('Kategori', 'Category') }}: <b>{{ oyun.kategori }}</b></li>{% endif %}
+            <li>{{ L('Oyun türü', 'Game type') }}: <b>{{ tb.rehber.ad }}</b></li>
+            {% if tb.soru_sayisi %}<li>{{ L(('Aday' if tb.adaylar else 'Soru') ~ ' sayısı', 'Candidates' if tb.adaylar else 'Questions') }}: <b>{{ tb.adaylar|length if tb.adaylar else tb.soru_sayisi }}</b></li>{% endif %}
+            {% if oyun.oynanma_sayisi %}<li>{{ L('Oynanma', 'Plays') }}: <b>{{ L('{:,}'.format(oyun.oynanma_sayisi).replace(',', '.'), '{:,}'.format(oyun.oynanma_sayisi)) }}</b></li>{% endif %}
+            <li>{{ L('Hazırlayan', 'Made by') }}: <b>{{ tb.hazirlayan }}</b></li>
         </ul>
     </div>
 
     <div class="th-kart">
-        <h3>{{ tb.rehber.ad }} nasıl oynanır?</h3>
+        <h3>{{ L(tb.rehber.ad ~ ' nasıl oynanır?', 'How to play ' ~ tb.rehber.ad) }}</h3>
         <ol>
             {% for adim in tb.rehber.adimlar %}<li>{{ adim }}</li>{% endfor %}
         </ol>
-        <p class="th-ipucu"><b>İpucu:</b> {{ tb.rehber.ipucu }}</p>
+        <p class="th-ipucu"><b>{{ L('İpucu', 'Tip') }}:</b> {{ tb.rehber.ipucu }}</p>
     </div>
 
     {% if tb.adaylar %}
     <div class="th-kart">
-        <h3>Bu testteki adaylar</h3>
+        <h3>{{ L('Bu testteki adaylar', 'Candidates in this quiz') }}</h3>
         <ul class="th-adaylar">
             {% for aday in tb.adaylar %}<li>{{ aday }}</li>{% endfor %}
         </ul>
@@ -96,7 +96,7 @@
 
     {% if tb.benzerler %}
     <div class="th-kart">
-        <h3>Benzer testler</h3>
+        <h3>{{ L('Benzer testler', 'More like this') }}</h3>
         <div class="th-benzer">
             {% for b in tb.benzerler %}
             <a href="{{ url_for('oyun_sayfasi', oyun_id=b.id) }}">

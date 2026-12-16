@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HangiEasy: Free Daily Puzzles, Quizzes and Guessing Games</title>
+    {% set seo_aciklama_hazir = true %}
+    {% set seo_hreflang = true %}
+    <meta name="description" content="Free daily football and word puzzles, personality quizzes, timelines and emoji games. Keep your streak, earn badges and challenge your friends.">
+    <meta property="og:title" content="HangiEasy: Free Daily Puzzles and Quizzes">
+    <meta property="og:description" content="Daily footballer, daily groups, personality quizzes and more. Challenge your friends.">
+    <meta property="og:image" content="https://www.hangieasy.com/static/img/modlar/en_kariyer.png">
+    <meta name="twitter:card" content="summary_large_image">
+    {% include 'components/seo_head.html' %}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4362078981934571" crossorigin="anonymous"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: #1a1033; color: #fff4ec; min-height: 100vh; font-family: 'Instrument Sans', system-ui, sans-serif; }
+        .ust {
+            display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 5%;
+            border-bottom: 1px solid #3a2766; position: sticky; top: 0; z-index: 5;
+            background: rgba(26, 16, 51, .8); backdrop-filter: blur(12px);
+        }
+        .logo { font-family: 'Archivo', sans-serif; font-size: 24px; font-weight: 800; text-decoration: none; background: linear-gradient(90deg, #ff9f1c, #ff007a); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+        .dil { color: #c9bbe6; text-decoration: none; font-weight: 700; font-size: 14px; padding: 8px 14px; border: 1px solid #3a2766; border-radius: 999px; }
+        .dil:hover { border-color: #ff9f1c; color: #fff4ec; }
+        main { max-width: 1100px; margin: 0 auto; padding: 36px 18px 70px; }
+        .hero { text-align: center; margin-bottom: 34px; }
+        .hero small { color: #3de0ff; font-weight: 800; letter-spacing: .14em; font-size: 12px; }
+        .hero h1 { font-family: 'Archivo', sans-serif; font-stretch: 112%; font-size: clamp(30px, 6vw, 50px); line-height: 1.05; margin: 10px 0 12px; }
+        .hero h1 span { color: #ff9f1c; }
+        .hero p { color: #c9bbe6; max-width: 560px; margin: 0 auto; font-size: 17px; }
+        h2 { font-family: 'Archivo', sans-serif; font-size: 22px; margin: 34px 0 14px; display: flex; align-items: center; gap: 10px; }
+        h2 small { color: #9584b8; font-size: 14px; font-family: 'Instrument Sans', sans-serif; font-weight: 600; }
+        .izgara { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
+        .kart {
+            display: flex; flex-direction: column; text-decoration: none; color: #fff4ec; border-radius: 18px; overflow: hidden;
+            background: #261847; border: 1px solid #3a2766; transition: transform .18s, border-color .18s, box-shadow .18s;
+        }
+        .kart:hover { transform: translateY(-4px); border-color: #ff9f1c; box-shadow: 0 14px 30px rgba(0, 0, 0, .35); }
+        .kart img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
+        .kart .ic { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+        .kart b { font-size: 16.5px; line-height: 1.25; }
+        .kart span { color: #c9bbe6; font-size: 14px; line-height: 1.4; }
+        .kart em { margin-top: auto; padding-top: 6px; font-style: normal; font-size: 12px; font-weight: 800; letter-spacing: .08em; color: #3de0ff; }
+        .kart.gunluk { border-color: rgba(255, 159, 28, .55); }
+        .kart.gunluk em { color: #ff9f1c; }
+        .bos { color: #9584b8; text-align: center; padding: 40px 0; }
+        footer { text-align: center; color: #9584b8; font-size: 13px; padding: 30px 18px 40px; border-top: 1px solid #3a2766; }
+        footer a { color: #c9bbe6; }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+    {% include 'components/pwa_head.html' %}
+</head>
+<body>
+    <header class="ust">
+        <a href="/en" class="logo">HangiEasy</a>
+        <a href="/" class="dil" hreflang="tr" lang="tr">🇹🇷 Türkçe</a>
+    </header>
+    <main>
+        <section class="hero">
+            <small>FREE · NO SIGN-UP NEEDED</small>
+            <h1>Daily puzzles and quizzes <span>worth a streak</span></h1>
+            <p>A new footballer and a new word puzzle every day. Keep your streak, earn badges, climb the daily leaderboard and challenge your friends.</p>
+        </section>
+
+        {% set gunlukler = oyunlar|selectattr('oyun_modu', 'in', ['kariyer_yolu', 'dortlu_gruplar'])|list %}
+        {% set digerleri = oyunlar|rejectattr('oyun_modu', 'in', ['kariyer_yolu', 'dortlu_gruplar'])|list %}
+
+        {% if gunlukler %}
+        <h2>📅 Daily games <small>new every day at midnight (UTC+3)</small></h2>
+        <div class="izgara">
+            {% for o in gunlukler %}
+            <a class="kart gunluk" href="{{ url_for('oyun_sayfasi', oyun_id=o.id) }}">
+                {% if o.resim_url %}<img src="{{ o.resim_url }}" alt="{{ o.baslik }}" loading="lazy">{% endif %}
+                <div class="ic"><b>{{ o.baslik }}</b><span>{{ o.aciklama }}</span><em>DAILY · STREAKS · LEADERBOARD</em></div>
+            </a>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <h2>🎮 Quizzes and games</h2>
+        {% if digerleri %}
+        <div class="izgara">
+            {% for o in digerleri %}
+            <a class="kart" href="{{ url_for('oyun_sayfasi', oyun_id=o.id) }}">
+                {% if o.resim_url %}<img src="{{ o.resim_url }}" alt="{{ o.baslik }}" loading="lazy">{% endif %}
+                <div class="ic"><b>{{ o.baslik }}</b><span>{{ o.aciklama }}</span><em>{{ (o.kategori or '')|upper }}</em></div>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="bos">More games are on the way.</p>
+        {% endif %}
+
+        <h2>🕹️ Guessing games</h2>
+        <div class="izgara">
+            <a class="kart" href="/guess-valorant">
+                <div class="ic"><b>Guess the Valorant Agent</b><span>Daily Valorant guessing game. Use the clues to find the agent.</span><em>GAMING</em></div>
+            </a>
+            <a class="kart" href="/guess-lol">
+                <div class="ic"><b>Guess the LoL Champion</b><span>Daily League of Legends guessing game. Find the champion from the hints.</span><em>GAMING</em></div>
+            </a>
+        </div>
+    </main>
+    <footer>
+        HangiEasy · <a href="/" hreflang="tr" lang="tr">Türkçe sürüm</a> · <a href="/veri-gizlilik">Privacy</a>
+    </footer>
+    {% include 'components/pwa.html' %}
+</body>
+</html>

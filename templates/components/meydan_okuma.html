@@ -74,41 +74,44 @@
 {% if meydan %}
 <div class="mo-bant" id="mo-bant" role="status">
     {% if meydan.birim == 'sonuc' %}
-    <span>✨ <b>{{ meydan.isim }}</b> bu testte <b>{{ meydan.metin }}</b> çıktı. Sen ne çıkacaksın?</span>
+    {% if he_dil() == 'en' %}<span>✨ <b>{{ meydan.isim }}</b> got <b>{{ meydan.metin }}</b>. What will you get?</span>{% else %}<span>✨ <b>{{ meydan.isim }}</b> bu testte <b>{{ meydan.metin }}</b> çıktı. Sen ne çıkacaksın?</span>{% endif %}
     {% else %}
-    <span>🔥 <b>{{ meydan.isim }}</b> bu testte
-        <b>{% if meydan.birim == 'metin' %}{{ meydan.metin }}{% elif meydan.toplam %}{{ meydan.dogru }}/{{ meydan.toplam }}{% else %}{{ meydan.skor }} {{ 'seri' if meydan.birim == 'seri' else 'puan' }}{% endif %}</b>
-        yaptı. Geçebilir misin?</span>
+    <span>🔥 <b>{{ meydan.isim }}</b> {{ L('bu testte', 'scored') }}
+        <b>{% if meydan.birim == 'metin' %}{{ meydan.metin }}{% elif meydan.toplam %}{{ meydan.dogru }}/{{ meydan.toplam }}{% else %}{{ meydan.skor }} {{ L('seri' if meydan.birim == 'seri' else 'puan', 'streak' if meydan.birim == 'seri' else 'points') }}{% endif %}</b>
+        {{ L('yaptı. Geçebilir misin?', 'here. Can you beat it?') }}</span>
     {% endif %}
-    <button type="button" aria-label="Kapat" onclick="this.parentElement.classList.remove('acik')">×</button>
+    <button type="button" aria-label="{{ L('Kapat', 'Close') }}" onclick="this.parentElement.classList.remove('acik')">×</button>
 </div>
 {% endif %}
 
 <div class="mo-perde" id="mo-perde" role="dialog" aria-modal="true" aria-labelledby="mo-sonuc-baslik">
     <div class="mo-kutu">
-        <button type="button" class="mo-kapat" aria-label="Kapat" onclick="heSonucKapat()">×</button>
-        <div class="mo-sonuc-baslik" id="mo-sonuc-baslik">Sonucun hazır!</div>
-        <p class="mo-sonuc-alt" id="mo-sonuc-alt">Arkadaşlarına meydan oku, bakalım seni geçebilecekler mi?</p>
-        <canvas id="mo-kart" width="1080" height="1350" aria-label="Sonuç kartı"></canvas>
+        <button type="button" class="mo-kapat" aria-label="{{ L('Kapat', 'Close') }}" onclick="heSonucKapat()">×</button>
+        <div class="mo-sonuc-baslik" id="mo-sonuc-baslik">{{ L('Sonucun hazır!', 'Your result is ready!') }}</div>
+        <p class="mo-sonuc-alt" id="mo-sonuc-alt">{{ L('Arkadaşlarına meydan oku, bakalım seni geçebilecekler mi?', 'Challenge your friends and see if they can beat you.') }}</p>
+        <canvas id="mo-kart" width="1080" height="1350" aria-label="{{ L('Sonuç kartı', 'Result card') }}"></canvas>
         {% if not _uye %}
-        <input class="mo-isim" id="mo-isim" type="text" maxlength="20" placeholder="Adın (kartta ve linkte görünür)" autocomplete="nickname">
+        <input class="mo-isim" id="mo-isim" type="text" maxlength="20" placeholder="{{ L('Adın (kartta ve linkte görünür)', 'Your name (shown on the card and link)') }}" autocomplete="nickname">
         {% endif %}
-        <button type="button" class="mo-btn ana" onclick="heMeydanPaylas('genel')">⚔️ Arkadaşına meydan oku</button>
+        <button type="button" class="mo-btn ana" onclick="heMeydanPaylas('genel')">⚔️ {{ L('Arkadaşına meydan oku', 'Challenge a friend') }}</button>
         <div class="mo-satir">
             <button type="button" class="mo-btn ikincil wa" onclick="heMeydanPaylas('whatsapp')">WhatsApp</button>
             <button type="button" class="mo-btn ikincil x" onclick="heMeydanPaylas('x')">X</button>
-            <button type="button" class="mo-btn ikincil gorsel" onclick="heGorselPaylas()">📸 Görsel</button>
+            <button type="button" class="mo-btn ikincil gorsel" onclick="heGorselPaylas()">📸 {{ L('Görsel', 'Image') }}</button>
         </div>
         <p class="mo-not" id="mo-not"></p>
     </div>
 </div>
-<button type="button" class="mo-ac-btn" id="mo-ac-btn" onclick="heSonucAc()">⚔️ Sonucunu paylaş</button>
+<button type="button" class="mo-ac-btn" id="mo-ac-btn" onclick="heSonucAc()">⚔️ {{ L('Sonucunu paylaş', 'Share your result') }}</button>
 
 <script>
 (function () {
     const OYUN = { id: {{ oyun.id }}, baslik: {{ oyun.baslik|tojson }} };
     const UYE_ADI = {{ (_kadi if _uye else '')|tojson }};
     const MEYDAN = {{ (meydan or none)|tojson }};
+    const EN = {{ 'true' if he_dil() == 'en' else 'false' }};
+    const T = (tr, en) => EN ? en : tr;
+    const YEREL = EN ? 'en-US' : 'tr-TR';
     let sonuc = null, linkOnbellek = {};
 
     if (MEYDAN) {
@@ -122,7 +125,7 @@
 
     const skorMetni = (s) => (s.birim === 'sonuc' || s.birim === 'metin') ? s.metin :
         s.toplam ? `${s.dogru}/${s.toplam}` :
-        `${Number(s.skor).toLocaleString('tr-TR')} ${s.birim === 'seri' ? 'seri' : 'puan'}`;
+        `${Number(s.skor).toLocaleString(YEREL)} ${s.birim === 'seri' ? T('seri', 'streak') : T('puan', 'points')}`;
     const kiyasDegeri = (s) => s.toplam ? s.dogru : s.skor;
 
     function kiyas() {
@@ -130,13 +133,13 @@
         const detay = `${MEYDAN.isim}: ${skorMetni(MEYDAN)}`;
         if (sonuc.birim === 'sonuc' || MEYDAN.birim === 'sonuc') {
             return sonuc.metin === MEYDAN.metin
-                ? { durum: 'esit', metin: 'Aynı sonuç! 🤝', detay }
-                : { durum: 'farkli', metin: 'Farklı çıktınız! 👀', detay };
+                ? { durum: 'esit', metin: T('Aynı sonuç! 🤝', 'Same result! 🤝'), detay }
+                : { durum: 'farkli', metin: T('Farklı çıktınız! 👀', 'Different results! 👀'), detay };
         }
         const ben = kiyasDegeri(sonuc), o = kiyasDegeri(MEYDAN);
-        if (ben > o) return { durum: 'gecti', metin: 'Kazandın! 🏆', detay };
-        if (ben === o) return { durum: 'esit', metin: 'Berabere! 🤝', detay };
-        return { durum: 'geride', metin: 'Az kaldı! 😤', detay };
+        if (ben > o) return { durum: 'gecti', metin: T('Kazandın! 🏆', 'You won! 🏆'), detay };
+        if (ben === o) return { durum: 'esit', metin: T('Berabere! 🤝', 'It’s a tie! 🤝'), detay };
+        return { durum: 'geride', metin: T('Az kaldı! 😤', 'So close! 😤'), detay };
     }
 
     function adim() {
@@ -178,7 +181,7 @@
 
         x.fillStyle = '#c9bbe6'; x.font = `600 40px ${govde}`;
         const isim = adim();
-        x.fillText(isim ? `${isim} bu testi çözdü` : 'Bu testi çözdüm', W / 2, 300);
+        x.fillText(isim ? T(`${isim} bu testi çözdü`, `${isim} played this quiz`) : T('Bu testi çözdüm', 'I played this quiz'), W / 2, 300);
 
         x.fillStyle = '#fff4ec'; x.font = `800 64px ${dsp}`;
         let y = 400;
@@ -194,10 +197,10 @@
             while (x.measureText(sonuc.metin).width > W - 320 && boy > 60) { boy -= 6; x.font = `900 ${boy}px ${dsp}`; }
             x.fillText(sonuc.metin, W / 2, kutuY + 200 + boy * 0.2);
         } else {
-            x.fillText(sonuc.toplam ? `${sonuc.dogru}/${sonuc.toplam}` : Number(sonuc.skor).toLocaleString('tr-TR'), W / 2, kutuY + 230);
+            x.fillText(sonuc.toplam ? `${sonuc.dogru}/${sonuc.toplam}` : Number(sonuc.skor).toLocaleString(YEREL), W / 2, kutuY + 230);
         }
         x.fillStyle = '#c9bbe6'; x.font = `700 44px ${govde}`;
-        x.fillText(sonuc.etiket || (sonuc.birim === 'sonuc' ? 'SONUCUM' : sonuc.toplam ? 'DOĞRU' : (sonuc.birim === 'seri' ? 'DOĞRU SERİ' : 'PUAN')), W / 2, kutuY + 320);
+        x.fillText(sonuc.etiket || (sonuc.birim === 'sonuc' ? T('SONUCUM', 'MY RESULT') : sonuc.toplam ? T('DOĞRU', 'CORRECT') : (sonuc.birim === 'seri' ? T('DOĞRU SERİ', 'STREAK') : T('PUAN', 'POINTS'))), W / 2, kutuY + 320);
 
         const k = kiyas();
         let altY = kutuY + kutuH + 100;
@@ -207,7 +210,7 @@
             x.fillStyle = '#c9bbe6'; x.font = `600 38px ${govde}`; x.fillText(k.detay, W / 2, altY);
         } else {
             x.fillStyle = '#3de0ff'; x.font = `800 52px ${dsp}`;
-            x.fillText(sonuc.birim === 'sonuc' ? 'Sen ne çıkacaksın? ✨' : 'Beni geçebilir misin? ⚔️', W / 2, altY); altY += 80;
+            x.fillText(sonuc.birim === 'sonuc' ? T('Sen ne çıkacaksın? ✨', 'What will you get? ✨') : T('Beni geçebilir misin? ⚔️', 'Can you beat me? ⚔️'), W / 2, altY); altY += 80;
         }
         x.fillStyle = '#9584b8'; x.font = `600 38px ${govde}`;
         x.fillText('hangieasy.com', W / 2, H - 70);
@@ -230,17 +233,17 @@
 
     function paylasimMetni() {
         const k = kiyas();
-        const bas = k && k.durum === 'gecti' ? 'Meydan okumayı kazandım! ' : '';
-        if (sonuc.birim === 'sonuc') return `"${OYUN.baslik}" testinde ${sonuc.metin} çıktım! Sen ne çıkacaksın? ✨`;
+        const bas = k && k.durum === 'gecti' ? T('Meydan okumayı kazandım! ', 'I won the challenge! ') : '';
+        if (sonuc.birim === 'sonuc') return T(`"${OYUN.baslik}" testinde ${sonuc.metin} çıktım! Sen ne çıkacaksın? ✨`, `I got ${sonuc.metin} in "${OYUN.baslik}"! What will you get? ✨`);
         const izgara = sonuc.izgara ? `\n${sonuc.izgara}\n` : ' ';
-        return `${bas}"${OYUN.baslik}": ${skorMetni(sonuc)}${izgara}Beni geçebilir misin? ⚔️`;
+        return `${bas}"${OYUN.baslik}": ${skorMetni(sonuc)}${izgara}${T('Beni geçebilir misin? ⚔️', 'Can you beat me? ⚔️')}`;
     }
 
     window.heMeydanPaylas = async function (kanal) {
         if (!sonuc) return;
-        yaz('Link hazırlanıyor…');
+        yaz(T('Link hazırlanıyor…', 'Preparing link…'));
         let url;
-        try { url = await linkAl(); } catch (e) { yaz('Link oluşturulamadı, tekrar dene.'); return; }
+        try { url = await linkAl(); } catch (e) { yaz(T('Link oluşturulamadı, tekrar dene.', 'Could not create the link, try again.')); return; }
         const metin = paylasimMetni();
         if (kanal === 'whatsapp') {
             window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(metin + '\n' + url), '_blank');
@@ -252,7 +255,7 @@
             try { await navigator.share({ title: OYUN.baslik, text: metin, url }); yaz(''); }
             catch (e) { yaz(''); }
         } else {
-            try { await navigator.clipboard.writeText(metin + ' ' + url); yaz('Link kopyalandı! İstediğin yere yapıştır.'); }
+            try { await navigator.clipboard.writeText(metin + ' ' + url); yaz(T('Link kopyalandı! İstediğin yere yapıştır.', 'Link copied! Paste it anywhere.')); }
             catch (e) { yaz(url); }
         }
     };
@@ -270,18 +273,18 @@
             a.href = URL.createObjectURL(blob); a.download = dosya.name;
             document.body.appendChild(a); a.click(); a.remove();
             setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-            yaz('Görsel indirildi. Instagram hikâyene ya da istediğin yere ekleyebilirsin.');
+            yaz(T('Görsel indirildi. Instagram hikâyene ya da istediğin yere ekleyebilirsin.', 'Image downloaded. Add it to your story or anywhere you like.'));
         }, 'image/png');
     };
 
     window.heSonucAc = function () {
         if (!sonuc) return;
         const k = kiyas();
-        document.getElementById('mo-sonuc-baslik').textContent = k ? `${k.metin} ${skorMetni(sonuc)}` : `Sonucun: ${skorMetni(sonuc)}`;
+        document.getElementById('mo-sonuc-baslik').textContent = k ? `${k.metin} ${skorMetni(sonuc)}` : T(`Sonucun: ${skorMetni(sonuc)}`, `Your result: ${skorMetni(sonuc)}`);
         document.getElementById('mo-sonuc-alt').textContent = !k
-            ? 'Arkadaşlarına meydan oku, bakalım seni geçebilecekler mi?'
-            : (k.durum === 'geride' ? `${k.detay}. Rövanş için tekrar oyna ya da başkasına meydan oku.`
-                                    : `${k.detay}. Şimdi sen başkasına meydan oku!`);
+            ? T('Arkadaşlarına meydan oku, bakalım seni geçebilecekler mi?', 'Challenge your friends and see if they can beat you.')
+            : (k.durum === 'geride' ? T(`${k.detay}. Rövanş için tekrar oyna ya da başkasına meydan oku.`, `${k.detay}. Play again for a rematch or challenge someone else.`)
+                                    : T(`${k.detay}. Şimdi sen başkasına meydan oku!`, `${k.detay}. Now challenge someone else!`));
         kartCiz();
         document.getElementById('mo-perde').classList.add('acik');
         document.getElementById('mo-ac-btn').classList.remove('acik');

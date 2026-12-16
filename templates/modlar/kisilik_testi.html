@@ -1,5 +1,5 @@
 {% extends 'modlar/temel.html' %}
-{% block mod_adi %}Kişilik Testi{% endblock %}
+{% block mod_adi %}{{ L('Kişilik Testi', 'Personality Quiz') }}{% endblock %}
 {% block mod_stil %}
     .kt-ilerleme { height: 6px; background: var(--he-bg-2, #150d2b); border-radius: 99px; overflow: hidden; margin-bottom: 18px; }
     .kt-ilerleme div { height: 100%; width: 0; background: linear-gradient(90deg, #ff9f1c, #ff007a); transition: width .35s; }
@@ -40,7 +40,7 @@
         const secenekler = heKaristir(s.secenekler);
         alan.innerHTML = `
             <div class="kt-ilerleme"><div style="width:${(sira / sorular.length) * 100}%"></div></div>
-            <div class="kt-sayac">Soru ${sira + 1} / ${sorular.length}</div>
+            <div class="kt-sayac">${L('Soru', 'Question')} ${sira + 1} / ${sorular.length}</div>
             <div class="kt-soru">${heKacis(s.metin)}</div>
             <div class="kt-secenekler">${secenekler.map((o, i) =>
                 `<button class="kt-secenek" data-sonuc="${heKacis(o.sonuc)}">${heKacis(o.metin)}</button>`).join('')}</div>`;
@@ -70,7 +70,7 @@
             .sort((a, b) => b.yuzde - a.yuzde);
         alan.innerHTML = `
             <div class="kt-sonuc">
-                <div class="ust">Senin sonucun</div>
+                <div class="ust">${L('Senin sonucun', 'Your result')}</div>
                 <div class="emoji">${heKacis(r.emoji || '✨')}</div>
                 <h2>${heKacis(r.ad)}</h2>
                 <p>${heKacis(r.aciklama)}</p>
@@ -78,15 +78,15 @@
                     <div class="satir"><span>${heKacis(d.ad)}</span><div class="cubuk"><div style="width:${d.yuzde}%"></div></div><b>%${d.yuzde}</b></div>`).join('')}
                 </div>
                 <div class="kt-butonlar">
-                    <button class="md-btn" onclick="heSonucAc()">✨ Sonucumu paylaş</button>
-                    <button class="md-btn ikincil" onclick="location.reload()">↻ Tekrar çöz</button>
+                    <button class="md-btn" onclick="heSonucAc()">✨ ${L('Sonucumu paylaş', 'Share my result')}</button>
+                    <button class="md-btn ikincil" onclick="location.reload()">↻ ${L('Tekrar çöz', 'Retake')}</button>
                 </div>
             </div>`;
         heOdulAl(10);
-        if (typeof heSonuc === 'function') heSonuc({ birim: 'sonuc', metin: r.ad, etiket: 'SONUCUM' });
+        if (typeof heSonuc === 'function') heSonuc({ birim: 'sonuc', metin: r.ad, etiket: L('SONUCUM', 'MY RESULT') });
     }
 
-    if (sorular.length) soruGoster(); else alan.textContent = 'Bu test henüz hazır değil.';
+    if (sorular.length) soruGoster(); else alan.textContent = L('Bu test henüz hazır değil.', 'This quiz is not ready yet.');
 })();
 </script>
 {% endblock %}

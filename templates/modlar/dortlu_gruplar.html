@@ -1,6 +1,6 @@
 {% extends 'modlar/temel.html' %}
-{% block mod_adi %}Dörtlü Gruplar{% endblock %}
-{% block mod_etiket %}Günün bulmacası · <span id="dg-gun"></span>{% endblock %}
+{% block mod_adi %}{{ L('Dörtlü Gruplar', 'Daily Groups') }}{% endblock %}
+{% block mod_etiket %}{{ L('Günün bulmacası', 'Daily puzzle') }} · <span id="dg-gun"></span>{% endblock %}
 {% block mod_stil %}
     .dg-cozulen { display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; }
     .dg-grup { border-radius: 12px; padding: 12px; text-align: center; animation: dgAc .4s; color: #1a1033; }
@@ -35,9 +35,9 @@
         <div class="dg-alt" id="dg-alt">
             <div class="dg-hatalar" id="dg-hatalar"></div>
             <div class="dg-butonlar">
-                <button class="md-btn ikincil" id="dg-karistir">🔀 Karıştır</button>
-                <button class="md-btn ikincil" id="dg-temizle">Seçimi kaldır</button>
-                <button class="md-btn" id="dg-gonder" disabled>Gönder</button>
+                <button class="md-btn ikincil" id="dg-karistir">🔀 {{ L('Karıştır', 'Shuffle') }}</button>
+                <button class="md-btn ikincil" id="dg-temizle">{{ L('Seçimi kaldır', 'Deselect') }}</button>
+                <button class="md-btn" id="dg-gonder" disabled>{{ L('Gönder', 'Submit') }}</button>
             </div>
         </div>
         <div class="dg-mesaj" id="dg-mesaj"></div>
@@ -76,7 +76,7 @@
             ciz();
         }));
         const h = hataSayisi();
-        document.getElementById('dg-hatalar').innerHTML = 'Kalan hata: ' + Array.from({ length: HATA }, (_, i) => `<i class="${i < h ? 'gitti' : ''}"></i>`).join('');
+        document.getElementById('dg-hatalar').innerHTML = L('Kalan hata: ', 'Mistakes left: ') + Array.from({ length: HATA }, (_, i) => `<i class="${i < h ? 'gitti' : ''}"></i>`).join('');
         document.getElementById('dg-gonder').disabled = secili.size !== 4;
         if (durum.bitti) sonGoster();
     }
@@ -92,24 +92,25 @@
         const kazandi = durum.kaybetti === undefined, bulunan = kazandi ? 4 : durum.kaybetti, h = hataSayisi();
         document.getElementById('dg-son').innerHTML = `
             <div class="dg-son">
-                <h2 style="font-size:28px">${kazandi ? (h === 0 ? 'Kusursuz! 🏆' : 'Çözdün! 🎉') : 'Bu sefer olmadı 😔'}</h2>
+                <h2 style="font-size:28px">${kazandi ? (h === 0 ? L('Kusursuz! 🏆', 'Perfect! 🏆') : L('Çözdün! 🎉', 'Solved! 🎉')) : L('Bu sefer olmadı 😔', 'Not this time 😔')}</h2>
                 <div class="izgara">${izgara().split('\n').join('<br>')}</div>
                 <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-                    <button class="md-btn" onclick="heSonucAc()">⚔️ Sonucumu paylaş</button>
-                    <a class="md-btn ikincil" href="/">Başka test çöz</a>
+                    <button class="md-btn" onclick="heSonucAc()">⚔️ ${L('Sonucumu paylaş', 'Share my result')}</button>
+                    <a class="md-btn ikincil" href="${L('/', '/en')}">${L('Başka test çöz', 'More games')}</a>
                 </div>
             </div>`;
         if (typeof heSonuc === 'function') heSonuc({
             birim: 'metin', skor: kazandi ? 10 - h : bulunan,
-            metin: kazandi ? `${h} hata` : `${bulunan}/4 grup`,
-            etiket: 'DÖRTLÜ GRUPLAR', izgara: izgara(), sessiz: !yeniBitti
+            metin: kazandi ? L(`${h} hata`, `${h} mistakes`) : L(`${bulunan}/4 grup`, `${bulunan}/4 groups`),
+            etiket: L('DÖRTLÜ GRUPLAR', 'DAILY GROUPS'), izgara: izgara(), sessiz: !yeniBitti
         });
+        if (window.heGunluk) heGunluk.bitti({ bildi: kazandi, deneme: h }, yeniBitti);
     }
 
     document.getElementById('dg-gonder').addEventListener('click', () => {
         if (secili.size !== 4 || durum.bitti) return;
         const deneme = [...secili];
-        if (durum.denemeler.some(d => d.length === 4 && d.every(o => secili.has(o)))) return mesaj('Bunu zaten denedin.');
+        if (durum.denemeler.some(d => d.length === 4 && d.every(o => secili.has(o)))) return mesaj(L('Bunu zaten denedin.', 'Already guessed.'));
         durum.denemeler.push(deneme);
         const nolar = deneme.map(o => grupNo[o]);
         const sayim = {}; nolar.forEach(n => sayim[n] = (sayim[n] || 0) + 1);
@@ -117,7 +118,7 @@
             durum.cozulen.push(nolar[0]); secili = new Set();
             if (durum.cozulen.length === 4) { durum.bitti = true; yeniBitti = true; heOdulAl(15); }
         } else {
-            if (Math.max(...Object.values(sayim)) === 3) mesaj('Bir tane eksik! 👀');
+            if (Math.max(...Object.values(sayim)) === 3) mesaj(L('Bir tane eksik! 👀', 'One away! 👀'));
             document.getElementById('dg-izgara').classList.add('md-sallan');
             setTimeout(() => document.getElementById('dg-izgara').classList.remove('md-sallan'), 400);
             if (hataSayisi() >= HATA) {

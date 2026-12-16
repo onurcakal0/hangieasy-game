@@ -1,5 +1,5 @@
 {% extends 'modlar/temel.html' %}
-{% block mod_adi %}Listeyi Tamamla{% endblock %}
+{% block mod_adi %}{{ L('Listeyi Tamamla', 'Name Them All') }}{% endblock %}
 {% block mod_stil %}
     .lt-ust { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
     .lt-ust .md-girdi { flex: 1 1 220px; }
@@ -33,14 +33,14 @@
         <div class="lt-ust">
             <input class="md-girdi" id="lt-girdi" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" disabled>
             <div class="lt-bilgi">
-                <div class="lt-rozet"><small>BULUNAN</small><b id="lt-sayi">0</b></div>
-                <div class="lt-rozet" id="lt-sure-kutu"><small>SÜRE</small><b id="lt-sure">0:00</b></div>
+                <div class="lt-rozet"><small>{{ L('BULUNAN', 'FOUND') }}</small><b id="lt-sayi">0</b></div>
+                <div class="lt-rozet" id="lt-sure-kutu"><small>{{ L('SÜRE', 'TIME') }}</small><b id="lt-sure">0:00</b></div>
             </div>
-            <button class="md-btn ikincil" id="lt-pes" disabled>Pes et</button>
+            <button class="md-btn ikincil" id="lt-pes" disabled>{{ L('Pes et', 'Give up') }}</button>
         </div>
         <div class="lt-baslat" id="lt-baslat">
             <p id="lt-yonerge"></p>
-            <button class="md-btn" id="lt-basla">▶ Başlat</button>
+            <button class="md-btn" id="lt-basla">▶ {{ L('Başlat', 'Start') }}</button>
         </div>
         <div class="lt-liste" id="lt-liste"></div>
     </div>
@@ -60,8 +60,12 @@
         document.getElementById('lt-sure-kutu').classList.toggle('az', kalan <= 30);
     };
     document.getElementById('lt-yonerge').textContent =
-        `${ogeler.length} cevabın hepsini ${Math.round(toplamSure / 60)} dakikada bulmaya çalış. Hazır olunca başlat.`;
-    girdi.placeholder = (ICERIK.yonerge || 'Bir cevap yaz') + '…';
+        (() => {
+            const dk = toplamSure % 60 === 0, n = dk ? toplamSure / 60 : toplamSure;
+            return L(`${ogeler.length} cevabın hepsini ${n} ${dk ? 'dakikada' : 'saniyede'} bulmaya çalış. Hazır olunca başlat.`,
+                     `Find all ${ogeler.length} answers in ${n} ${dk ? (n === 1 ? 'minute' : 'minutes') : 'seconds'}. Press start when ready.`);
+        })();
+    girdi.placeholder = (ICERIK.yonerge || L('Bir cevap yaz', 'Type an answer')) + '…';
     liste.innerHTML = ogeler.map((o, i) =>
         `<div class="lt-oge" id="lt-${i}">${o.etiket ? `<small>${heKacis(o.etiket)}</small>` : ''}<span></span></div>`).join('');
     sureYaz();
@@ -100,10 +104,10 @@
         document.getElementById('lt-son').innerHTML = `
             <div class="lt-son">
                 <h2>${bulunan.size}/${ogeler.length}</h2>
-                <div style="color:var(--he-ink-2)">${hepsi ? `Hepsini buldun! ${toplamSure - kalan} saniyede 🏆` : 'Kırmızılar kaçırdıkların.'}</div>
+                <div style="color:var(--he-ink-2)">${hepsi ? L(`Hepsini buldun! ${toplamSure - kalan} saniyede 🏆`, `You got them all in ${toplamSure - kalan} seconds! 🏆`) : L('Kırmızılar kaçırdıkların.', 'The red ones are the ones you missed.')}</div>
                 <div class="kt-butonlar">
-                    <button class="md-btn" onclick="heSonucAc()">⚔️ Meydan oku</button>
-                    <button class="md-btn ikincil" onclick="location.reload()">↻ Tekrar dene</button>
+                    <button class="md-btn" onclick="heSonucAc()">⚔️ ${L('Meydan oku', 'Challenge a friend')}</button>
+                    <button class="md-btn ikincil" onclick="location.reload()">↻ ${L('Tekrar dene', 'Try again')}</button>
                 </div>
             </div>`;
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -112,7 +116,7 @@
     }
 
     document.getElementById('lt-basla').addEventListener('click', basla);
-    document.getElementById('lt-pes').addEventListener('click', () => { if (confirm('Pes edip cevapları görmek istiyor musun?')) bitir(); });
+    document.getElementById('lt-pes').addEventListener('click', () => { if (confirm(L('Pes edip cevapları görmek istiyor musun?', 'Give up and see the answers?'))) bitir(); });
 })();
 </script>
 {% endblock %}
