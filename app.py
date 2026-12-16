@@ -42,6 +42,18 @@ load_dotenv()
 # 🚀 2. MOTORU ÇALIŞTIR
 app = Flask(__name__)
 
+
+@app.url_defaults
+def _statik_surum(endpoint, values):
+    """url_for('static', ...) adreslerine dosya değişim zamanını ekler (?v=...).
+    Dosya güncellenince adres değişir; tarayıcı/Cloudflare eski kopyayı kullanmaz."""
+    if endpoint != 'static' or 'v' in values or not values.get('filename'):
+        return
+    try:
+        values['v'] = int(os.stat(os.path.join(app.static_folder, values['filename'])).st_mtime)
+    except OSError:
+        pass
+
 # --- 🔐 GÜVENLİK VE UYGULAMA AYARLARI ---
 # İki farklı secret key vardı, onları kasadan çekip tek bir mühürde birleştirdik.
 app.config['SECRET_KEY'] = os.getenv('SECRET_KEY')
