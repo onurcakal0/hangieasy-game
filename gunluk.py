@@ -125,6 +125,8 @@ ROZETLER = [
 
 # app.py doldurur: kullanici_id -> {sonuclar, modlar, olusturulan, yorum, begeni, takipci, coin, kozmetik}
 EK_VERI = None
+# lig.py doldurur: (kullanici_id, oynanan_gunler, bugun) -> dondurulmuş günler kümesi (seri dondurucu)
+SERI_KORUMA = None
 
 
 def _tr_gun(dt):
@@ -156,7 +158,13 @@ def kullanici_ozeti(kullanici_id, Oyun, dil='tr'):
         if gn is not None:
             gunler.add(gn)
             saatler.append(saat)
-    mevcut, en_uzun = seri_hesapla(list(gunler), bugun)
+    donmus = set()
+    if SERI_KORUMA:
+        try:
+            donmus = SERI_KORUMA(kullanici_id, gunler, bugun) or set()
+        except Exception as e:  # dondurucu bozulsa da seri hesaplansın
+            print(f"⚠️ Seri dondurucu uygulanamadı: {e!r}")
+    mevcut, en_uzun = seri_hesapla(list(gunler | donmus), bugun)
 
     modlar = {}
     if satirlar:
@@ -208,9 +216,10 @@ def kullanici_ozeti(kullanici_id, Oyun, dil='tr'):
                      emoji=e, var=a in kazanilan) for a, ad, ac, e, en in ROZETLER]
     rozetler.sort(key=lambda r: not r['var'])  # kazanılanlar önde
     son_gunler = [(bugun - i) in gunler for i in range(13, -1, -1)]
+    donmus_gunler = [(bugun - i) in donmus and (bugun - i) not in gunler for i in range(13, -1, -1)]
     return dict(seri=mevcut, en_uzun=en_uzun, cozulen=len(cozulen), oynanan=len(satirlar), biten=biten,
                 rozetler=rozetler, rozet_sayisi=len(kazanilan), bugun_oynadi=bugun in gunler,
-                son_gunler=son_gunler)
+                son_gunler=son_gunler, donmus_gunler=donmus_gunler)
 
 
 def _siralama(oyun_id, gun, Kullanici, limit=10):

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    {% include 'components/seo_head.html' %}
+    <script src="{{ url_for('static', filename='js/csrf.js') }}"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Haftalık Lig | HangiEasy</title>
+    <meta name="description" content="HangiEasy haftalık lig: test çöz, XP topla, Bronz'dan Elmas'a yüksel. Her hafta ilk 3'e HE-Coin ödülü.">
+    <meta name="robots" content="noindex">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+    {% include 'components/pwa_head.html' %}
+    {% set L_AD, L_EMOJI, L_RENK = ligler[lig_no] %}
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Instrument Sans', system-ui, sans-serif; color: #fff4ec; min-height: 100vh;
+            background: radial-gradient(70% 45% at 50% 0%, color-mix(in srgb, {{ L_RENK }} 22%, transparent), transparent 70%), #140b2b; }
+        .ust { display: flex; justify-content: space-between; align-items: center; padding: 16px 5%; }
+        .ust a { color: #c9bbe6; text-decoration: none; font-weight: 700; font-size: 14px; padding: 9px 14px; border-radius: 999px; border: 1px solid #3a2766; }
+        .ust a:hover { color: #fff; border-color: #ff9f1c; }
+        main { max-width: 760px; margin: 0 auto; padding: 0 5% 60px; }
+
+        .ligler { display: flex; justify-content: center; gap: 10px; margin: 6px 0 18px; }
+        .ligler span { width: 54px; height: 54px; border-radius: 16px; display: grid; place-items: center; font-size: 26px;
+            background: rgba(255, 255, 255, .04); border: 1px solid #3a2766; filter: grayscale(.85) opacity(.45); transition: .3s; }
+        .ligler span.gecildi { filter: grayscale(.3) opacity(.8); }
+        .ligler span.aktif { width: 76px; height: 76px; font-size: 40px; filter: none; border-color: var(--r);
+            background: radial-gradient(circle, color-mix(in srgb, var(--r) 30%, transparent), transparent 70%); box-shadow: 0 0 30px color-mix(in srgb, var(--r) 55%, transparent);
+            animation: ligNabiz 2.6s ease-in-out infinite; }
+        @keyframes ligNabiz { 50% { transform: translateY(-3px); } }
+        .ligler { align-items: center; }
+        h1 { text-align: center; font: 900 clamp(28px, 5vw, 40px)/1.1 'Archivo', sans-serif; font-stretch: 108%; }
+        h1 em { font-style: normal; color: {{ L_RENK }}; }
+        .alt { text-align: center; color: #9584b8; margin: 8px 0 18px; font-size: 14.5px; }
+        .alt b { color: #fff4ec; font-variant-numeric: tabular-nums; }
+
+        .ozet { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; }
+        .ozet div { padding: 14px; border-radius: 16px; background: #1f1440; border: 1px solid #3a2766; text-align: center; }
+        .ozet b { display: block; font: 900 24px/1.1 'Archivo', sans-serif; color: #ffcf5a; }
+        .ozet span { font-size: 12.5px; color: #9584b8; font-weight: 700; }
+
+        .liste { list-style: none; border-radius: 22px; overflow: hidden; border: 1px solid #3a2766; background: #1a1033; }
+        .liste li { display: grid; grid-template-columns: 34px 40px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 11px 16px; border-bottom: 1px solid #2a1d52; }
+        .liste li:last-child { border-bottom: 0; }
+        .liste .s { font: 900 16px 'Archivo', sans-serif; color: #9584b8; text-align: center; }
+        .liste li:nth-child(1) .s { color: #ffd166; } .liste li:nth-child(2) .s { color: #e5e7f5; } .liste li:nth-child(3) .s { color: #e3a066; }
+        .liste .i { min-width: 0; display: flex; align-items: center; gap: 8px; font-weight: 700; }
+        .liste .i a { color: inherit; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .liste .x { font: 800 15px 'Archivo', sans-serif; color: #ffcf5a; font-variant-numeric: tabular-nums; }
+        .liste li.ben { background: linear-gradient(90deg, rgba(255, 159, 28, .16), transparent); }
+        .liste li.ben .i a::after { content: ' (sen)'; color: #ff9f1c; font-weight: 800; }
+        .bolge { display: block !important; padding: 8px 16px !important; font-size: 12px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; }
+        .bolge.yuk { color: #3ddc97; background: rgba(61, 220, 151, .08); }
+        .bolge.dus { color: #ff6b8a; background: rgba(255, 107, 138, .08); }
+        .bos { padding: 30px 20px; text-align: center; color: #9584b8; }
+        .btn { display: inline-block; margin-top: 14px; padding: 13px 24px; border-radius: 999px; font-weight: 800; text-decoration: none; color: #1b0d00; background: linear-gradient(180deg, #ffd27a, #ff9a1f); }
+
+        .kurallar { margin-top: 22px; padding: 18px 20px; border-radius: 20px; background: #1f1440; border: 1px solid #3a2766; color: #c9bbe6; font-size: 14px; line-height: 1.6; }
+        .kurallar h2 { font: 800 16px 'Archivo', sans-serif; color: #fff4ec; margin-bottom: 8px; }
+        .kurallar ul { padding-left: 18px; }
+        .kurallar b { color: #ffcf5a; }
+
+        .perde { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 20px; background: rgba(10, 5, 25, .75); backdrop-filter: blur(5px); }
+        .perde[hidden] { display: none; }
+        .pencere { width: min(400px, 100%); padding: 28px 24px; border-radius: 24px; text-align: center; background: #1f1440; border: 2px solid var(--r, #ff9f1c);
+            box-shadow: 0 0 60px color-mix(in srgb, var(--r, #ff9f1c) 45%, transparent); animation: gir .5s cubic-bezier(.2, .8, .2, 1); }
+        @keyframes gir { from { opacity: 0; transform: scale(.85); } }
+        .pencere .e { font-size: 72px; line-height: 1; }
+        .pencere h2 { font: 900 26px/1.2 'Archivo', sans-serif; margin: 12px 0 6px; }
+        .pencere p { color: #c9bbe6; margin-bottom: 16px; }
+        .pencere .coin { display: inline-block; margin-bottom: 16px; padding: 8px 16px; border-radius: 999px; background: rgba(255, 207, 90, .14); border: 1px solid rgba(255, 207, 90, .45); color: #ffcf5a; font-weight: 800; }
+        .pencere button { border: 0; cursor: pointer; padding: 12px 28px; border-radius: 999px; font-weight: 800; color: #1b0d00; background: linear-gradient(180deg, #ffd27a, #ff9a1f); }
+        @media (max-width: 520px) { .ozet { grid-template-columns: 1fr 1fr 1fr; } .ozet b { font-size: 20px; } .ligler span { width: 44px; height: 44px; font-size: 21px; } .ligler span.aktif { width: 64px; height: 64px; font-size: 34px; } }
+        @media (prefers-reduced-motion: reduce) { .ligler span.aktif { animation: none; } }
+    </style>
+</head>
+<body>
+    <header class="ust">
+        <a href="/">← Ana sayfa</a>
+        {% if girisli %}<a href="/profil">Profilim</a>{% else %}<a href="/giris">Giriş yap</a>{% endif %}
+    </header>
+    <main>
+        <div class="ligler" aria-label="Ligler">
+            {% for no, (ad, emoji, renk) in ligler.items() %}
+            <span class="{{ 'aktif' if no == lig_no else ('gecildi' if no < lig_no else '') }}" style="--r:{{ renk }}" title="{{ ad }} Ligi">{{ emoji }}</span>
+            {% endfor %}
+        </div>
+        <h1><em>{{ L_AD }}</em> Ligi</h1>
+        <p class="alt">Hafta bitimine <b id="kalan">--</b> · Pazartesi 00:00'da sıralama kapanır</p>
+
+        {% if girisli %}
+        <div class="ozet">
+            <div><b>{{ benim_xp }}</b><span>bu haftaki XP</span></div>
+            <div><b>{% for l in liste if l.ben %}{{ l.sira if benim_xp else '–' }}{% endfor %}</b><span>sıran</span></div>
+            <div><b>{{ aktif }}</b><span>aktif oyuncu</span></div>
+        </div>
+        {% endif %}
+
+        <ol class="liste">
+            {% set aktifler = liste|selectattr('xp')|list %}
+            {% for l in liste %}
+                {% if loop.first and yukselen %}<li class="bolge yuk">▲ Yükselme bölgesi · ilk {{ yukselen }}</li>{% endif %}
+                {% if dusen and l.xp and l.sira == aktifler|length - dusen + 1 %}<li class="bolge dus">▼ Düşme bölgesi · son {{ dusen }}</li>{% endif %}
+                {% if not l.xp and loop.index0 and liste[loop.index0 - 1].xp %}<li class="bolge">Bu hafta henüz oynamadı</li>{% endif %}
+                <li class="{{ 'ben' if l.ben else '' }}">
+                    <span class="s">{{ l.sira if l.xp else '–' }}</span>
+                    <span class="he-av he-av-md">{% if l.resim %}<img src="{{ l.resim }}" alt="">{% else %}<span class="he-av-harf">{{ l.isim[:1]|upper }}</span>{% endif %}{% if l.cerceve %}<i class="cerceve-ring cerceve-{{ l.cerceve }}"></i>{% endif %}</span>
+                    <span class="i"><a href="/profil/{{ l.isim }}">{{ l.isim }}</a>{% if l.unvan %}<span class="he-unvan" style="--u:{{ l.unvan.renk }}">{{ l.unvan.emoji }} {{ l.unvan.ad }}</span>{% endif %}</span>
+                    <span class="x">{{ l.xp }} XP</span>
+                </li>
+            {% else %}
+                <li class="bos">Bu ligde bu hafta henüz kimse oynamadı. İlk sen başla, zirveye otur!<br><a class="btn" href="/">▶ Test çöz</a></li>
+            {% endfor %}
+        </ol>
+        {% if not girisli %}
+        <p class="bos">Lige katılmak için <a href="/kayit" style="color:#ff9f1c;font-weight:800">ücretsiz hesap aç</a>; oynadığın her test XP kazandırır.</p>
+        {% endif %}
+
+        <section class="kurallar">
+            <h2>Lig nasıl işler?</h2>
+            <ul>
+                <li>Test bitirmek <b>10 XP + doğru başına 1 XP</b>, günlük bulmaca <b>20–30 XP</b>, Milyoner <b>5 + soru başına 2 XP</b> kazandırır. Aynı testi aynı gün tekrar çözmek ek XP vermez; günde en fazla <b>{{ gunluk_sinir }} XP</b> toplanır.</li>
+                <li>Hafta bitince ligin üst sıraları bir üst lige çıkar, alt sıraları bir alt lige düşer. Bütün hafta oynamayan da bir lig düşer.</li>
+                <li>Her ligin ilk 3'ü HE-Coin kazanır: <b>{{ oduller[0] * lig_no }} / {{ oduller[1] * lig_no }} / {{ oduller[2] * lig_no }}</b> (lig yükseldikçe ödül büyür).</li>
+                <li>Seriyi kaçırma korkusu mu? Mağazadaki <a href="/magaza#guclendiriciler" style="color:#3de0ff">🧊 Seri Dondurucu</a> bir gün oynamasan da serini korur.</li>
+            </ul>
+        </section>
+    </main>
+
+    {% if sonuc %}
+    {% set _y = ligler[sonuc.yeni_lig] %}
+    <div class="perde" id="sonuc-perde">
+        <div class="pencere" style="--r:{{ _y[2] }}">
+            <div class="e">{{ '🚀' if sonuc.yeni_lig > sonuc.eski_lig else ('📉' if sonuc.yeni_lig < sonuc.eski_lig else _y[1]) }}</div>
+            <h2>{% if sonuc.yeni_lig > sonuc.eski_lig %}{{ _y[0] }} Ligine yükseldin!{% elif sonuc.yeni_lig < sonuc.eski_lig %}{{ _y[0] }} Ligine düştün{% else %}{{ _y[0] }} Liginde kaldın{% endif %}</h2>
+            <p>{% if sonuc.sira %}Geçen hafta {{ ligler[sonuc.eski_lig][0] }} Liginde {{ sonuc.sira }}. oldun, {{ sonuc.xp }} XP topladın.{% else %}Geçen hafta hiç oynamadın.{% endif %}</p>
+            {% if sonuc.coin %}<div class="coin">+{{ sonuc.coin }} HE-Coin 🪙</div><br>{% endif %}
+            <button type="button" id="sonuc-tamam">Yeni haftaya başla</button>
+        </div>
+    </div>
+    {% endif %}
+
+<script>
+(function () {
+    let kalan = {{ kalan }};
+    const el = document.getElementById('kalan');
+    function yaz() {
+        const g = Math.floor(kalan / 86400), s = Math.floor(kalan % 86400 / 3600), d = Math.floor(kalan % 3600 / 60);
+        el.textContent = g ? `${g} gün ${s} sa` : `${s} sa ${d} dk`;
+    }
+    yaz(); setInterval(() => { kalan = Math.max(0, kalan - 60); yaz(); }, 60000);
+    const t = document.getElementById('sonuc-tamam');
+    if (t) t.addEventListener('click', () => {
+        document.getElementById('sonuc-perde').hidden = true;
+        fetch('/api/lig/goruldu', { method: 'POST' }).catch(() => {});
+    });
+})();
+</script>
+</body>
+</html>
