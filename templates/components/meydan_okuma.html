@@ -61,6 +61,12 @@
     .mo-btn.wa:hover { border-color: #25d366; }
     .mo-btn.x:hover { border-color: #fff; }
     .mo-btn.gorsel:hover { border-color: var(--he-chalk, #3de0ff); }
+    .mo-yuzde {
+        display: none; margin: -4px auto 12px; padding: 8px 14px; border-radius: 999px; width: fit-content; max-width: 100%;
+        font-weight: 800; font-size: 14px; color: #3ddc97; background: rgba(61, 220, 151, .1); border: 1px solid rgba(61, 220, 151, .4);
+    }
+    .mo-yuzde.acik { display: block; animation: moYuzde .4s ease; }
+    @keyframes moYuzde { from { opacity: 0; transform: scale(.9); } }
     .mo-not { color: var(--he-ink-3, #9584b8); font-size: 12.5px; margin: 10px 0 0; min-height: 16px; }
     .mo-ac-btn {
         position: fixed; right: 16px; bottom: 16px; z-index: 9998; display: none;
@@ -89,6 +95,7 @@
         <button type="button" class="mo-kapat" aria-label="{{ L('Kapat', 'Close') }}" onclick="heSonucKapat()">×</button>
         <div class="mo-sonuc-baslik" id="mo-sonuc-baslik">{{ L('Sonucun hazır!', 'Your result is ready!') }}</div>
         <p class="mo-sonuc-alt" id="mo-sonuc-alt">{{ L('Arkadaşlarına meydan oku, bakalım seni geçebilecekler mi?', 'Challenge your friends and see if they can beat you.') }}</p>
+        <p class="mo-yuzde" id="mo-yuzde" role="status"></p>
         <canvas id="mo-kart" width="1080" height="1350" aria-label="{{ L('Sonuç kartı', 'Result card') }}"></canvas>
         {% if not _uye %}
         <input class="mo-isim" id="mo-isim" type="text" maxlength="20" placeholder="{{ L('Adın (kartta ve linkte görünür)', 'Your name (shown on the card and link)') }}" autocomplete="nickname">
@@ -140,6 +147,25 @@
         if (ben > o) return { durum: 'gecti', metin: T('Kazandın! 🏆', 'You won! 🏆'), detay };
         if (ben === o) return { durum: 'esit', metin: T('Berabere! 🤝', 'It’s a tie! 🤝'), detay };
         return { durum: 'geride', metin: T('Az kaldı! 😤', 'So close! 😤'), detay };
+    }
+
+    // Oyuncunun diğer oyunculara göre yeri (sunucu en az 10 sonuç birikince döner)
+    function yuzdeMetni(kisa) {
+        const y = sonuc && sonuc.yuzdelik;
+        if (!y) return '';
+        if (y.tur === 'sonuc') return kisa ? T(`Oyuncuların %${y.oran} kadarı`, `${y.oran}% of players`)
+                                           : T(`✨ Oyuncuların %${y.oran} kadarı da bunu çıkardı`, `✨ ${y.oran}% of players got this too`);
+        if (y.ust <= 50) return kisa ? T(`İlk %${y.ust} içinde`, `Top ${y.ust}%`)
+                                     : T(`🔥 İlk %${y.ust} içindesin! Oyuncuların %${y.gecti} kadarını geçtin.`, `🔥 Top ${y.ust}%! You beat ${y.gecti}% of players.`);
+        return kisa ? '' : T(`📊 Oyuncuların %${y.gecti} kadarını geçtin. Tekrar dene, ilk %50'ye gir!`, `📊 You beat ${y.gecti}% of players. Try again to reach the top half!`);
+    }
+
+    function yuzdeGoster(v) {
+        if (!v || !sonuc) return;
+        sonuc.yuzdelik = v;
+        const el = document.getElementById('mo-yuzde');
+        el.textContent = yuzdeMetni(false); el.classList.toggle('acik', !!el.textContent);
+        if (document.getElementById('mo-perde').classList.contains('acik')) kartCiz();
     }
 
     function adim() {
@@ -204,6 +230,14 @@
 
         const k = kiyas();
         let altY = kutuY + kutuH + 100;
+        const yz = yuzdeMetni(true);
+        if (yz) {
+            x.font = `800 46px ${dsp}`;
+            const gen = x.measureText(yz).width + 80, rY = kutuY + kutuH - 26;
+            x.fillStyle = '#1f6b52'; x.beginPath(); x.roundRect(W / 2 - gen / 2, rY, gen, 72, 36); x.fill();
+            x.fillStyle = '#d6ffef'; x.fillText(yz, W / 2, rY + 52);
+            altY += 40;
+        }
         if (k) {
             x.fillStyle = k.durum === 'geride' ? '#ff6b8a' : '#3de0ff';
             x.font = `800 56px ${dsp}`; x.fillText(k.metin, W / 2, altY); altY += 64;
@@ -236,7 +270,8 @@
         const bas = k && k.durum === 'gecti' ? T('Meydan okumayı kazandım! ', 'I won the challenge! ') : '';
         if (sonuc.birim === 'sonuc') return T(`"${OYUN.baslik}" testinde ${sonuc.metin} çıktım! Sen ne çıkacaksın? ✨`, `I got ${sonuc.metin} in "${OYUN.baslik}"! What will you get? ✨`);
         const izgara = sonuc.izgara ? `\n${sonuc.izgara}\n` : ' ';
-        return `${bas}"${OYUN.baslik}": ${skorMetni(sonuc)}${izgara}${T('Beni geçebilir misin? ⚔️', 'Can you beat me? ⚔️')}`;
+        const yz = sonuc.yuzdelik && sonuc.yuzdelik.tur === 'skor' && sonuc.yuzdelik.ust <= 50 ? ` (${yuzdeMetni(true)} 🔥)` : '';
+        return `${bas}"${OYUN.baslik}": ${skorMetni(sonuc)}${yz}${izgara}${T('Beni geçebilir misin? ⚔️', 'Can you beat me? ⚔️')}`;
     }
 
     window.heMeydanPaylas = async function (kanal) {
@@ -307,8 +342,14 @@
         if (!s.sessiz) {
             try {
                 fetch('/api/oyun-sonuc/' + OYUN.id, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(Object.assign({}, sonuc, { gomulu: {{ 'true' if he_embed() else 'false' }} })) }).catch(() => {});
+                    body: JSON.stringify(Object.assign({}, sonuc, { gomulu: {{ 'true' if he_embed() else 'false' }} })) })
+                    .then(r => r.ok ? r.json() : null).then(v => v && yuzdeGoster(v.yuzdelik)).catch(() => {});
             } catch (e) {}
+        } else {
+            const p = new URLSearchParams({ birim: sonuc.birim, skor: sonuc.skor, metin: sonuc.metin });
+            if (sonuc.toplam) { p.set('dogru', sonuc.dogru); p.set('toplam', sonuc.toplam); }
+            fetch('/api/oyun-yuzdelik/' + OYUN.id + '?' + p).then(r => r.ok ? r.json() : null)
+                .then(v => v && yuzdeGoster(v.yuzdelik)).catch(() => {});
         }
         const hazir = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
         // sessiz: sonuç önceden kaydedilmişse (günlük bulmaca) pencereyi kendiliğinden açma

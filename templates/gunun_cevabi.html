@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="{{ he_dil() }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {%- if v.dil == 'en' %}
+    {%- set baslik = v.ad ~ ' Answer ' ~ v.tarih_metni ~ ' (#' ~ v.no ~ ')' ~ (': Hints Today' if v.bugun_mu else ': Hints and Solution') %}
+    {%- set aciklama = ('Stuck on today’s ' ~ v.ad ~ ' #' ~ v.no ~ '? Reveal the hints one by one, no spoilers. The answer is posted here tomorrow.') if v.bugun_mu
+        else ('The ' ~ v.ad ~ ' answer for ' ~ v.tarih_metni ~ ' (#' ~ v.no ~ '): ' ~ v.cevap.baslik ~ '. All hints, the solution and how many players solved it.') %}
+    {%- else %}
+    {%- set baslik = v.ad ~ ' Cevabı ' ~ v.tarih_metni ~ ' (#' ~ v.no ~ ')' ~ (': Bugünün İpuçları' if v.bugun_mu else ': İpuçları ve Cevap') %}
+    {%- set aciklama = ('Bugünkü ' ~ v.ad ~ ' #' ~ v.no ~ ' bulmacasında takıldın mı? İpuçlarını tek tek aç, cevabı görmeden çöz. Cevap yarın bu sayfada.') if v.bugun_mu
+        else (v.tarih_metni ~ ' ' ~ v.ad ~ ' (#' ~ v.no ~ ') cevabı: ' ~ v.cevap.baslik ~ '. Tüm ipuçları, çözüm ve kaç kişinin bildiği.') %}
+    {%- endif %}
+    <title>{{ baslik }} - HangiEasy</title>
+    <meta name="description" content="{{ aciklama|truncate(160, true, '…', 0) }}">
+    <link rel="canonical" href="{{ seo_canonical }}">
+    <meta property="og:title" content="{{ baslik }}">
+    <meta property="og:description" content="{{ aciklama }}">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="{{ seo_canonical }}">
+    {% if v.oyun.resim_url %}<meta property="og:image" content="{{ v.oyun.resim_url if v.oyun.resim_url.startswith('http') else 'https://www.hangieasy.com' ~ v.oyun.resim_url }}">{% endif %}
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4362078981934571" crossorigin="anonymous"></script>
+    <script type="application/ld+json">
+    {{ {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "Article",
+                "headline": baslik,
+                "description": aciklama,
+                "datePublished": v.tarih,
+                "dateModified": v.tarih,
+                "inLanguage": v.dil,
+                "mainEntityOfPage": seo_canonical,
+                "author": {"@type": "Organization", "name": "HangiEasy", "url": "https://www.hangieasy.com"},
+                "publisher": {"@type": "Organization", "name": "HangiEasy", "logo": {"@type": "ImageObject", "url": "https://www.hangieasy.com/static/img/favicon.png"}}
+            },
+            {
+                "@type": "BreadcrumbList",
+                "itemListElement": [
+                    {"@type": "ListItem", "position": 1, "name": "HangiEasy", "item": "https://www.hangieasy.com" ~ L('/', '/en')},
+                    {"@type": "ListItem", "position": 2, "name": L('Günün Cevabı', 'Daily Answers'), "item": "https://www.hangieasy.com" ~ v.merkez},
+                    {"@type": "ListItem", "position": 3, "name": v.ad ~ ' #' ~ v.no}
+                ]
+            }
+        ] + ([{
+            "@type": "FAQPage",
+            "mainEntity": [{
+                "@type": "Question",
+                "name": L(v.tarih_metni ~ ' ' ~ v.ad ~ ' cevabı neydi?', 'What was the ' ~ v.ad ~ ' answer on ' ~ v.tarih_metni ~ '?'),
+                "acceptedAnswer": {"@type": "Answer", "text": v.cevap.baslik ~ ('. ' ~ v.cevap.satirlar|join(' ') if v.cevap.satirlar else '')}
+            }]
+        }] if not v.bugun_mu else [])
+    }|tojson }}
+    </script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: #1a1033; color: #fff4ec; min-height: 100vh; }
+        .ust {
+            display: flex; align-items: center; justify-content: space-between; padding: 14px 5%;
+            border-bottom: 1px solid #3a2766; position: sticky; top: 0; z-index: 5;
+            background: rgba(26, 16, 51, .8); backdrop-filter: blur(12px);
+        }
+        .logo { font-size: 24px; font-weight: 800; text-decoration: none; background: linear-gradient(90deg, #ff9f1c, #ff007a); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+        main { max-width: 760px; margin: 0 auto; padding: 26px 18px 60px; }
+        .yol { font-size: 13px; color: #9584b8; margin-bottom: 14px; }
+        .yol a { color: #c9bbe6; text-decoration: none; }
+        .yol a:hover { color: #ff9f1c; }
+        h1 { font-size: clamp(25px, 5vw, 36px); line-height: 1.15; margin-bottom: 10px; }
+        .giris { color: #c9bbe6; font-size: 16.5px; line-height: 1.6; margin-bottom: 20px; }
+        .gezinti { display: flex; gap: 8px; justify-content: space-between; margin-bottom: 22px; }
+        .gezinti a, .gezinti span { padding: 8px 14px; border-radius: 999px; border: 1px solid #3a2766; color: #fff4ec; text-decoration: none; font-weight: 700; font-size: 14px; }
+        .gezinti a:hover { border-color: #ff9f1c; }
+        .gezinti span { opacity: .35; }
+        h2 { font-size: 21px; margin: 26px 0 12px; }
+        .ipuclari { display: grid; gap: 10px; }
+        details.ipucu { border-radius: 14px; background: #261847; border: 1px solid #3a2766; overflow: hidden; }
+        details.ipucu[open] { border-color: rgba(61, 224, 255, .5); }
+        details.ipucu summary {
+            list-style: none; cursor: pointer; display: flex; align-items: center; gap: 12px; padding: 14px 16px; font-weight: 700;
+        }
+        details.ipucu summary::-webkit-details-marker { display: none; }
+        details.ipucu summary::after { content: '{{ L("Göster", "Reveal") }} ▾'; margin-left: auto; color: #3de0ff; font-size: 13px; font-weight: 800; }
+        details.ipucu[open] summary::after { content: '▴'; }
+        details.ipucu .e { font-size: 20px; }
+        details.ipucu .deger { padding: 0 16px 16px 48px; font-size: 18px; font-weight: 800; color: #ffd166; }
+        .cevap {
+            margin-top: 12px; padding: 20px; border-radius: 18px;
+            background: linear-gradient(135deg, rgba(61, 220, 151, .16), rgba(61, 224, 255, .1)); border: 1px solid rgba(61, 220, 151, .5);
+        }
+        .cevap small { color: #3ddc97; font-weight: 800; letter-spacing: .1em; font-size: 12px; }
+        .cevap b { display: block; font-size: 30px; margin: 6px 0 8px; }
+        .cevap p { color: #e7dcff; line-height: 1.6; margin-top: 4px; }
+        .kilit {
+            margin-top: 12px; padding: 22px; border-radius: 18px; text-align: center;
+            background: #261847; border: 1px dashed #4a3580;
+        }
+        .kilit b { display: block; font-size: 19px; margin-bottom: 6px; }
+        .kilit p { color: #c9bbe6; }
+        .sayac { font-family: 'Archivo', sans-serif; font-size: 34px; font-weight: 900; color: #ff9f1c; margin: 10px 0 4px; letter-spacing: .04em; }
+        .istat { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .istat div { padding: 14px; border-radius: 14px; background: #261847; border: 1px solid #3a2766; text-align: center; }
+        .istat b { display: block; font-size: 26px; color: #3de0ff; }
+        .istat span { color: #c9bbe6; font-size: 13px; font-weight: 700; }
+        .oyna {
+            display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-top: 26px;
+            padding: 18px 20px; border-radius: 18px; background: linear-gradient(135deg, rgba(255, 159, 28, .2), rgba(255, 0, 122, .16)); border: 1px solid rgba(255, 159, 28, .5);
+        }
+        .oyna span { color: #c9bbe6; display: block; font-size: 14px; margin-top: 2px; }
+        .diger { display: flex; gap: 10px; flex-wrap: wrap; }
+        .diger a { flex: 1 1 200px; padding: 14px 16px; border-radius: 14px; background: #261847; border: 1px solid #3a2766; color: #fff4ec; text-decoration: none; font-weight: 700; }
+        .diger a:hover { border-color: #ff9f1c; }
+        .metin { color: #c9bbe6; line-height: 1.7; }
+        @media (max-width: 520px) { .istat b { font-size: 21px; } }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+    {% include 'components/pwa_head.html' %}
+</head>
+<body>
+    <header class="ust">
+        <a href="{{ L('/', '/en') }}" class="logo">HangiEasy</a>
+        <a href="{{ v.merkez }}" class="btn-kirmizi" style="padding: 8px 16px; text-decoration: none; font-weight: 700; font-size: 14px;">{{ L('Tüm cevaplar', 'All answers') }}</a>
+    </header>
+    <main>
+        <nav class="yol"><a href="{{ L('/', '/en') }}">HangiEasy</a> › <a href="{{ v.merkez }}">{{ L('Günün Cevabı', 'Daily Answers') }}</a> › {{ v.ad }}</nav>
+        <h1>{{ v.emoji }} {{ baslik }}</h1>
+        <p class="giris">
+            {% if v.bugun_mu %}
+            {{ L('Bugünün ' ~ v.ad ~ ' bulmacasında takıldıysan doğru yerdesin. Aşağıdaki ipuçlarını tek tek açabilirsin; cevabı görmeden çözme şansın devam eder. Cevap yarın sabah bu sayfada açıklanır.',
+                 'Stuck on today’s ' ~ v.ad ~ '? Reveal the hints below one at a time and still solve it yourself. The answer is posted on this page tomorrow.') }}
+            {% else %}
+            {{ L(v.tarih_metni ~ ' tarihli ' ~ v.ad ~ ' bulmacasının (#' ~ v.no ~ ') ipuçları ve cevabı aşağıda. Bu bulmacayı arşivden hâlâ oynayabilirsin.',
+                 'Here are the hints and the answer for the ' ~ v.ad ~ ' puzzle of ' ~ v.tarih_metni ~ ' (#' ~ v.no ~ '). You can still play it from the archive.') }}
+            {% endif %}
+        </p>
+
+        <div class="gezinti">
+            {% if v.onceki %}<a href="{{ v.onceki }}" rel="prev">← {{ L('Önceki gün', 'Previous day') }}</a>{% else %}<span>← {{ L('Önceki gün', 'Previous day') }}</span>{% endif %}
+            {% if v.sonraki %}<a href="{{ v.sonraki }}" rel="next">{{ L('Sonraki gün', 'Next day') }} →</a>{% else %}<span>{{ L('Sonraki gün', 'Next day') }} →</span>{% endif %}
+        </div>
+
+        <h2>💡 {{ L('İpuçları', 'Hints') }}</h2>
+        <div class="ipuclari">
+            {% for ip in v.ipuclari %}
+            <details class="ipucu"{% if not v.bugun_mu %} open{% endif %}>
+                <summary><span class="e">{{ ip.e }}</span> {{ L(loop.index ~ '. ipucu', 'Hint ' ~ loop.index) }}: {{ ip.ad }}</summary>
+                <div class="deger">{{ ip.deger }}</div>
+            </details>
+            {% endfor %}
+        </div>
+
+        <h2>✅ {{ L('Cevap', 'Answer') }}</h2>
+        {% if v.bugun_mu %}
+        <div class="kilit">
+            <b>🔒 {{ L('Bugünün cevabı yarın açıklanacak', 'Today’s answer is revealed tomorrow') }}</b>
+            <p>{{ L('Sıralama adil kalsın diye cevabı gün bitmeden yayınlamıyoruz. Yeni bulmacaya kalan süre:', 'To keep the leaderboard fair we post it after the day ends. Next puzzle in:') }}</p>
+            <div class="sayac" id="sayac">--:--:--</div>
+        </div>
+        {% else %}
+        <div class="cevap">
+            <small>{{ L('CEVAP', 'ANSWER') }} · #{{ v.no }}</small>
+            <b>{{ v.cevap.baslik }}</b>
+            {% for s in v.cevap.satirlar %}<p>{{ s }}</p>{% endfor %}
+        </div>
+        {% endif %}
+
+        {% if v.istatistik and v.istatistik.n >= 3 %}
+        <h2>📊 {{ L('Bu bulmacada oyuncular', 'How players did') }}</h2>
+        <div class="istat">
+            <div><b>{{ v.istatistik.n }}</b><span>{{ L('kişi oynadı', 'players') }}</span></div>
+            <div><b>{{ L('%' ~ v.istatistik.oran, v.istatistik.oran ~ '%') }}</b><span>{{ L('çözdü', 'solved it') }}</span></div>
+            <div><b>{{ v.istatistik.ort if v.istatistik.ort is not none else '-' }}</b><span>{% if v.istatistik.dortlu %}{{ L('ortalama hata', 'avg. mistakes') }}{% else %}{{ L('ortalama tahmin', 'avg. guesses') }}{% endif %}</span></div>
+        </div>
+        {% endif %}
+
+        <div class="oyna">
+            <div>
+                <b>{{ v.emoji }} {% if v.bugun_mu %}{{ L('Şimdi kendin çöz', 'Solve it yourself') }}{% else %}{{ L('Bu bulmacayı arşivden oyna', 'Play this puzzle from the archive') }}{% endif %}</b>
+                <span>{{ L('Ücretsiz, üyelik gerekmez. Serini koru, sıralamaya gir.', 'Free, no sign-up. Keep your streak and climb the leaderboard.') }}</span>
+            </div>
+            {% if v.bugun_mu %}
+            <a class="btn-sari" href="{{ url_for('oyun_sayfasi', oyun_id=v.oyun.id) }}" style="padding: 11px 20px; text-decoration: none;">{{ L('Oyna →', 'Play →') }}</a>
+            {% else %}
+            <a class="btn-sari" href="{{ url_for('oyun_sayfasi', oyun_id=v.oyun.id, gun=v.gun) }}" style="padding: 11px 20px; text-decoration: none;">{{ L('Oyna →', 'Play →') }}</a>
+            {% endif %}
+        </div>
+
+        <h2>🗓️ {{ L('Aynı günün diğer bulmacaları', 'Other puzzles from this day') }}</h2>
+        <div class="diger">
+            {% for d in v.digerleri %}<a href="{{ d.url }}">{{ d.emoji }} {{ d.ad }} #{{ v.no }}</a>{% endfor %}
+        </div>
+
+        <h2>❓ {{ L('Nasıl oynanır?', 'How to play') }}</h2>
+        <p class="metin">
+            {% if v.mod == 'kariyer_yolu' %}{{ L('Futbolcunun kariyerindeki kulüpleri sırayla görürsün. 6 tahmin hakkın var; her yanlış tahminde yeni bir ipucu açılır. Ne kadar az tahminde bulursan sıralamada o kadar öne geçersin.', 'You see the clubs from a footballer’s career. You have 6 guesses and every miss reveals another clue. Fewer guesses means a higher place on the leaderboard.') }}
+            {% elif v.mod == 'gunun_ulkesi' %}{{ L('Kıta, nüfus, bayrak renkleri gibi ipuçlarından ülkeyi bulmaya çalışırsın. 6 hakkın var; her yanlış tahminde yeni bir ipucu açılır.', 'Guess the country from clues like continent, population and flag colours. You have 6 guesses and every miss reveals a new clue.') }}
+            {% else %}{{ L('16 kelimeyi ortak noktalarına göre dört gruba ayırırsın. En fazla 4 hata yapabilirsin; az hatayla bitiren sıralamada öne geçer.', 'Sort 16 words into four groups of four by what they have in common. You can make up to 4 mistakes; fewer mistakes ranks higher.') }}{% endif %}
+        </p>
+    </main>
+    {% if v.bugun_mu %}
+    <script>
+        // Türkiye saatiyle gece yarısına kalan süre
+        (function () {
+            const el = document.getElementById('sayac');
+            function tik() {
+                const simdi = Date.now() + 3 * 3600 * 1000, kalan = 86400000 - (simdi % 86400000);
+                if (kalan < 1500) { location.reload(); return; }
+                const s = Math.floor(kalan / 1000), p = (n) => String(n).padStart(2, '0');
+                el.textContent = p(Math.floor(s / 3600)) + ':' + p(Math.floor(s / 60) % 60) + ':' + p(s % 60);
+            }
+            tik(); setInterval(tik, 1000);
+        })();
+    </script>
+    {% endif %}
+    {% include 'components/pwa.html' %}
+</body>
+</html>

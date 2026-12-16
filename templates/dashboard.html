@@ -602,7 +602,9 @@
 
 
     <!-- SLIDER / GURUR TABLOSU -->
-    {% set trend_oyunlar = oyunlar[:3] %}
+    {% set _gundem = gundem_testleri('tr', 3) %}
+    {% set _gundem_idler = _gundem|map(attribute='id')|list %}
+    {% set trend_oyunlar = (_gundem + (oyunlar|rejectattr('id', 'in', _gundem_idler)|list))[:3] %}
     {% if trend_oyunlar|length > 0 %}
     <div class="gurur-vitrini">
         <div class="gurur-baslik">HangiEasy Gurur Tablosu <span>Günün bombası</span></div>
@@ -612,7 +614,7 @@
                 <div class="slide">
                     <img src="{{ oyun.resim_url }}" alt="{{ oyun.baslik }}" loading="lazy">
                     <div class="slide-katman">
-                        <div class="slide-etiket">Trend #{{ loop.index }}</div>
+                        <div class="slide-etiket">{% if oyun.id in _gundem_idler %}🔥 Gündemde{% else %}Trend #{{ loop.index - _gundem|length }}{% endif %}</div>
                         <h2 class="slide-baslik"><a class="kart-link" href="{{ url_for('oyun_sayfasi', oyun_id=oyun.id) }}">{{ oyun.baslik }}</a></h2>
                         <p class="slide-aciklama">{{ oyun.aciklama }}</p>
                         <button class="slide-btn"

@@ -63,7 +63,10 @@
         </div>
         <div class="bugun">
             <div><b>{{ L('Bugünün bulmacası', 'Today’s puzzle') }} · #{{ bugun % 1000 }}</b><span>{{ gunluk_tarih(bugun) }}</span></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <a class="btn-kirmizi" href="{{ url_for('cevap_merkezi_en' if he_dil() == 'en' else 'cevap_merkezi') }}" style="padding: 11px 18px; text-decoration: none; font-weight: 700;">💡 {{ L('İpuçları ve cevaplar', 'Hints and answers') }}</a>
             <a class="btn-sari" href="{{ url_for('oyun_sayfasi', oyun_id=oyun.id) }}" style="padding: 11px 20px; text-decoration: none;">{{ L('Bugünü oyna →', 'Play today →') }}</a>
+            </div>
         </div>
         <div class="izgara">
             {% for g in gunler %}

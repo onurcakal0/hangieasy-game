@@ -184,6 +184,9 @@ class Oyun(db.Model):
     icerik = db.Column(db.Text, nullable=True)
     # Testin dili: 'tr' (ana site) ya da 'en' (/en sayfası)
     dil = db.Column(db.String(5), nullable=True, default='tr')
+    # Gündem testi: admin işaretler; 14 gün ana sayfa vitrininde ve /gundem'de öne çıkar
+    gundem = db.Column(db.Boolean, default=False)
+    gundem_tarihi = db.Column(db.DateTime, nullable=True)
 
 class Soru(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -453,6 +456,8 @@ with app.app_context():
         "ALTER TABLE kullanici ADD COLUMN IF NOT EXISTS rol VARCHAR(80) DEFAULT 'uye'",
         "ALTER TABLE oyun ADD COLUMN IF NOT EXISTS icerik TEXT",
         "ALTER TABLE oyun ADD COLUMN IF NOT EXISTS dil VARCHAR(5) DEFAULT 'tr'",
+        "ALTER TABLE oyun ADD COLUMN IF NOT EXISTS gundem BOOLEAN DEFAULT FALSE",
+        "ALTER TABLE oyun ADD COLUMN IF NOT EXISTS gundem_tarihi TIMESTAMP",
         "ALTER TABLE kullanici ADD COLUMN IF NOT EXISTS haftalik_eposta BOOLEAN DEFAULT FALSE",
         "ALTER TABLE kullanici ADD COLUMN IF NOT EXISTS son_haftalik_eposta VARCHAR(10)"
     ]
@@ -1839,6 +1844,14 @@ TOPLULUK = topluluk.rotalari_kur(app, db, csrf, limiter, Kullanici, Oyun, OyunSo
 import haftalik
 haftalik.rotalari_kur(app, db, csrf, limiter, Kullanici, Oyun, OyunSonuc, gunluk.GunlukSonuc, gunluk.kullanici_ozeti,
                       aktif_kullanici_getir, send_email_via_resend)
+import cevaplar
+CEVAPLAR = cevaplar.rotalari_kur(app, db, Oyun, OyunSonuc, _oyun_icerigi)
+import veri
+veri.rotalari_kur(app, db, Oyun, OyunSonuc)
+import gundem
+GUNDEM = gundem.rotalari_kur(app, db, csrf, Oyun, admin_gerekli, CEVAPLAR['gunluk_adresleri'])
+import hikaye
+HIKAYE = hikaye.rotalari_kur(app, db, Oyun)
 
 
 # --- Kullanıcıların yeni mod testleri: içerik düzenleyici ---
@@ -2951,12 +2964,16 @@ def serve_sitemap_xml():
     from xml.sax.saxutils import escape as xml_escape
     sabit = ['/', '/en', '/passaparola', '/guess-valorant', '/guess-lol', '/guess-turkey',
              '/guess-world', '/guess-word', '/world-cup-2026', '/hangisi', '/blog',
+             '/gunun-cevabi', '/en/daily-answers', '/gundem', '/hikayeler', '/turkiye-ne-kadar-biliyor', '/en/how-much-do-people-know',
              '/hangi-hikaye', '/komplike-futbol', '/hakkimizda', '/iletisim',
              '/veri-gizlilik', '/kullanici-sozlesmesi', '/aydinlatma-metni']
     adresler = [(yol, None) for yol in sabit]
-    adresler += [('/oyun/%d' % o.id, None) for o in Oyun.query.with_entities(Oyun.id).order_by(Oyun.id).all()]
+    adresler += [('/oyun/%d' % o.id, o.gundem_tarihi if o.gundem else None) for o in
+                 Oyun.query.with_entities(Oyun.id, Oyun.gundem, Oyun.gundem_tarihi).order_by(Oyun.id).all()]
     adresler += [('/gunluk/%d/arsiv' % o.id, None) for o in
                  Oyun.query.with_entities(Oyun.id).filter(Oyun.oyun_modu.in_(gunluk.GUNLUK_MODLAR)).all()]
+    adresler += [(yol, None) for yol in CEVAPLAR['sitemap_adresleri']()]
+    adresler += [(yol, None) for yol in HIKAYE['sitemap_adresleri']()]
     adresler += [('/hangisi/%d' % o.id, o.tarih) for o in
                  HangisiOyun.query.with_entities(HangisiOyun.id, HangisiOyun.tarih).order_by(HangisiOyun.id).all()]
     adresler += [('/blog/%s' % m.slug, m.tarih) for m in

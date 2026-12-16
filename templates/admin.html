@@ -131,6 +131,7 @@
             transition: all .15s;
         }
         .btn:hover { border-color: #3de0ff; color: #3de0ff; }
+        .btn.gundem-acik { border-color: #ff9f1c; color: #ff9f1c; background: rgba(255, 159, 28, .1); }
         .btn.tehlike:hover { border-color: #ff6b8a; color: #ff6b8a; background: rgba(255, 107, 138, .08); }
         .btn.ana { border: 0; color: #1a1033; background: linear-gradient(90deg, #ff9f1c, #ffb347); padding: 10px 20px; font-size: 14px; }
         .btn.ana:hover { color: #1a1033; filter: brightness(1.08); }
@@ -264,7 +265,7 @@
                     <thead><tr><th>#</th><th>Kapak</th><th>Başlık</th><th>Mod</th><th>Oynanma</th><th></th></tr></thead>
                     <tbody>
                         {% for oyun in oyunlar|sort(attribute='id', reverse=true) %}
-                        <tr data-ara="{{ (oyun.baslik ~ ' ' ~ oyun.oyun_modu ~ ' ' ~ (oyun.kategori or ''))|lower }}">
+                        <tr data-ara="{{ (oyun.baslik ~ ' ' ~ oyun.oyun_modu ~ ' ' ~ (oyun.kategori or '') ~ (' gündem' if oyun.gundem else ''))|lower }}">
                             <td class="no">{{ oyun.id }}</td>
                             <td>{% if oyun.resim_url %}<img src="{{ oyun.resim_url }}" class="kapak" alt="" loading="lazy">{% else %}<span class="kapak"></span>{% endif %}</td>
                             <td class="baslik-h">{{ oyun.baslik }}{% if oyun.dil == 'en' %} <span class="etiket e-mavi" style="margin-left:4px">EN</span>{% endif %}</td>
@@ -274,6 +275,10 @@
                                 <div class="aks">
                                     <a href="/oyun/{{ oyun.id }}" target="_blank" class="btn">👁️ İncele</a>
                                     <a href="{{ url_for('test_istatistik', oyun_id=oyun.id) }}" class="btn" title="İstatistikler">📊</a>
+                                    <form action="{{ url_for('admin_gundem', oyun_id=oyun.id) }}" method="POST">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="btn{% if oyun.gundem %} gundem-acik{% endif %}" title="{{ 'Gündemden çıkar' if oyun.gundem else 'Gündeme al: 14 gün ana sayfada öne çıkar' }}">🔥{% if oyun.gundem %} Gündemde{% endif %}</button>
+                                    </form>
                                     <form action="/admin-test-sil/{{ oyun.id }}" method="POST" data-onay="Bu test kalıcı olarak silinecek. Onaylıyor musun?">
                                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                         <button type="submit" class="btn tehlike">🗑️ Sil</button>

@@ -97,6 +97,19 @@
     </div>
     {% endif %}
 
+    {% if oyun is defined and oyun and hikaye_var_mi(oyun) %}
+    <p style="margin: 0 0 18px;"><a href="{{ url_for('web_hikaye', oyun_id=oyun.id) }}" style="color: var(--he-chalk, #3de0ff); font-weight: 800; text-decoration: none;">📱 {{ L('Bu testi hikâye olarak gör', 'View this quiz as a story') }} →</a></p>
+    {% endif %}
+    {% set _vo = test_veri_ozeti(oyun) if oyun is defined and oyun else none %}
+    {% if _vo %}
+    <div class="th-kart">
+        <h3>📊 {{ L('Oyuncular bu testte nasıl yaptı?', 'How did players do?') }}</h3>
+        <p>{{ L(_vo.n ~ ' kişi bu testi bitirdi. Ortalama doğru oranı %' ~ _vo.ort ~ ', tamamını bilenler %' ~ _vo.tam ~ '.',
+                _vo.n ~ ' people finished this quiz. Average score ' ~ _vo.ort ~ '%, perfect scores ' ~ _vo.tam ~ '%.') }}
+           <a href="{{ L('/turkiye-ne-kadar-biliyor', '/en/how-much-do-people-know') }}#s-{{ oyun.id }}" style="color: var(--he-chalk, #3de0ff); font-weight: 700;">{{ L('Tüm istatistikler →', 'All statistics →') }}</a></p>
+    </div>
+    {% endif %}
+
     {% include 'components/yorumlar.html' %}
 
     {% if tb.benzerler %}

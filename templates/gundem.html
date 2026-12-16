@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gündem Testleri: Haftanın Olaylarıyla İlgili Testler - HangiEasy</title>
+    <meta name="description" content="Derbi, dizi finalleri, Survivor ve haftanın konuşulan olayları hakkında hızlı testler. Gündemi ne kadar takip ediyorsun? Ücretsiz çöz, arkadaşlarına meydan oku.">
+    <link rel="canonical" href="{{ seo_canonical }}">
+    <meta property="og:title" content="Gündem Testleri - HangiEasy">
+    <meta property="og:description" content="Haftanın konuşulan olayları hakkında hızlı testler.">
+    <meta property="og:url" content="{{ seo_canonical }}">
+    {% if guncel and guncel[0].resim_url %}<meta property="og:image" content="{{ guncel[0].resim_url if guncel[0].resim_url.startswith('http') else 'https://www.hangieasy.com' ~ guncel[0].resim_url }}">{% endif %}
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4362078981934571" crossorigin="anonymous"></script>
+    {% if guncel %}
+    {%- set _ogeler = [] %}
+    {%- for o in guncel %}{% set _ = _ogeler.append({"@type": "ListItem", "position": loop.index, "url": "https://www.hangieasy.com/oyun/" ~ o.id, "name": o.baslik}) %}{% endfor %}
+    <script type="application/ld+json">{{ {"@context": "https://schema.org", "@type": "ItemList", "name": "Gündem testleri", "itemListElement": _ogeler}|tojson }}</script>
+    {% endif %}
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: #1a1033; color: #fff4ec; min-height: 100vh; }
+        .ust {
+            display: flex; align-items: center; justify-content: space-between; padding: 14px 5%;
+            border-bottom: 1px solid #3a2766; position: sticky; top: 0; z-index: 5;
+            background: rgba(26, 16, 51, .8); backdrop-filter: blur(12px);
+        }
+        .logo { font-size: 24px; font-weight: 800; text-decoration: none; background: linear-gradient(90deg, #ff9f1c, #ff007a); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+        main { max-width: 1000px; margin: 0 auto; padding: 30px 18px 60px; }
+        .bas { text-align: center; margin-bottom: 28px; }
+        .bas small { color: #ff9f1c; font-weight: 800; letter-spacing: .12em; font-size: 12px; }
+        .bas h1 { font-size: clamp(28px, 5vw, 42px); margin: 8px 0; }
+        .bas p { color: #c9bbe6; line-height: 1.6; }
+        .izgara { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+        .kart { display: block; overflow: hidden; border-radius: 18px; background: #261847; border: 1px solid #3a2766; text-decoration: none; color: #fff4ec; transition: transform .15s, border-color .15s; }
+        .kart:hover { transform: translateY(-3px); border-color: #ff9f1c; }
+        .kart img, .kart .bosk { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; background: #150d2b; }
+        .kart div { padding: 14px 16px 16px; }
+        .kart .rozet { display: inline-block; font-size: 11.5px; font-weight: 800; letter-spacing: .06em; color: #ff9f1c; margin-bottom: 6px; }
+        .kart b { display: block; font-size: 17px; line-height: 1.3; }
+        .kart span { display: block; color: #c9bbe6; font-size: 14px; margin-top: 6px; line-height: 1.5; }
+        h2 { font-size: 20px; margin: 34px 0 12px; }
+        .bos { text-align: center; color: #c9bbe6; padding: 40px 20px; border-radius: 18px; background: #261847; border: 1px dashed #4a3580; }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+    {% include 'components/pwa_head.html' %}
+</head>
+<body>
+    <header class="ust">
+        <a href="/" class="logo">HangiEasy</a>
+        <a href="/" class="btn-kirmizi" style="padding: 8px 16px; text-decoration: none; font-weight: 700; font-size: 14px;">← Tüm testler</a>
+    </header>
+    <main>
+        <div class="bas">
+            <small>🔥 GÜNDEM</small>
+            <h1>Gündemi ne kadar takip ediyorsun?</h1>
+            <p>Derbiler, dizi finalleri, yarışmalar ve haftanın konuşulan olayları. Yeni testler olaylar sıcakken eklenir.</p>
+        </div>
+        {% if guncel %}
+        <div class="izgara">
+            {% for o in guncel %}
+            <a class="kart" href="{{ url_for('oyun_sayfasi', oyun_id=o.id) }}">
+                {% if o.resim_url %}<img src="{{ o.resim_url }}" alt="{{ o.baslik }}" loading="lazy">{% else %}<span class="bosk"></span>{% endif %}
+                <div>
+                    <span class="rozet">🔥 {{ o.gundem_tarihi.strftime('%d.%m.%Y') if o.gundem_tarihi else 'YENİ' }}</span>
+                    <b>{{ o.baslik }}</b>
+                    {% if o.aciklama %}<span>{{ o.aciklama }}</span>{% endif %}
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="bos">Şu an gündemde test yok. Yeni testler olaylarla birlikte eklenir; bu arada <a href="/gunun-cevabi" style="color:#3de0ff">günün bulmacalarına</a> göz at.</div>
+        {% endif %}
+
+        {% if eski %}
+        <h2>📚 Önceki gündem testleri</h2>
+        <div class="izgara">
+            {% for o in eski %}
+            <a class="kart" href="{{ url_for('oyun_sayfasi', oyun_id=o.id) }}">
+                {% if o.resim_url %}<img src="{{ o.resim_url }}" alt="{{ o.baslik }}" loading="lazy">{% else %}<span class="bosk"></span>{% endif %}
+                <div><b>{{ o.baslik }}</b></div>
+            </a>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </main>
+    {% include 'components/pwa.html' %}
+</body>
+</html>
