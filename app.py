@@ -318,6 +318,8 @@ import bildirim
 BildirimAbonelik = bildirim.modelleri_tanimla(db)
 import topluluk
 OyunSonuc, Yorum, Begeni = topluluk.modelleri_tanimla(db)
+import milyoner
+MilyonerSonuc, MilyonerAktif = milyoner.modelleri_tanimla(db)
 
 # Veritabanını kuran kodun (Burası doğru, kalsın)
 with app.app_context():
@@ -534,8 +536,6 @@ import kozmetik
 MAGAZA_URUNLERI.update(kozmetik.magaza_fiyatlari())
 
 ODUL_UST_SINIR = 81          # Tek oyun sonu ödülü (Türkiye haritası: il başına 1)
-HANGISI_SORU_BASI_PUAN = 300 # 100 taban + 20 sn x 10 hız bonusu
-MILYONER_UST_SINIR = 100000
 IZINLI_GORSEL_UZANTILARI = {'png', 'jpg', 'jpeg', 'gif', 'webp'}
 IZINLI_MEDYA_UZANTILARI = IZINLI_GORSEL_UZANTILARI | {'mp3', 'wav', 'ogg', 'm4a'}
 
@@ -611,7 +611,7 @@ SEO_ACIKLAMALARI = {
     'guess_word': "Kelime tahmin oyunu: gizli kelimeyi sınırlı denemede bul. Ücretsiz Türkçe kelime oyunu.",
     'world_cup_2026': "2026 Dünya Kupası testleri: bayraklar, futbolcular, takımlar ve stadyumlar hakkında quizler. "
                       "Dünya Kupası bilgini HangiEasy'da sına.",
-    'hangisi_panel': "Hangisi? trivia oyunları: iki seçenekten doğruyu seç, puan topla, liderlik tablosuna gir.",
+    'milyoner_sayfasi': "Kim HE-Coin'er Olmak İster? 15 soru, 3 joker, 1.000.000 puan. Ücretsiz bilgi yarışması.",
     'blog_index': "HangiEasy Blog: quiz ipuçları, bilgi yarışması stratejileri, HE-Coin rehberleri ve yayıncılar için "
                   "kullanım kılavuzları.",
     'veri_gizlilik': "HangiEasy veri ve gizlilik politikası: hangi verileri topladığımız ve nasıl koruduğumuz.",
@@ -1810,6 +1810,7 @@ def oyun_sayfasi(oyun_id):
         'zaman_cizelgesi': 'modlar/zaman_cizelgesi.html',
         'dortlu_gruplar': 'modlar/dortlu_gruplar.html',
         'emojiden_bil': 'modlar/emojiden_bil.html',
+        'coktan_secmeli': 'modlar/coktan_secmeli.html',
     }
     if oyun.oynanma_sayisi is None:
         oyun.oynanma_sayisi = 0
@@ -1869,6 +1870,16 @@ GUNDEM = gundem.rotalari_kur(app, db, csrf, Oyun, admin_gerekli, CEVAPLAR['gunlu
 import hikaye
 HIKAYE = hikaye.rotalari_kur(app, db, Oyun)
 kozmetik.rotalari_kur(app, db, aktif_kullanici_getir)
+milyoner.rotalari_kur(app, db, csrf, limiter, Kullanici, MilyonerSonuc, MilyonerAktif, aktif_kullanici_getir)
+import hangisi_tasi
+with app.app_context():
+    try:
+        _tasinan = hangisi_tasi.tasi(db, Oyun, HangisiOyun, HangisiSoru)
+        if _tasinan:
+            print(f"✅ {_tasinan} Hangisi testi normal testlere taşındı.")
+    except Exception as e:
+        db.session.rollback()
+        print(f"⚠️ Hangisi testleri taşınamadı: {e!r}")
 
 
 def _rozet_verisi(kullanici_id):
@@ -2038,7 +2049,9 @@ def _test_bilgisi(oyun, mod=None):
                           .order_by(Oyun.oynanma_sayisi.desc()).limit(6 - len(benzerler)).all())
         rehber = (MOD_REHBERLERI_EN.get(mod) if en else None) or MOD_REHBERLERI.get(mod) or MOD_REHBERLERI['normal']
         return {
-            'yazi': icerik.get('tanitim', '') if en else (TEST_YAZILARI.get(oyun.id, '') or icerik.get('tanitim', '')),
+            # Taşınan çoktan seçmeli testlerin yazısı kendi içeriğinde (TEST_YAZILARI kimlikleri eski testlere ait)
+            'yazi': icerik.get('tanitim', '') if (en or mod == 'coktan_secmeli')
+                    else (TEST_YAZILARI.get(oyun.id, '') or icerik.get('tanitim', '')),
             'rehber': rehber,
             'soru_sayisi': len(sorular) or icerik.get('oge_sayisi', 0),
             'adaylar': adaylari_cikar(mod, sorular),
@@ -2835,168 +2848,21 @@ def api_shop_items():
 # 🚀 HANGISI (QUIZEI TARZI) TRIVIA SİSTEMİ
 # ==========================================
 
+# --- Eski "Hangisi?" bölümü kaldırıldı: testler normal testlere taşındı (hangisi_tasi.py),
+# "Kim HE-Coin'er Olmak İster?" ayrı oyun modu oldu (milyoner.py). Eski adresler kalıcı yönlenir.
 @app.route('/hangisi')
 def hangisi_panel():
-    oyunlar = HangisiOyun.query.order_by(HangisiOyun.id.desc()).all()
-    # Populate a dict with top 3 players for each game if needed
-    liderler_dict = {}
-    for o in oyunlar:
-        top_skorlar = HangisiSkor.query.filter_by(oyun_id=o.id).order_by(HangisiSkor.puan.desc()).limit(3).all()
-        liderler_dict[o.id] = [{'kullanici_adi': s.kullanici_adi, 'puan': s.puan} for s in top_skorlar]
-        
-    return render_template('hangisi_panel.html', oyunlar=oyunlar, liderler_dict=liderler_dict)
+    return redirect('/', code=301)
+
 
 @app.route('/hangisi/<int:id>')
 def hangisi_oyun_sayfasi(id):
-    oyun = HangisiOyun.query.get_or_404(id)
-    sorular = HangisiSoru.query.filter_by(oyun_id=id).all()
-    
-    # Leaderboard
-    liderlik = HangisiSkor.query.filter_by(oyun_id=id).order_by(HangisiSkor.puan.desc()).limit(10).all()
-    
-    # Reactions stats
-    tepkiler_raw = db.session.query(HangisiTepki.tepki, db.func.count(HangisiTepki.id)).filter_by(oyun_id=id).group_by(HangisiTepki.tepki).all()
-    tepkiler = {t[0]: t[1] for t in tepkiler_raw}
-    
-    # Related Quizzes
-    benzer_oyunlar = HangisiOyun.query.filter(HangisiOyun.id != id).order_by(db.func.random()).limit(4).all()
-    
-    # Convert sorular to list of dicts for JS
-    soru_listesi = []
-    for s in sorular:
-        soru_listesi.append({
-            'id': s.id,
-            'soru_metni': s.soru_metni,
-            'resim_url': s.resim_url,
-            'secenek_a': s.secenek_a,
-            'secenek_b': s.secenek_b,
-            'secenek_c': s.secenek_c,
-            'secenek_d': s.secenek_d,
-            'dogru_cevap': s.dogru_cevap
-        })
-        
-    kullanici_adi = session.get('kullanici_adi', '')
-    
-    # "Kim HE-Coin'er Olmak İster" oyunu için özel tasarım ve mantık
-    if "Kim HE-Coin'er Olmak İster" in oyun.baslik:
-        if not kullanici_adi:
-            flash("Kim HE-Coin'er Olmak İster? yarışmasına katılmak için giriş yapmalısınız.", "warning")
-            return redirect(url_for('giris'))
-            
-        # Son 7 gün içinde oynamış mı kontrolü
-        son_skor = HangisiSkor.query.filter_by(oyun_id=id, kullanici_adi=kullanici_adi).order_by(HangisiSkor.tarih.desc()).first()
-        if son_skor:
-            gecen_zaman = datetime.utcnow() - son_skor.tarih
-            if gecen_zaman.days < 7:
-                kalan_zaman = timedelta(days=7) - gecen_zaman
-                kalan_saniye = int(kalan_zaman.total_seconds())
-                return render_template('milyoner_countdown.html', oyun=oyun, kalan_saniye=kalan_saniye)
-                
-        # Özel soru seçimi: 5 Kolay, 2 Orta, 8 Zor
-        kolaylar = HangisiSoru.query.filter_by(oyun_id=id, zorluk_derecesi='Kolay').order_by(db.func.random()).limit(5).all()
-        ortalar = HangisiSoru.query.filter_by(oyun_id=id, zorluk_derecesi='Orta').order_by(db.func.random()).limit(2).all()
-        zorlar = HangisiSoru.query.filter_by(oyun_id=id, zorluk_derecesi='Zor').order_by(db.func.random()).limit(8).all()
-        
-        milyoner_sorular = kolaylar + ortalar + zorlar
-        
-        # Soru listesini JSON formatına uygun hale getir
-        milyoner_listesi = []
-        for s in milyoner_sorular:
-            milyoner_listesi.append({
-                'id': s.id,
-                'soru_metni': s.soru_metni,
-                'resim_url': s.resim_url,
-                'secenek_a': s.secenek_a,
-                'secenek_b': s.secenek_b,
-                'secenek_c': s.secenek_c,
-                'secenek_d': s.secenek_d,
-                'dogru_cevap': s.dogru_cevap
-            })
-            
-        return render_template('kim_milyoner.html',
-                               oyun=oyun, 
-                               sorular=milyoner_listesi, 
-                               liderlik=liderlik, 
-                               tepkiler=tepkiler, 
-                               benzer_oyunlar=benzer_oyunlar,
-                               kullanici_adi=kullanici_adi)
-    
-    return render_template('hangisi_oyun.html', 
-                           oyun=oyun, 
-                           sorular=soru_listesi, 
-                           liderlik=liderlik, 
-                           tepkiler=tepkiler, 
-                           benzer_oyunlar=benzer_oyunlar,
-                           kullanici_adi=kullanici_adi)
+    eski = db.session.get(HangisiOyun, id)
+    if eski and hangisi_tasi.MILYONER_ISARETI in (eski.baslik or ''):
+        return redirect(url_for('milyoner_sayfasi'), code=301)
+    yeni = hangisi_tasi.tasinmis_oyun(Oyun, id)
+    return redirect(url_for('oyun_sayfasi', oyun_id=yeni.id) if yeni else '/', code=301)
 
-@app.route('/api/hangisi/skor_kaydet', methods=['POST'])
-def hangisi_skor_kaydet():
-    data = request.json or {}
-    kullanici = aktif_kullanici_getir()
-    if not kullanici:
-        return jsonify({'status': 'error', 'message': 'Giriş yapmanız gerekiyor.'}), 401
-    try:
-        oyun = db.session.get(HangisiOyun, int(data.get('oyun_id')))
-        puan = int(data.get('puan', 0))
-    except (TypeError, ValueError):
-        return jsonify({'status': 'error', 'message': 'Geçersiz veri.'}), 400
-    if not oyun:
-        return jsonify({'status': 'error', 'message': 'Oyun bulunamadı.'}), 404
-
-    milyoner_mi = "Kim HE-Coin'er Olmak İster" in oyun.baslik
-    if milyoner_mi:
-        ust_sinir = MILYONER_UST_SINIR
-        son_skor = HangisiSkor.query.filter_by(oyun_id=oyun.id, kullanici_adi=kullanici.kullanici_adi)\
-            .order_by(HangisiSkor.tarih.desc()).first()
-        if son_skor and datetime.utcnow() - son_skor.tarih < timedelta(days=7):
-            return jsonify({'status': 'error', 'message': 'Bu yarışmaya haftada bir katılabilirsin.'}), 429
-    else:
-        soru_sayisi = HangisiSoru.query.filter_by(oyun_id=oyun.id).count()
-        ust_sinir = soru_sayisi * HANGISI_SORU_BASI_PUAN
-    puan = max(0, min(puan, ust_sinir))
-
-    oyun.oynanma_sayisi = (oyun.oynanma_sayisi or 0) + 1
-    if milyoner_mi:
-        kullanici.he_coin += puan // 2
-
-    db.session.add(HangisiSkor(oyun_id=oyun.id, kullanici_adi=kullanici.kullanici_adi, puan=puan))
-    db.session.commit()
-    return jsonify({'status': 'success'})
-
-@app.route('/api/hangisi/tepki', methods=['POST'])
-def hangisi_tepki_ver():
-    data = request.json or {}
-    kullanici = aktif_kullanici_getir()
-    if not kullanici:
-        return jsonify({'status': 'error', 'message': 'Giriş yapmanız gerekiyor.'}), 401
-    tepki = str(data.get('tepki', ''))[:50]
-    try:
-        # Check if already reacted
-        mevcut = HangisiTepki.query.filter_by(
-            oyun_id=data['oyun_id'],
-            kullanici_adi=kullanici.kullanici_adi
-        ).first()
-
-        if mevcut:
-            mevcut.tepki = tepki # Update reaction
-        else:
-            yeni_tepki = HangisiTepki(
-                oyun_id=data['oyun_id'],
-                kullanici_adi=kullanici.kullanici_adi,
-                tepki=tepki
-            )
-            db.session.add(yeni_tepki)
-            
-        db.session.commit()
-        
-        # Return new counts
-        tepkiler_raw = db.session.query(HangisiTepki.tepki, db.func.count(HangisiTepki.id)).filter_by(oyun_id=data['oyun_id']).group_by(HangisiTepki.tepki).all()
-        tepkiler = {t[0]: t[1] for t in tepkiler_raw}
-        
-        return jsonify({'status': 'success', 'tepkiler': tepkiler})
-    except Exception:
-        db.session.rollback()
-        return jsonify({'status': 'error', 'message': 'Tepki kaydedilemedi.'}), 400
 
 @app.route('/ads.txt')
 def serve_ads_txt():
@@ -3007,7 +2873,7 @@ def serve_sitemap_xml():
     """Veritabanındaki tüm testler, Hangisi oyunları ve blog yazılarıyla güncel sitemap."""
     from xml.sax.saxutils import escape as xml_escape
     sabit = ['/', '/en', '/passaparola', '/guess-valorant', '/guess-lol', '/guess-turkey',
-             '/guess-world', '/guess-word', '/world-cup-2026', '/hangisi', '/blog',
+             '/guess-world', '/guess-word', '/world-cup-2026', '/kim-he-coiner-olmak-ister', '/blog',
              '/gunun-cevabi', '/en/daily-answers', '/gundem', '/hikayeler', '/turkiye-ne-kadar-biliyor', '/en/how-much-do-people-know',
              '/hangi-hikaye', '/komplike-futbol', '/hakkimizda', '/iletisim',
              '/veri-gizlilik', '/kullanici-sozlesmesi', '/aydinlatma-metni']
@@ -3018,8 +2884,6 @@ def serve_sitemap_xml():
                  Oyun.query.with_entities(Oyun.id).filter(Oyun.oyun_modu.in_(gunluk.GUNLUK_MODLAR)).all()]
     adresler += [(yol, None) for yol in CEVAPLAR['sitemap_adresleri']()]
     adresler += [(yol, None) for yol in HIKAYE['sitemap_adresleri']()]
-    adresler += [('/hangisi/%d' % o.id, o.tarih) for o in
-                 HangisiOyun.query.with_entities(HangisiOyun.id, HangisiOyun.tarih).order_by(HangisiOyun.id).all()]
     adresler += [('/blog/%s' % m.slug, m.tarih) for m in
                  BlogMakale.query.with_entities(BlogMakale.slug, BlogMakale.tarih).all()]
     satirlar = ['<?xml version="1.0" encoding="UTF-8"?>',

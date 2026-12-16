@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    {% include 'components/seo_head.html' %}
+    <script src="{{ url_for('static', filename='js/csrf.js') }}"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Kim HE-Coin'er Olmak İster? | Bilgi Yarışması - HangiEasy</title>
+    <meta name="description" content="15 soru, 3 joker, 1.000.000 puan. Yarı yarıya, seyirciye sor ve telefon jokeriyle Kim HE-Coin'er Olmak İster? bilgi yarışmasında zirveye çık. Ücretsiz oyna.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+    {% include 'components/pwa_head.html' %}
+    <style>
+        :root {
+            --lacivert: #050a2e; --gece: #0b1346; --cerceve: #9fb4ff; --altin: #ffcf5a; --turuncu: #ff9a1f;
+            --yesil: #22c55e; --kirmizi: #ef4444; --yazi: #f3f6ff; --soluk: #9aa7d9;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Instrument Sans', system-ui, sans-serif; }
+        html, body { min-height: 100%; }
+        body {
+            color: var(--yazi); min-height: 100vh; overflow-x: hidden;
+            background:
+                radial-gradient(60% 50% at 50% 38%, rgba(70, 90, 255, .35), transparent 70%),
+                radial-gradient(90% 70% at 50% 110%, rgba(140, 60, 255, .35), transparent 60%),
+                linear-gradient(180deg, #020419 0%, #050a2e 45%, #0a0632 100%);
+        }
+        /* Stüdyo ışıkları */
+        .isiklar { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+        .isiklar i {
+            position: absolute; top: -20%; width: 34vw; height: 140vh; transform-origin: top center; opacity: .18; filter: blur(2px);
+            background: linear-gradient(180deg, rgba(140, 170, 255, .9), transparent 70%);
+            clip-path: polygon(45% 0, 55% 0, 100% 100%, 0 100%);
+            animation: isikSalla 9s ease-in-out infinite alternate;
+        }
+        .isiklar i:nth-child(1) { left: 2%; transform: rotate(-24deg); }
+        .isiklar i:nth-child(2) { left: 33%; transform: rotate(6deg); animation-delay: -3s; opacity: .12; }
+        .isiklar i:nth-child(3) { right: 2%; transform: rotate(24deg); animation-delay: -6s; }
+        @keyframes isikSalla { from { rotate: -6deg; } to { rotate: 6deg; } }
+        .isiklar::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 28vh; background: radial-gradient(60% 100% at 50% 100%, rgba(120, 140, 255, .25), transparent 70%); }
+
+        .ust { position: relative; z-index: 3; display: flex; justify-content: space-between; align-items: center; padding: 14px 4%; }
+        .ust a.geri { color: var(--soluk); text-decoration: none; font-weight: 700; font-size: 14px; padding: 9px 14px; border-radius: 999px; border: 1px solid rgba(159, 180, 255, .25); }
+        .ust a.geri:hover { color: #fff; border-color: rgba(159, 180, 255, .6); }
+        .ses-btn { background: none; border: 1px solid rgba(159, 180, 255, .25); color: var(--soluk); border-radius: 999px; padding: 8px 12px; cursor: pointer; font-size: 15px; }
+
+        .sahne { position: relative; z-index: 2; max-width: 1240px; margin: 0 auto; padding: 0 3% 40px; display: grid; grid-template-columns: 1fr 260px; gap: 26px; align-items: start; }
+
+        /* Logo amblemi */
+        .amblem { width: 150px; height: 150px; margin: 0 auto 6px; border-radius: 50%; position: relative; display: grid; place-items: center; text-align: center;
+            background: radial-gradient(circle at 50% 35%, #2b3cb8, #0b1346 70%);
+            box-shadow: 0 0 0 4px #c9d4ff, 0 0 0 9px #1b2a8f, 0 0 50px rgba(90, 120, 255, .75), inset 0 0 30px rgba(0, 0, 0, .6); }
+        .amblem::before { content: ''; position: absolute; inset: 14px; border-radius: 50%; border: 2px dashed rgba(255, 207, 90, .45); animation: don 40s linear infinite; }
+        @keyframes don { to { transform: rotate(360deg); } }
+        .amblem span { font: 900 15px/1.05 'Archivo', sans-serif; letter-spacing: .02em; text-transform: uppercase; color: #fff; text-shadow: 0 2px 8px rgba(0, 0, 0, .6); }
+        .amblem b { display: block; font-size: 22px; color: var(--altin); }
+
+        /* Joker + süre satırı */
+        .orta-ust { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 16px 0 18px; }
+        .jokerler { display: flex; gap: 12px; }
+        .joker {
+            width: 74px; height: 46px; border-radius: 50%; border: 2px solid var(--cerceve); cursor: pointer; position: relative;
+            background: radial-gradient(circle at 50% 30%, #2a3fc0, #0b1346); color: #fff; font: 800 15px/1 'Archivo', sans-serif;
+            box-shadow: 0 0 16px rgba(90, 120, 255, .55); transition: transform .15s, box-shadow .15s;
+        }
+        .joker:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 0 26px rgba(120, 150, 255, .9); }
+        .joker:disabled { cursor: default; opacity: .45; filter: grayscale(.6); }
+        .joker:disabled::after { content: ''; position: absolute; inset: -4px 30%; border-left: 3px solid var(--kirmizi); transform: rotate(45deg); }
+        .joker svg { width: 22px; height: 22px; }
+        .sure { width: 62px; height: 62px; border-radius: 50%; display: grid; place-items: center; position: relative; font: 900 22px/1 'Archivo', sans-serif;
+            background: conic-gradient(var(--altin) calc(var(--p, 1) * 360deg), rgba(255, 255, 255, .08) 0); }
+        .sure::before { content: ''; position: absolute; inset: 5px; border-radius: 50%; background: var(--gece); }
+        .sure span { position: relative; }
+        .sure.az { background: conic-gradient(var(--kirmizi) calc(var(--p, 1) * 360deg), rgba(255, 255, 255, .08) 0); animation: titre .5s infinite alternate; }
+        .sure.yok { visibility: hidden; }
+        @keyframes titre { to { transform: scale(1.07); } }
+        .cekil { background: none; border: 1px solid rgba(255, 207, 90, .5); color: var(--altin); font-weight: 800; padding: 10px 16px; border-radius: 999px; cursor: pointer; }
+        .cekil:hover { background: rgba(255, 207, 90, .12); }
+
+        /* Altıgen kutular */
+        .hat { position: relative; }
+        .hat::before { content: ''; position: absolute; left: -4%; right: -4%; top: 50%; height: 2px; background: linear-gradient(90deg, transparent, var(--cerceve) 12%, var(--cerceve) 88%, transparent); opacity: .7; }
+        .altigen { position: relative; clip-path: polygon(3.5% 0, 96.5% 0, 100% 50%, 96.5% 100%, 3.5% 100%, 0 50%); background: var(--cerceve); padding: 2px; }
+        .altigen > div { clip-path: polygon(3.5% 0, 96.5% 0, 100% 50%, 96.5% 100%, 3.5% 100%, 0 50%);
+            background: linear-gradient(180deg, #13207a 0%, #070d3d 55%, #0a1450 100%); }
+        .soru-kutu > div { min-height: 112px; display: grid; place-items: center; padding: 18px 8%; text-align: center; font-size: clamp(17px, 2.2vw, 23px); font-weight: 700; line-height: 1.35; }
+        .soru-kutu { margin-bottom: 22px; }
+        .secenekler { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 28px; }
+        .secenek { cursor: pointer; transition: filter .15s, transform .15s; }
+        .secenek > div { min-height: 58px; display: flex; align-items: center; gap: 10px; padding: 10px 9%; font-size: clamp(15px, 1.7vw, 18px); font-weight: 600; }
+        .secenek .h { color: var(--turuncu); font-weight: 900; font-family: 'Archivo', sans-serif; }
+        .secenek:hover:not(.kilit) { filter: brightness(1.35); }
+        .secenek.secili, .secenek.secili > div { background: linear-gradient(180deg, #ffb347, #ff8a00 60%, #e06a00); color: #1b0d00; }
+        .secenek.secili .h { color: #fff; }
+        .secenek.dogru, .secenek.dogru > div { background: linear-gradient(180deg, #4ade80, #16a34a); color: #04210f; }
+        .secenek.dogru { animation: yanip 0.35s 5 alternate; }
+        .secenek.dogru .h, .secenek.yanlis .h { color: #fff; }
+        .secenek.yanlis, .secenek.yanlis > div { background: linear-gradient(180deg, #f87171, #b91c1c); color: #fff; }
+        .secenek.gizli > div > span:last-child { visibility: hidden; }
+        .secenek.gizli { pointer-events: none; opacity: .55; }
+        @keyframes yanip { to { filter: brightness(1.6); } }
+        .kilit { cursor: default; }
+
+        /* Ödül merdiveni */
+        .merdiven { background: linear-gradient(180deg, rgba(11, 19, 70, .92), rgba(5, 10, 46, .92)); border: 1px solid rgba(159, 180, 255, .35); border-radius: 18px; padding: 12px; box-shadow: 0 0 40px rgba(60, 80, 255, .25); position: sticky; top: 16px; }
+        .merdiven ol { list-style: none; display: flex; flex-direction: column-reverse; gap: 2px; }
+        .merdiven li { display: flex; justify-content: space-between; padding: 6px 12px; border-radius: 8px; font-weight: 700; font-size: 14px; color: var(--altin); font-variant-numeric: tabular-nums; }
+        .merdiven li .n { color: var(--soluk); width: 22px; }
+        .merdiven li.baraj { color: #fff; }
+        .merdiven li.gecti { color: rgba(255, 207, 90, .45); }
+        .merdiven li.gecti.baraj { color: rgba(255, 255, 255, .55); }
+        .merdiven li.simdi { background: linear-gradient(90deg, #ff9a1f, #ffcf5a); color: #1b0d00; box-shadow: 0 0 16px rgba(255, 170, 40, .7); }
+        .merdiven li.simdi .n { color: #3b1d00; }
+        .merdiven .not { margin-top: 10px; font-size: 11.5px; color: var(--soluk); line-height: 1.45; text-align: center; }
+        .mobil-odul { display: none; }
+
+        /* Ekranlar */
+        .ekran { display: none; }
+        .ekran.acik { display: block; animation: gir .4s ease; }
+        @keyframes gir { from { opacity: 0; transform: translateY(10px); } }
+        .giris-kart { text-align: center; padding: 10px 0 0; }
+        .giris-kart h1 { font: 900 clamp(30px, 5vw, 50px)/1.05 'Archivo', sans-serif; font-stretch: 110%; margin: 14px 0 10px; text-shadow: 0 0 30px rgba(90, 120, 255, .7); }
+        .giris-kart h1 em { font-style: normal; color: var(--altin); }
+        .giris-kart p.alt { color: var(--soluk); max-width: 560px; margin: 0 auto 22px; line-height: 1.6; }
+        .kurallar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 640px; margin: 0 auto 22px; }
+        .kurallar div { padding: 14px 10px; border-radius: 14px; background: rgba(20, 32, 122, .45); border: 1px solid rgba(159, 180, 255, .25); font-size: 13px; color: var(--soluk); }
+        .kurallar b { display: block; font: 900 20px/1.1 'Archivo', sans-serif; color: #fff; margin-bottom: 4px; }
+        .baslat { border: 0; cursor: pointer; padding: 18px 42px; border-radius: 999px; font: 900 18px/1 'Archivo', sans-serif; letter-spacing: .02em; color: #1b0d00;
+            background: linear-gradient(180deg, #ffd27a, #ff9a1f); box-shadow: 0 0 0 3px rgba(255, 207, 90, .3), 0 14px 40px -10px rgba(255, 150, 30, .9); transition: transform .15s; }
+        .baslat:hover { transform: translateY(-2px) scale(1.02); }
+        .odul-bilgi { margin-top: 14px; font-size: 13.5px; color: var(--soluk); }
+        .odul-bilgi b { color: var(--altin); }
+        .odul-bilgi a { color: var(--altin); font-weight: 800; }
+        .liderler { max-width: 520px; margin: 28px auto 0; text-align: left; }
+        .liderler h3 { font: 800 15px/1 'Archivo', sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--soluk); margin-bottom: 10px; text-align: center; }
+        .liderler ol { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+        .liderler li { display: flex; align-items: center; gap: 10px; padding: 9px 14px; border-radius: 12px; background: rgba(20, 32, 122, .45); border: 1px solid rgba(159, 180, 255, .18); }
+        .liderler li .s { width: 22px; font-weight: 900; color: var(--soluk); }
+        .liderler li:nth-child(1) .s { color: #ffd166; } .liderler li:nth-child(2) .s { color: #e5e7f5; } .liderler li:nth-child(3) .s { color: #e3a066; }
+        .liderler li .i { flex: 1; font-weight: 700; }
+        .liderler li .k { color: var(--altin); font-weight: 800; font-variant-numeric: tabular-nums; }
+        .liderler .av { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; display: grid; place-items: center; font-size: 12px; font-weight: 800; background: linear-gradient(135deg, #ff9f1c, #ff007a); }
+
+        .son-kart { text-align: center; padding: 30px 0; }
+        .son-kart .e { font-size: 66px; }
+        .son-kart h2 { font: 900 clamp(26px, 4vw, 40px)/1.1 'Archivo', sans-serif; margin: 10px 0; }
+        .son-kart .tutar { font: 900 clamp(40px, 8vw, 72px)/1 'Archivo', sans-serif; color: var(--altin); text-shadow: 0 0 30px rgba(255, 190, 60, .6); margin: 8px 0 6px; font-variant-numeric: tabular-nums; }
+        .son-kart p { color: var(--soluk); margin-bottom: 20px; }
+        .son-kart .coin { display: inline-block; margin-bottom: 20px; padding: 8px 16px; border-radius: 999px; background: rgba(255, 207, 90, .14); border: 1px solid rgba(255, 207, 90, .45); color: var(--altin); font-weight: 800; }
+        .son-kart .coin[hidden] { display: none; }
+        .son-btnler { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+        .son-btnler a, .son-btnler button { padding: 13px 22px; border-radius: 999px; font-weight: 800; font-size: 15px; cursor: pointer; text-decoration: none; border: 1px solid rgba(159, 180, 255, .35); background: rgba(20, 32, 122, .55); color: #fff; }
+
+        /* Joker pencereleri */
+        .perde { position: fixed; inset: 0; z-index: 50; display: none; place-items: center; background: rgba(2, 4, 25, .7); backdrop-filter: blur(4px); padding: 20px; }
+        .perde.acik { display: grid; }
+        .pencere { width: min(420px, 100%); padding: 22px; border-radius: 20px; text-align: center; background: linear-gradient(180deg, #13207a, #070d3d); border: 2px solid var(--cerceve); box-shadow: 0 0 50px rgba(90, 120, 255, .6); animation: gir .3s; }
+        .pencere h3 { font: 900 20px/1.2 'Archivo', sans-serif; margin-bottom: 14px; }
+        .grafik { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; align-items: end; height: 190px; margin: 8px 0 14px; }
+        .grafik div { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 6px; font-weight: 800; }
+        .grafik i { display: block; width: 100%; border-radius: 8px 8px 2px 2px; background: linear-gradient(180deg, #ffcf5a, #ff9a1f); height: 0; transition: height 1.2s cubic-bezier(.2, .8, .2, 1); }
+        .grafik small { color: var(--turuncu); font-family: 'Archivo', sans-serif; font-size: 16px; }
+        .balon { text-align: left; padding: 14px 16px; border-radius: 16px 16px 16px 4px; background: rgba(255, 255, 255, .08); line-height: 1.55; margin: 6px 0 14px; min-height: 76px; }
+        .balon b { color: var(--altin); }
+        .kapat-btn { padding: 11px 26px; border-radius: 999px; border: 0; font-weight: 800; cursor: pointer; background: linear-gradient(180deg, #ffd27a, #ff9a1f); color: #1b0d00; }
+        .onay-btnler { display: flex; gap: 10px; justify-content: center; }
+        .onay-btnler button.hayir { background: rgba(255, 255, 255, .1); color: #fff; }
+
+        @media (max-width: 900px) {
+            .sahne { grid-template-columns: 1fr; }
+            .merdiven { display: none; }
+            .mobil-odul { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-radius: 14px; margin-bottom: 12px;
+                background: rgba(20, 32, 122, .55); border: 1px solid rgba(159, 180, 255, .3); font-weight: 700; color: var(--soluk); }
+            .mobil-odul b { color: var(--altin); font-size: 18px; }
+            .amblem { width: 104px; height: 104px; }
+            .amblem span { font-size: 11px; } .amblem b { font-size: 16px; }
+        }
+        @media (max-width: 640px) {
+            .secenekler { grid-template-columns: 1fr; gap: 10px; }
+            .hat::before { display: none; }
+            .joker { width: 58px; height: 40px; font-size: 13px; }
+            .kurallar { grid-template-columns: 1fr; }
+            .orta-ust { flex-wrap: wrap; }
+        }
+        @media (prefers-reduced-motion: reduce) { .isiklar i, .amblem::before { animation: none; } }
+    </style>
+</head>
+<body>
+    <div class="isiklar" aria-hidden="true"><i></i><i></i><i></i></div>
+
+    <header class="ust">
+        <a href="/" class="geri">← Ana sayfa</a>
+        <button type="button" class="ses-btn" id="ses-btn" aria-label="Sesi aç/kapat">🔊</button>
+    </header>
+
+    <main class="sahne">
+        <section>
+            <div class="amblem" aria-hidden="true"><span>Kim<b>HE-Coin'er</b>Olmak<br>İster?</span></div>
+
+            <!-- Giriş -->
+            <div class="ekran acik" id="ekran-giris">
+                <div class="giris-kart">
+                    <h1>Kim <em>HE-Coin'er</em> Olmak İster?</h1>
+                    <p class="alt">15 soruyu doğru bil, 1.000.000 puanlık büyük ödüle ulaş. 5. ve 10. sorular baraj: yanlış cevapta son geçtiğin baraja düşersin. İstediğin an çekilip kazandığını alabilirsin.</p>
+                    <div class="kurallar">
+                        <div><b>15</b>soru, gittikçe zorlaşır</div>
+                        <div><b>3</b>joker: yarı yarıya, seyirci, telefon</div>
+                        <div><b>2</b>baraj: 1.000 ve 32.000</div>
+                    </div>
+                    <button class="baslat" id="baslat">▶ Yarışmaya başla</button>
+                    <div class="odul-bilgi">
+                        {% if not girisli %}
+                            Misafir olarak oynuyorsun. <a href="/giris">Giriş yap</a>, kazancın HE-Coin olarak hesabına geçsin.
+                        {% elif odul_hakki %}
+                            Bugünkü ödüllü hakkın hazır: kazandığın puanın <b>1/{{ coin_bolen }}</b>'ü HE-Coin olarak hesabına eklenir.
+                        {% else %}
+                            Bugünkü ödüllü hakkını kullandın. Şimdi antrenman modundasın; yarın yeniden HE-Coin kazanabilirsin.
+                        {% endif %}
+                    </div>
+                    {% if liderler %}
+                    <div class="liderler">
+                        <h3>🏆 Haftanın yarışmacıları</h3>
+                        <ol>
+                            {% for l in liderler %}
+                            <li><span class="s">{{ loop.index }}</span>
+                                {% if l.resim %}<img class="av" src="{{ l.resim }}" alt="">{% else %}<span class="av">{{ l.isim[:1]|upper }}</span>{% endif %}
+                                <span class="i">{{ l.isim }}</span><span class="k">{{ '{:,}'.format(l.kazanc).replace(',', '.') }}</span></li>
+                            {% endfor %}
+                        </ol>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Oyun -->
+            <div class="ekran" id="ekran-oyun">
+                <div class="mobil-odul"><span>Soru <b id="m-seviye">1</b>/15</span><span>Ödül: <b id="m-odul">100</b></span></div>
+                <div class="orta-ust">
+                    <div class="jokerler">
+                        <button class="joker" data-joker="yari" title="Yarı yarıya: iki yanlış şık silinir">50:50</button>
+                        <button class="joker" data-joker="seyirci" title="Seyirciye sor" aria-label="Seyirciye sor">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 20c0-2.6.9-4.6 3-5.2 2 .4 3 2.3 3 5.2"/></svg>
+                        </button>
+                        <button class="joker" data-joker="telefon" title="Telefon jokeri" aria-label="Telefon jokeri">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>
+                        </button>
+                    </div>
+                    <div class="sure" id="sure"><span id="sure-yazi">30</span></div>
+                    <button class="cekil" id="cekil">💰 Çekil</button>
+                </div>
+                <div class="hat soru-kutu altigen"><div id="soru">…</div></div>
+                <div class="secenekler" id="secenekler">
+                    {% for h in 'ABCD' %}
+                    <div class="hat altigen secenek" data-i="{{ loop.index0 }}" role="button" tabindex="0"><div><span class="h">{{ h }}:</span><span class="t"></span></div></div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Son -->
+            <div class="ekran" id="ekran-son">
+                <div class="son-kart">
+                    <div class="e" id="son-emoji">🏆</div>
+                    <h2 id="son-baslik">Tebrikler!</h2>
+                    <div class="tutar" id="son-tutar">0</div>
+                    <p id="son-alt"></p>
+                    <div class="coin" id="son-coin" hidden></div>
+                    <div class="son-btnler">
+                        <button type="button" id="tekrar">↻ Yeniden yarış</button>
+                        <button type="button" id="paylas">📣 Paylaş</button>
+                        <a href="/">Diğer testler</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <aside class="merdiven" aria-label="Ödül basamakları">
+            <ol id="merdiven">
+                {% for tutar, baraj in basamaklar %}
+                <li class="{{ 'baraj' if baraj else '' }}" data-s="{{ loop.index }}"><span class="n">{{ loop.index }}</span><span>{{ '{:,}'.format(tutar).replace(',', '.') }}</span></li>
+                {% endfor %}
+            </ol>
+            <p class="not">Beyaz basamaklar baraj. Ödül puanının 1/{{ coin_bolen }}'ü HE-Coin olarak verilir (günde bir ödüllü yarışma).</p>
+        </aside>
+    </main>
+
+    <!-- Pencereler -->
+    <div class="perde" id="perde">
+        <div class="pencere" id="pencere"></div>
+    </div>
+
+<script>
+(function () {
+    const $ = id => document.getElementById(id);
+    const HARF = 'ABCD';
+    const BASAMAK = {{ basamaklar|map('first')|list|tojson }};
+    const fmt = n => Number(n).toLocaleString('tr-TR');
+    const kacis = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    let soru = null, kilit = true, sayac = null, kalan = 0, sesAcik = localStorage.getItem('mlySes') !== '0', sonSonuc = null;
+
+    // ---------- Ses (WebAudio, dosya yok)
+    let ac = null;
+    function ton(frek, sure, tip = 'sine', ses = .08, gecikme = 0) {
+        if (!sesAcik) return;
+        try {
+            ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+            const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + gecikme;
+            o.type = tip; o.frequency.setValueAtTime(frek, t);
+            g.gain.setValueAtTime(ses, t); g.gain.exponentialRampToValueAtTime(.0001, t + sure);
+            o.connect(g).connect(ac.destination); o.start(t); o.stop(t + sure);
+        } catch (e) {}
+    }
+    const SES = {
+        soru: () => { ton(196, .5, 'triangle', .06); ton(294, .6, 'triangle', .05, .15); },
+        kilit: () => { ton(110, 1.6, 'sawtooth', .03); ton(165, 1.6, 'triangle', .04); },
+        dogru: () => [523, 659, 784, 1047].forEach((f, i) => ton(f, .35, 'triangle', .07, i * .11)),
+        yanlis: () => { ton(220, .5, 'sawtooth', .06); ton(156, .9, 'sawtooth', .06, .25); },
+        tik: () => ton(880, .05, 'square', .02),
+        buyuk: () => [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => ton(f, .5, 'triangle', .07, i * .14)),
+    };
+    $('ses-btn').textContent = sesAcik ? '🔊' : '🔇';
+    $('ses-btn').addEventListener('click', () => { sesAcik = !sesAcik; localStorage.setItem('mlySes', sesAcik ? '1' : '0'); $('ses-btn').textContent = sesAcik ? '🔊' : '🔇'; });
+
+    function ekran(ad) { document.querySelectorAll('.ekran').forEach(e => e.classList.toggle('acik', e.id === 'ekran-' + ad)); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    function istek(url, veri) {
+        return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(veri || {}) })
+            .then(r => r.json().then(v => { if (!r.ok) throw new Error(v.hata || 'Hata'); return v; }));
+    }
+
+    function merdiven(seviye) {
+        document.querySelectorAll('#merdiven li').forEach(li => {
+            const s = +li.dataset.s;
+            li.classList.toggle('simdi', s === seviye);
+            li.classList.toggle('gecti', s < seviye);
+        });
+        $('m-seviye').textContent = seviye; $('m-odul').textContent = fmt(BASAMAK[seviye - 1]);
+    }
+
+    function soruGoster(s) {
+        soru = s; kilit = false;
+        $('soru').textContent = s.soru;
+        document.querySelectorAll('.secenek').forEach((el, i) => {
+            el.className = 'hat altigen secenek';
+            el.querySelector('.t').textContent = s.secenekler[i];
+        });
+        merdiven(s.seviye);
+        SES.soru();
+        sureBaslat(s.sure);
+    }
+
+    function sureBaslat(sn) {
+        clearInterval(sayac);
+        const kutu = $('sure');
+        if (!sn) { kutu.classList.add('yok'); return; }
+        kutu.classList.remove('yok', 'az');
+        kalan = sn;
+        const ciz = () => { $('sure-yazi').textContent = kalan; kutu.style.setProperty('--p', kalan / sn); kutu.classList.toggle('az', kalan <= 5); };
+        ciz();
+        sayac = setInterval(() => {
+            kalan--; ciz();
+            if (kalan <= 5 && kalan > 0) SES.tik();
+            if (kalan <= 0) { clearInterval(sayac); if (!kilit) cevapla(-1); }
+        }, 1000);
+    }
+
+    function jokerleriAyarla(kalanlar) {
+        document.querySelectorAll('.joker').forEach(b => { b.disabled = !kalanlar.includes(b.dataset.joker); });
+    }
+
+    // ---------- Başla
+    function basla() {
+        $('baslat').disabled = true;
+        istek('/api/milyoner/basla').then(v => {
+            jokerleriAyarla(v.jokerler);
+            ekran('oyun');
+            soruGoster(v.soru);
+        }).catch(e => alert(e.message)).finally(() => { $('baslat').disabled = false; });
+    }
+    $('baslat').addEventListener('click', basla);
+    $('tekrar').addEventListener('click', () => { ekran('giris'); basla(); });
+
+    // ---------- Cevap
+    function onayla(i) {
+        if (kilit) return;
+        pencere(`<h3>Son kararın mı?</h3>
+            <p style="color:var(--soluk);margin-bottom:16px"><b style="color:var(--turuncu)">${HARF[i]}:</b> ${kacis(soru.secenekler[i])}</p>
+            <div class="onay-btnler"><button class="kapat-btn hayir" data-k>Hayır</button><button class="kapat-btn" id="evet">Evet, son kararım</button></div>`);
+        $('evet').addEventListener('click', () => { perdeKapat(); cevapla(i); });
+    }
+    document.querySelectorAll('.secenek').forEach(el => {
+        el.addEventListener('click', () => onayla(+el.dataset.i));
+        el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onayla(+el.dataset.i); } });
+    });
+
+    function cevapla(i) {
+        if (kilit) return; kilit = true; clearInterval(sayac);
+        document.querySelectorAll('.secenek').forEach(el => el.classList.add('kilit'));
+        const secilen = document.querySelector(`.secenek[data-i="${i}"]`);
+        if (secilen) secilen.classList.add('secili');
+        SES.kilit();
+        const bekle = new Promise(r => setTimeout(r, i === -1 ? 300 : 2200));  // gerilim
+        Promise.all([istek('/api/milyoner/cevap', { secim: i }), bekle]).then(([v]) => {
+            const dogruEl = document.querySelector(`.secenek[data-i="${v.dogru_index}"]`);
+            if (secilen) secilen.classList.remove('secili');
+            dogruEl.classList.add('dogru');
+            if (v.dogru) {
+                if (v.bitti) { SES.buyuk(); setTimeout(() => bitir(v), 2200); }
+                else { SES.dogru(); setTimeout(() => soruGoster(v.soru), 2100); }
+            } else {
+                if (secilen) secilen.classList.add('yanlis');
+                SES.yanlis();
+                setTimeout(() => bitir(v), 2600);
+            }
+        }).catch(e => { alert(e.message); ekran('giris'); });
+    }
+
+    // ---------- Jokerler
+    document.querySelectorAll('.joker').forEach(b => b.addEventListener('click', () => {
+        if (kilit || b.disabled) return;
+        b.disabled = true;
+        istek('/api/milyoner/joker', { tip: b.dataset.joker }).then(v => {
+            jokerleriAyarla(v.jokerler);
+            if (v.tip === 'yari') {
+                v.gizle.forEach(i => document.querySelector(`.secenek[data-i="${i}"]`).classList.add('gizli'));
+                ton(330, .2, 'triangle', .06); ton(220, .3, 'triangle', .06, .15);
+            } else if (v.tip === 'seyirci') {
+                pencere(`<h3>👥 Seyircinin cevabı</h3><div class="grafik">${v.oranlar.map((o, i) =>
+                    `<div><small>%${o}</small><i data-h="${o}"></i><span>${HARF[i]}</span></div>`).join('')}</div>
+                    <button class="kapat-btn" data-k>Tamam</button>`);
+                requestAnimationFrame(() => setTimeout(() => document.querySelectorAll('.grafik i').forEach(el => el.style.height = Math.max(3, el.dataset.h) + '%'), 50));
+            } else if (v.tip === 'telefon') {
+                const sozler = v.emin >= 75
+                    ? [`Bunu biliyorum! Cevap <b>${HARF[v.tahmin]}: ${kacis(soru.secenekler[v.tahmin])}</b>. %${v.emin} eminim.`]
+                    : [`Hmm… zor bir soru. Bence <b>${HARF[v.tahmin]}: ${kacis(soru.secenekler[v.tahmin])}</b> ama yalnızca %${v.emin} eminim, dikkatli ol.`];
+                pencere(`<h3>📞 ${kacis(v.arkadas)} hatta</h3><div class="balon" id="balon">Aranıyor…</div><button class="kapat-btn" data-k>Teşekkürler</button>`);
+                setTimeout(() => { const b = $('balon'); if (b) b.innerHTML = sozler[0]; }, 1500);
+            }
+        }).catch(e => { alert(e.message); });
+    }));
+
+    // ---------- Çekil
+    $('cekil').addEventListener('click', () => {
+        if (kilit) return;
+        const tutar = soru.seviye > 1 ? BASAMAK[soru.seviye - 2] : 0;
+        pencere(`<h3>Çekilmek istiyor musun?</h3><p style="color:var(--soluk);margin-bottom:16px">Şu ana kadar kazandığın <b style="color:var(--altin)">${fmt(tutar)}</b> puanla yarışmadan ayrılırsın.</p>
+            <div class="onay-btnler"><button class="kapat-btn hayir" data-k>Devam et</button><button class="kapat-btn" id="cekil-evet">Çekiliyorum</button></div>`);
+        $('cekil-evet').addEventListener('click', () => {
+            perdeKapat(); kilit = true; clearInterval(sayac);
+            istek('/api/milyoner/cekil').then(v => {
+                document.querySelector(`.secenek[data-i="${v.dogru_index}"]`).classList.add('dogru');
+                setTimeout(() => bitir(v), 1800);
+            }).catch(e => alert(e.message));
+        });
+    });
+
+    // ---------- Son
+    function bitir(v) {
+        sonSonuc = v;
+        const metin = {
+            kazandi: ['🏆', 'BÜYÜK ÖDÜL SENİN!', '15 sorunun hepsini bildin. Gerçek bir HE-Coin\'er oldun!'],
+            cekildi: ['💰', 'Akıllıca bir çekiliş', `${v.seviye}. sorudan sonra kazancını alıp çekildin.`],
+            yanlis: ['😔', 'Maalesef yanlış cevap', v.kazanc ? `Barajı geçtiğin için bu tutar senin.` : 'Baraja ulaşmadan elendin. Bir dahaki sefere!'],
+            sure: ['⏰', 'Süre doldu', v.kazanc ? 'Barajda kalan ödülün seninle.' : 'Bir dahaki sefere daha hızlı!'],
+        }[v.sebep] || ['🎬', 'Yarışma bitti', ''];
+        $('son-emoji').textContent = metin[0]; $('son-baslik').textContent = metin[1]; $('son-alt').textContent = metin[2];
+        $('son-tutar').textContent = fmt(v.kazanc);
+        const c = $('son-coin');
+        if (v.coin) { c.hidden = false; c.textContent = `+${fmt(v.coin)} HE-Coin hesabına eklendi 🪙`; }
+        else { c.hidden = true; }
+        ekran('son');
+    }
+    $('paylas').addEventListener('click', () => {
+        const v = sonSonuc || { kazanc: 0, seviye: 0 };
+        const metin = `Kim HE-Coin'er Olmak İster?'de ${v.seviye}/15 soru bildim ve ${fmt(v.kazanc)} puan kazandım! Sen kaç soru gidebilirsin? 💰`;
+        const url = location.origin + '/kim-he-coiner-olmak-ister';
+        if (navigator.share) navigator.share({ text: metin, url }).catch(() => {});
+        else window.open('https://wa.me/?text=' + encodeURIComponent(metin + ' ' + url), '_blank', 'noopener');
+    });
+
+    // ---------- Pencere
+    function pencere(html) {
+        $('pencere').innerHTML = html; $('perde').classList.add('acik');
+        $('pencere').querySelectorAll('[data-k]').forEach(b => b.addEventListener('click', perdeKapat));
+    }
+    function perdeKapat() { $('perde').classList.remove('acik'); }
+    $('perde').addEventListener('click', e => { if (e.target.id === 'perde') perdeKapat(); });
+})();
+</script>
+</body>
+</html>

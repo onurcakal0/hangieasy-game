@@ -170,6 +170,16 @@ MOD_REHBERLERI = {
         ],
         'ipucu': 'Emojileri tek tek değil bir cümle gibi oku; çoğu zaman sıralamaları da bir ipucudur.',
     },
+    'coktan_secmeli': {
+        'ad': 'Çoktan Seçmeli',
+        'adimlar': [
+            'Her soruda dört şık görürsün; bazı sorularda bir görsel de vardır.',
+            'Süre bitmeden doğru şıkkı seçersin.',
+            'Ne kadar hızlı cevap verirsen o kadar çok puan alırsın.',
+            'Test sonunda skorunu paylaşıp arkadaşlarına meydan okuyabilirsin.',
+        ],
+        'ipucu': 'Emin olmadığın soruda önce kesin yanlış olan şıkları ele; kalan ikisi arasında seçmek çok daha kolay.',
+    },
     'gunun_ulkesi': {
         'ad': 'Günün Ülkesi',
         'adimlar': [
