@@ -100,7 +100,7 @@
         .hx-hangisi:hover { transform: translateY(-1px); box-shadow: 0 10px 26px -10px rgba(61, 224, 255, .8); }
         .hx-hangisi .hx-ikon {
             width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 16px;
-            background: radial-gradient(circle at 30% 30%, rgba(61,224,255,.35), rgba(61,224,255,.08));
+            background: radial-gradient(circle at 30% 30%, rgba(255,207,90,.4), rgba(255,207,90,.08));
         }
         @property --hx-aci { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
         @keyframes hxDon { to { --hx-aci: 360deg; } }
@@ -671,7 +671,7 @@
 
             <div class="sb-blok" style="--i:1">
                 <div class="sb-izgara">
-                    <a href="/hangisi" class="sb-kutu" style="--c:#3de0ff"><em>🤔</em><span><b>Hangisi?</b><small>Canlı trivia</small></span></a>
+                    <a href="/kim-he-coiner-olmak-ister" class="sb-kutu" style="--c:#ffcf5a"><em>💰</em><span><b>Milyoner</b><small>15 soru, 3 joker</small></span></a>
                     <a href="/boss-arenasi" class="sb-kutu" style="--c:#ff4d5e"><em>👹</em><span><b>Boss Arenası</b><small>Patronu yen</small></span></a>
                     <a href="/test-olustur" class="sb-kutu" style="--c:#3ddc84"><em>✨</em><span><b>Test oluştur</b><small>Kendi quiz'in</small></span></a>
                     <a href="/magaza" class="sb-kutu" style="--c:#ff9f1c"><em>🛒</em><span><b>Mağaza</b><small>Kozmetikler</small></span></a>
@@ -793,7 +793,7 @@
         </div>
 
         <div class="sag-menu">
-            <a href="/hangisi" class="hx-hangisi" aria-label="Hangisi? canlı trivia"><span class="hx-ikon">🤔</span><span class="hx-yazi">Hangisi?</span></a>
+            <a href="/kim-he-coiner-olmak-ister" class="hx-hangisi" aria-label="Kim HE-Coin'er Olmak İster?"><span class="hx-ikon">💰</span><span class="hx-yazi">Milyoner</span></a>
             {% if 'kullanici_adi' in session %}
                 <a href="/magaza" class="hx-coin" title="HE-Coin bakiyen">🪙 {{ bakiye }}</a>
                 <div class="hx-profil" id="hx-profil">
@@ -895,6 +895,7 @@
     {% endif %}
 
     <!-- 🆕 YENİ MODLAR: animasyonlu önizlemeli kartlar -->
+    {% include 'components/milyoner_bant.html' %}
     {% include 'components/mod_kartlari.html' %}
 
     <!-- OYUN KATEGORİ LİSTESİ ALANI -->

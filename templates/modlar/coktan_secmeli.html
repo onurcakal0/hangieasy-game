@@ -1,0 +1,103 @@
+{% extends 'modlar/temel.html' %}
+{% block mod_adi %}{{ L('Çoktan Seçmeli', 'Multiple Choice') }}{% endblock %}
+{% block mod_stil %}
+    .cs-ust { display: flex; justify-content: space-between; color: var(--he-ink-2, #c9bbe6); font-weight: 700; font-size: 14px; margin-bottom: 10px; }
+    .cs-ust b { color: var(--he-accent, #ff9f1c); }
+    .cs-sure { height: 6px; border-radius: 99px; background: var(--he-bg-2, #150d2b); overflow: hidden; margin-bottom: 18px; }
+    .cs-sure div { height: 100%; width: 100%; background: linear-gradient(90deg, #3de0ff, #ff9f1c); transition: width .1s linear; }
+    .cs-sure.az div { background: linear-gradient(90deg, #ff6b8a, #ff3d6e); }
+    .cs-resim { display: block; width: 100%; max-height: 300px; object-fit: contain; border-radius: 14px; background: var(--he-bg-2, #150d2b); margin-bottom: 14px; animation: csGir .35s; }
+    .cs-soru { text-align: center; font-size: clamp(18px, 3.2vw, 24px); font-weight: 800; line-height: 1.35; margin: 6px 0 20px; animation: csGir .35s; }
+    @keyframes csGir { from { opacity: 0; transform: translateY(8px); } }
+    .cs-secenekler { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .cs-secenek {
+        all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 14px; border-radius: 14px;
+        background: var(--he-bg-2, #150d2b); border: 1px solid var(--he-line-2, #4a3580); font-weight: 700; font-size: 15px; line-height: 1.3;
+        transition: border-color .15s, transform .15s;
+    }
+    .cs-secenek .h { flex-shrink: 0; width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; font-size: 13px; font-weight: 900;
+        background: rgba(255, 159, 28, .14); color: var(--he-accent, #ff9f1c); }
+    .cs-secenek:hover { border-color: var(--he-accent, #ff9f1c); transform: translateY(-2px); }
+    .cs-secenek.dogru { background: rgba(61, 220, 151, .2); border-color: #3ddc97; }
+    .cs-secenek.yanlis { background: rgba(255, 107, 138, .2); border-color: #ff6b8a; }
+    .cs-puan { text-align: center; min-height: 24px; margin-top: 12px; font-weight: 800; color: #3ddc97; }
+    .cs-son { text-align: center; }
+    .cs-son h2 { font-size: 40px; color: var(--he-accent, #ff9f1c); }
+    .cs-son .butonlar { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
+    @media (max-width: 520px) { .cs-secenekler { grid-template-columns: 1fr; } }
+{% endblock %}
+{% block mod_icerik %}
+    <div class="md-kart" id="cs-alan"></div>
+{% endblock %}
+{% block mod_js %}
+<script>
+(function () {
+    // ICERIK: { sure: saniye, sorular: [{ soru, resim, secenekler: [4], dogru: "metin" }] }
+    const sorular = heKaristir(ICERIK.sorular || []), SURE = Math.max(5, +(ICERIK.sure || 20));
+    const alan = document.getElementById('cs-alan');
+    let sira = 0, skor = 0, dogruSayi = 0, sayac = null, baslangic = 0, kilit = false;
+
+    function soru() {
+        const s = sorular[sira];
+        const secenekler = heKaristir([...(s.secenekler || [])]);
+        alan.innerHTML = `
+            <div class="cs-ust"><span>${L('Soru', 'Question')} ${sira + 1}/${sorular.length}</span><span>${L('Puan', 'Score')}: <b id="cs-skor">${skor}</b></span></div>
+            <div class="cs-sure" id="cs-sure-kutu"><div id="cs-sure"></div></div>
+            ${s.resim ? `<img class="cs-resim" src="${heKacis(s.resim)}" alt="" onerror="this.remove()">` : ''}
+            <div class="cs-soru">${heKacis(s.soru || '')}</div>
+            <div class="cs-secenekler">${secenekler.map((c, i) => `<button class="cs-secenek" data-c="${heKacis(c)}"><span class="h">${'ABCD'[i] || ''}</span><span>${heKacis(c)}</span></button>`).join('')}</div>
+            <div class="cs-puan" id="cs-puan"></div>`;
+        alan.querySelectorAll('.cs-secenek').forEach(b => b.addEventListener('click', () => cevap(b)));
+        kilit = false; baslangic = Date.now();
+        clearInterval(sayac);
+        sayac = setInterval(() => {
+            const gecen = (Date.now() - baslangic) / 1000;
+            document.getElementById('cs-sure').style.width = Math.max(0, 100 - gecen / SURE * 100) + '%';
+            document.getElementById('cs-sure-kutu').classList.toggle('az', SURE - gecen <= 5);
+            if (gecen >= SURE) cevap(null);
+        }, 100);
+    }
+
+    function cevap(buton) {
+        if (kilit) return; kilit = true; clearInterval(sayac);
+        const s = sorular[sira];
+        const dogru = buton && buton.dataset.c === s.dogru;
+        alan.querySelectorAll('.cs-secenek').forEach(b => { if (b.dataset.c === s.dogru) b.classList.add('dogru'); });
+        if (dogru) {
+            const kazanc = 100 + Math.round(Math.max(0, SURE - (Date.now() - baslangic) / 1000) / SURE * 100);
+            skor += kazanc; dogruSayi++;
+            document.getElementById('cs-puan').textContent = `+${kazanc} ${L('puan', 'pts')}`;
+            document.getElementById('cs-skor').textContent = skor;
+        } else {
+            if (buton) buton.classList.add('yanlis');
+            const p = document.getElementById('cs-puan'); p.style.color = '#ff6b8a'; p.textContent = buton ? L('Yanlış!', 'Wrong!') : L('Süre doldu!', 'Time is up!');
+        }
+        setTimeout(() => { sira++; sira < sorular.length ? soru() : bitir(); }, 1300);
+    }
+
+    function bitir() {
+        alan.innerHTML = `
+            <div class="cs-son">
+                <div style="font-size:48px">${dogruSayi === sorular.length ? '🏆' : dogruSayi >= sorular.length / 2 ? '🎉' : '🤔'}</div>
+                <h2>${dogruSayi}/${sorular.length}</h2>
+                <div style="color:var(--he-ink-2)">${skor.toLocaleString(L('tr-TR', 'en-US'))} ${L('puan', 'points')}</div>
+                <div class="butonlar">
+                    <button class="md-btn" onclick="heSonucAc()">⚔️ ${L('Meydan oku', 'Challenge a friend')}</button>
+                    <button class="md-btn ikincil" onclick="location.reload()">↻ ${L('Tekrar oyna', 'Play again')}</button>
+                </div>
+            </div>`;
+        heOdulAl(10);
+        if (typeof heSonuc === 'function') heSonuc({ skor, dogru: dogruSayi, toplam: sorular.length });
+    }
+
+    if (sorular.length) {
+        alan.innerHTML = `<div class="cs-son"><div style="font-size:56px">🧠⏱️</div>
+            <p style="color:var(--he-ink-2);margin:10px 0 18px">${L(`${sorular.length} soru, her biri için ${SURE} saniye. Hızlı cevap daha çok puan!`, `${sorular.length} questions, ${SURE} seconds each. Faster answers score more!`)}</p>
+            <button class="md-btn" id="cs-basla">▶ ${L('Başla', 'Start')}</button></div>`;
+        document.getElementById('cs-basla').addEventListener('click', soru);
+    } else {
+        alan.innerHTML = `<p style="text-align:center;color:var(--he-ink-2)">${L('Bu teste henüz soru eklenmemiş.', 'No questions yet.')}</p>`;
+    }
+})();
+</script>
+{% endblock %}
