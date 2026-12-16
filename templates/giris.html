@@ -6,62 +6,55 @@
     {% include 'components/seo_head.html' %}
     <script src="{{ url_for('static', filename='js/csrf.js') }}"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hangieasy | Sisteme Giriş</title>
+    <title>Giriş Yap | HangiEasy</title>
     <meta name="robots" content="noindex">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
-    <style>
-        /* Senin Efsanevi CSS Kodların Birebir Aynı */
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Instrument Sans', sans-serif; }
-        body { background-color: #1a1033; color: white; display: flex; justify-content: center; align-items: center; min-height: 100vh; overflow-x: hidden; position: relative; padding: 40px 20px; }
-        body::before, body::after { content: ''; position: fixed; width: 50vw; height: 50vw; border-radius: 50%; filter: blur(120px); z-index: -1; animation: orbFloat 12s infinite alternate ease-in-out; }
-        body::before { background: rgba(58, 157, 99, 0.15); top: -10%; left: -10%; }
-        body::after { background: rgba(61, 224, 255, 0.12); bottom: -10%; right: -10%; animation-delay: -4s; }
-        @keyframes orbFloat { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(40px, 60px) scale(1.15); } }
-        .form-kutusu { background: rgba(38, 24, 71, 0.6); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.05); padding: 50px 40px; border-radius: 20px; width: 100%; max-width: 450px; text-align: center; box-shadow: 0 15px 35px rgba(0,0,0,0.5), 0 0 20px rgba(58, 157, 99, 0.1); position: relative; z-index: 1; }
-        .logo { font-size: 36px; font-weight: 800; background: linear-gradient(90deg, #ff9f1c, #ff007a); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 5px; display: inline-block; letter-spacing: 1px; }
-        .form-kutusu p { color: #888; font-size: 14px; margin-bottom: 30px; letter-spacing: 0.5px;}
-        input[type="text"], input[type="password"] { width: 100%; padding: 15px 20px; margin-bottom: 15px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.1); background-color: rgba(0, 0, 0, 0.4); color: white; outline: none; font-size: 14px; transition: all 0.3s ease; }
-        input:focus { border-color: #ff9f1c; box-shadow: none; background-color: rgba(0, 0, 0, 0.6);}
-        button { width: 100%; padding: 16px; background: #ff9f1c; color: #2a1300; border: none; border-radius: 12px; font-weight: 800; font-size: 16px; text-transform: uppercase; letter-spacing: 1px; cursor: pointer; transition: all 0.3s ease; margin-top: 10px; }
-        button:hover { background: #ffb84d;}
-        .alt-linkler { margin-top: 25px; display: flex; flex-direction: column; gap: 12px; }
-        .alt-linkler a { color: #aaa; text-decoration: none; font-size: 13px; font-weight: 600; transition: 0.3s; }
-        .alt-linkler a:hover { color: #fff; }
-        /* Hata Mesajı Tasarımı */
-        .hata-mesaji { background: rgba(255, 75, 75, 0.1); border: 1px dashed #ff4b4b; color: #ff4b4b; padding: 12px; border-radius: 10px; margin-bottom: 20px; font-size: 13px; font-weight: 600; }
-    </style>
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4362078981934571" crossorigin="anonymous"></script>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+    {% include 'components/auth_stil.html' %}
+    {% import 'components/auth_stil.html' as au with context %}
 </head>
 <body>
-    <div class="form-kutusu">
-        <div class="logo">HangiEasy</div>
-        <p>Sisteme Giriş Yap ve Oynamaya Başla</p>
-        
-        <!-- Flask flash mesajları için -->
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-                {% for category, message in messages %}
-                    <div class="hata-mesaji">⚠️ {{ message }}</div>
-                {% endfor %}
-            {% endif %}
-        {% endwith %}
+    {{ au.vitrin('Tekrar hoş geldin.<br><em>Serin seni bekliyor.</em>', 'Günlük bulmacalar, yüzlerce test ve arkadaşlarınla sıralama. Kaldığın yerden devam et.') }}
 
-        <form method="POST">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
-            <input type="text" name="kullanici_adi" placeholder="Kullanıcı Adı" required>
-            <input type="password" name="sifre" placeholder="Şifre" required>
-            <button type="submit">GİRİŞ YAP ➔</button>
-        </form>
-        
-        <div class="alt-linkler">
-            <a href="/sifremi-unuttum">Şifremi Unuttum?</a>
-            <a href="/kayit">Hesabın yok mu? Yeni VIP Kayıt Oluştur</a>
-            <a href="/">← Ana Sayfaya Dön</a>
+    <main class="au-form-alani">
+        <div class="au-kutu">
+            <a href="/" class="au-logo au-mobil-logo">HangiEasy</a>
+            <h1>Giriş yap</h1>
+            <p>Hesabın yok mu? <a href="/kayit">Ücretsiz kayıt ol</a></p>
+
+            {% if hata %}<div class="au-hata" role="alert">⚠️ <span>{{ hata }}</span></div>{% endif %}
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                    <div class="au-hata" role="alert">⚠️ <span>{{ message }}</span></div>
+                {% endfor %}
+            {% endwith %}
+
+            <form method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                <div class="au-alan">
+                    <input type="text" name="kullanici_adi" id="g-kadi" placeholder=" " required autocomplete="username" autocapitalize="none" spellcheck="false" value="{{ request.form.get('kullanici_adi', '') }}">
+                    <label for="g-kadi">Kullanıcı adı</label>
+                    {{ au.ikon('kisi') }}
+                </div>
+                <div class="au-alan">
+                    <input type="password" name="sifre" id="g-sifre" placeholder=" " required autocomplete="current-password">
+                    <label for="g-sifre">Şifre</label>
+                    {{ au.ikon('kilit') }}
+                    {{ au.goz() }}
+                </div>
+                <div class="au-satir"><a href="/sifremi-unuttum">Şifreni mi unuttun?</a></div>
+                <button type="submit" class="au-btn">Giriş yap
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </button>
+            </form>
+
+            <div class="au-ayrac">Yeni misin?</div>
+            <a href="/kayit" class="au-ikincil">✨ Hesap oluştur, 30 saniye sürer</a>
+            <a href="/" class="au-geri">← Ana sayfaya dön</a>
         </div>
-    </div>
+    </main>
 </body>
 </html>

@@ -21,12 +21,14 @@
         .zemin.cevap { background: radial-gradient(120% 70% at 50% 0%, rgba(61, 220, 151, .4), transparent 60%),
                                    radial-gradient(120% 70% at 100% 100%, rgba(255, 159, 28, .3), transparent 60%), #1a1033; }
         .karart { background: linear-gradient(180deg, rgba(26, 16, 51, .2) 0%, rgba(26, 16, 51, .55) 45%, rgba(26, 16, 51, .96) 100%); }
-        .ic { padding: 48px 28px 60px; justify-content: center; text-align: center; }
-        .alt-ic { padding: 0 28px 70px; align-content: end; text-align: center; }
+        amp-story-page amp-story-grid-layer.ic { padding: 56px 28px 64px; align-content: center; justify-items: center; text-align: center; }
+        amp-story-page amp-story-grid-layer.alt-ic { padding: 0 28px 72px; align-content: end; justify-items: center; text-align: center; }
+        .ic > *, .alt-ic > * { max-width: 100%; overflow-wrap: anywhere; }
         .logo { font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 22px; color: #ff9f1c; }
         .ust { font-weight: 700; font-size: 15px; letter-spacing: .12em; color: #3de0ff; text-transform: uppercase; margin: 0 0 14px; }
-        .buyuk { font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 40px; line-height: 1.12; margin: 0; }
-        .buyuk.dev { font-size: 64px; }
+        .buyuk { font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 34px; line-height: 1.15; margin: 0; }
+        .buyuk.dev { font-size: 54px; }
+        .buyuk.uzun { font-size: 26px; }
         .cevap .buyuk { color: #3ddc97; }
         .not { font-size: 18px; line-height: 1.45; color: #e7dcff; margin: 18px 0 0; }
         .kapak-baslik { font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 38px; line-height: 1.1; margin: 10px 0 12px; }
@@ -59,7 +61,7 @@
         <amp-story-grid-layer template="fill" class="zemin{% if s.tur == 'cevap' %} cevap{% endif %}"></amp-story-grid-layer>
         <amp-story-grid-layer template="vertical" class="ic{% if s.tur == 'cevap' %} cevap{% endif %}">
             <p class="ust" animate-in="fade-in">{{ s.ust }}</p>
-            <h2 class="buyuk{% if s.buyuk|length <= 8 %} dev{% endif %}" animate-in="{{ 'zoom-in' if s.tur == 'cevap' else 'fly-in-bottom' }}" animate-in-delay="0.2s">{{ s.buyuk }}</h2>
+            <h2 class="buyuk{% if s.buyuk|length <= 10 %} dev{% elif s.buyuk|length > 60 %} uzun{% endif %}" animate-in="{{ 'fade-in' if s.tur == 'cevap' else 'fly-in-bottom' }}" animate-in-delay="0.2s">{{ s.buyuk }}</h2>
             {% if s.alt %}<p class="not" animate-in="fade-in" animate-in-delay="0.5s">{{ s.alt }}</p>{% endif %}
         </amp-story-grid-layer>
     </amp-story-page>
@@ -70,7 +72,7 @@
         <amp-story-grid-layer template="fill" class="zemin"></amp-story-grid-layer>
         <amp-story-grid-layer template="vertical" class="ic">
             <p class="ust">{{ L('OYUNCULAR NASIL YAPTI?', 'HOW DID PLAYERS DO?') }}</p>
-            <p class="istat" animate-in="zoom-in">{{ L('%' ~ ozet.ort, ozet.ort ~ '%') }}</p>
+            <p class="istat" animate-in="fade-in">{{ L('%' ~ ozet.ort, ozet.ort ~ '%') }}</p>
             <p class="not">{{ L(ozet.n ~ ' oyuncunun ortalama doğru oranı. Tamamını bilen: %' ~ ozet.tam, 'Average score of ' ~ ozet.n ~ ' players. Perfect scores: ' ~ ozet.tam ~ '%') }}</p>
         </amp-story-grid-layer>
     </amp-story-page>
