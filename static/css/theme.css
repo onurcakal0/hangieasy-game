@@ -203,3 +203,32 @@ input::placeholder, textarea::placeholder { color: var(--he-ink-3); opacity: 1; 
     transform: translateY(0) scale(.96) !important;
     transition-duration: .06s !important;
 }
+
+/* ==========================================================================
+   Profil çerçeveleri (mağaza kozmetikleri) — profil, sıralama, yorum, mağaza ortak
+   Kullanım: <span class="he-av he-av-sm"><img|harf> <i class="cerceve-ring cerceve-frame-neon"></i></span>
+   ========================================================================== */
+.he-av { position: relative; display: inline-grid; place-items: center; flex-shrink: 0; border-radius: 50%; }
+.he-av > img, .he-av > .he-av-harf { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.he-av > .he-av-harf { display: grid; place-items: center; font-weight: 800; color: #fff; background: linear-gradient(135deg, #ff9f1c, #ff007a); text-transform: uppercase; }
+.he-av-sm { width: 28px; height: 28px; font-size: 12px; }
+.he-av-md { width: 40px; height: 40px; font-size: 16px; }
+.he-av-lg { width: 64px; height: 64px; font-size: 24px; }
+.he-av .cerceve-ring { position: absolute; inset: -3px; border-radius: 50%; border: 2px solid transparent; pointer-events: none; }
+.he-av-lg .cerceve-ring { inset: -6px; border-width: 3px; }
+.cerceve-frame-neon { border-color: #3de0ff !important; box-shadow: 0 0 12px #3de0ff, inset 0 0 8px #3de0ff; animation: heCerNabiz 2s ease-in-out infinite alternate; }
+.cerceve-frame-fire { border-color: #ff9f1c !important; box-shadow: 0 0 14px #ff9f1c, inset 0 0 8px #ff6a00; animation: heCerNabiz 1.5s ease-in-out infinite alternate; }
+.cerceve-frame-boss { border-color: #ff007a !important; box-shadow: 0 0 16px #ff007a, inset 0 0 8px #ff007a; animation: heCerNabiz 2s ease-in-out infinite alternate; }
+.cerceve-frame-toxic { border-color: #22c55e !important; box-shadow: 0 0 12px #22c55e, inset 0 0 8px #4ade80; animation: heCerNabiz 2.5s ease-in-out infinite alternate; }
+.cerceve-frame-ice { border-color: #e0f2fe !important; box-shadow: 0 0 12px #bae6fd, inset 0 0 8px #bae6fd; animation: heCerNabiz 3s ease-in-out infinite alternate; }
+.cerceve-frame-sakura { border-color: #ffb7d5 !important; box-shadow: 0 0 12px #ff8fc0, inset 0 0 6px #ffd1e4; animation: heCerNabiz 2.8s ease-in-out infinite alternate; }
+.cerceve-frame-matrix { border-color: #00ff88 !important; border-style: dashed !important; box-shadow: 0 0 10px #00ff88; animation: heCerDon 6s linear infinite; }
+.cerceve-frame-gold { border-color: #ffd166 !important; box-shadow: 0 0 14px #ffb703, inset 0 0 8px #ffe8a3; animation: heCerNabiz 2.2s ease-in-out infinite alternate; }
+.cerceve-frame-rainbow { border-color: #ff3d6e !important; box-shadow: 0 0 14px #ff3d6e; animation: heCerRenk 4s linear infinite; }
+.cerceve-frame-galaxy { border-color: #b07cff !important; box-shadow: 0 0 16px #8b5cf6, 0 0 26px rgba(255, 0, 122, .45), inset 0 0 8px #ff7ad9; animation: heCerNabiz 2.4s ease-in-out infinite alternate; }
+@keyframes heCerNabiz { from { filter: brightness(.85); } to { filter: brightness(1.25); } }
+@keyframes heCerDon { to { transform: rotate(360deg); } }
+@keyframes heCerRenk { to { filter: hue-rotate(360deg); } }
+.he-unvan { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; white-space: nowrap;
+    color: var(--u, #c9bbe6); background: color-mix(in srgb, var(--u, #c9bbe6) 14%, transparent); border: 1px solid color-mix(in srgb, var(--u, #c9bbe6) 40%, transparent); }
+@media (prefers-reduced-motion: reduce) { [class*="cerceve-frame-"] { animation: none !important; } }

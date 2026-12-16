@@ -103,6 +103,30 @@ main{position:relative;z-index:10;max-width:1200px;margin:0 auto;padding:0 20px 
   .section-title { font-size: 1.3rem; }
   .ticket-icon { font-size: 48px; }
 }
+/* KOZMETİK: sahip olunanlar, ünvan ızgarası */
+.sec-say{font-size:13px;color:var(--muted);font-weight:700;background:rgba(255,255,255,.06);padding:2px 10px;border-radius:999px;}
+.item-card.sahip{border-color:rgba(61,220,151,.35);}
+.sahip-btn{text-decoration:none;color:#3ddc97 !important;border-color:rgba(61,220,151,.35) !important;}
+.sahip-btn .price{color:#3ddc97;}
+.u-filtre{display:flex;flex-wrap:wrap;gap:8px;margin:-8px 0 18px;}
+.u-filtre button{padding:8px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:var(--u,#e2e8f0);font-weight:800;font-size:13px;cursor:pointer;}
+.u-filtre button.aktif{background:color-mix(in srgb,var(--u,#ff9f1c) 22%,transparent);border-color:var(--u,#ff9f1c);color:#fff;}
+.u-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;}
+.u-kart{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;padding:26px 14px 14px;border-radius:20px;
+  background:radial-gradient(100% 70% at 50% 0%,color-mix(in srgb,var(--u) 16%,transparent),transparent 70%),var(--card);
+  border:1px solid color-mix(in srgb,var(--u) 28%,transparent);transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s;}
+.u-kart:hover{transform:translateY(-4px);box-shadow:0 16px 30px -14px color-mix(in srgb,var(--u) 60%,transparent);}
+.u-kart[data-n="efsanevi"]{border-color:color-mix(in srgb,var(--u) 55%,transparent);}
+.u-kart[data-n="efsanevi"] .u-rozet{animation:uParla 2.4s ease-in-out infinite alternate;}
+@keyframes uParla{from{box-shadow:0 0 0 transparent;}to{box-shadow:0 0 22px color-mix(in srgb,var(--u) 60%,transparent);}}
+.u-nadir{position:absolute;top:10px;left:12px;font-size:10px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--u);}
+.u-rozet{padding:9px 16px;border-radius:999px;font-weight:900;font-size:15px;color:var(--u);text-align:center;
+  background:color-mix(in srgb,var(--u) 14%,transparent);border:1.5px solid color-mix(in srgb,var(--u) 50%,transparent);}
+.u-btn{width:100%;padding:11px;border-radius:12px;border:1px solid var(--border);background:rgba(255,255,255,.04);color:var(--coin);font-weight:800;font-size:14px;cursor:pointer;text-align:center;transition:.2s;}
+.u-btn:hover{background:var(--primary);border-color:var(--primary);color:#000;}
+a.u-btn{display:block;}
+.u-kart.gizli{display:none;}
+@media(max-width:768px){.u-grid{grid-template-columns:1fr 1fr;}.u-rozet{font-size:13px;padding:8px 10px;}}
 </style>
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4362078981934571" crossorigin="anonymous"></script>
@@ -130,145 +154,55 @@ main{position:relative;z-index:10;max-width:1200px;margin:0 auto;padding:0 20px 
 </header>
 
 <main>
+  {% set _sahip_c = (kullanici.sahip_olunan_cerceveler or '').split(',') %}
+  {% set _sahip_u = (kullanici.sahip_olunan_unvanlar or '').split(',') %}
   <!-- ÇERÇEVELER -->
-  <section class="store-section">
-    <h2 class="section-title">✨ Profil Çerçeveleri</h2>
+  <section class="store-section" id="cerceveler">
+    <h2 class="section-title">✨ Profil Çerçeveleri <small class="sec-say">{{ KOZMETIK_CERCEVELER|length }}</small></h2>
     <div class="grid">
-      <div class="item-card">
+      {% for c in KOZMETIK_CERCEVELER %}
+      {% set sahip = c[0] in _sahip_c %}
+      <div class="item-card {{ 'sahip' if sahip else '' }}">
         <div class="item-visual">
-          <div class="avatar-demo">😎<div class="frame-demo frame-neon"></div></div>
+          <span class="he-av he-av-lg" style="width:90px;height:90px;font-size:40px;"><span class="he-av-harf" style="background:#1f1440">{{ c[4] }}</span><i class="cerceve-ring cerceve-{{ c[0] }}" style="inset:-10px;border-width:4px"></i></span>
         </div>
         <div class="item-info">
-          <h3 class="item-name">Siber Komuta</h3>
-          <p class="item-desc">Neon mavi parıltısı ile teknolojinin zirvesini temsil eden efsanevi çerçeve.</p>
+          <h3 class="item-name">{{ c[1] }}</h3>
+          <p class="item-desc">{{ c[3] }}</p>
         </div>
-        <button class="buy-btn" onclick="buyItem('frame-neon', 1500, 'cerceve', 'Siber Komuta')">
-          Satın Al <span class="price">1500 🪙</span>
+        {% if sahip %}
+        <a class="buy-btn sahip-btn" href="/profil#envanter">Envanterde ✓ <span class="price">{{ 'Kuşanılı' if kullanici.profil_cercevesi == c[0] else 'Kuşan' }}</span></a>
+        {% else %}
+        <button class="buy-btn" onclick="buyItem({{ c[0]|tojson|forceescape }}, {{ c[2] }}, 'cerceve', {{ c[1]|tojson|forceescape }}, this)">
+          Satın Al <span class="price">{{ c[2] }} 🪙</span>
         </button>
+        {% endif %}
       </div>
-
-      <div class="item-card">
-        <div class="item-visual">
-          <div class="avatar-demo">🔥<div class="frame-demo frame-fire"></div></div>
-        </div>
-        <div class="item-info">
-          <h3 class="item-name">Cehennem Ateşi</h3>
-          <p class="item-desc">Rakiplerine korku salan, alev alev yanan dinamik bir görünüm.</p>
-        </div>
-        <button class="buy-btn" onclick="buyItem('frame-fire', 2000, 'cerceve', 'Cehennem Ateşi')">
-          Satın Al <span class="price">2000 🪙</span>
-        </button>
-      </div>
-
-      <div class="item-card">
-        <div class="item-visual">
-          <div class="avatar-demo">👑<div class="frame-demo frame-boss"></div></div>
-        </div>
-        <div class="item-info">
-          <h3 class="item-name">Patronun İmzası</h3>
-          <p class="item-desc">Sadece elit oyuncuların taşıyabileceği mor/pembe VIP çerçevesi.</p>
-        </div>
-        <button class="buy-btn" onclick="buyItem('frame-boss', 5000, 'cerceve', 'Patronun İmzası')">
-          Satın Al <span class="price">5000 🪙</span>
-        </button>
-      </div>
-
-      <div class="item-card">
-        <div class="item-visual">
-          <div class="avatar-demo">🧪<div class="frame-demo frame-toxic"></div></div>
-        </div>
-        <div class="item-info">
-          <h3 class="item-name">Zehirli Duman</h3>
-          <p class="item-desc">Rakiplerini toksik yeşil aurası ile boğan tehlikeli çerçeve.</p>
-        </div>
-        <button class="buy-btn" onclick="buyItem('frame-toxic', 1200, 'cerceve', 'Zehirli Duman')">
-          Satın Al <span class="price">1200 🪙</span>
-        </button>
-      </div>
-
-      <div class="item-card">
-        <div class="item-visual">
-          <div class="avatar-demo">❄️<div class="frame-demo frame-ice"></div></div>
-        </div>
-        <div class="item-info">
-          <h3 class="item-name">Mutlak Sıfır</h3>
-          <p class="item-desc">Dondurucu soğukluğu hissettiren, buzdan yapılmış saf çerçeve.</p>
-        </div>
-        <button class="buy-btn" onclick="buyItem('frame-ice', 1800, 'cerceve', 'Mutlak Sıfır')">
-          Satın Al <span class="price">1800 🪙</span>
-        </button>
-      </div>
+      {% endfor %}
     </div>
   </section>
 
-  <!-- TAKMA ADLAR -->
-  <section class="store-section">
-    <h2 class="section-title">🏷️ Özel Takma Adlar</h2>
-    <div class="grid">
-      <div class="item-card">
-        <div class="item-visual">
-          <div class="title-demo title-hacker">SİBER KORSAN</div>
-        </div>
-        <div class="item-info">
-          <h3 class="item-name">Siber Korsan</h3>
-          <p class="item-desc">Profilinde isminin altında görünecek hacker temalı nadir unvan.</p>
-        </div>
-        <button class="buy-btn" onclick="buyItem('Siber Korsan', 800, 'unvan', 'Siber Korsan')">
-          Satın Al <span class="price">800 🪙</span>
-        </button>
+  <!-- ÜNVANLAR -->
+  <section class="store-section" id="unvanlar">
+    <h2 class="section-title">🏷️ Ünvanlar <small class="sec-say">{{ KOZMETIK_UNVANLAR|length }}</small></h2>
+    <div class="u-filtre">
+      <button type="button" class="aktif" data-n="">Tümü</button>
+      {% for k, v in KOZMETIK_NADIRLIK.items() %}<button type="button" data-n="{{ k }}" style="--u:{{ v[1] }}">{{ v[0] }}</button>{% endfor %}
+    </div>
+    <div class="u-grid">
+      {% for u in KOZMETIK_UNVANLAR %}
+      {% set sahip = u[0] in _sahip_u %}
+      {% set n = KOZMETIK_NADIRLIK[u[2]] %}
+      <div class="u-kart {{ 'sahip' if sahip else '' }}" data-n="{{ u[2] }}" style="--u:{{ n[1] }}">
+        <span class="u-nadir">{{ n[0] }}</span>
+        <div class="u-rozet">{{ u[3] }} {{ u[0] }}</div>
+        {% if sahip %}
+        <a class="u-btn sahip-btn" href="/profil#envanter">{{ 'Kuşanılı ✓' if kullanici.aktif_unvan == u[0] else 'Envanterde ✓' }}</a>
+        {% else %}
+        <button class="u-btn" onclick="buyItem({{ u[0]|tojson|forceescape }}, {{ u[1] }}, 'unvan', {{ u[0]|tojson|forceescape }}, this)">{{ u[1] }} 🪙</button>
+        {% endif %}
       </div>
-
-      <div class="item-card">
-        <div class="item-visual">
-          <div class="title-demo title-ceo">THE CEO</div>
-        </div>
-        <div class="item-info">
-          <h3 class="item-name">Şirket Sahibi</h3>
-          <p class="item-desc">Altın renkli parlak tasarımıyla patron olduğunu herkese kanıtla.</p>
-        </div>
-        <button class="buy-btn" onclick="buyItem('Şirket Sahibi', 2500, 'unvan', 'Şirket Sahibi')">
-          Satın Al <span class="price">2500 🪙</span>
-        </button>
-      </div>
-
-      <div class="item-card">
-        <div class="item-visual">
-          <div class="title-demo title-legend">EFSANE</div>
-        </div>
-        <div class="item-info">
-          <h3 class="item-name">Yaşayan Efsane</h3>
-          <p class="item-desc">Gradient renkli ve ışık saçan, server'ın en korkulan unvanı.</p>
-        </div>
-        <button class="buy-btn" onclick="buyItem('Yaşayan Efsane', 10000, 'unvan', 'Yaşayan Efsane')">
-          Satın Al <span class="price">10000 🪙</span>
-        </button>
-      </div>
-
-      <div class="item-card">
-        <div class="item-visual">
-          <div class="title-demo title-ghost">GİZLİ AJAN</div>
-        </div>
-        <div class="item-info">
-          <h3 class="item-name">Gizli Ajan</h3>
-          <p class="item-desc">Gölgelerde saklanan, radar dışı oyuncuların tercihi.</p>
-        </div>
-        <button class="buy-btn" onclick="buyItem('Gizli Ajan', 600, 'unvan', 'Gizli Ajan')">
-          Satın Al <span class="price">600 🪙</span>
-        </button>
-      </div>
-
-      <div class="item-card">
-        <div class="item-visual">
-          <div class="title-demo title-god">OYUNUN İLAHI</div>
-        </div>
-        <div class="item-info">
-          <h3 class="item-name">Oyunun İlahı</h3>
-          <p class="item-desc">Tartışmasız en iyi. Serverın hakimi olduğunu göster.</p>
-        </div>
-        <button class="buy-btn" onclick="buyItem('Oyunun İlahı', 25000, 'unvan', 'Oyunun İlahı')">
-          Satın Al <span class="price">25000 🪙</span>
-        </button>
-      </div>
+      {% endfor %}
     </div>
   </section>
 
@@ -312,7 +246,7 @@ main{position:relative;z-index:10;max-width:1200px;margin:0 auto;padding:0 20px 
 <script>
 let toastTimer;
 
-function buyItem(urun_id, fiyat, urun_tipi, gorunen_isim) {
+function buyItem(urun_id, fiyat, urun_tipi, gorunen_isim, btn) {
   fetch('/api/satin_al', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -323,22 +257,32 @@ function buyItem(urun_id, fiyat, urun_tipi, gorunen_isim) {
     const toast = document.getElementById('toast');
     if (data.status === 'success') {
       document.getElementById('user-coin').innerText = data.kalan_coin;
-      toast.innerHTML = `✅ <b>${gorunen_isim}</b> satın alındı! Envanterine eklendi.`;
+      toast.innerHTML = `✅ <b>${gorunen_isim}</b> alındı ve kuşanıldı! Profilinden değiştirebilirsin.`;
       toast.style.background = 'linear-gradient(45deg, #22c55e, #059669)';
       toast.style.boxShadow = '0 15px 30px rgba(34,197,94,0.4)';
+      if (btn && (urun_tipi === 'cerceve' || urun_tipi === 'unvan')) {
+        const a = document.createElement('a');
+        a.href = '/profil#envanter'; a.className = btn.className + ' sahip-btn';
+        a.textContent = 'Kuşanılı ✓';
+        const kart = btn.closest('.item-card, .u-kart');
+        btn.replaceWith(a);
+        if (kart) kart.classList.add('sahip');
+      }
     } else {
       toast.innerHTML = `⚠️ ${data.mesaj}`;
       toast.style.background = 'linear-gradient(45deg, #ef4444, #b91c1c)';
       toast.style.boxShadow = '0 15px 30px rgba(239,68,68,0.4)';
     }
-    
     toast.classList.add('show-toast');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => {
-      toast.classList.remove('show-toast');
-    }, 4000);
+    toastTimer = setTimeout(() => { toast.classList.remove('show-toast'); }, 4000);
   });
 }
+
+document.querySelectorAll('.u-filtre button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.u-filtre button').forEach(x => x.classList.toggle('aktif', x === b));
+  document.querySelectorAll('.u-kart').forEach(k => k.classList.toggle('gizli', !!b.dataset.n && k.dataset.n !== b.dataset.n));
+}));
 </script>
 
 </body>

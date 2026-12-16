@@ -8,6 +8,8 @@ from datetime import datetime, timedelta, timezone
 
 from flask import jsonify, request, session, render_template, abort, g as istek
 
+import kozmetik
+
 # Günlük sonuç kaydedilen modlar
 GUNLUK_MODLAR = ('kariyer_yolu', 'dortlu_gruplar', 'gunun_ulkesi')
 TAHMIN_MODLARI = ('kariyer_yolu', 'gunun_ulkesi')  # deneme sayısıyla puanlanan günlükler
@@ -84,10 +86,25 @@ def seri_hesapla(gunler, bugun):
 
 ROZETLER = [
     # anahtar, ad, açıklama, emoji, (İngilizce ad, açıklama)
-    ('ilk_adim', 'İlk Adım', 'İlk günlük bulmacanı çöz', '🌱', ('First Step', 'Solve your first daily puzzle')),
+    # --- Seri
     ('seri_3', 'Isınma Turu', '3 gün üst üste oyna', '🔥', ('Warming Up', 'Play 3 days in a row')),
     ('seri_7', 'Haftanın Yıldızı', '7 gün üst üste oyna', '⭐', ('Star of the Week', 'Play 7 days in a row')),
+    ('seri_14', 'İki Hafta', '14 gün üst üste oyna', '🌙', ('Fortnight', 'Play 14 days in a row')),
     ('seri_30', 'Bağımlı', '30 gün üst üste oyna', '🏅', ('Hooked', 'Play 30 days in a row')),
+    ('seri_60', 'Demir İrade', '60 gün üst üste oyna', '🛡️', ('Iron Will', 'Play 60 days in a row')),
+    ('seri_100', 'Yüzler Kulübü', '100 gün üst üste oyna', '🏆', ('Century Club', 'Play 100 days in a row')),
+    # --- Testler
+    ('test_1', 'Merhaba Dünya', 'İlk testini bitir', '🎮', ('Hello World', 'Finish your first quiz')),
+    ('test_10', 'Meraklı', '10 test bitir', '🧩', ('Curious', 'Finish 10 quizzes')),
+    ('test_50', 'Quiz Kurdu', '50 test bitir', '🐛', ('Quiz Worm', 'Finish 50 quizzes')),
+    ('test_200', 'Ansiklopedi', '200 test bitir', '📚', ('Encyclopedia', 'Finish 200 quizzes')),
+    ('tam_1', 'Mükemmeliyetçi', 'Bir testi tam puanla bitir', '💯', ('Perfectionist', 'Get a perfect score')),
+    ('tam_10', 'Hatasız Makine', '10 testi tam puanla bitir', '🤖', ('Flawless Machine', 'Get 10 perfect scores')),
+    ('kasif', 'Kâşif', '5 farklı oyun türünde test bitir', '🧭', ('Explorer', 'Finish quizzes in 5 different modes')),
+    ('gece', 'Gece Kuşu', 'Gece 00:00–05:00 arası test bitir', '🦉', ('Night Owl', 'Finish a quiz between 00:00 and 05:00')),
+    ('erken', 'Erkenci', 'Sabah 05:00–08:00 arası test bitir', '🌅', ('Early Bird', 'Finish a quiz between 05:00 and 08:00')),
+    # --- Günlük bulmacalar
+    ('ilk_adim', 'İlk Adım', 'İlk günlük bulmacanı çöz', '🌱', ('First Step', 'Solve your first daily puzzle')),
     ('ilk_denemede', 'Keskin Nişancı', 'Günün futbolcusunu ya da ülkesini ilk tahminde bil', '🎯',
      ('Sharpshooter', 'Guess the daily footballer or country on the first try')),
     ('kusursuz', 'Kusursuz', 'Dörtlü Gruplar\'ı hiç hata yapmadan çöz', '💎',
@@ -96,14 +113,51 @@ ROZETLER = [
      ('Lightning', 'Solve a daily puzzle in under 60 seconds')),
     ('gunluk_10', 'Müdavim', '10 günlük bulmaca çöz', '📅', ('Regular', 'Solve 10 daily puzzles')),
     ('gunluk_50', 'Efsane', '50 günlük bulmaca çöz', '👑', ('Legend', 'Solve 50 daily puzzles')),
+    # --- Topluluk ve ekonomi
+    ('yaratici', 'Yaratıcı', 'İlk testini oluştur', '✍️', ('Creator', 'Create your first quiz')),
+    ('yapimci', 'Yapımcı', '5 test oluştur', '🎬', ('Producer', 'Create 5 quizzes')),
+    ('yorumcu', 'Sohbet Ustası', 'İlk yorumunu yaz', '💬', ('Chatterbox', 'Write your first comment')),
+    ('kalpli', 'Kalpli', 'Bir teste beğeni bırak', '❤️', ('Big Heart', 'Like a quiz')),
+    ('populer', 'Popüler', '10 takipçiye ulaş', '🌟', ('Popular', 'Reach 10 followers')),
+    ('kumbara', 'Kumbara', '1000 HE-Coin biriktir', '🪙', ('Piggy Bank', 'Save up 1000 HE-Coins')),
+    ('koleksiyoncu', 'Koleksiyoncu', 'Mağazadan 3 kozmetik al', '🎨', ('Collector', 'Buy 3 cosmetics')),
 ]
+
+# app.py doldurur: kullanici_id -> {sonuclar, modlar, olusturulan, yorum, begeni, takipci, coin, kozmetik}
+EK_VERI = None
+
+
+def _tr_gun(dt):
+    """UTC kayıt zamanından Türkiye günü numarası ve saati."""
+    if dt is None:
+        return None, None
+    tr = (dt.replace(tzinfo=timezone.utc) if dt.tzinfo is None else dt).astimezone(TR_SAAT)
+    return (datetime(tr.year, tr.month, tr.day, tzinfo=timezone.utc)
+            - datetime(1970, 1, 1, tzinfo=timezone.utc)).days, tr.hour
 
 
 def kullanici_ozeti(kullanici_id, Oyun, dil='tr'):
-    """Profil ve sonuç ekranı için: seri, en uzun seri, rozet listesi."""
+    """Profil ve sonuç ekranı için: canlı seri, en uzun seri, son 14 gün, rozet listesi.
+    Seri: günlük bulmaca ya da herhangi bir test bitirilen her gün sayılır."""
     satirlar = GunlukSonuc.query.filter_by(kullanici_id=kullanici_id).all()
     bugun = bugun_no()
-    mevcut, en_uzun = seri_hesapla([s.gun_no for s in satirlar], bugun)
+    ek = {}
+    if EK_VERI:
+        try:
+            ek = EK_VERI(kullanici_id) or {}
+        except Exception as e:  # rozet verisi alınamasa da profil açılsın
+            print(f"⚠️ Rozet verisi alınamadı: {e!r}")
+            ek = {}
+    sonuclar = ek.get('sonuclar') or []
+    gunler = {s.gun_no for s in satirlar}
+    saatler = []
+    for s in sonuclar:
+        gn, saat = _tr_gun(s.tarih)
+        if gn is not None:
+            gunler.add(gn)
+            saatler.append(saat)
+    mevcut, en_uzun = seri_hesapla(list(gunler), bugun)
+
     modlar = {}
     if satirlar:
         idler = {s.oyun_id for s in satirlar}
@@ -112,7 +166,7 @@ def kullanici_ozeti(kullanici_id, Oyun, dil='tr'):
     kazanilan = set()
     if cozulen:
         kazanilan.add('ilk_adim')
-    for esik in (3, 7, 30):
+    for esik in (3, 7, 14, 30, 60, 100):
         if en_uzun >= esik:
             kazanilan.add('seri_%d' % esik)
     for s in cozulen:
@@ -127,10 +181,36 @@ def kullanici_ozeti(kullanici_id, Oyun, dil='tr'):
         kazanilan.add('gunluk_10')
     if len(cozulen) >= 50:
         kazanilan.add('gunluk_50')
+
+    biten = len(sonuclar) + len(satirlar)
+    for esik in (1, 10, 50, 200):
+        if biten >= esik:
+            kazanilan.add('test_%d' % esik)
+    tam = sum(1 for s in sonuclar if s.birim != 'sonuc' and s.toplam and s.dogru is not None and s.dogru >= s.toplam)
+    if tam >= 1:
+        kazanilan.add('tam_1')
+    if tam >= 10:
+        kazanilan.add('tam_10')
+    tum_modlar = set(ek.get('modlar') or set()) | set(modlar.values())
+    if len(tum_modlar) >= 5:
+        kazanilan.add('kasif')
+    if any(h is not None and 0 <= h < 5 for h in saatler):
+        kazanilan.add('gece')
+    if any(h is not None and 5 <= h < 8 for h in saatler):
+        kazanilan.add('erken')
+    for anahtar, alan, esik in (('yaratici', 'olusturulan', 1), ('yapimci', 'olusturulan', 5),
+                                ('yorumcu', 'yorum', 1), ('kalpli', 'begeni', 1), ('populer', 'takipci', 10),
+                                ('kumbara', 'coin', 1000), ('koleksiyoncu', 'kozmetik', 3)):
+        if (ek.get(alan) or 0) >= esik:
+            kazanilan.add(anahtar)
+
     rozetler = [dict(anahtar=a, ad=en[0] if dil == 'en' else ad, aciklama=en[1] if dil == 'en' else ac,
                      emoji=e, var=a in kazanilan) for a, ad, ac, e, en in ROZETLER]
-    return dict(seri=mevcut, en_uzun=en_uzun, cozulen=len(cozulen), oynanan=len(satirlar),
-                rozetler=rozetler, rozet_sayisi=len(kazanilan), bugun_oynadi=any(s.gun_no == bugun for s in satirlar))
+    rozetler.sort(key=lambda r: not r['var'])  # kazanılanlar önde
+    son_gunler = [(bugun - i) in gunler for i in range(13, -1, -1)]
+    return dict(seri=mevcut, en_uzun=en_uzun, cozulen=len(cozulen), oynanan=len(satirlar), biten=biten,
+                rozetler=rozetler, rozet_sayisi=len(kazanilan), bugun_oynadi=bugun in gunler,
+                son_gunler=son_gunler)
 
 
 def _siralama(oyun_id, gun, Kullanici, limit=10):
@@ -138,12 +218,14 @@ def _siralama(oyun_id, gun, Kullanici, limit=10):
              .order_by(GunlukSonuc.skor.desc(), GunlukSonuc.sure_sn.asc(), GunlukSonuc.tarih.asc()))
     toplam = sorgu.count()
     ust = sorgu.limit(limit).all()
-    isimler = {}
+    kisiler = {}
     if ust:
-        isimler = {k.id: k.kullanici_adi for k in
-                   Kullanici.query.filter(Kullanici.id.in_([s.kullanici_id for s in ust])).all()}
-    liste = [dict(sira=i + 1, isim=isimler.get(s.kullanici_id, '?'), bildi=s.bildi, deneme=s.deneme,
-                  sure=s.sure_sn) for i, s in enumerate(ust)]
+        kisiler = {k.id: k for k in Kullanici.query.filter(Kullanici.id.in_([s.kullanici_id for s in ust])).all()}
+    liste = []
+    for i, s in enumerate(ust):
+        k = kisiler.get(s.kullanici_id)
+        liste.append(dict(sira=i + 1, isim=k.kullanici_adi if k else '?', bildi=s.bildi, deneme=s.deneme,
+                          sure=s.sure_sn, **kozmetik.kimlik(k)))
     return liste, toplam
 
 

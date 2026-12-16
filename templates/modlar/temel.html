@@ -95,13 +95,14 @@
         .gp h3 { font-size: 15px; margin-bottom: 8px; color: var(--he-ink-2, #c9bbe6); }
         .gp-liste { list-style: none; display: flex; flex-direction: column; gap: 4px; }
         .gp-liste li {
-            display: grid; grid-template-columns: 28px 1fr auto auto; gap: 10px; align-items: center;
+            display: grid; grid-template-columns: 22px 28px minmax(0, 1fr) auto auto; gap: 10px; align-items: center;
             padding: 8px 12px; border-radius: 10px; background: var(--he-bg-2, #150d2b); font-size: 14px;
         }
         .gp-liste li.ben { outline: 1.5px solid var(--he-accent, #ff9f1c); }
         .gp-liste .s { font-weight: 900; color: var(--he-ink-3, #9584b8); }
         .gp-liste li:nth-child(1) .s { color: #ffd166; } .gp-liste li:nth-child(2) .s { color: #d9d9e8; } .gp-liste li:nth-child(3) .s { color: #e3a066; }
         .gp-liste .i { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .gp-liste .i .he-unvan { margin-left: 6px; vertical-align: 1px; }
         .gp-liste .d, .gp-liste .t { color: var(--he-ink-2, #c9bbe6); font-size: 13px; font-variant-numeric: tabular-nums; }
         .gp-alt { margin-top: 10px; color: var(--he-ink-2, #c9bbe6); font-size: 14px; text-align: center; }
         .gp-alt a { color: var(--he-accent, #ff9f1c); font-weight: 800; }
@@ -277,8 +278,8 @@
                 `<div class="gp-rozet"><span class="e">${r.emoji}</span><div><small>${L('YENİ ROZET', 'NEW BADGE')}</small><b>${heKacis(r.ad)}</b> · ${heKacis(r.aciklama)}</div></div>`).join('');
             const liste = v.liste || [];
             document.getElementById('gp-liste').innerHTML = liste.length ? liste.map(r =>
-                `<li class="${v.sira === r.sira ? 'ben' : ''}"><span class="s">${r.sira}</span><span class="i">${heKacis(r.isim)}</span><span class="d">${denemeMetni(r)}</span><span class="t">${sureMetni(r.sure)}</span></li>`).join('')
-                : `<li><span></span><span class="i" style="color:var(--he-ink-3)">${L('Bugün henüz kimse sıralamaya girmedi. İlk sen ol!', 'No one on the board yet today. Be the first!')}</span></li>`;
+                `<li class="${v.sira === r.sira ? 'ben' : ''}"><span class="s">${r.sira}</span><span class="he-av he-av-sm">${r.resim ? `<img src="${heKacis(r.resim)}" alt="" loading="lazy">` : `<span class="he-av-harf">${heKacis((r.isim || '?').charAt(0))}</span>`}${r.cerceve ? `<i class="cerceve-ring cerceve-${heKacis(r.cerceve)}"></i>` : ''}</span><span class="i">${heKacis(r.isim)}${r.unvan ? `<span class="he-unvan" style="--u:${heKacis(r.unvan.renk)}">${heKacis(r.unvan.emoji)} ${heKacis(r.unvan.ad)}</span>` : ''}</span><span class="d">${denemeMetni(r)}</span><span class="t">${sureMetni(r.sure)}</span></li>`).join('')
+                : `<li><span></span><span></span><span class="i" style="color:var(--he-ink-3)">${L('Bugün henüz kimse sıralamaya girmedi. İlk sen ol!', 'No one on the board yet today. Be the first!')}</span></li>`;
             const alt = document.getElementById('gp-alt');
             if (arsiv) { document.getElementById('gp-siralama').hidden = true; }
             else if (!HE_GIRISLI) alt.innerHTML = L(`<a href="/giris">Giriş yap</a>, sonucun sıralamaya girsin ve serin kaybolmasın.`, `<a href="/giris">Log in</a> to join the leaderboard and keep your streak.`);
