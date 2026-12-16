@@ -9,7 +9,7 @@
     <title>{{ oyun_basligi }} | Kör Sıralama - HangiEasy</title>
     
     <meta property="og:title" content="{{ oyun.baslik }} | Hangieasy Blind Ranking">
-    <meta property="og:image" content="{{ request.url_root }}{{ oyun.resim_url }}">
+    {% if not (meydan is defined and meydan) %}<meta property="og:image" content="{{ request.url_root }}{{ oyun.resim_url }}">{% endif %}
     <meta name="twitter:card" content="summary_large_image">
     
     <link rel="preconnect" href="https://fonts.googleapis.com">

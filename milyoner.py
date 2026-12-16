@@ -19,6 +19,7 @@ import time
 from datetime import datetime, timedelta, timezone
 
 from flask import jsonify, render_template, request, session, g
+from itsdangerous import URLSafeSerializer, BadSignature
 
 from milyoner_sorular import KATMANLAR
 
@@ -108,7 +109,23 @@ def modelleri_tanimla(db):
     return MilyonerSonuc, MilyonerAktif
 
 
-def rotalari_kur(app, db, csrf, limiter, Kullanici, MilyonerSonuc, MilyonerAktif, aktif_kullanici_getir):
+def rotalari_kur(app, db, csrf, limiter, Kullanici, MilyonerSonuc, MilyonerAktif, aktif_kullanici_getir,
+                 kanonik_site='https://www.hangieasy.com'):
+    imzaci = URLSafeSerializer(app.config.get('SECRET_KEY') or 'gelistirme', salt='milyoner-sonuc')
+
+    def sonuc_token(isim, seviye, kazanc):
+        return imzaci.dumps({'i': (isim or '')[:20], 's': int(seviye), 'k': int(kazanc)})
+
+    def sonuc_coz(token):
+        """Paylaşılan sonuç linkindeki imzalı token → {'isim', 'seviye', 'kazanc'}; geçersizse None."""
+        if not token or len(token) > 300:
+            return None
+        try:
+            v = imzaci.loads(token)
+            return dict(isim=str(v.get('i') or 'Bir yarışmacı')[:20], seviye=max(0, min(int(v['s']), 15)),
+                        kazanc=max(0, min(int(v['k']), BASAMAKLAR[-1][0])))
+        except (BadSignature, KeyError, TypeError, ValueError):
+            return None
 
     def durum_kaydet(durum):
         anahtar = session.get(OTURUM)
@@ -168,8 +185,10 @@ def rotalari_kur(app, db, csrf, limiter, Kullanici, MilyonerSonuc, MilyonerAktif
                 db.session.add(kayit)
             kayit.seviye, kayit.kazanc, kayit.coin = durum['seviye'], kazanc, coin
         db.session.commit()
+        token = sonuc_token(k.kullanici_adi if k else 'Bir yarışmacı', durum['seviye'], kazanc)
         return dict(bitti=True, sebep=sebep, kazanc=kazanc, coin=coin, seviye=durum['seviye'],
-                    bakiye=k.he_coin if k else None)
+                    bakiye=k.he_coin if k else None,
+                    paylas_url=kanonik_site + '/kim-he-coiner-olmak-ister?r=' + token)
 
     def aktif_durum():
         anahtar = session.get(OTURUM)
@@ -191,8 +210,11 @@ def rotalari_kur(app, db, csrf, limiter, Kullanici, MilyonerSonuc, MilyonerAktif
             db.session.rollback()
             print(f"⚠️ Milyoner liderleri alınamadı: {e!r}")
             haftalik = []
+        paylasim = sonuc_coz(request.args.get('r'))
         return render_template('milyoner.html', basamaklar=BASAMAKLAR, liderler=haftalik,
-                               odul_hakki=odul_hakki_var(k), girisli=k is not None, coin_bolen=COIN_BOLEN)
+                               odul_hakki=odul_hakki_var(k), girisli=k is not None, coin_bolen=COIN_BOLEN,
+                               paylasim=paylasim, paylasim_token=request.args.get('r') if paylasim else None,
+                               seo_aciklama_hazir=True)
 
     @app.route('/api/milyoner/basla', methods=['POST'])
     @limiter.limit('30 per hour')
@@ -285,4 +307,4 @@ def rotalari_kur(app, db, csrf, limiter, Kullanici, MilyonerSonuc, MilyonerAktif
         sonuc = bitir(durum, kazanc, 'cekildi')
         return jsonify(dogru_index=dogru, **sonuc)
 
-    return dict(liderler=liderler)
+    return dict(liderler=liderler, sonuc_coz=sonuc_coz)

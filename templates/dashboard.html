@@ -793,7 +793,7 @@
         </div>
 
         <div class="sag-menu">
-            <a href="/kim-he-coiner-olmak-ister" class="hx-hangisi" aria-label="Kim HE-Coin'er Olmak İster?"><span class="hx-ikon">💰</span><span class="hx-yazi">Milyoner</span></a>
+            
             {% if 'kullanici_adi' in session %}
                 <a href="/magaza" class="hx-coin" title="HE-Coin bakiyen">🪙 {{ bakiye }}</a>
                 <div class="hx-profil" id="hx-profil">
@@ -1518,5 +1518,6 @@
 
     </script>
     {% include 'components/pwa.html' %}
+{% set dil_hedef = 'en' %}{% include 'components/dil_onerisi.html' %}
 </body>
 </html>

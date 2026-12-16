@@ -35,7 +35,7 @@
     // ICERIK: { sure: saniye, sorular: [{ soru, resim, secenekler: [4], dogru: "metin" }] }
     const sorular = heKaristir(ICERIK.sorular || []), SURE = Math.max(5, +(ICERIK.sure || 20));
     const alan = document.getElementById('cs-alan');
-    let sira = 0, skor = 0, dogruSayi = 0, sayac = null, baslangic = 0, kilit = false;
+    let sira = 0, skor = 0, dogruSayi = 0, sayac = null, baslangic = 0, kilit = false, izgara = [];
 
     function soru() {
         const s = sorular[sira];
@@ -66,10 +66,12 @@
         if (dogru) {
             const kazanc = 100 + Math.round(Math.max(0, SURE - (Date.now() - baslangic) / 1000) / SURE * 100);
             skor += kazanc; dogruSayi++;
+            izgara.push('🟩');
             document.getElementById('cs-puan').textContent = `+${kazanc} ${L('puan', 'pts')}`;
             document.getElementById('cs-skor').textContent = skor;
         } else {
             if (buton) buton.classList.add('yanlis');
+            izgara.push(buton ? '🟥' : '⬛');
             const p = document.getElementById('cs-puan'); p.style.color = '#ff6b8a'; p.textContent = buton ? L('Yanlış!', 'Wrong!') : L('Süre doldu!', 'Time is up!');
         }
         setTimeout(() => { sira++; sira < sorular.length ? soru() : bitir(); }, 1300);
@@ -87,7 +89,7 @@
                 </div>
             </div>`;
         heOdulAl(10);
-        if (typeof heSonuc === 'function') heSonuc({ skor, dogru: dogruSayi, toplam: sorular.length });
+        if (typeof heSonuc === 'function') heSonuc({ skor, dogru: dogruSayi, toplam: sorular.length, izgara: izgara.map((e, i) => (i && i % 10 === 0 ? '\n' : '') + e).join('') });
     }
 
     if (sorular.length) {

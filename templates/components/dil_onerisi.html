@@ -1,0 +1,43 @@
+{#- Tarayıcı dili sayfanın dilinden farklıysa küçük bir "diğer dilde oyna" önerisi gösterir.
+    Kullanım: {% set dil_hedef = 'en' %}{% include 'components/dil_onerisi.html' %}
+    dil_hedef: önerilecek dil ('en' → /en, 'tr' → /). Kapatılınca 30 gün tekrar gösterilmez. -#}
+{% set _hedef = dil_hedef|default('en') %}
+<div class="do-bant" id="do-bant" hidden role="region" aria-label="Language suggestion">
+    {% if _hedef == 'en' %}
+    <span>🌍 <b>Prefer English?</b> Play HangiEasy's quizzes and daily puzzles in English.</span>
+    <a href="/en" class="do-git">Play in English →</a>
+    {% else %}
+    <span>🇹🇷 <b>Türkçe mi tercih edersin?</b> Testlerin ve günlük bulmacaların Türkçesi de var.</span>
+    <a href="/" class="do-git">Türkçe oyna →</a>
+    {% endif %}
+    <button type="button" class="do-kapat" aria-label="Close">✕</button>
+</div>
+<style>
+    .do-bant { position: fixed; left: 50%; top: 86px; transform: translate(-50%, -260%); z-index: 9000; display: flex; align-items: center; gap: 12px;
+        max-width: min(640px, calc(100vw - 24px)); padding: 10px 10px 10px 18px; border-radius: 999px; font-size: 14px; color: #fff4ec;
+        background: rgba(26, 16, 51, .96); border: 1px solid rgba(255, 159, 28, .45); box-shadow: 0 16px 40px -12px rgba(0, 0, 0, .7);
+        backdrop-filter: blur(10px); transition: transform .45s cubic-bezier(.2, .8, .2, 1); }
+    .do-bant.acik { transform: translate(-50%, 0); }
+    .do-bant b { color: #ffcf5a; }
+    .do-git { flex-shrink: 0; padding: 8px 14px; border-radius: 999px; font-weight: 800; text-decoration: none; color: #1b0d00; background: linear-gradient(180deg, #ffd27a, #ff9a1f); }
+    .do-kapat { flex-shrink: 0; width: 30px; height: 30px; border-radius: 50%; border: 0; cursor: pointer; background: rgba(255, 255, 255, .08); color: #c9bbe6; }
+    @media (max-width: 560px) { .do-bant { border-radius: 18px; flex-wrap: wrap; font-size: 13px; } }
+</style>
+<script>
+(function () {
+    const HEDEF = {{ _hedef|tojson }}, ANAHTAR = 'heDilOneri';
+    try {
+        const kapandi = +localStorage.getItem(ANAHTAR) || 0;
+        if (Date.now() - kapandi < 30 * 864e5) return;
+        const diller = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || '']).map(d => (d || '').toLowerCase());
+        const turkce = diller.some(d => d.startsWith('tr'));
+        if (HEDEF === 'en' ? turkce : !turkce) return;
+    } catch (e) { return; }
+    const b = document.getElementById('do-bant');
+    b.hidden = false;
+    setTimeout(() => b.classList.add('acik'), 2500);
+    const kapat = () => { b.classList.remove('acik'); try { localStorage.setItem(ANAHTAR, Date.now()); } catch (e) {} };
+    b.querySelector('.do-kapat').addEventListener('click', kapat);
+    b.querySelector('.do-git').addEventListener('click', () => { try { localStorage.setItem(ANAHTAR, Date.now()); } catch (e) {} });
+})();
+</script>
