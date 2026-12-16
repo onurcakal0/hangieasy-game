@@ -1,0 +1,29 @@
+name: Haftalık özet e-postası
+
+# Her pazartesi 11:00'de (Türkiye saati, UTC+3) haftalık özeti onay veren üyelere gönderir.
+# Sunucu her çağrıda en fazla 40 kişiye gönderir; "kalan" sıfırlanana kadar tekrar çağrılır.
+# Gerekli GitHub secret: BILDIRIM_CRON_TOKEN (sunucudaki .env ile aynı değer).
+on:
+  schedule:
+    - cron: '0 8 * * 1'
+  workflow_dispatch:
+
+jobs:
+  gonder:
+    runs-on: ubuntu-latest
+    steps:
+      - name: E-postaları gönder
+        env:
+          TOKEN: ${{ secrets.BILDIRIM_CRON_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then echo "BILDIRIM_CRON_TOKEN secret tanımlı değil, atlanıyor."; exit 0; fi
+          for i in $(seq 1 50); do
+            yanit=$(curl -sS --fail-with-body -X POST \
+              -H "X-Cron-Token: $TOKEN" \
+              -H "User-Agent: hangieasy-cron" \
+              https://www.hangieasy.com/api/eposta/haftalik-gonder)
+            echo "$yanit"
+            kalan=$(echo "$yanit" | python3 -c "import sys, json; print(json.load(sys.stdin).get('kalan', 0))")
+            [ "$kalan" = "0" ] && break
+            sleep 5
+          done

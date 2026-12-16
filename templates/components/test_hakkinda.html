@@ -1,5 +1,8 @@
 {#- Test sayfalarının altındaki, sunucuda üretilen "Bu test hakkında" bölümü.
     Oyunun kendisine dokunmaz; sayfanın en altına, oyunun ardından gelir. -#}
+{% if he_embed() and oyun is defined and oyun %}
+<a class="he-gomulu-rozet" href="https://www.hangieasy.com/oyun/{{ oyun.id }}" target="_blank" rel="noopener">🎮 HangiEasy{{ L('’de oyna', '') }} ↗</a>
+{% endif %}
 {% if test_bilgisi %}
 <style>
     /* Sayfanın kendi yerleşimini bozmadan bölümü oyunun altına, ayrı bir satıra al */
@@ -93,6 +96,8 @@
         </ul>
     </div>
     {% endif %}
+
+    {% include 'components/yorumlar.html' %}
 
     {% if tb.benzerler %}
     <div class="th-kart">

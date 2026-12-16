@@ -9,7 +9,8 @@ from datetime import datetime, timedelta, timezone
 from flask import jsonify, request, session, render_template, abort, g as istek
 
 # Günlük sonuç kaydedilen modlar
-GUNLUK_MODLAR = ('kariyer_yolu', 'dortlu_gruplar')
+GUNLUK_MODLAR = ('kariyer_yolu', 'dortlu_gruplar', 'gunun_ulkesi')
+TAHMIN_MODLARI = ('kariyer_yolu', 'gunun_ulkesi')  # deneme sayısıyla puanlanan günlükler
 TR_SAAT = timezone(timedelta(hours=3))
 
 GunlukSonuc = None  # modelleri_tanimla() doldurur
@@ -87,8 +88,8 @@ ROZETLER = [
     ('seri_3', 'Isınma Turu', '3 gün üst üste oyna', '🔥', ('Warming Up', 'Play 3 days in a row')),
     ('seri_7', 'Haftanın Yıldızı', '7 gün üst üste oyna', '⭐', ('Star of the Week', 'Play 7 days in a row')),
     ('seri_30', 'Bağımlı', '30 gün üst üste oyna', '🏅', ('Hooked', 'Play 30 days in a row')),
-    ('ilk_denemede', 'Keskin Nişancı', 'Günün futbolcusunu ilk tahminde bil', '🎯',
-     ('Sharpshooter', 'Guess the daily footballer on the first try')),
+    ('ilk_denemede', 'Keskin Nişancı', 'Günün futbolcusunu ya da ülkesini ilk tahminde bil', '🎯',
+     ('Sharpshooter', 'Guess the daily footballer or country on the first try')),
     ('kusursuz', 'Kusursuz', 'Dörtlü Gruplar\'ı hiç hata yapmadan çöz', '💎',
      ('Flawless', 'Solve the daily groups with no mistakes')),
     ('hizli', 'Şimşek', 'Bir günlük bulmacayı 60 saniyenin altında çöz', '⚡',
@@ -116,7 +117,7 @@ def kullanici_ozeti(kullanici_id, Oyun, dil='tr'):
             kazanilan.add('seri_%d' % esik)
     for s in cozulen:
         mod = modlar.get(s.oyun_id)
-        if mod == 'kariyer_yolu' and s.deneme == 1:
+        if mod in TAHMIN_MODLARI and s.deneme == 1:
             kazanilan.add('ilk_denemede')
         if mod == 'dortlu_gruplar' and s.deneme == 0:
             kazanilan.add('kusursuz')
@@ -191,7 +192,7 @@ def rotalari_kur(app, db, Kullanici, Oyun, limiter, oyun_icerigi):
             return jsonify(misafir=True)
 
         # Skor: bilenler önde; kariyerde az deneme, dörtlüde az hata daha iyi
-        if oyun.oyun_modu == 'kariyer_yolu':
+        if oyun.oyun_modu in TAHMIN_MODLARI:
             skor = (100 - deneme * 10) if bildi else 0
         else:
             skor = (100 - deneme * 15) if bildi else max(0, 4 - deneme)  # kaybedende: bulduğu grup sayısı

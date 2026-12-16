@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="noindex">
+    <title>E-posta tercihi - HangiEasy</title>
+    <style>
+        body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #1a1033; color: #fff4ec; font-family: system-ui, sans-serif; text-align: center; padding: 24px; box-sizing: border-box; }
+        p { color: #c9bbe6; } a { display: inline-block; margin-top: 12px; padding: 11px 22px; border-radius: 999px; background: linear-gradient(90deg, #ff9f1c, #ff007a); color: #fff; font-weight: 800; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div>
+        {% if tamam %}
+        <div style="font-size:48px">📭</div><h1>Haftalık e-postalar kapatıldı</h1>
+        <p>Artık haftalık özet almayacaksın. İstersen profilinden yeniden açabilirsin.</p>
+        {% else %}
+        <div style="font-size:48px">⚠️</div><h1>Link geçersiz</h1>
+        <p>Bu link bozuk görünüyor. Tercihini profilinden değiştirebilirsin.</p>
+        {% endif %}
+        <a href="/">HangiEasy'ye dön</a>
+    </div>
+</body>
+</html>

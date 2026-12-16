@@ -459,6 +459,23 @@
             {% if kendi_profili_mi and not gunluk_ozet.bugun_oynadi %}
             <p class="rz-hatirlat">Bugünün bulmacalarını henüz çözmedin. <a href="/#mk-baslik">Seriyi sürdür →</a></p>
             {% endif %}
+            {% if kendi_profili_mi %}
+            <label class="rz-eposta">
+                <input type="checkbox" id="rz-eposta" {{ 'checked' if kullanici.haftalik_eposta else '' }}>
+                <span>📬 <b>Haftalık özet e-postası</b><small>Her pazartesi serin, rozetlerin ve haftanın popüler testleri e-postana gelsin. İstediğin zaman kapatabilirsin.</small></span>
+            </label>
+            <a class="rz-onizle" href="/eposta/onizleme" target="_blank" rel="noopener">Örnek e-postayı gör</a>
+            <script>
+                document.getElementById('rz-eposta').addEventListener('change', function (e) {
+                    var kutu = e.target;
+                    fetch('/api/haftalik-eposta', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+                                                   body: JSON.stringify({ acik: kutu.checked }) })
+                        .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+                        .then(function (v) { kutu.checked = !!v.acik; })
+                        .catch(function () { kutu.checked = !kutu.checked; alert('Tercih kaydedilemedi, tekrar dene.'); });
+                });
+            </script>
+            {% endif %}
         </div>
         <style>
             .rz-panel { margin-bottom: 40px; }
@@ -476,6 +493,11 @@
             .rz small { display: block; font-size: 11.5px; color: #c9bbe6; margin-top: 3px; line-height: 1.35; }
             .rz-hatirlat { margin-top: 14px; color: #c9bbe6; }
             .rz-hatirlat a { color: #ff9f1c; font-weight: 800; }
+            .rz-eposta { display: flex; gap: 12px; align-items: flex-start; margin-top: 18px; padding: 14px 16px; border-radius: 14px; background: #261847; border: 1px solid #3a2766; cursor: pointer; }
+            .rz-eposta input { width: 20px; height: 20px; margin-top: 2px; accent-color: #ff9f1c; flex-shrink: 0; }
+            .rz-eposta b { display: block; font-size: 15px; }
+            .rz-eposta small { display: block; color: #c9bbe6; font-size: 13px; margin-top: 2px; }
+            .rz-onizle { display: inline-block; margin-top: 8px; color: #3de0ff; font-size: 13px; font-weight: 700; text-decoration: none; }
             @media (max-width: 600px) { .rz-sayilar { grid-template-columns: 1fr 1fr; } }
         </style>
         {% endif %}

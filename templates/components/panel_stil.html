@@ -1,0 +1,42 @@
+{#- İstatistik ve analiz sayfalarının ortak görünümü -#}
+<link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+<style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #1a1033; color: #fff4ec; font-family: 'Instrument Sans', system-ui, sans-serif; min-height: 100vh; }
+    .pu { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 5%; border-bottom: 1px solid #3a2766; }
+    .pu a { color: #c9bbe6; text-decoration: none; font-weight: 700; font-size: 14px; }
+    .logo { font-size: 22px; font-weight: 800; background: linear-gradient(90deg, #ff9f1c, #ff007a); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+    main { max-width: 1100px; margin: 0 auto; padding: 28px 18px 60px; }
+    h1 { font-size: clamp(24px, 4vw, 34px); margin: 4px 0 6px; }
+    .alt { color: #c9bbe6; margin: 0 0 22px; }
+    .kartlar { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .k { background: #261847; border: 1px solid #3a2766; border-radius: 16px; padding: 16px; }
+    .k b { display: block; font-size: 28px; font-weight: 900; color: #ff9f1c; }
+    .k span { color: #c9bbe6; font-size: 13px; font-weight: 700; }
+    .k.mavi b { color: #3de0ff; } .k.yesil b { color: #3ddc97; } .k.pembe b { color: #ff3d9a; }
+    .bolum { background: #261847; border: 1px solid #3a2766; border-radius: 18px; padding: 20px; margin-bottom: 18px; }
+    .bolum h2 { font-size: 18px; margin: 0 0 14px; }
+    .iki { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 760px) { .iki { grid-template-columns: 1fr; } }
+    .cubuklar { display: flex; align-items: flex-end; gap: 3px; height: 160px; padding-top: 18px; }
+    .cubuk { flex: 1; position: relative; background: linear-gradient(180deg, #ff9f1c, #ff007a); border-radius: 4px 4px 0 0; min-height: 2px; }
+    .cubuk:hover::after {
+        content: attr(data-t); position: absolute; bottom: 100%; left: 50%; transform: translate(-50%, -4px); white-space: nowrap;
+        background: #0f0820; padding: 3px 7px; border-radius: 6px; font-size: 12px; font-weight: 700;
+    }
+    .cubuk-alt { display: flex; justify-content: space-between; color: #9584b8; font-size: 11.5px; margin-top: 6px; }
+    .yatay { display: flex; flex-direction: column; gap: 8px; }
+    .yatay .satir { display: grid; grid-template-columns: minmax(0, 150px) 1fr 52px; gap: 10px; align-items: center; font-size: 14px; }
+    .yatay .satir span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .yatay .bar { height: 12px; border-radius: 99px; background: #150d2b; overflow: hidden; }
+    .yatay .bar i { display: block; height: 100%; background: linear-gradient(90deg, #3de0ff, #3ddc97); border-radius: 99px; }
+    .yatay b { text-align: right; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    td, th { padding: 9px 8px; border-bottom: 1px solid #3a2766; text-align: left; }
+    th { color: #9584b8; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
+    td a { color: #fff4ec; text-decoration: none; font-weight: 700; }
+    td a:hover { color: #ff9f1c; }
+    .sag { text-align: right; }
+    .bos { color: #9584b8; font-size: 14px; }
+</style>

@@ -795,6 +795,262 @@ VARSAYILAN_TESTLER += [
 ]
 
 
+
+# ---------------------------------------------------------------------------
+# GÜNÜN ÜLKESİ — günlük: her yanlış tahminde yeni bir ipucu açılır (6 hak)
+# ---------------------------------------------------------------------------
+_KITA = {'AV': ('Avrupa', 'Europe'), 'AS': ('Asya', 'Asia'), 'AF': ('Afrika', 'Africa'),
+         'KA': ('Kuzey Amerika', 'North America'), 'GA': ('Güney Amerika', 'South America'),
+         'OK': ('Okyanusya', 'Oceania')}
+
+# (Türkçe ad, İngilizce ad, kıta, nüfus (milyon, yaklaşık), bayrak renkleri,
+#  başkent TR, başkent EN, ünlü TR, ünlü EN, ek kabul edilen yazımlar)
+ULKELER = [
+    ('Japonya', 'Japan', 'AS', 124, '⬜🔴', 'Tokyo', 'Tokyo', 'Suşi ve anime', 'Sushi and anime', ()),
+    ('Brezilya', 'Brazil', 'GA', 216, '🟩🟨🔵', 'Brasília', 'Brasília', 'Rio Karnavalı', 'Rio Carnival', ('Brasil',)),
+    ('Mısır', 'Egypt', 'AF', 113, '🟥⬜⬛', 'Kahire', 'Cairo', 'Piramitler', 'The pyramids', ()),
+    ('Kanada', 'Canada', 'KA', 40, '🟥⬜🍁', 'Ottawa', 'Ottawa', 'Akçaağaç şurubu', 'Maple syrup', ()),
+    ('Avustralya', 'Australia', 'OK', 27, '🟦⬜🟥⭐', 'Canberra', 'Canberra', 'Kanguru', 'Kangaroos', ()),
+    ('İtalya', 'Italy', 'AV', 59, '🟩⬜🟥', 'Roma', 'Rome', 'Pizza', 'Pizza', ()),
+    ('Meksika', 'Mexico', 'KA', 129, '🟩⬜🟥🦅', 'Meksiko', 'Mexico City', 'Taco', 'Tacos', ()),
+    ('Hindistan', 'India', 'AS', 1430, '🟧⬜🟩', 'Yeni Delhi', 'New Delhi', 'Tac Mahal', 'The Taj Mahal', ()),
+    ('Norveç', 'Norway', 'AV', 5.5, '🟥🟦⬜', 'Oslo', 'Oslo', 'Fiyortlar', 'Fjords', ()),
+    ('Arjantin', 'Argentina', 'GA', 46, '🟦⬜☀️', 'Buenos Aires', 'Buenos Aires', 'Tango', 'Tango', ()),
+    ('Kenya', 'Kenya', 'AF', 55, '⬛🟥🟩⬜', 'Nairobi', 'Nairobi', 'Safari', 'Safaris', ()),
+    ('Yunanistan', 'Greece', 'AV', 10, '🟦⬜', 'Atina', 'Athens', 'Akropolis', 'The Acropolis', ()),
+    ('Güney Kore', 'South Korea', 'AS', 52, '⬜🔴🔵⬛', 'Seul', 'Seoul', 'K-pop', 'K-pop', ('Kore', 'Korea')),
+    ('Peru', 'Peru', 'GA', 34, '🟥⬜', 'Lima', 'Lima', 'Machu Picchu', 'Machu Picchu', ()),
+    ('Fas', 'Morocco', 'AF', 37, '🟥🟩⭐', 'Rabat', 'Rabat', 'Marakeş çarşıları', 'Marrakesh markets', ()),
+    ('İsveç', 'Sweden', 'AV', 10.5, '🟦🟨', 'Stokholm', 'Stockholm', 'IKEA', 'IKEA', ()),
+    ('Tayland', 'Thailand', 'AS', 72, '🟥⬜🟦', 'Bangkok', 'Bangkok', 'Pad thai', 'Pad thai', ()),
+    ('Yeni Zelanda', 'New Zealand', 'OK', 5.2, '🟦🟥⬜⭐', 'Wellington', 'Wellington', 'Kivi kuşu', 'The kiwi bird', ()),
+    ('Portekiz', 'Portugal', 'AV', 10.4, '🟩🟥🟨', 'Lizbon', 'Lisbon', 'Fado müziği', 'Fado music', ()),
+    ('Nijerya', 'Nigeria', 'AF', 224, '🟩⬜', 'Abuja', 'Abuja', 'Nollywood', 'Nollywood', ()),
+    ('Küba', 'Cuba', 'KA', 11, '🟦⬜🟥⭐', 'Havana', 'Havana', 'Purolar', 'Cigars', ()),
+    ('Vietnam', 'Vietnam', 'AS', 99, '🟥⭐', 'Hanoi', 'Hanoi', 'Pho çorbası', 'Pho soup', ()),
+    ('İzlanda', 'Iceland', 'AV', 0.4, '🟦⬜🟥', 'Reykjavik', 'Reykjavik', 'Gayzerler', 'Geysers', ()),
+    ('Şili', 'Chile', 'GA', 19.6, '🟥⬜🟦⭐', 'Santiago', 'Santiago', 'Paskalya Adası heykelleri', 'Easter Island statues', ()),
+    ('Güney Afrika', 'South Africa', 'AF', 62, '🟩🟨⬛🟥🟦⬜', 'Pretoria', 'Pretoria', 'Masa Dağı', 'Table Mountain', ()),
+    ('Hollanda', 'Netherlands', 'AV', 18, '🟥⬜🟦', 'Amsterdam', 'Amsterdam', 'Laleler ve bisikletler', 'Tulips and bicycles', ('Holland', 'The Netherlands')),
+    ('Endonezya', 'Indonesia', 'AS', 278, '🟥⬜', 'Cakarta', 'Jakarta', 'Bali adası', 'Bali', ()),
+    ('Kolombiya', 'Colombia', 'GA', 52, '🟨🟦🟥', 'Bogota', 'Bogotá', 'Kahve', 'Coffee', ()),
+    ('İrlanda', 'Ireland', 'AV', 5.3, '🟩⬜🟧', 'Dublin', 'Dublin', 'Aziz Patrick Günü', "St Patrick's Day", ()),
+    ('Etiyopya', 'Ethiopia', 'AF', 127, '🟩🟨🟥🔵', 'Addis Ababa', 'Addis Ababa', 'Kahvenin anavatanı', 'The birthplace of coffee', ()),
+    ('İsviçre', 'Switzerland', 'AV', 8.9, '🟥⬜➕', 'Bern', 'Bern', 'Çikolata ve saatler', 'Chocolate and watches', ()),
+    ('Çin', 'China', 'AS', 1410, '🟥⭐', 'Pekin', 'Beijing', 'Çin Seddi', 'The Great Wall', ()),
+    ('Jamaika', 'Jamaica', 'KA', 2.8, '🟩🟨⬛', 'Kingston', 'Kingston', 'Reggae', 'Reggae', ()),
+    ('Polonya', 'Poland', 'AV', 37, '⬜🟥', 'Varşova', 'Warsaw', 'Pierogi', 'Pierogi', ()),
+    ('Finlandiya', 'Finland', 'AV', 5.6, '⬜🟦', 'Helsinki', 'Helsinki', 'Sauna', 'Saunas', ()),
+    ('Suudi Arabistan', 'Saudi Arabia', 'AS', 33, '🟩⬜⚔️', 'Riyad', 'Riyadh', 'Mekke', 'Mecca', ()),
+    ('Fransa', 'France', 'AV', 68, '🟦⬜🟥', 'Paris', 'Paris', 'Eyfel Kulesi', 'The Eiffel Tower', ()),
+    ('Almanya', 'Germany', 'AV', 84, '⬛🟥🟨', 'Berlin', 'Berlin', 'Oktoberfest', 'Oktoberfest', ()),
+    ('İspanya', 'Spain', 'AV', 48, '🟥🟨', 'Madrid', 'Madrid', 'Flamenko', 'Flamenco', ()),
+    ('Amerika Birleşik Devletleri', 'United States', 'KA', 335, '🟥⬜🟦⭐', 'Washington', 'Washington, D.C.', 'Hollywood', 'Hollywood', ('ABD', 'Amerika', 'USA', 'US', 'America')),
+    ('Gürcistan', 'Georgia', 'AS', 3.7, '⬜🟥➕', 'Tiflis', 'Tbilisi', 'Haçapuri', 'Khachapuri', ()),
+    ('Azerbaycan', 'Azerbaijan', 'AS', 10, '🟦🟥🟩🌙', 'Bakü', 'Baku', 'Ateşler Ülkesi', 'The Land of Fire', ()),
+    ('Hırvatistan', 'Croatia', 'AV', 3.9, '🟥⬜🟦', 'Zagreb', 'Zagreb', 'Dubrovnik', 'Dubrovnik', ()),
+    ('Madagaskar', 'Madagascar', 'AF', 30, '⬜🟥🟩', 'Antananarivo', 'Antananarivo', 'Lemurlar', 'Lemurs', ()),
+    ('Nepal', 'Nepal', 'AS', 30, '🟥🟦', 'Katmandu', 'Kathmandu', 'Everest Dağı', 'Mount Everest', ()),
+]
+
+# Tahmin kutusunda cevabı ele vermemek için listeye eklenen diğer ülkeler
+ULKE_YEDEK_TR = ['Türkiye', 'Rusya', 'Ukrayna', 'Belçika', 'Avusturya', 'Danimarka', 'Macaristan', 'Romanya',
+                 'Bulgaristan', 'Sırbistan', 'İran', 'Irak', 'Suriye', 'Pakistan', 'Afganistan', 'Bangladeş',
+                 'Filipinler', 'Malezya', 'Singapur', 'Kazakistan', 'Özbekistan', 'Moğolistan', 'Tunus', 'Cezayir',
+                 'Libya', 'Gana', 'Senegal', 'Kamerun', 'Tanzanya', 'Uganda', 'Venezuela', 'Ekvador', 'Bolivya',
+                 'Paraguay', 'Uruguay', 'Panama', 'Kosta Rika', 'İngiltere', 'Çekya', 'Slovakya', 'Slovenya',
+                 'Litvanya', 'Letonya', 'Estonya', 'İsrail', 'Ürdün', 'Lübnan', 'Katar', 'Birleşik Arap Emirlikleri',
+                 'Kuveyt', 'Umman', 'Sri Lanka', 'Myanmar', 'Kamboçya', 'Fiji', 'Papua Yeni Gine']
+ULKE_YEDEK_EN = ['Turkey', 'Russia', 'Ukraine', 'Belgium', 'Austria', 'Denmark', 'Hungary', 'Romania', 'Bulgaria',
+                 'Serbia', 'Iran', 'Iraq', 'Syria', 'Pakistan', 'Afghanistan', 'Bangladesh', 'Philippines', 'Malaysia',
+                 'Singapore', 'Kazakhstan', 'Uzbekistan', 'Mongolia', 'Tunisia', 'Algeria', 'Libya', 'Ghana', 'Senegal',
+                 'Cameroon', 'Tanzania', 'Uganda', 'Venezuela', 'Ecuador', 'Bolivia', 'Paraguay', 'Uruguay', 'Panama',
+                 'Costa Rica', 'United Kingdom', 'Czechia', 'Slovakia', 'Slovenia', 'Lithuania', 'Latvia', 'Estonia',
+                 'Israel', 'Jordan', 'Lebanon', 'Qatar', 'United Arab Emirates', 'Kuwait', 'Oman', 'Sri Lanka',
+                 'Myanmar', 'Cambodia', 'Fiji', 'Papua New Guinea']
+
+
+def _nufus_metni(n, dil):
+    if n >= 1000:
+        return ('~%.1f milyar' % (n / 1000)).replace('.', ',') if dil == 'tr' else '~%.1f billion' % (n / 1000)
+    if n < 1:
+        return ('~%d bin' % round(n * 1000)) if dil == 'tr' else '~%d thousand' % round(n * 1000)
+    m = ('%g' % n)
+    return ('~%s milyon' % m.replace('.', ',')) if dil == 'tr' else '~%s million' % m
+
+
+def ulke_bulmacalari(dil):
+    tr = dil == 'tr'
+    sonuc = []
+    for ad_tr, ad_en, kita, nufus, bayrak, bas_tr, bas_en, unlu_tr, unlu_en, ek in ULKELER:
+        ad, baskent = (ad_tr, bas_tr) if tr else (ad_en, bas_en)
+        sonuc.append({
+            'cevap': ad,
+            'kabul': list(dict.fromkeys([ad, ad_tr, ad_en, *ek])),
+            'ipuclari': [
+                {'e': '🌍', 'ad': 'Kıta' if tr else 'Continent', 'deger': _KITA[kita][0 if tr else 1]},
+                {'e': '👥', 'ad': 'Nüfus' if tr else 'Population', 'deger': _nufus_metni(nufus, dil)},
+                {'e': '🏳️', 'ad': 'Bayrak renkleri' if tr else 'Flag colours', 'deger': bayrak},
+                {'e': '⭐', 'ad': 'Ünlü' if tr else 'Famous for', 'deger': unlu_tr if tr else unlu_en},
+                {'e': '🔤', 'ad': 'Başkentin baş harfi' if tr else 'Capital starts with', 'deger': baskent[0] + '…'},
+                {'e': '🏛️', 'ad': 'Başkent' if tr else 'Capital', 'deger': baskent},
+            ],
+        })
+    return sonuc
+
+
+def ulke_secenekleri(dil):
+    adlar = [u[0] if dil == 'tr' else u[1] for u in ULKELER] + (ULKE_YEDEK_TR if dil == 'tr' else ULKE_YEDEK_EN)
+    return sorted(set(adlar))
+
+
+VARSAYILAN_TESTLER += [
+    {'baslik': 'Günün Ülkesi: İpuçlarıyla Ülkeyi Bul', 'oyun_modu': 'gunun_ulkesi', 'kategori': 'Coğrafya',
+     'aciklama': 'Her yanlış tahminde yeni bir ipucu açılır. 6 hakta günün ülkesini bul, her gün yeni ülke!',
+     'kapak': 'gunun_ulkesi',
+     'icerik': {'bulmacalar': ulke_bulmacalari('tr'), 'secenekler': ulke_secenekleri('tr'),
+                'tanitim': ('Her gün gizli bir ülke seçilir. İlk ipucu kıtadır; her yanlış tahminde nüfus, bayrak '
+                            'renkleri, ülkenin ünlü olduğu şey, başkentin baş harfi ve sonunda başkentin kendisi '
+                            'açılır. Altı tahmin hakkın var. Herkes aynı gün aynı ülkeyi çözer; sonucunu cevabı ele '
+                            'vermeden paylaşabilirsin.')}},
+    {'baslik': 'Daily Country: Guess It from the Clues', 'oyun_modu': 'gunun_ulkesi', 'kategori': 'Geography',
+     'dil': 'en',
+     'aciklama': 'Every wrong guess reveals a new clue. Find the country of the day in 6 tries!',
+     'kapak': 'en_ulke',
+     'icerik': {'bulmacalar': ulke_bulmacalari('en'), 'secenekler': ulke_secenekleri('en'),
+                'tanitim': ('A secret country is picked every day. The first clue is the continent; each wrong guess '
+                            'reveals the population, the flag colours, what the country is famous for, the first '
+                            'letter of the capital and finally the capital itself. You have six guesses.')}},
+]
+
+
+
+# ---------------------------------------------------------------------------
+# ENGLISH — ek testler (/en)
+# ---------------------------------------------------------------------------
+EN_UCL = [
+    {'ad': 'Real Madrid', 'kabul': ['Real', 'Madrid'], 'etiket': '9×'},
+    {'ad': 'Barcelona', 'kabul': ['Barca', 'Barça', 'FC Barcelona'], 'etiket': '4×'},
+    {'ad': 'Bayern Munich', 'kabul': ['Bayern', 'Bayern München', 'FC Bayern'], 'etiket': '3×'},
+    {'ad': 'AC Milan', 'kabul': ['Milan'], 'etiket': '2×'},
+    {'ad': 'Liverpool', 'kabul': [], 'etiket': '2×'},
+    {'ad': 'Chelsea', 'kabul': [], 'etiket': '2×'},
+    {'ad': 'Porto', 'kabul': ['FC Porto'], 'etiket': '1×'},
+    {'ad': 'Manchester United', 'kabul': ['Man Utd', 'Man United'], 'etiket': '1×'},
+    {'ad': 'Inter', 'kabul': ['Inter Milan', 'Internazionale'], 'etiket': '1×'},
+    {'ad': 'Manchester City', 'kabul': ['Man City'], 'etiket': '1×'},
+    {'ad': 'Paris Saint-Germain', 'kabul': ['PSG', 'Paris'], 'etiket': '1×'},
+]
+
+EN_ABD_EYALET = [_il(*x) for x in [
+    ('Alabama', 'AL'), ('Alaska', 'AK'), ('Arizona', 'AZ'), ('Arkansas', 'AR'), ('California', 'CA'), ('Colorado', 'CO'),
+    ('Connecticut', 'CT'), ('Delaware', 'DE'), ('Florida', 'FL'), ('Georgia', 'GA'), ('Hawaii', 'HI'), ('Idaho', 'ID'),
+    ('Illinois', 'IL'), ('Indiana', 'IN'), ('Iowa', 'IA'), ('Kansas', 'KS'), ('Kentucky', 'KY'), ('Louisiana', 'LA'),
+    ('Maine', 'ME'), ('Maryland', 'MD'), ('Massachusetts', 'MA'), ('Michigan', 'MI'), ('Minnesota', 'MN'),
+    ('Mississippi', 'MS'), ('Missouri', 'MO'), ('Montana', 'MT'), ('Nebraska', 'NE'), ('Nevada', 'NV'),
+    ('New Hampshire', 'NH'), ('New Jersey', 'NJ'), ('New Mexico', 'NM'), ('New York', 'NY'), ('North Carolina', 'NC'),
+    ('North Dakota', 'ND'), ('Ohio', 'OH'), ('Oklahoma', 'OK'), ('Oregon', 'OR'), ('Pennsylvania', 'PA'),
+    ('Rhode Island', 'RI'), ('South Carolina', 'SC'), ('South Dakota', 'SD'), ('Tennessee', 'TN'), ('Texas', 'TX'),
+    ('Utah', 'UT'), ('Vermont', 'VT'), ('Virginia', 'VA'), ('Washington', 'WA'), ('West Virginia', 'WV'),
+    ('Wisconsin', 'WI'), ('Wyoming', 'WY')]]
+
+EN_FUTBOL_TARIHI = [
+    _olay('The Football Association is founded in London', 1863, '📜'), _olay('FIFA is founded', 1904, '🌐'),
+    _olay('The first World Cup is played in Uruguay', 1930, '🏆'), _olay('The European Cup is launched', 1955, '🇪🇺'),
+    _olay('A 17-year-old Pelé wins his first World Cup', 1958, '👑'), _olay('Maradona’s “Hand of God” goal', 1986, '✋'),
+    _olay('The first Premier League season kicks off', 1992, '🦁'), _olay('The Bosman ruling changes transfers', 1995, '⚖️'),
+    _olay('Manchester United win the treble', 1999, '🔴'), _olay('Liverpool’s comeback in Istanbul', 2005, '🔥'),
+    _olay('Barcelona win six trophies in one year', 2009, '🔵'), _olay('Spain win their first World Cup', 2010, '🇪🇸'),
+    _olay('Germany beat Brazil 7–1', 2014, '😱'), _olay('Leicester City win the Premier League', 2016, '🦊'),
+    _olay('Argentina win the World Cup in Qatar', 2022, '🇦🇷'),
+]
+
+EN_DIZILER = [
+    _emoji('🐉👑❄️', 'Game of Thrones'), _emoji('🧪💊🚐', 'Breaking Bad'), _emoji('👽🚲🔦', 'Stranger Things'),
+    _emoji('☕👫🛋️', 'Friends'), _emoji('🦑💰🎮', 'Squid Game'), _emoji('🏢📎😐', 'The Office'),
+    _emoji('🟡👨‍👩‍👧‍👦🍩', 'The Simpsons'), _emoji('🔍🕵️‍♂️🎻', 'Sherlock'), _emoji('👑🇬🇧', 'The Crown'),
+    _emoji('🎭💵🏦', 'Money Heist'), _emoji('🧢🪒🥃', 'Peaky Blinders'), _emoji('🧟‍♂️🚶‍♂️🔫', 'The Walking Dead'),
+]
+EN_DIZILER_YEDEK = ['Lost', 'Dexter', 'Suits', 'Narcos', 'The Witcher', 'Black Mirror', 'The Mandalorian', 'The Boys']
+
+EN_VALORANT_ROLU = {
+    'tanitim': ('Duelist, initiator, controller or sentinel? Answer eight questions about how you play and how you '
+                'think, and find the Valorant role that fits you best. There are no wrong answers; share your role '
+                'and build a full five-stack with your friends.'),
+    'sonuclar': {
+        'duelist': {'ad': 'Duelist', 'emoji': '⚔️',
+                    'aciklama': 'You entry first and ask questions later. Confident, fast and hungry for frags, '
+                                'you create space so your team can follow.'},
+        'initiator': {'ad': 'Initiator', 'emoji': '🦉',
+                      'aciklama': 'Information is your weapon. You set up fights, reveal enemies and make sure '
+                                  'your team never walks in blind.'},
+        'controller': {'ad': 'Controller', 'emoji': '🌫️',
+                       'aciklama': 'The calm strategist. You shape the map with smokes, call the plays and see the '
+                                   'round three steps ahead.'},
+        'sentinel': {'ad': 'Sentinel', 'emoji': '🛡️',
+                     'aciklama': 'Patient and reliable. You lock down your site, watch the flank and win the rounds '
+                                 'nobody else notices.'},
+    },
+    'sorular': [
+        {'metin': 'The round starts. What do you do first?', 'secenekler': [
+            {'metin': 'Rush to the site', 'sonuc': 'duelist'}, {'metin': 'Check for enemies with a scan', 'sonuc': 'initiator'},
+            {'metin': 'Plan the smokes', 'sonuc': 'controller'}, {'metin': 'Set my traps', 'sonuc': 'sentinel'}]},
+        {'metin': 'Your favourite part of a match?', 'secenekler': [
+            {'metin': 'A four-kill round', 'sonuc': 'duelist'}, {'metin': 'The perfect assist', 'sonuc': 'initiator'},
+            {'metin': 'A retake that I called', 'sonuc': 'controller'}, {'metin': 'Stopping a flank alone', 'sonuc': 'sentinel'}]},
+        {'metin': 'In a group chat you are...', 'secenekler': [
+            {'metin': 'The loudest one', 'sonuc': 'duelist'}, {'metin': 'The one who shares the news', 'sonuc': 'initiator'},
+            {'metin': 'The one who makes the plans', 'sonuc': 'controller'}, {'metin': 'The one who reads everything', 'sonuc': 'sentinel'}]},
+        {'metin': 'Pick a superpower.', 'secenekler': [
+            {'metin': 'Teleporting', 'sonuc': 'duelist'}, {'metin': 'Seeing through walls', 'sonuc': 'initiator'},
+            {'metin': 'Controlling the weather', 'sonuc': 'controller'}, {'metin': 'An unbreakable shield', 'sonuc': 'sentinel'}]},
+        {'metin': 'Your team is losing 2–8. You...', 'secenekler': [
+            {'metin': 'Try to carry with aim', 'sonuc': 'duelist'}, {'metin': 'Find out what they are doing', 'sonuc': 'initiator'},
+            {'metin': 'Change the strategy', 'sonuc': 'controller'}, {'metin': 'Keep everyone calm', 'sonuc': 'sentinel'}]},
+        {'metin': 'Your weekend plan?', 'secenekler': [
+            {'metin': 'Something spontaneous', 'sonuc': 'duelist'}, {'metin': 'Trying something new', 'sonuc': 'initiator'},
+            {'metin': 'A plan with a schedule', 'sonuc': 'controller'}, {'metin': 'A cosy night in', 'sonuc': 'sentinel'}]},
+        {'metin': 'Favourite weapon?', 'secenekler': [
+            {'metin': 'Jett-style Operator flicks', 'sonuc': 'duelist'}, {'metin': 'Spectre on the move', 'sonuc': 'initiator'},
+            {'metin': 'A steady Vandal', 'sonuc': 'controller'}, {'metin': 'Judge in a corner', 'sonuc': 'sentinel'}]},
+        {'metin': 'What do teammates say about you?', 'secenekler': [
+            {'metin': '“Insane aim”', 'sonuc': 'duelist'}, {'metin': '“Great info”', 'sonuc': 'initiator'},
+            {'metin': '“Good calls”', 'sonuc': 'controller'}, {'metin': '“Always has my back”', 'sonuc': 'sentinel'}]},
+    ],
+}
+
+VARSAYILAN_TESTLER += [
+    {'baslik': 'Name Every Champions League Winner (2000–2025)', 'oyun_modu': 'listeyi_tamamla', 'kategori': 'Sports',
+     'dil': 'en', 'aciklama': '11 clubs won the Champions League from 2000 to 2025. Can you name them all in 2 minutes?',
+     'kapak': 'en_ucl',
+     'icerik': {'sure': 120, 'yonerge': 'Type a winning club', 'ogeler': EN_UCL,
+                'tanitim': ('Between 2000 and 2025, eleven different clubs lifted the Champions League trophy. Real '
+                            'Madrid alone won it nine times in that period. Name every winner in two minutes; the '
+                            'number on each box is how many titles that club won between 2000 and 2025.')}},
+    {'baslik': 'Name All 50 US States', 'oyun_modu': 'listeyi_tamamla', 'kategori': 'Geography', 'dil': 'en',
+     'aciklama': 'The classic geography challenge: name all 50 US states in 10 minutes.',
+     'kapak': 'en_eyalet',
+     'icerik': {'sure': 600, 'yonerge': 'Type a US state', 'ogeler': EN_ABD_EYALET,
+                'tanitim': ('Fifty states, ten minutes. Two-letter postal codes like TX or NY count too. Tip: go '
+                            'region by region, coast to coast, and the last few states will come back to you.')}},
+    {'baslik': 'Football History Timeline', 'oyun_modu': 'zaman_cizelgesi', 'kategori': 'Sports', 'dil': 'en',
+     'aciklama': 'From 1863 to Qatar 2022: put football’s biggest moments in order. 3 lives.',
+     'kapak': 'en_futbol',
+     'icerik': {'ogeler': EN_FUTBOL_TARIHI, 'can': 3,
+                'tanitim': ('Did the Bosman ruling come before the Premier League? Was Leicester’s miracle before '
+                            'Germany’s 7–1? Place each moment on the timeline. Three wrong placements and you are out.')}},
+    {'baslik': 'Guess the TV Show from Emojis', 'oyun_modu': 'emojiden_bil', 'kategori': 'TV', 'dil': 'en',
+     'aciklama': 'Look at the emojis, name the series! 12 famous TV shows, 4 options each.',
+     'kapak': 'en_dizi',
+     'icerik': {'sorular': EN_DIZILER, 'yedek': EN_DIZILER_YEDEK,
+                'tanitim': ('Twelve hit TV series told in three emojis each. Pick the right title out of four; the '
+                            'faster you answer, the more points you score.')}},
+    {'baslik': 'Which Valorant Role Are You?', 'oyun_modu': 'kisilik_testi', 'kategori': 'Gaming', 'dil': 'en',
+     'aciklama': 'Duelist, initiator, controller or sentinel? Eight questions to find your Valorant role.',
+     'kapak': 'en_valorant', 'icerik': EN_VALORANT_ROLU},
+]
+
+
 def _oge_sayisi(mod, icerik):
     if mod == 'kisilik_testi':
         return len(icerik.get('sorular', []))

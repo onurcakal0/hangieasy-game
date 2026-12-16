@@ -155,6 +155,8 @@ class Kullanici(db.Model):
     gunluk_test_sayaci = db.Column(db.Integer, default=0)
     gunluk_odul_alindi = db.Column(db.Boolean, default=False)
     boss_bileti_alindi = db.Column(db.Boolean, default=False)  # Boss Arenası bilet kontrolü
+    haftalik_eposta = db.Column(db.Boolean, default=False)  # Haftalık özet e-postası (yalnızca onay verirse)
+    son_haftalik_eposta = db.Column(db.String(10), nullable=True)  # Son gönderilen haftanın tarihi (YYYY-AA-GG)
 
     takip_ettikleri = db.relationship(
         'Kullanici', secondary=takipciler,
@@ -298,6 +300,8 @@ import gunluk
 gunluk.modelleri_tanimla(db, Kullanici)
 import bildirim
 BildirimAbonelik = bildirim.modelleri_tanimla(db)
+import topluluk
+OyunSonuc, Yorum, Begeni = topluluk.modelleri_tanimla(db)
 
 # Veritabanını kuran kodun (Burası doğru, kalsın)
 with app.app_context():
@@ -448,7 +452,9 @@ with app.app_context():
         "ALTER TABLE kullanici ADD COLUMN IF NOT EXISTS onay_kodu VARCHAR(10)",
         "ALTER TABLE kullanici ADD COLUMN IF NOT EXISTS rol VARCHAR(80) DEFAULT 'uye'",
         "ALTER TABLE oyun ADD COLUMN IF NOT EXISTS icerik TEXT",
-        "ALTER TABLE oyun ADD COLUMN IF NOT EXISTS dil VARCHAR(5) DEFAULT 'tr'"
+        "ALTER TABLE oyun ADD COLUMN IF NOT EXISTS dil VARCHAR(5) DEFAULT 'tr'",
+        "ALTER TABLE kullanici ADD COLUMN IF NOT EXISTS haftalik_eposta BOOLEAN DEFAULT FALSE",
+        "ALTER TABLE kullanici ADD COLUMN IF NOT EXISTS son_haftalik_eposta VARCHAR(10)"
     ]
     with db.engine.connect() as conn:
         for sql in migrasyonlar:
@@ -539,7 +545,8 @@ NOINDEX_ENDPOINTLER = {
     'giris', 'kayit', 'dogrula', 'yeniden_dogrula', 'sifremi_unuttum', 'sifreyi_yenile',
     'test_olustur', 'soru_ekle', 'mod_duzenle', 'magaza', 'profil', 'god_mode', 'boss_arenasi',
     'baska_profil', 'duello_kur', 'duello_lobisi', 'canli_yayin_izle', 'yayin_baslat',
-    'yayinci_odasi', 'istatistikler_sayfasi', 'gizli_oda', 'cikis',
+    'yayinci_odasi', 'istatistikler_sayfasi', 'gizli_oda', 'cikis', 'oyun_gom', 'test_istatistik',
+    'admin_analiz', 'cevrimdisi', 'haftalik_eposta_iptal', 'haftalik_eposta_onizleme',
 }
 
 
@@ -595,6 +602,8 @@ SEO_ACIKLAMALARI = {
 @app.context_processor
 def seo_verisi():
     yol = '/' if request.endpoint == 'dashboard' else request.path
+    if request.endpoint == 'oyun_gom':  # gömülü sürümün kanonik adresi testin kendi sayfası
+        yol = yol.replace('/embed/', '/oyun/', 1)
     return dict(seo_canonical=KANONIK_SITE + yol,
                 seo_varsayilan_aciklama=SEO_ACIKLAMALARI.get(request.endpoint, ''))
 
@@ -1776,6 +1785,7 @@ def oyun_sayfasi(oyun_id):
         'kisilik_testi': 'modlar/kisilik_testi.html',
         'listeyi_tamamla': 'modlar/listeyi_tamamla.html',
         'kariyer_yolu': 'modlar/kariyer_yolu.html',
+        'gunun_ulkesi': 'modlar/gunun_ulkesi.html',
         'zaman_cizelgesi': 'modlar/zaman_cizelgesi.html',
         'dortlu_gruplar': 'modlar/dortlu_gruplar.html',
         'emojiden_bil': 'modlar/emojiden_bil.html',
@@ -1806,7 +1816,7 @@ def _gunluk_bildirim_url(dil):
     """Bildirime tıklayınca açılacak sayfa: o dildeki Kariyer Yolu, yoksa ana sayfa."""
     try:
         filtre = (Oyun.dil == 'en') if dil == 'en' else db.or_(Oyun.dil.is_(None), Oyun.dil != 'en')
-        oyun = Oyun.query.filter(Oyun.oyun_modu == 'kariyer_yolu', Oyun.olusturan_id.is_(None), filtre).first()
+        oyun = Oyun.query.filter(Oyun.oyun_modu == 'kariyer_yolu', filtre).first()
         if oyun:
             return f'/oyun/{oyun.id}?kaynak=bildirim'
     except Exception as e:
@@ -1814,7 +1824,21 @@ def _gunluk_bildirim_url(dil):
     return '/en' if dil == 'en' else '/'
 
 
-bildirim.rotalari_kur(app, db, BildirimAbonelik, limiter, csrf, _gunluk_bildirim_url)
+def _gunluk_oyun_listesi(dil):
+    """Telegram paylaşımı için o dildeki günlük bulmacalar: [(mod, başlık, adres)]."""
+    filtre = (Oyun.dil == 'en') if dil == 'en' else db.or_(Oyun.dil.is_(None), Oyun.dil != 'en')
+    oyunlar = (Oyun.query.filter(Oyun.oyun_modu.in_(gunluk.GUNLUK_MODLAR), filtre)
+               .order_by(Oyun.id).all())
+    return [(o.oyun_modu, o.baslik, f'{KANONIK_SITE}/oyun/{o.id}?kaynak=telegram') for o in oyunlar]
+
+
+bildirim.rotalari_kur(app, db, BildirimAbonelik, limiter, csrf, _gunluk_bildirim_url, _gunluk_oyun_listesi)
+TOPLULUK = topluluk.rotalari_kur(app, db, csrf, limiter, Kullanici, Oyun, OyunSonuc, Yorum, Begeni,
+                                 aktif_kullanici_getir, admin_gerekli, ADMIN_KULLANICI, oyun_sayfasi,
+                                 {'GunlukSonuc': gunluk.GunlukSonuc, 'BildirimAbonelik': BildirimAbonelik})
+import haftalik
+haftalik.rotalari_kur(app, db, csrf, limiter, Kullanici, Oyun, OyunSonuc, gunluk.GunlukSonuc, gunluk.kullanici_ozeti,
+                      aktif_kullanici_getir, send_email_via_resend)
 
 
 # --- Kullanıcıların yeni mod testleri: içerik düzenleyici ---
@@ -2216,6 +2240,8 @@ def _oyunu_tamamen_sil(oyun):
     Soru.query.filter_by(oyun_id=oyun.id).delete()
     Istatistik.query.filter_by(oyun_id=oyun.id).delete()
     gunluk.GunlukSonuc.query.filter_by(oyun_id=oyun.id).delete()
+    for model in (OyunSonuc, Yorum, Begeni):
+        model.query.filter_by(oyun_id=oyun.id).delete()
     DuelloOdasi.query.filter_by(oyun_id=oyun.id).delete()
     YayinOdasi.query.filter_by(oyun_id=oyun.id).delete()
     db.session.delete(oyun)
@@ -2963,6 +2989,9 @@ def _kullaniciyi_tamamen_sil(kullanici):
     """Kullanıcıyı ve ona bağlı tüm verileri siler (commit etmez)."""
     gunluk.GunlukSonuc.query.filter_by(kullanici_id=kullanici.id).delete()
     BildirimAbonelik.query.filter_by(kullanici_id=kullanici.id).delete()
+    for model in (Yorum, Begeni):
+        model.query.filter_by(kullanici_id=kullanici.id).delete()
+    OyunSonuc.query.filter_by(kullanici_id=kullanici.id).update({'kullanici_id': None})
     for oyun in Oyun.query.filter_by(olusturan_id=kullanici.id).all():
         _oyunu_tamamen_sil(oyun)
 

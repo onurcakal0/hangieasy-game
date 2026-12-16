@@ -535,6 +535,7 @@
             <a href="/kullanici-sozlesmesi" class="sidebar-link">🤝 Terzi İşi Kullanıcı Sözleşmesi</a>
             <a href="/veri-gizlilik" class="sidebar-link">🔒 Veri & Gizlilik Politikası</a>
             <a href="/en" class="sidebar-link" hreflang="en" lang="en">🇬🇧 English version</a>
+            {% if telegram_kanal_url() %}<a href="{{ telegram_kanal_url() }}" class="sidebar-link" target="_blank" rel="noopener">📣 Telegram kanalı</a>{% endif %}
         </div>
 
         <div class="sidebar-bolum">

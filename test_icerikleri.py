@@ -170,6 +170,16 @@ MOD_REHBERLERI = {
         ],
         'ipucu': 'Emojileri tek tek değil bir cümle gibi oku; çoğu zaman sıralamaları da bir ipucudur.',
     },
+    'gunun_ulkesi': {
+        'ad': 'Günün Ülkesi',
+        'adimlar': [
+            'Oyun ilk ipucuyla, ülkenin bulunduğu kıtayla başlar.',
+            'Ülkenin adını yazıp tahmin edersin; 6 deneme hakkın vardır.',
+            'Her yanlış tahminde yeni bir ipucu açılır: nüfus, bayrak renkleri, ünlü olduğu şey, başkentin baş harfi ve başkent.',
+            'Her gün yeni bir ülke gelir; sonucunu cevabı ele vermeden paylaşabilirsin.',
+        ],
+        'ipucu': 'İlk tahmini rastgele yapma; kıtadaki büyük ülkelerden birini seçersen nüfus ipucuyla çok şey elersin.',
+    },
     'ses_parcasi': {
         'ad': 'Ses Parçası',
         'adimlar': [
@@ -392,6 +402,16 @@ MOD_REHBERLERI_EN = {
             'A new puzzle arrives every day; share your result as coloured squares.',
         ],
         'ipucu': 'Some words seem to fit more than one group. Find the words that can only fit one group first.',
+    },
+    'gunun_ulkesi': {
+        'ad': 'Daily Country',
+        'adimlar': [
+            'The game starts with one clue: the continent.',
+            'Type a country to guess; you have 6 tries.',
+            'Each wrong guess reveals a new clue: population, flag colours, what it is famous for, the capital’s first letter and the capital.',
+            'A new country arrives every day; share your result without spoiling the answer.',
+        ],
+        'ipucu': 'Make your first guess a big country on that continent; the population clue then rules out a lot.',
     },
     'emojiden_bil': {
         'ad': 'Emoji Quiz',

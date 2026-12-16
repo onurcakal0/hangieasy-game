@@ -1,0 +1,130 @@
+{% extends 'modlar/temel.html' %}
+{% block mod_adi %}{{ L('Günün Ülkesi', 'Daily Country') }}{% endblock %}
+{% block mod_etiket %}{{ L('Günün ülkesi', 'Daily country') }} · <span id="gu-gun"></span>{% endblock %}
+{% block mod_stil %}
+    .gu-ipuclari { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 18px; }
+    .gu-ipucu {
+        display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; min-height: 64px;
+        background: var(--he-bg-2, #150d2b); border: 1px dashed var(--he-line-2, #4a3580); color: var(--he-ink-3, #9584b8);
+    }
+    .gu-ipucu .e { font-size: 22px; filter: grayscale(1); opacity: .5; }
+    .gu-ipucu small { display: block; font-size: 11.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+    .gu-ipucu b { display: block; font-size: 16px; color: var(--he-ink, #fff4ec); margin-top: 2px; }
+    .gu-ipucu.acik { border-style: solid; border-color: var(--he-accent, #ff9f1c); animation: guAc .45s both; }
+    .gu-ipucu.acik .e { filter: none; opacity: 1; }
+    @keyframes guAc { from { transform: rotateX(80deg); opacity: 0; } }
+    @media (max-width: 480px) { .gu-ipuclari { grid-template-columns: 1fr; } .gu-ipucu { min-height: 54px; } }
+    .ky-form { display: flex; gap: 10px; }
+    .ky-form .md-girdi { flex: 1; }
+    .ky-haklar { display: flex; gap: 6px; margin: 14px 0 8px; justify-content: center; }
+    .ky-hak { width: 34px; height: 10px; border-radius: 99px; background: var(--he-bg-2, #150d2b); border: 1px solid var(--he-line-2, #4a3580); }
+    .ky-hak.yanlis { background: #ff6b8a; border-color: #ff6b8a; }
+    .ky-hak.dogru { background: #3ddc97; border-color: #3ddc97; }
+    .ky-tahminler { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+    .ky-tahmin { font-size: 14px; color: #ff9db1; text-decoration: line-through; text-align: center; }
+    .ky-sonuc { text-align: center; padding: 6px 0 4px; }
+    .ky-sonuc h2 { font-size: clamp(26px, 6vw, 36px); margin: 6px 0; }
+    .ky-sonuc .alt { color: var(--he-ink-2, #c9bbe6); margin-bottom: 14px; }
+    .ky-sonuc .butonlar { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .ky-geri-sayim { color: var(--he-ink-3, #9584b8); font-size: 13px; margin-top: 12px; }
+{% endblock %}
+{% block mod_icerik %}
+    <div class="md-kart">
+        <div class="gu-ipuclari" id="gu-ipuclari"></div>
+        <div id="ky-oyun">
+            <form class="ky-form" id="ky-form" autocomplete="off">
+                <input class="md-girdi" id="ky-girdi" list="gu-ulkeler" placeholder="{{ L('Ülkenin adını yaz…', 'Type a country…') }}" autocomplete="off" spellcheck="false">
+                <button class="md-btn" type="submit">{{ L('Tahmin et', 'Guess') }}</button>
+            </form>
+            <datalist id="gu-ulkeler"></datalist>
+        </div>
+        <div class="ky-haklar" id="ky-haklar"></div>
+        <div class="ky-tahminler" id="ky-tahminler"></div>
+    </div>
+{% endblock %}
+{% block mod_js %}
+<script>
+(function () {
+    const HAK = 6, havuz = ICERIK.bulmacalar || [];
+    if (!havuz.length) return;
+    const gun = heGunNo(), ulke = havuz[gun % havuz.length];
+    const kayitAnahtari = `heUlke_${OYUN_ID}_${gun}`;
+    document.getElementById('gu-gun').textContent = `#${gun % 1000}`;
+
+    const kabul = new Set(ulke.kabul.map(heAnahtar));
+    document.getElementById('gu-ulkeler').innerHTML = (ICERIK.secenekler || havuz.map(u => u.cevap))
+        .map(a => `<option value="${heKacis(a)}">`).join('');
+
+    let durum = { tahminler: [], bitti: false, bildi: false };
+    try { durum = JSON.parse(localStorage.getItem(kayitAnahtari)) || durum; } catch (e) {}
+
+    function ciz(yeni) {
+        const yanlis = durum.tahminler.filter(t => !kabul.has(heAnahtar(t))).length;
+        const acik = durum.bitti ? HAK : Math.min(HAK, yanlis + 1);
+        document.getElementById('gu-ipuclari').innerHTML = ulke.ipuclari.map((p, i) => i < acik
+            ? `<div class="gu-ipucu acik"><span class="e">${p.e}</span><div><small>${heKacis(p.ad)}</small><b>${heKacis(p.deger)}</b></div></div>`
+            : `<div class="gu-ipucu"><span class="e">${p.e}</span><div><small>${heKacis(p.ad)}</small>${L(`${i}. yanlışta açılır`, `after ${i} ${i === 1 ? 'miss' : 'misses'}`)}</div></div>`).join('');
+        document.getElementById('ky-haklar').innerHTML = Array.from({ length: HAK }, (_, i) => {
+            const t = durum.tahminler[i];
+            return `<span class="ky-hak ${t === undefined ? '' : kabul.has(heAnahtar(t)) ? 'dogru' : 'yanlis'}"></span>`;
+        }).join('');
+        document.getElementById('ky-tahminler').innerHTML = durum.tahminler
+            .filter(t => !kabul.has(heAnahtar(t))).map(t => `<div class="ky-tahmin">${heKacis(t)}</div>`).join('');
+        if (durum.bitti) sonucGoster(yeni);
+    }
+
+    function izgara() {
+        return durum.tahminler.map(t => kabul.has(heAnahtar(t)) ? '🟩' : '🟥').join('') +
+            '⬛'.repeat(Math.max(0, HAK - durum.tahminler.length));
+    }
+
+    function sonucGoster(yeni) {
+        const deneme = durum.tahminler.length;
+        document.getElementById('ky-oyun').innerHTML = `
+            <div class="ky-sonuc">
+                <div style="font-size:44px">${durum.bildi ? '🎉' : '😔'}</div>
+                <h2>${heKacis(ulke.cevap)}</h2>
+                <div class="alt">${durum.bildi ? L(`${deneme}. denemede bildin!`, `Got it in ${deneme}!`) : L('Bu sefer olmadı.', 'Not this time.')} ${izgara()}</div>
+                <div class="butonlar">
+                    <button class="md-btn" onclick="heSonucAc()">⚔️ ${L('Sonucumu paylaş', 'Share my result')}</button>
+                    <a class="md-btn ikincil" href="${L('/', '/en')}">${L('Başka test çöz', 'More games')}</a>
+                </div>
+                <div class="ky-geri-sayim" id="ky-geri-sayim"></div>
+            </div>`;
+        geriSay();
+        if (typeof heSonuc === 'function') heSonuc({
+            birim: 'metin', skor: durum.bildi ? HAK + 1 - deneme : 0,
+            metin: durum.bildi ? `${deneme}/${HAK}` : `X/${HAK}`, etiket: L('GÜNÜN ÜLKESİ', 'DAILY COUNTRY'), izgara: izgara(),
+            sessiz: !yeni
+        });
+        if (window.heGunluk) heGunluk.bitti({ bildi: durum.bildi, deneme }, !!yeni);
+    }
+
+    function geriSay() {
+        const e = document.getElementById('ky-geri-sayim'); if (!e || HE_ARSIV_GUN !== null) return;
+        const tr = new Date(Date.now() + 3 * 3600 * 1000);
+        const kalan = 86400 - (tr.getUTCHours() * 3600 + tr.getUTCMinutes() * 60 + tr.getUTCSeconds());
+        e.textContent = L(`Yeni ülke ${Math.floor(kalan / 3600)} sa ${Math.floor(kalan % 3600 / 60)} dk sonra`, `Next country in ${Math.floor(kalan / 3600)}h ${Math.floor(kalan % 3600 / 60)}m`);
+        setTimeout(geriSay, 30000);
+    }
+
+    function salla(g) { g.classList.remove('md-sallan'); void g.offsetWidth; g.classList.add('md-sallan'); }
+
+    document.getElementById('ky-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const girdi = document.getElementById('ky-girdi'), deger = girdi.value.trim();
+        if (!deger || durum.bitti) return;
+        if (durum.tahminler.some(t => heAnahtar(t) === heAnahtar(deger))) return salla(girdi);
+        durum.tahminler.push(deger);
+        girdi.value = '';
+        if (kabul.has(heAnahtar(deger))) { durum.bitti = true; durum.bildi = true; heOdulAl(15); }
+        else if (durum.tahminler.length >= HAK) durum.bitti = true;
+        else salla(girdi);
+        try { localStorage.setItem(kayitAnahtari, JSON.stringify(durum)); } catch (err) {}
+        ciz(durum.bitti);
+    });
+
+    ciz();
+})();
+</script>
+{% endblock %}

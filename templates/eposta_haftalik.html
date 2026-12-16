@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Haftalık HangiEasy özetin</title></head>
+<body style="margin:0;padding:0;background:#1a1033;font-family:Arial,Helvetica,sans-serif;color:#fff4ec;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#1a1033;padding:24px 12px;">
+<tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#261847;border-radius:18px;border:1px solid #3a2766;">
+    <tr><td style="padding:26px 26px 6px;">
+        <div style="font-size:24px;font-weight:800;color:#ff9f1c;">HangiEasy</div>
+        <h1 style="font-size:22px;margin:16px 0 6px;color:#fff4ec;">Merhaba {{ k.kullanici_adi }} 👋</h1>
+        <p style="margin:0;color:#c9bbe6;font-size:15px;line-height:1.5;">Bu hafta HangiEasy'de neler olduğuna bir bak.</p>
+    </td></tr>
+    <tr><td style="padding:18px 26px 4px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+            <td width="33%" align="center" style="background:#1a1033;border-radius:14px;padding:14px 4px;">
+                <div style="font-size:26px;font-weight:800;color:#ff9f1c;">🔥 {{ ozet.seri }}</div><div style="font-size:12px;color:#c9bbe6;">gün seri</div></td>
+            <td width="8"></td>
+            <td width="33%" align="center" style="background:#1a1033;border-radius:14px;padding:14px 4px;">
+                <div style="font-size:26px;font-weight:800;color:#3de0ff;">{{ hafta_cozulen }}</div><div style="font-size:12px;color:#c9bbe6;">bu hafta çözülen</div></td>
+            <td width="8"></td>
+            <td width="33%" align="center" style="background:#1a1033;border-radius:14px;padding:14px 4px;">
+                <div style="font-size:26px;font-weight:800;color:#3ddc97;">{{ ozet.rozet_sayisi }}/{{ ozet.rozetler|length }}</div><div style="font-size:12px;color:#c9bbe6;">rozet</div></td>
+        </tr></table>
+        {% if ozet.seri == 0 %}<p style="margin:14px 0 0;color:#ff9db1;font-size:14px;">Serin sıfırlandı. Bugün bir bulmaca çözüp yeniden başlat!</p>
+        {% elif not ozet.bugun_oynadi %}<p style="margin:14px 0 0;color:#ffd166;font-size:14px;">Bugün henüz oynamadın. Serini korumak için bir bulmaca çöz 🔥</p>{% endif %}
+    </td></tr>
+    <tr><td style="padding:20px 26px 4px;">
+        <h2 style="font-size:17px;margin:0 0 10px;color:#fff4ec;">📅 Günün bulmacaları</h2>
+        {% for o in gunlukler %}
+        <a href="{{ site }}/oyun/{{ o.id }}?kaynak=haftalik" style="display:block;text-decoration:none;color:#fff4ec;background:#1a1033;border:1px solid #3a2766;border-radius:12px;padding:12px 14px;margin-bottom:8px;font-weight:700;font-size:15px;">{{ o.baslik }} <span style="color:#ff9f1c;">→</span></a>
+        {% endfor %}
+    </td></tr>
+    {% if populer %}
+    <tr><td style="padding:16px 26px 4px;">
+        <h2 style="font-size:17px;margin:0 0 10px;color:#fff4ec;">🔥 Bu hafta en çok oynananlar</h2>
+        {% for o in populer %}
+        <a href="{{ site }}/oyun/{{ o.id }}?kaynak=haftalik" style="display:block;text-decoration:none;color:#fff4ec;background:#1a1033;border:1px solid #3a2766;border-radius:12px;padding:12px 14px;margin-bottom:8px;font-size:15px;"><b>{{ o.baslik }}</b>{% if o.aciklama %}<br><span style="color:#c9bbe6;font-size:13px;">{{ o.aciklama }}</span>{% endif %}</a>
+        {% endfor %}
+    </td></tr>
+    {% endif %}
+    <tr><td align="center" style="padding:18px 26px 26px;">
+        <a href="{{ site }}/?kaynak=haftalik" style="display:inline-block;padding:13px 26px;border-radius:999px;background:#ff9f1c;color:#1a1033;font-weight:800;text-decoration:none;font-size:15px;">HangiEasy'ye git</a>
+    </td></tr>
+</table>
+<p style="max-width:560px;margin:14px auto 0;color:#9584b8;font-size:12px;line-height:1.5;text-align:center;">
+    Bu e-postayı profilinden haftalık özeti açtığın için alıyorsun.<br>
+    <a href="{{ iptal }}" style="color:#c9bbe6;">Haftalık e-postaları kapat</a>
+</p>
+</td></tr>
+</table>
+</body>
+</html>

@@ -10,6 +10,7 @@
     'kariyer_yolu':    {'ad': 'Günlük',          'renk': '#3ddc97', 'meta': 'Her gün yeni'},
     'zaman_cizelgesi': {'ad': 'Zaman Çizelgesi', 'renk': '#ff9f1c', 'meta': '3 can'},
     'dortlu_gruplar':  {'ad': 'Günlük',          'renk': '#b98cff', 'meta': 'Her gün yeni'},
+    'gunun_ulkesi':    {'ad': 'Günlük',          'renk': '#3d8bff', 'meta': 'Her gün yeni'},
     'emojiden_bil':    {'ad': 'Emojiden Bil',    'renk': '#ffd166', 'meta': '12 soru · 4 şık'}
 } %}
 {# Kapak dosya adına göre teste özel demo verisi #}
@@ -71,6 +72,14 @@
                     <div class="mk-ky-tahmin"><span class="mk-ky-soru">?</span><span class="mk-ky-cevap">✓ İbrahimović</span></div>
                 </div>
 
+            {% elif o.oyun_modu == 'gunun_ulkesi' %}
+                <div class="mk-ky">
+                    {% for k in ['🌍 Asya', '👥 ~124 milyon', '⬜🔴', '⭐ Suşi'] %}
+                    <span class="mk-ky-k mk-gu-k" style="--i: {{ loop.index0 }}">{{ k }}</span>
+                    {% endfor %}
+                    <div class="mk-ky-tahmin"><span class="mk-ky-soru">?</span><span class="mk-ky-cevap">✓ Japonya</span></div>
+                </div>
+
             {% elif o.oyun_modu == 'zaman_cizelgesi' %}
                 {% set t = d.get('t', [('1900', ''), ('1950', ''), ('2000', '')]) %}
                 {% set k = d.get('k', ('1925', '')) %}
@@ -103,7 +112,7 @@
                 {% if m.ad == 'Günlük' %}<span class="mk-gunluk"><i></i>BUGÜNÜN BULMACASI</span>{% endif %}
             </div>
             <div class="mk-govde">
-                <span class="mk-tur">{{ m.ad if m.ad != 'Günlük' else ('Kariyer Yolu' if o.oyun_modu == 'kariyer_yolu' else 'Dörtlü Gruplar') }}</span>
+                <span class="mk-tur">{{ m.ad if m.ad != 'Günlük' else ({'kariyer_yolu': 'Kariyer Yolu', 'gunun_ulkesi': 'Günün Ülkesi'}.get(o.oyun_modu, 'Dörtlü Gruplar')) }}</span>
                 <h3>{{ o.baslik }}</h3>
                 <p>{{ o.aciklama }}</p>
                 <div class="mk-alt-satir">
@@ -251,6 +260,7 @@
         opacity: 0; animation: mkKulup 6s infinite; animation-delay: calc(var(--i) * .35s);
     }
     .mk-ky-k:not(:last-of-type)::after { content: '›'; position: absolute; right: -6px; color: #9584b8; }
+    .mk-gu-k::after { display: none; }
     @keyframes mkKulup { 0% { opacity: 0; transform: translateX(-10px); } 8%, 85% { opacity: 1; transform: none; } 95%, 100% { opacity: 0; } }
     .mk-ky-tahmin { position: relative; width: 100%; height: 38px; margin-top: 4px; }
     .mk-ky-soru, .mk-ky-cevap {

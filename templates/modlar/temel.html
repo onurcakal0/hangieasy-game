@@ -144,11 +144,14 @@
         </div>
         {% endif %}
         {% block mod_icerik %}{% endblock %}
-        {% if oyun.oyun_modu in ('kariyer_yolu', 'dortlu_gruplar') %}
+        {% if oyun.oyun_modu in ('kariyer_yolu', 'dortlu_gruplar', 'gunun_ulkesi') %}
         <section class="md-kart gp" id="gunluk-panel" hidden>
             <div class="gp-ust">
                 <span class="gp-seri">🔥 <b id="gp-seri">0</b> {{ L('gün seri', 'day streak') }} <small id="gp-en-uzun"></small></span>
-                <a class="gp-link" href="{{ url_for('gunluk_arsiv', oyun_id=oyun.id) }}">📚 {{ L('Geçmiş bulmacalar', 'Archive') }}</a>
+                <span style="display:flex;gap:14px;flex-wrap:wrap">
+                    {% if telegram_kanal_url() %}<a class="gp-link" href="{{ telegram_kanal_url() }}" target="_blank" rel="noopener">📣 Telegram</a>{% endif %}
+                    <a class="gp-link" href="{{ url_for('gunluk_arsiv', oyun_id=oyun.id) }}">📚 {{ L('Geçmiş bulmacalar', 'Archive') }}</a>
+                </span>
             </div>
             <div id="gp-rozetler"></div>
             <div id="gp-siralama">
@@ -202,7 +205,7 @@
                 body: JSON.stringify({ miktar: miktar || 10 }) }).catch(() => {});
         }
     </script>
-    {% if oyun.oyun_modu in ('kariyer_yolu', 'dortlu_gruplar') %}
+    {% if oyun.oyun_modu in ('kariyer_yolu', 'dortlu_gruplar', 'gunun_ulkesi') %}
     <script>
     /* Günlük bulmaca: süre, yerel seri, sunucuya sonuç, sıralama paneli */
     {% if vapid_acik_anahtar() %}
