@@ -114,11 +114,32 @@
             transform: scale(1.02);
         }
         .dolu-slot:hover { transform: scale(1.02) translateX(0); border-color: #3a9d63; } /* Hover iptal */
+        /* 📱 Mobil: gizemli öğe üstte küçük ve yapışkan, liste altında tam görünür */
+        @media (max-width: 760px) {
+            body { padding: 18px 4% 40px; }
+            .baslik { padding: 16px; margin-bottom: 16px; }
+            .baslik h2 { font-size: 22px; letter-spacing: 1px; }
+            .alt-bilgi { font-size: 13px; }
+            .oyun-alani { gap: 12px; flex-direction: column; align-items: stretch; }
+            .gizemli-oge, .siralama-listesi { flex: none; }
+            .gizemli-oge { min-width: 0; max-width: none; width: 100%; padding: 10px 12px; top: 8px; z-index: 20;
+                display: flex; align-items: center; gap: 12px; text-align: left; background: rgba(26, 16, 51, .95); }
+            .gizemli-oge h3 { order: 2; font-size: 18px; margin: 0; flex: 1; overflow-wrap: anywhere; }
+            .resim-kutusu { order: 1; width: 86px; height: 86px; flex-shrink: 0; border-width: 2px; border-radius: 12px; }
+            .siralama-listesi { min-width: 0; width: 100%; gap: 8px; }
+            .siralama-slotu { height: 56px; }
+            .siralama-slotu:hover { transform: none; }
+            .sira-no { width: 52px; font-size: 20px; }
+            .slot-icerik { padding: 0 10px; gap: 8px; min-width: 0; }
+            .slot-isim { font-size: 15px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+            .yerlestir-btn { padding: 8px 14px; flex-shrink: 0; }
+        }
         .dolu-slot .sira-no { background: linear-gradient(135deg, #3a9d63, #3a9d63); color: white;}
         .dolu-slot .slot-isim { color: #fff; font-weight: 800;}
         
         /* Reklam ve Paylaşım Butonları */
-        .reklam-alani {
+        .reklam-alani { display: none !important; } /* boş yer tutucu: AdSense otomatik reklamları kullanılıyor */
+        .reklam-alani-eski {
             background: rgba(38, 24, 71, 0.5); backdrop-filter: blur(5px);
             border: 1px dashed rgba(255, 255, 255, 0.2); color: #555;
             text-align: center; display: flex; align-items: center; justify-content: center;

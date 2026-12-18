@@ -104,7 +104,8 @@
         }
         
         /* Reklam Alanı */
-        .reklam-alani {
+        .reklam-alani { display: none !important; } /* boş yer tutucu: AdSense otomatik reklamları kullanılıyor */
+        .reklam-alani-eski {
             background: rgba(38, 24, 71, 0.5); backdrop-filter: blur(5px);
             border: 1px dashed rgba(255, 255, 255, 0.2); color: #555;
             text-align: center; display: flex; align-items: center; justify-content: center;
@@ -118,6 +119,18 @@
             font-size: 16px; cursor: pointer; transition: 0.3s; text-transform: uppercase; margin-top: 30px;
         }
         .buton-mavi:hover { box-shadow: 0 10px 20px rgba(61, 224, 255, 0.4); transform: translateY(-3px);}
+        /* 📱 Mobil: iki kart yan yana sığsın, isimler kesilmesin */
+        @media (max-width: 640px) {
+            .baslik { padding: 16px 14px; margin-bottom: 18px; border-radius: 16px; }
+            .baslik h2 { font-size: 22px; letter-spacing: 1px; }
+            .skor-tahtasi { font-size: 14px; }
+            .kapisma-alani { gap: 12px; }
+            .kart { min-width: 0; padding-bottom: 14px; border-radius: 16px; }
+            .kart:hover { transform: none; }
+            .kart img { height: auto; aspect-ratio: 1; }
+            .kart h3 { margin-top: 12px; padding: 0 8px; font-size: 15px; line-height: 1.25; overflow-wrap: anywhere; hyphens: auto; }
+            .vs-rozet { width: 50px; height: 50px; font-size: 18px; border-width: 3px; }
+        }
         /* 🪙 HE-COIN KAZANMA ANİMASYONU */
         #coin-bildirim {
             position: fixed; top: 20px; right: 20px; 
@@ -136,10 +149,7 @@
 </head>
 <body>
     <!-- SEO İÇERİK KUTUSU (AdSense Botları İçin) -->
-    <div class="seo-container" style="position: relative; margin: 20px auto; width: 90%; max-width: 800px; padding: 15px; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; text-align: center; z-index: 10; flex-shrink: 0;">
-        <h1 style="font-size: 18px; color: #ff007a; margin-bottom: 10px;">{{ oyun_basligi }} - O mu, Bu mu? (Would You Rather)</h1>
-        <p style="font-size: 13px; color: #ccc; line-height: 1.5;">HangiEasy'nin popüler ikilem oyunu O mu Bu mu formatında hazırlanan <strong>{{ oyun_basligi }}</strong> anketine hoş geldiniz. Karşınıza çıkacak zorlu ikilemlerde tarafınızı seçin, oylarınızı kullanın ve diğer oyuncuların hangi seçeneğe ağırlık verdiğini anlık istatistiklerle görün. Kendi karakterinizi ve tercihlerinizi test edeceğiniz bu interaktif deneyime hemen katılın!</p>
-    </div><div id="coin-bildirim">🪙 <span>+10 HE-Coin Kazandın!</span></div>
+    <div id="coin-bildirim">🪙 <span>+10 HE-Coin Kazandın!</span></div>
     <div class="oyun-alani" id="oyun-kutusu">
         <div class="baslik">
             <h2>{{ oyun_basligi }}</h2>
@@ -369,6 +379,11 @@
       }
     }
     </script>
+    {#- Açıklama kartı oyunun altında: mobilde oyunu ekranın altına itmesin -#}
+    <div class="seo-container" style="position: relative; margin: 20px auto; width: 90%; max-width: 800px; padding: 15px; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; text-align: center; z-index: 10; flex-shrink: 0;">
+        <h1 style="font-size: 18px; color: #ff007a; margin-bottom: 10px;">{{ oyun_basligi }} - O mu, Bu mu? (Would You Rather)</h1>
+        <p style="font-size: 13px; color: #ccc; line-height: 1.5;">HangiEasy'nin popüler ikilem oyunu O mu Bu mu formatında hazırlanan <strong>{{ oyun_basligi }}</strong> anketine hoş geldiniz. Karşınıza çıkacak zorlu ikilemlerde tarafınızı seçin, oylarınızı kullanın ve diğer oyuncuların hangi seçeneğe ağırlık verdiğini anlık istatistiklerle görün. Kendi karakterinizi ve tercihlerinizi test edeceğiniz bu interaktif deneyime hemen katılın!</p>
+    </div>
     {% include 'components/test_hakkinda.html' %}
 </body>
 </html>

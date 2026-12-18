@@ -18,6 +18,10 @@
         transition: transform .12s, background .12s;
     }
     .dg-oge:hover { transform: translateY(-2px); }
+    /* Uzun tek kelimeler (Palandöken, Kızılırmak) ortadan bölünmesin: yazı küçülür */
+    .dg-oge { overflow-wrap: anywhere; word-break: normal; hyphens: manual; }
+    .dg-oge.uzun { font-size: clamp(10.5px, 2.8vw, 14px); letter-spacing: -.01em; padding: 4px; }
+    @media (max-width: 380px) { .dg-izgara { gap: 6px; } .dg-oge { padding: 4px; } }
     .dg-oge.secili { background: var(--he-ink, #fff4ec); color: #1a1033; }
     .dg-alt { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
     .dg-hatalar { color: var(--he-ink-2, #c9bbe6); font-weight: 700; font-size: 14px; }
@@ -69,7 +73,7 @@
             `<div class="dg-grup r${i}"><b>${heKacis(gruplar[i].ad)}</b><span>${gruplar[i].ogeler.map(heKacis).join(', ')}</span></div>`).join('');
         const kalan = durum.sira.filter(o => !durum.cozulen.includes(grupNo[o]));
         document.getElementById('dg-izgara').innerHTML = kalan.map(o =>
-            `<button class="dg-oge ${secili.has(o) ? 'secili' : ''}" data-o="${heKacis(o)}">${heKacis(o)}</button>`).join('');
+            `<button class="dg-oge ${secili.has(o) ? 'secili' : ''} ${Math.max(...String(o).split(/\s+/).map(k => k.length)) > 9 ? 'uzun' : ''}" data-o="${heKacis(o)}">${heKacis(o)}</button>`).join('');
         document.querySelectorAll('.dg-oge').forEach(b => b.addEventListener('click', () => {
             const o = b.dataset.o;
             if (secili.has(o)) secili.delete(o); else if (secili.size < 4) secili.add(o);
