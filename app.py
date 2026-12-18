@@ -3025,16 +3025,48 @@ def hakkimizda():
 @app.route('/iletisim')
 def iletisim():
     kullanici_adi = session.get('kullanici_adi')
-    return render_template('iletisim.html', kullanici_adi=kullanici_adi)
+    return render_template('iletisim.html', kullanici_adi=kullanici_adi, form_ts=int(time.time()))
 
 @app.route('/iletisim-gonder', methods=['POST'])
 @limiter.limit("5 per hour")
 def iletisim_gonder():
+    import re
     from markupsafe import escape
-    adsoyad = escape(request.form.get('adsoyad', ''))
-    eposta = escape(request.form.get('eposta', ''))
-    konu = escape(request.form.get('konu', ''))
-    mesaj = escape(request.form.get('mesaj', '')).replace('\n', Markup('<br>'))
+
+    # 1) Honeypot bot tuzağı: gerçek kullanıcı bu alanı görmez/doldurmaz
+    if request.form.get('website', '').strip():
+        flash("Mesajınız başarıyla gönderildi. En kısa sürede dönüş yapacağız.", "success")
+        return redirect(url_for('iletisim'))
+
+    # 2) Hız kontrolü: 3 saniyeden hızlı gönderen botları sessizce ele
+    try:
+        form_ts = int(request.form.get('form_ts', '0'))
+    except ValueError:
+        form_ts = 0
+    if form_ts <= 0 or (int(time.time()) - form_ts) < 3:
+        flash("Mesajınız başarıyla gönderildi. En kısa sürede dönüş yapacağız.", "success")
+        return redirect(url_for('iletisim'))
+
+    raw_adsoyad = request.form.get('adsoyad', '').strip()
+    raw_eposta = request.form.get('eposta', '').strip()
+    raw_konu = request.form.get('konu', '').strip()
+    raw_mesaj = request.form.get('mesaj', '').strip()
+
+    # 3) Spam / URL / bot içerik filtresi
+    birlesik = f"{raw_adsoyad} {raw_eposta} {raw_konu} {raw_mesaj}".lower()
+    url_var = bool(re.search(r'(https?://|www\.|\.[a-z]{2,4}/)', birlesik))
+    spam_kelimeler = (
+        'scam service', 'merepost.com', 'outreach4u', 'unsubscribe.php',
+        'new clients outside your area', 'seo service', 'backlinks', 'casino', 'viagra'
+    )
+    if url_var or any(k in birlesik for k in spam_kelimeler) or len(raw_mesaj) < 10:
+        flash("Mesajınız başarıyla gönderildi. En kısa sürede dönüş yapacağız.", "success")
+        return redirect(url_for('iletisim'))
+
+    adsoyad = escape(raw_adsoyad)
+    eposta = escape(raw_eposta)
+    konu = escape(raw_konu)
+    mesaj = escape(raw_mesaj).replace('\n', Markup('<br>'))
     
     html_content = f"""
     <div style="font-family: sans-serif; padding: 20px; background: #f9f9f9; border-radius: 10px;">

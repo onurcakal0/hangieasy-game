@@ -140,6 +140,11 @@
 
                 <form action="/iletisim-gonder" method="POST">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                    <input type="hidden" name="form_ts" value="{{ form_ts }}">
+                    <div style="position:absolute; left:-9999px; opacity:0; height:0; width:0; overflow:hidden; pointer-events:none;" aria-hidden="true">
+                        <label for="website">Web Siteniz</label>
+                        <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+                    </div>
                     <div class="form-group">
                         <label>Adınız Soyadınız</label>
                         <input type="text" name="adsoyad" placeholder="Örn: Ahmet Yılmaz" required>
