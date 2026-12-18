@@ -113,7 +113,8 @@
         }
 
         /* Reklam Alanı */
-        .reklam-alani {
+        .reklam-alani { display: none !important; } /* boş yer tutucu: AdSense otomatik reklamları kullanılıyor */
+        .reklam-alani-eski {
             background: rgba(38, 24, 71, 0.5); backdrop-filter: blur(5px);
             border: 1px dashed rgba(255, 255, 255, 0.2); color: #555;
             text-align: center; display: flex; align-items: center; justify-content: center;
@@ -132,6 +133,17 @@
         
         .btn-global { background: linear-gradient(45deg, #ff9f1c, #ff9f1c); color: #000; }
         .btn-global:hover { box-shadow: 0 10px 25px rgba(255, 159, 28, 0.4); transform: translateY(-3px);}
+/* 📱 Mobil: iki kart yan yana sığsın, isimler kesilmesin */
+@media (max-width: 640px) {
+    .baslik { padding: 16px 14px; margin-bottom: 18px; border-radius: 16px; }
+    .baslik h2 { font-size: 22px; letter-spacing: 1px; }
+    .kapisma-alani { gap: 12px; }
+    .kart { min-width: 0; padding-bottom: 14px; border-radius: 16px; }
+    .kart:hover { transform: none; }
+    .kart img { height: auto; aspect-ratio: 1; }
+    .kart h3 { margin-top: 12px; padding: 0 8px; font-size: 15px; line-height: 1.25; overflow-wrap: anywhere; hyphens: auto; }
+    .vs-rozet { width: 50px; height: 50px; font-size: 18px; border-width: 3px; }
+}
 /* 🪙 HE-COIN KAZANMA ANİMASYONU */
         #coin-bildirim {
             position: fixed; top: 20px; right: 20px; 

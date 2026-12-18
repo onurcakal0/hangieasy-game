@@ -68,10 +68,7 @@
 </head>
 <body>
     <!-- SEO İÇERİK KUTUSU (AdSense Botları İçin) -->
-    <div class="seo-container" style="position: relative; margin: 20px auto; width: 90%; max-width: 800px; padding: 15px; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; text-align: center; z-index: 10; flex-shrink: 0;">
-        <h1 style="font-size: 18px; color: #ff9f1c; margin-bottom: 10px;">{{ oyun_basligi }} - Piksel Avcısı Oyunu</h1>
-        <p style="font-size: 13px; color: #ccc; line-height: 1.5;">HangiEasy'nin görsel zekanızı zorlayan Piksel Avcısı formatında <strong>{{ oyun_basligi }}</strong> konusu üzerine rekabet ediyorsunuz. Bulanık görseller yavaş yavaş netleşirken, resmin ne olduğunu en kısa sürede tahmin edin ve maksimum puanı toplayın. Hızlı karar verme ve görsel hafıza becerilerinizi geliştirmek için hemen teste başlayın!</p>
-    </div><div id="coin-bildirim">🪙 <span>+10 HE-Coin Kazandın!</span></div>
+    <div id="coin-bildirim">🪙 <span>+10 HE-Coin Kazandın!</span></div>
     <div class="ust-panel" id="oyun-paneli">
         <div class="soru-sayaci">Soru: <span id="soru-no" style="color: #fff;">1</span>/<span id="toplam-soru">0</span></div>
         <div class="skor-tablosu">Skor: <span id="skor-deger">0</span></div>
@@ -288,6 +285,11 @@
         }
     </script>
     {% include 'components/meydan_okuma.html' %}
+    {#- Açıklama kartı oyunun altında: mobilde oyunu ekranın altına itmesin -#}
+    <div class="seo-container" style="position: relative; margin: 20px auto; width: 90%; max-width: 800px; padding: 15px; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; text-align: center; z-index: 10; flex-shrink: 0;">
+        <h1 style="font-size: 18px; color: #ff9f1c; margin-bottom: 10px;">{{ oyun_basligi }} - Piksel Avcısı Oyunu</h1>
+        <p style="font-size: 13px; color: #ccc; line-height: 1.5;">HangiEasy'nin görsel zekanızı zorlayan Piksel Avcısı formatında <strong>{{ oyun_basligi }}</strong> konusu üzerine rekabet ediyorsunuz. Bulanık görseller yavaş yavaş netleşirken, resmin ne olduğunu en kısa sürede tahmin edin ve maksimum puanı toplayın. Hızlı karar verme ve görsel hafıza becerilerinizi geliştirmek için hemen teste başlayın!</p>
+    </div>
     {% include 'components/test_hakkinda.html' %}
 </body>
 </html>

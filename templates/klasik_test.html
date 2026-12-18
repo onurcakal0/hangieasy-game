@@ -195,10 +195,7 @@
 </head>
 <body>
     <!-- SEO İÇERİK KUTUSU (AdSense Botları İçin) -->
-    <div class="seo-container" style="position: relative; margin: 20px auto; width: 90%; max-width: 800px; padding: 15px; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; text-align: center; z-index: 10; flex-shrink: 0;">
-        <h1 style="font-size: 18px; color: #3de0ff; margin-bottom: 10px;">{{ oyun_basligi }} - Klasik Bilgi Yarışması</h1>
-        <p style="font-size: 13px; color: #ccc; line-height: 1.5;">HangiEasy platformunda hazırlanan bu özel testte, <strong>{{ oyun_basligi }}</strong> konusu üzerine eğlenceli ve öğretici bir bilgi yarışması deneyimi yaşayacaksınız. Soruları dikkatle okuyun, en hızlı şekilde doğru şıkkı seçin ve puanları toplayarak liderlik tablosuna adınızı yazdırın. Zekanızı test etmeye hazırsanız başlayalım!</p>
-    </div>
+    
 
     <div class="oyun-kutusu" id="oyun-alani">
         <!-- İçerik Javascript ile Doldurulacak -->
@@ -367,6 +364,11 @@
         }
     </script>
     {% include 'components/meydan_okuma.html' %}
+    {#- Açıklama kartı oyunun altında: mobilde oyunu ekranın altına itmesin -#}
+    <div class="seo-container" style="position: relative; margin: 20px auto; width: 90%; max-width: 800px; padding: 15px; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; text-align: center; z-index: 10; flex-shrink: 0;">
+        <h1 style="font-size: 18px; color: #3de0ff; margin-bottom: 10px;">{{ oyun_basligi }} - Klasik Bilgi Yarışması</h1>
+        <p style="font-size: 13px; color: #ccc; line-height: 1.5;">HangiEasy platformunda hazırlanan bu özel testte, <strong>{{ oyun_basligi }}</strong> konusu üzerine eğlenceli ve öğretici bir bilgi yarışması deneyimi yaşayacaksınız. Soruları dikkatle okuyun, en hızlı şekilde doğru şıkkı seçin ve puanları toplayarak liderlik tablosuna adınızı yazdırın. Zekanızı test etmeye hazırsanız başlayalım!</p>
+    </div>
     {% include 'components/test_hakkinda.html' %}
 </body>
 </html>
