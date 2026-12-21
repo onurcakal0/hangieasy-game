@@ -708,6 +708,7 @@
                 <a href="/gunun-cevabi" class="sb-satir"><em>💡</em><span>Günün cevapları<small>İpuçları ve dünün cevabı</small></span></a>
                 <a href="/hikayeler" class="sb-satir"><em>📱</em><span>Hikâyeler</span><i class="sb-yeni">YENİ</i></a>
                 <a href="/turkiye-ne-kadar-biliyor" class="sb-satir"><em>📊</em><span>Türkiye ne kadar biliyor?</span></a>
+                <a href="/goodbye-2026" class="sb-satir"><em>👋</em><span>Goodbye 2026<small>Yılın enlerini sen seç</small></span><i class="sb-yeni">YENİ</i></a>
                 <a href="/world-cup-2026" class="sb-satir"><em>🏆</em><span>Dünya Kupası 2026</span></a>
                 <a href="/blog" class="sb-satir"><em>📚</em><span>Rehberler</span></a>
             </div>
@@ -920,7 +921,8 @@
     <div class="icerik">
         <h2 class="vitrin-basligi" id="vitrin-baslik">Tüm Testler</h2>
         <div id="oyun-listesi">
-            {% set kategoriler = [] %}
+            {# Yıl sonu kataloğu yeni olduğu için oynanma sırasına bakmadan en üstte #}
+            {% set kategoriler = ['Goodbye 2026'] if oyunlar|selectattr('kategori', 'equalto', 'Goodbye 2026')|list else [] %}
             {% for oyun in oyunlar %}
                 {% if oyun.kategori not in kategoriler %}
                     {% set _ = kategoriler.append(oyun.kategori) %}
@@ -1273,6 +1275,7 @@
             <div class="footer-col links-col">
                 <h3 class="footer-heading"><i class="fa-solid fa-trophy"></i> HIZLI ERİŞİM</h3>
                 <ul>
+                    <li><a href="/goodbye-2026">Goodbye 2026</a></li>
                     <li><a href="/world-cup-2026">World Cup 2026</a></li>
                     <li><a href="#ozel-oyunlar">O mu, Bu mu?</a></li>
                     <li><a href="/blog">Blog & Rehber</a></li>

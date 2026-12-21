@@ -678,6 +678,8 @@ SEO_ACIKLAMALARI = {
     'guess_word': "Kelime tahmin oyunu: gizli kelimeyi sınırlı denemede bul. Ücretsiz Türkçe kelime oyunu.",
     'world_cup_2026': "2026 Dünya Kupası testleri: bayraklar, futbolcular, takımlar ve stadyumlar hakkında quizler. "
                       "Dünya Kupası bilgini HangiEasy'da sına.",
+    'goodbye_2026': "2026'nın en iyi şarkısı, filmi, dizisi, oyunu ve anı hangisiydi? Goodbye 2026 turnuvalarında yılın "
+                    "enlerini sen seç, 2026 bilgi testleriyle hafızanı sına.",
     'milyoner_sayfasi': "Kim HE-Coin'er Olmak İster? 15 soru, 3 joker, 1.000.000 puan. Ücretsiz bilgi yarışması.",
     'blog_index': "HangiEasy Blog: quiz ipuçları, bilgi yarışması stratejileri, HE-Coin rehberleri ve yayıncılar için "
                   "kullanım kılavuzları.",
@@ -1317,6 +1319,18 @@ def world_cup_2026():
     oyunlar = Oyun.query.filter(Oyun.kategori == 'World Cup 2026').all()
     return render_template('world_cup_2026.html', oyunlar=oyunlar)
 
+@app.route('/goodbye-2026')
+def goodbye_2026():
+    import goodbye_2026 as katalog
+    sira = {t['baslik']: i for i, t in enumerate(katalog.TESTLER)}
+    oyunlar = sorted((o for o in Oyun.query.filter_by(kategori=katalog.KATEGORI, olusturan_id=None).all() if o.baslik in sira),
+                     key=lambda o: sira[o.baslik])
+    return render_template('goodbye_2026.html', turnuvalar=[o for o in oyunlar if o.oyun_modu == 'turnuva_agaci'],
+                           testler=[o for o in oyunlar if o.oyun_modu != 'turnuva_agaci'],
+                           liste_ld=[{'@type': 'ListItem', 'position': i, 'name': o.baslik, 'url': f'{KANONIK_SITE}/oyun/{o.id}'}
+                                     for i, o in enumerate(oyunlar, 1)])
+
+
 @app.route('/gizli-test-odasi')
 def gizli_oda():
     return redirect(url_for('dashboard'))
@@ -1950,6 +1964,7 @@ def oyun_sayfasi(oyun_id):
         'dortlu_gruplar': 'modlar/dortlu_gruplar.html',
         'emojiden_bil': 'modlar/emojiden_bil.html',
         'coktan_secmeli': 'modlar/coktan_secmeli.html',
+        'turnuva_agaci': 'modlar/turnuva_agaci.html',
     }
     oyun.oynanma_sayisi = db.func.coalesce(Oyun.oynanma_sayisi, 0) + 1   # sayımı veritabanı yapar: aynı anda girenler kaybolmaz
     db.session.commit()
@@ -1965,6 +1980,43 @@ def _oyun_icerigi(oyun):
         return json.loads(oyun.icerik) if oyun.icerik else {}
     except (ValueError, TypeError):
         return {}
+
+
+def _turnuva_sonuclari(oyun, adlar):
+    """Turnuva ağacındaki şampiyonluk sayıları: çoktan aza [{ad, oy}] ve toplam."""
+    satirlar = (db.session.query(Istatistik.secenek_ismi, db.func.sum(Istatistik.sampiyonluk_sayisi))
+                .filter(Istatistik.oyun_id == oyun.id).group_by(Istatistik.secenek_ismi).all())
+    liste = sorted(({'ad': ad, 'oy': int(oy or 0)} for ad, oy in satirlar if ad in adlar), key=lambda s: (-s['oy'], s['ad']))
+    return {'liste': liste, 'toplam': sum(s['oy'] for s in liste)}
+
+
+@app.route('/api/turnuva-oy', methods=['POST'])
+@limiter.limit("30 per minute;300 per hour")   # mobil operatörlerde birçok kişi aynı IP'yi paylaşır
+def turnuva_oy():
+    """Turnuva ağacının şampiyonunu sayar. Aynı tarayıcının o testteki ilk oyu geçerlidir."""
+    veri = request.get_json(silent=True)
+    veri = veri if isinstance(veri, dict) else {}
+    oyun_id, kazanan = veri.get('oyun_id'), veri.get('kazanan')
+    if type(oyun_id) is not int or not 0 < oyun_id < 2 ** 31 or not isinstance(kazanan, str):
+        return jsonify({'status': 'error'}), 400
+    oyun = db.session.get(Oyun, oyun_id)
+    if not oyun or oyun.oyun_modu != 'turnuva_agaci':
+        return jsonify({'status': 'error'}), 404
+    adlar = {a.get('ad') for a in _oyun_icerigi(oyun).get('adaylar', [])}
+    if kazanan not in adlar:
+        return jsonify({'status': 'error'}), 400
+    oylar = session.get('turnuva_oy') or []
+    if oyun.id not in oylar:
+        ilk = (db.session.query(db.func.min(Istatistik.id))
+               .filter_by(oyun_id=oyun.id, secenek_ismi=kazanan).scalar())
+        if ilk:   # artışı veritabanı yapar: aynı anda gelen oylar kaybolmaz
+            Istatistik.query.filter_by(id=ilk).update(
+                {'sampiyonluk_sayisi': db.func.coalesce(Istatistik.sampiyonluk_sayisi, 0) + 1}, synchronize_session=False)
+        else:
+            db.session.add(Istatistik(oyun_id=oyun.id, secenek_ismi=kazanan, sampiyonluk_sayisi=1))
+        db.session.commit()
+        session['turnuva_oy'] = (oylar + [oyun.id])[-60:]
+    return jsonify({'status': 'success', **_turnuva_sonuclari(oyun, adlar)})
 
 
 # Günlük sonuç / sıralama / arşiv rotaları
@@ -2231,7 +2283,8 @@ def _test_bilgisi(oyun, mod=None):
                     else (TEST_YAZILARI.get(oyun.id, '') or icerik.get('tanitim', '')),
             'rehber': rehber,
             'soru_sayisi': len(sorular) or icerik.get('oge_sayisi', 0),
-            'adaylar': adaylari_cikar(mod, sorular),
+            'adaylar': ([a['ad'] for a in icerik.get('adaylar', [])] if mod == 'turnuva_agaci'
+                        else adaylari_cikar(mod, sorular)),
             'benzerler': benzerler,
             'hazirlayan': oyun.olusturan.kullanici_adi if getattr(oyun, 'olusturan', None) else 'HangiEasy',
             # Teste özel elle yazılmış bilgi bölümleri ve testin kendi verisinden cevap/açıklama listesi
@@ -3041,11 +3094,11 @@ def serve_sitemap_xml():
     """Veritabanındaki tüm testler, Hangisi oyunları ve blog yazılarıyla güncel sitemap."""
     from xml.sax.saxutils import escape as xml_escape
     sabit = ['/', '/en', '/passaparola', '/guess-valorant', '/guess-lol', '/guess-turkey',
-             '/guess-world', '/guess-word', '/world-cup-2026', '/kim-he-coiner-olmak-ister', '/yilbasi', '/blog',
+             '/guess-world', '/guess-word', '/goodbye-2026', '/world-cup-2026', '/kim-he-coiner-olmak-ister', '/yilbasi', '/blog',
              '/turkiye-ne-kadar-biliyor', '/en/how-much-do-people-know',
              '/hangi-hikaye', '/komplike-futbol', '/hakkimizda', '/iletisim',
              '/veri-gizlilik', '/kullanici-sozlesmesi', '/aydinlatma-metni']
-    adresler = [(yol, datetime(2026, 12, 22) if yol == '/yilbasi' else None) for yol in sabit]
+    adresler = [(yol, datetime(2026, 12, 22) if yol in ('/yilbasi', '/goodbye-2026') else None) for yol in sabit]
     adresler += [('/oyun/%d' % o.id, o.gundem_tarihi if o.gundem else None) for o in
                  Oyun.query.with_entities(Oyun.id, Oyun.gundem, Oyun.gundem_tarihi).order_by(Oyun.id).all()]
     # Otomatik üretilen ince sayfalar (günün cevabı, web hikâyeleri, arşivler) noindex: sitemap'e girmez.

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta property="og:image" content="https://www.hangieasy.com/static/img/modlar/yeni/g26_katalog.jpg">
+    {% include 'components/seo_head.html' %}
+    <script src="{{ url_for('static', filename='js/csrf.js') }}"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Goodbye 2026: Yılın Enlerini Sen Seç | HangiEasy</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4362078981934571" crossorigin="anonymous"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: #1a1033; color: #fff4ec; min-height: 100vh; overflow-x: hidden; }
+        .gb-ust {
+            display: flex; align-items: center; justify-content: space-between; padding: 14px 5%; position: sticky; top: 0; z-index: 50;
+            border-bottom: 1px solid #3a2766; background: rgba(26, 16, 51, .8); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+        }
+        .logo {
+            font-size: 24px; font-weight: 800; text-decoration: none; background: linear-gradient(90deg, #ff9f1c, #ff007a);
+            -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .gb-geri { color: #c9bbe6; text-decoration: none; font-weight: 700; font-size: 14px; border: 1px solid #4a3580; border-radius: 999px; padding: 8px 16px; }
+        .gb-geri:hover { border-color: #ff9f1c; color: #fff4ec; }
+        .gb-sayfa { max-width: 1120px; margin: 0 auto; padding: 0 18px 56px; }
+        .gb-giris { padding: 48px 0 36px; }
+        .gb-giris h1 { font-size: clamp(42px, 10vw, 92px); line-height: .98; letter-spacing: -.02em; font-weight: 900; }
+        .gb-giris h1 b { color: #ff9f1c; }
+        .gb-giris p { max-width: 600px; margin-top: 16px; font-size: 17px; line-height: 1.6; color: #c9bbe6; }
+        .gb-btn { display: inline-block; margin-top: 22px; padding: 14px 24px; border-radius: 12px; background: #ff9f1c; color: #2a1300; font-weight: 800; text-decoration: none; }
+        .gb-btn:hover { filter: brightness(1.07); }
+        .gb-sayfa h2 { font-size: clamp(22px, 5vw, 28px); margin: 14px 0 6px; }
+        .gb-sayfa h2 + p { color: #c9bbe6; margin-bottom: 18px; font-size: 15.5px; }
+        .gb-izgara { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr)); gap: 18px; margin-bottom: 34px; }
+        .gb-kart {
+            display: flex; flex-direction: column; overflow: hidden; border-radius: 18px; text-decoration: none; color: #fff4ec;
+            background: #261847; border: 1px solid #3a2766; transition: transform .2s, border-color .2s;
+        }
+        .gb-kart:hover, .gb-kart:focus-visible { transform: translateY(-4px); border-color: #ff9f1c; }
+        .gb-kart img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
+        .gb-kart div { padding: 16px 18px 18px; }
+        .gb-kart h3 { font-size: 18px; line-height: 1.25; margin-bottom: 7px; }
+        .gb-kart p { font-size: 14.5px; line-height: 1.5; color: #c9bbe6; }
+        .gb-yazi { background: #261847; border: 1px solid #3a2766; border-radius: 18px; padding: 24px; }
+        .gb-yazi h2 { margin-top: 0; }
+        .gb-yazi p { color: #c9bbe6; line-height: 1.65; margin-top: 10px; }
+        .gb-yazi a { color: #ff9f1c; font-weight: 700; }
+        @media (max-width: 600px) { .gb-ust { padding: 12px 14px; } .gb-giris { padding: 32px 0 24px; } }
+        @media (prefers-reduced-motion: reduce) { .gb-kart { transition: none; } }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+    {% include 'components/pwa_head.html' %}
+    <script type="application/ld+json">{{ {
+        '@context': 'https://schema.org', '@type': 'CollectionPage', 'name': 'Goodbye 2026', 'inLanguage': 'tr',
+        'url': 'https://www.hangieasy.com/goodbye-2026',
+        'mainEntity': {'@type': 'ItemList', 'itemListElement': liste_ld}
+    }|tojson }}</script>
+</head>
+<body>
+    <header class="gb-ust">
+        <a href="/" class="logo">HangiEasy</a>
+        <a href="/" class="gb-geri">← Tüm testler</a>
+    </header>
+    <main class="gb-sayfa">
+        <section class="gb-giris">
+            <h1>Goodbye <b>2026</b></h1>
+            <p>Bir yıl daha bitiyor. En çok dinlediğin şarkıyı, unutamadığın filmi, sabahladığın oyunu ve gururlandığın anı bu kez sen seç; sonra bak bakalım herkes seninle aynı fikirde mi.</p>
+            {% if turnuvalar %}<a class="gb-btn" href="/oyun/{{ turnuvalar[0].id }}">Türkiye anıyla başla</a>{% endif %}
+        </section>
+        {% macro kart(o) %}
+        <a class="gb-kart" href="/oyun/{{ o.id }}">
+            <img src="{{ o.resim_url }}" alt="" width="1200" height="675" loading="lazy">
+            <div><h3>{{ o.baslik }}</h3><p>{{ o.aciklama }}</p></div>
+        </a>
+        {% endmacro %}
+        <h2>Yılın enlerini seç</h2>
+        <p>İki aday gelir, birini seçersin. Finale kalan senin birincin olur.</p>
+        <div class="gb-izgara">{% for o in turnuvalar %}{{ kart(o) }}{% endfor %}</div>
+        <h2>2026 hafızanı sına</h2>
+        <p>Seçmek kolay, hatırlamak zor.</p>
+        <div class="gb-izgara">{% for o in testler %}{{ kart(o) }}{% endfor %}</div>
+        <section class="gb-yazi">
+            <h2>Adayları nasıl seçtik?</h2>
+            <p>Şarkılarda Spotify, fizy ve Billboard'un yıl listelerine, dizilerde reyting ortalamalarına, filmlerde gişeye, oyunlarda 2026'da gerçekten oynanabilenlere baktık. Her adayın altındaki bilgiyi Aralık 2026'da kaynaklardan kontrol ettik.</p>
+            <p>Siyaset, savaş ve afet haberlerini listelere almadık; bu sayfa yılın güzel yanlarına ait. Yeni yılı bir ağaçla karşılamak istersen <a href="/yilbasi">yılbaşı ağacını kur</a>, sevdiklerin üstüne not assın.</p>
+        </section>
+    </main>
+    {% include 'components/pwa.html' %}
+</body>
+</html>

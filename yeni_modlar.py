@@ -1058,12 +1058,18 @@ def _oge_sayisi(mod, icerik):
         return len(icerik.get('ogeler', []))
     if mod in ('emojiden_bil', 'coktan_secmeli'):
         return len(icerik.get('sorular', []))
+    if mod == 'turnuva_agaci':
+        return len(icerik.get('adaylar', []))
     return 0
 
 
 # Az testi olan kategorilere eklenen 30 test (içerikleri ayrı dosyada)
 from yeni_testler import TESTLER as _YENI_TESTLER
 VARSAYILAN_TESTLER += _YENI_TESTLER
+
+# Goodbye 2026 kataloğu (/goodbye-2026)
+from goodbye_2026 import TESTLER as _GOODBYE_TESTLER
+VARSAYILAN_TESTLER += _GOODBYE_TESTLER
 
 
 def varsayilan_testleri_esitle(db, Oyun):

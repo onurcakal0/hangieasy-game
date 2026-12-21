@@ -180,6 +180,16 @@ MOD_REHBERLERI = {
         ],
         'ipucu': 'Emin olmadığın soruda önce kesin yanlış olan şıkları ele; kalan ikisi arasında seçmek çok daha kolay.',
     },
+    'turnuva_agaci': {
+        'ad': 'Turnuva Ağacı',
+        'adimlar': [
+            'Kaç adayla oynayacağını seçersin; kısa turnuvada adaylar kura ile belirlenir.',
+            'Her eşleşmede iki adaydan birini seçersin, seçtiğin bir üst tura çıkar.',
+            'Yanlış dokunursan "Geri al" ile son seçimini değiştirebilirsin.',
+            'Finalden sonra ilk dördünü, diğer oyuncuların şampiyonlarını görür ve sonucunu paylaşırsın.',
+        ],
+        'ipucu': 'Doğru ya da yanlış cevap yok. Kararsız kaldığında kartın altındaki kısa bilgiyi oku.',
+    },
     'gunun_ulkesi': {
         'ad': 'Günün Ülkesi',
         'adimlar': [

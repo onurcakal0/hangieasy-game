@@ -67,7 +67,7 @@
         let html = bitti ? '' : yuva(0);
         cizgi.forEach((o, i) => {
             const sinif = o === sonEklenen ? sonDurum : '';
-            html += `<div class="zc-kart ${sinif}"><span class="yil">${o.yil}</span><span class="emoji">${heKacis(o.emoji || '')}</span><span class="ad">${heKacis(o.ad)}</span></div>`;
+            html += `<div class="zc-kart ${sinif}"><span class="yil">${heKacis(o.tarih || o.yil)}</span><span class="emoji">${heKacis(o.emoji || '')}</span><span class="ad">${heKacis(o.ad)}</span></div>`;
             if (!bitti) html += yuva(i + 1);
         });
         document.getElementById('zc-cizgi').innerHTML = html;

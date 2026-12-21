@@ -356,6 +356,8 @@ BOLUMLER = {
 
 from yeni_testler import BOLUMLER as _YENI_BOLUMLER
 BOLUMLER.update(_YENI_BOLUMLER)
+from goodbye_2026 import BOLUMLER as _GOODBYE_BOLUMLER
+BOLUMLER.update(_GOODBYE_BOLUMLER)
 
 
 def cevap_anahtari(mod, sorular, icerik, en=False):
@@ -393,8 +395,11 @@ def cevap_anahtari(mod, sorular, icerik, en=False):
         ogeler = sorted((o for o in icerik.get('ogeler') or [] if o.get('ad') and o.get('yil')), key=lambda o: o['yil'])
         if ogeler:
             return dict(tur='liste', baslik=('Correct order' if en else 'Doğru kronolojik sıra'),
-                        ogeler=['%s — %s' % (o['yil'], o['ad']) for o in ogeler])
+                        ogeler=['%s — %s' % (o.get('tarih') or o['yil'], o['ad']) for o in ogeler])
         return None
+    elif mod == 'turnuva_agaci':
+        satirlar = [dict(soru=a.get('emoji', ''), cevap=a['ad'], not_=a.get('bilgi')) for a in icerik.get('adaylar') or []]
+        return dict(tur='soru', baslik='Adaylar ve 2026 hikâyeleri', ozet='Göster', satirlar=satirlar) if satirlar else None
     else:
         return None
     if not satirlar:

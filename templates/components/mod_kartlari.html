@@ -28,7 +28,7 @@
 } %}
 {# Yalnızca sitenin kendi testleri (kullanıcıların yaptığı yeni mod testleri normal listede görünür) #}
 {% set mk_liste = oyunlar|selectattr('oyun_modu', 'in', mk_modlar.keys()|list)|selectattr('olusturan_id', 'none')
-                  |rejectattr('kategori', 'equalto', 'World Cup 2026')|sort(attribute='id')|list %}
+                  |rejectattr('kategori', 'in', ['World Cup 2026', 'Goodbye 2026'])|sort(attribute='id')|list %}
 {% if mk_liste %}
 <section class="mk-vitrin" aria-labelledby="mk-baslik">
     <div class="mk-ust">

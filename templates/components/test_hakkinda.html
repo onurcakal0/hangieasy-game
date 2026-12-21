@@ -108,7 +108,7 @@
     {% if tb.cevaplar %}
     <div class="th-kart">
         <details class="th-cevaplar">
-            <summary><h3>{{ tb.cevaplar.baslik }}</h3><span>{{ L('Göster (oyunu bitirdiysen aç)', 'Show (spoilers)') }}</span></summary>
+            <summary><h3>{{ tb.cevaplar.baslik }}</h3><span>{{ tb.cevaplar.ozet or L('Göster (oyunu bitirdiysen aç)', 'Show (spoilers)') }}</span></summary>
             {% if tb.cevaplar.tur == 'liste' %}
             <ol class="th-liste">{% for o in tb.cevaplar.ogeler %}<li>{{ o }}</li>{% endfor %}</ol>
             {% else %}

@@ -1,0 +1,163 @@
+{% extends 'modlar/temel.html' %}
+{#- Turnuva ağacı: iki aday, bir seçim. İçerik: {soru, adaylar: [{emoji, ad, alt, bilgi}]} -#}
+{% block mod_adi %}Turnuva Ağacı{% endblock %}
+{% block mod_stil %}
+    .ta-orta { text-align: center; }
+    .ta-orta h2 { font-size: clamp(21px, 5vw, 27px); margin-bottom: 6px; }
+    .ta-orta > p { color: var(--he-ink-2, #c9bbe6); font-size: 15px; line-height: 1.55; }
+    .ta-boylar { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-top: 18px; }
+    .ta-boy {
+        all: unset; box-sizing: border-box; cursor: pointer; text-align: center; padding: 18px 10px; border-radius: 16px;
+        background: var(--he-bg-2, #150d2b); border: 1px solid var(--he-line-2, #4a3580); transition: border-color .15s, transform .15s;
+    }
+    .ta-boy b { display: block; font-size: 32px; line-height: 1.1; color: var(--he-accent, #ff9f1c); }
+    .ta-boy span { font-size: 13.5px; font-weight: 700; color: var(--he-ink-2, #c9bbe6); }
+    .ta-ust { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; font-weight: 800; }
+    .ta-ust .tur { color: var(--he-accent, #ff9f1c); font-size: 17px; }
+    .ta-ust .mac { color: var(--he-ink-2, #c9bbe6); font-size: 14px; font-variant-numeric: tabular-nums; }
+    .ta-ilerleme { height: 6px; background: var(--he-bg-2, #150d2b); border-radius: 99px; overflow: hidden; margin-bottom: 18px; }
+    .ta-ilerleme div { height: 100%; background: linear-gradient(90deg, #ff9f1c, #ff007a); transition: width .3s; }
+    .ta-soru { text-align: center; font-size: clamp(18px, 4.5vw, 22px); font-weight: 800; margin-bottom: 16px; }
+    .ta-mac { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; position: relative; }
+    .ta-aday {
+        all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; align-items: center;
+        text-align: center; gap: 6px; padding: 22px 14px 18px; border-radius: 18px; min-height: 270px; min-width: 0;
+        background: var(--he-bg-2, #150d2b); border: 2px solid var(--he-line-2, #4a3580);
+        transition: border-color .15s, transform .2s, opacity .2s; animation: taGir .3s ease-out;
+    }
+    @keyframes taGir { from { opacity: 0; transform: translateY(12px); } }
+    .ta-aday .em { font-size: clamp(50px, 13vw, 78px); line-height: 1.15; }
+    .ta-aday .ad { font-size: clamp(16px, 4.2vw, 21px); font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
+    .ta-aday .alt { font-size: 13.5px; font-weight: 700; color: var(--he-chalk, #3de0ff); overflow-wrap: anywhere; }
+    .ta-aday .bilgi { font-size: 13.5px; line-height: 1.45; color: var(--he-ink-2, #c9bbe6); margin-top: 4px; }
+    @media (hover: hover) { .ta-aday:hover, .ta-boy:hover { border-color: var(--he-accent, #ff9f1c); transform: translateY(-3px); } }
+    .ta-aday:focus-visible, .ta-boy:focus-visible { outline: 3px solid var(--he-chalk, #3de0ff); outline-offset: 2px; }
+    .ta-aday.secildi { border-color: var(--he-accent, #ff9f1c); transform: scale(1.03); }
+    .ta-aday.elendi { opacity: .25; transform: scale(.95); }
+    .ta-vs {
+        position: absolute; left: 50%; top: 74px; transform: translate(-50%, -50%); z-index: 2; pointer-events: none;
+        width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 900; font-size: 13px;
+        background: #ff9f1c; color: #2a1300; border: 3px solid var(--he-surface, #261847);
+    }
+    .ta-alt { display: flex; justify-content: center; margin-top: 14px; }
+    .ta-alt .md-btn { padding: 10px 18px; font-size: 14px; }
+    .ta-sampiyon .em { font-size: 88px; line-height: 1.15; animation: taKupa .6s cubic-bezier(.2, .8, .2, 1.4); }
+    @keyframes taKupa { from { transform: scale(.4); opacity: 0; } }
+    .ta-sampiyon small { font-weight: 800; letter-spacing: .1em; font-size: 12.5px; color: var(--he-chalk, #3de0ff); }
+    .ta-sampiyon h2 { font-size: clamp(26px, 6.5vw, 38px); line-height: 1.15; overflow-wrap: anywhere; }
+    .ta-butonlar { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 18px 0 4px; }
+    .ta-bolum { margin-top: 22px; text-align: left; }
+    .ta-bolum h3 { font-size: 16px; margin-bottom: 10px; }
+    .ta-satir {
+        display: grid; grid-template-columns: 30px 30px minmax(0, 1fr) auto; align-items: center; gap: 8px; position: relative;
+        overflow: hidden; padding: 10px 12px; border-radius: 12px; margin-bottom: 6px; background: var(--he-bg-2, #150d2b); font-size: 14.5px;
+    }
+    .ta-satir i { position: absolute; inset: 0 auto 0 0; background: rgba(255, 159, 28, .16); }
+    .ta-satir > :not(i) { position: relative; }
+    .ta-satir .n { font-weight: 900; color: var(--he-ink-3, #9584b8); text-align: center; }
+    .ta-satir .a { font-weight: 700; overflow-wrap: anywhere; }
+    .ta-satir.ben { outline: 1.5px solid var(--he-accent, #ff9f1c); outline-offset: -1.5px; }
+    .ta-not { color: var(--he-ink-2, #c9bbe6); font-size: 13.5px; margin-top: 8px; }
+    .ta-katalog { display: block; margin-top: 18px; text-align: center; color: var(--he-accent, #ff9f1c); font-weight: 800; }
+    @media (max-width: 600px) {
+        .ta-mac { gap: 10px; } .ta-aday { padding: 18px 9px 14px; min-height: 250px; } .ta-aday .bilgi { font-size: 12.5px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .ta-aday, .ta-sampiyon .em { animation: none; transition: none; } }
+{% endblock %}
+{% block mod_icerik %}
+    <div class="md-kart" id="ta-alan" aria-live="polite"></div>
+{% endblock %}
+{% block mod_js %}
+<script>
+(function () {
+    const adaylar = ICERIK.adaylar || [], alan = document.getElementById('ta-alan');
+    const katalog = {{ (oyun.kategori == 'Goodbye 2026')|tojson }};
+    if (adaylar.length < 4) { alan.textContent = 'Bu turnuva henüz hazır değil.'; return; }
+    let tur, sonraki, sira, elenenler, gecmis, toplam, kilit = false;
+
+    function turAdi(n) { return n === 2 ? 'Final' : n === 4 ? 'Yarı final' : n === 8 ? 'Çeyrek final' : 'Son ' + n; }
+
+    function basla(boy) {
+        tur = heKaristir(adaylar).slice(0, boy); sonraki = []; sira = 0; elenenler = []; gecmis = []; toplam = boy - 1; kilit = false;
+        mac();
+    }
+
+    function giris() {
+        const boylar = [8, 16, 32].filter(b => b <= adaylar.length);
+        alan.innerHTML = `<div class="ta-orta"><h2>Kaç adayla oynayalım?</h2>
+            <p>${adaylar.length} adayın hepsi ya da kurayla seçilen kısa bir turnuva.</p>
+            <div class="ta-boylar">${boylar.map(b => `<button type="button" class="ta-boy" data-boy="${b}"><b>${b}</b><span>${b === adaylar.length ? 'Tam turnuva' : 'Kısa turnuva'} · ${b - 1} seçim</span></button>`).join('')}</div></div>`;
+        alan.querySelectorAll('.ta-boy').forEach(b => b.addEventListener('click', () => basla(+b.dataset.boy)));
+    }
+
+    function kart(a, i) {
+        return `<button type="button" class="ta-aday" data-i="${i}"><span class="em" aria-hidden="true">${heKacis(a.emoji)}</span>
+            <span class="ad">${heKacis(a.ad)}</span><span class="alt">${heKacis(a.alt)}</span><span class="bilgi">${heKacis(a.bilgi)}</span></button>`;
+    }
+
+    function mac() {
+        const biten = gecmis.length;
+        alan.innerHTML = `<div class="ta-ust"><span class="tur">${turAdi(tur.length)}</span><span class="mac">${sira / 2 + 1} / ${tur.length / 2}</span></div>
+            <div class="ta-ilerleme"><div style="width:${biten / toplam * 100}%"></div></div>
+            <div class="ta-soru">${heKacis(ICERIK.soru || 'Hangisi?')}</div>
+            <div class="ta-mac">${kart(tur[sira], sira)}<span class="ta-vs" aria-hidden="true">VS</span>${kart(tur[sira + 1], sira + 1)}</div>
+            <div class="ta-alt"><button type="button" class="md-btn ikincil" id="ta-geri" ${biten ? '' : 'disabled'}>↩ Geri al</button></div>`;
+        alan.querySelectorAll('.ta-aday').forEach(b => b.addEventListener('click', () => sec(+b.dataset.i)));
+        document.getElementById('ta-geri').addEventListener('click', geriAl);
+    }
+
+    function sec(i) {
+        if (kilit) return;
+        kilit = true;
+        gecmis.push({ tur, sonraki: sonraki.slice(), sira, elenenler: elenenler.slice() });
+        alan.querySelectorAll('.ta-aday').forEach(b => b.classList.add(+b.dataset.i === i ? 'secildi' : 'elendi'));
+        sonraki.push(tur[i]);
+        elenenler.push(tur[i === sira ? sira + 1 : sira]);
+        setTimeout(() => {
+            kilit = false;
+            sira += 2;
+            if (sira >= tur.length) { tur = sonraki; sonraki = []; sira = 0; }
+            tur.length === 1 ? bitir() : mac();
+        }, 320);
+    }
+
+    function geriAl() {
+        if (kilit || !gecmis.length) return;
+        ({ tur, sonraki, sira, elenenler } = gecmis.pop());
+        mac();
+    }
+
+    function bitir() {
+        const s = tur[0], e = elenenler.slice().reverse();      // e[0]: finalde elenen, e[1] ve e[2]: yarı finalistler
+        const ilk4 = [['🥇', s], ['🥈', e[0]], ['🥉', e[1]], ['🥉', e[2]]];
+        alan.innerHTML = `<div class="ta-orta ta-sampiyon"><small>ŞAMPİYONUN</small><div class="em" aria-hidden="true">${heKacis(s.emoji)}</div>
+                <h2>${heKacis(s.ad)}</h2><p>${heKacis(s.alt)}</p>
+                <div class="ta-butonlar"><button type="button" class="md-btn" onclick="heSonucAc()">✨ Sonucumu paylaş</button>
+                <button type="button" class="md-btn ikincil" id="ta-tekrar">↻ Tekrar oyna</button></div></div>
+            <div class="ta-bolum"><h3>Senin ilk dördün</h3>${ilk4.map(([m, a]) =>
+                `<div class="ta-satir"><span class="n">${m}</span><span>${heKacis(a.emoji)}</span><span class="a">${heKacis(a.ad)}</span></div>`).join('')}</div>
+            <div class="ta-bolum" id="ta-genel" hidden></div>
+            ${katalog ? '<a class="ta-katalog" href="/goodbye-2026">👋 Goodbye 2026 kataloğuna dön</a>' : ''}`;
+        document.getElementById('ta-tekrar').addEventListener('click', giris);
+        heOdulAl(10);
+        if (typeof heSonuc === 'function') heSonuc({ birim: 'sonuc', metin: s.ad, etiket: 'ŞAMPİYONUM' });
+        fetch('/api/turnuva-oy', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ oyun_id: OYUN_ID, kazanan: s.ad }) })
+            .then(r => { if (!r.ok) throw new Error(); return r.json(); }).then(v => genel(v, s)).catch(() => {});
+    }
+
+    function genel(v, s) {
+        const kutu = document.getElementById('ta-genel');
+        if (!kutu || !v.toplam) return;
+        const emoji = Object.fromEntries(adaylar.map(a => [a.ad, a.emoji]));
+        kutu.innerHTML = `<h3>Herkesin şampiyonu</h3>${v.liste.slice(0, 8).map((o, i) => {
+            const y = Math.round(o.oy / v.toplam * 100);
+            return `<div class="ta-satir ${o.ad === s.ad ? 'ben' : ''}"><i style="width:${y}%"></i><span class="n">${i + 1}</span><span>${heKacis(emoji[o.ad] || '')}</span><span class="a">${heKacis(o.ad)}</span><b>%${y}</b></div>`;
+        }).join('')}<p class="ta-not">${v.toplam.toLocaleString('tr-TR')} oyuncunun ilk turnuvasına göre.</p>`;
+        kutu.hidden = false;
+    }
+
+    giris();
+})();
+</script>
+{% endblock %}
