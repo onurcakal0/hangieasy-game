@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="{{ he_dil() }}">
 <head>
+    {#- İnce/otomatik sayfa: arama dizinine girmesin (AdSense düşük değerli içerik) -#}
+    <meta name="robots" content="noindex, follow">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ oyun.baslik }} {{ L('Arşivi: Geçmiş Bulmacalar', 'Archive: Past Puzzles') }} - HangiEasy</title>
@@ -13,7 +15,6 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4362078981934571" crossorigin="anonymous"></script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { background: #1a1033; color: #fff4ec; min-height: 100vh; }

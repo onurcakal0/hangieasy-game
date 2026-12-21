@@ -304,6 +304,18 @@ class BlogMakale(db.Model):
     goruntulenme = db.Column(db.Integer, default=0)
     tarih = db.Column(db.DateTime, default=datetime.utcnow)
 
+    # AdSense "düşük değerli içerik": kısa yazılar listeden, sitemap'ten ve dizinden çıkar (silinmez).
+    YETERLI_KELIME = 450
+
+    @property
+    def kelime_sayisi(self):
+        import re as _re
+        return len(_re.sub(r'<[^>]+>', ' ', self.icerik or '').split())
+
+    @property
+    def yeterli(self):
+        return self.kelime_sayisi >= self.YETERLI_KELIME
+
 # --- Komplike Futbol paneli (komplike.py): yeni tablolar komplike_uye / komplike_kayit ---
 try:
     from komplike import init_komplike
@@ -1206,7 +1218,7 @@ def dashboard():
     if kadi and not kadi.startswith('Misafir_'):
         kullanici = Kullanici.query.filter_by(kullanici_adi=kadi).first()
         
-    son_makaleler = BlogMakale.query.order_by(BlogMakale.tarih.desc()).limit(4).all()
+    son_makaleler = [m for m in BlogMakale.query.order_by(BlogMakale.tarih.desc()).all() if m.yeterli][:4]
     
     return render_template('dashboard.html', oyunlar=oyunlar, kullanici=kullanici, son_makaleler=son_makaleler)
 
@@ -1935,6 +1947,22 @@ with app.app_context():
     except Exception as e:
         db.session.rollback()
         print(f"⚠️ Blog yazıları eklenemedi: {e!r}")
+    try:
+        import test_rehberleri as _tr
+        _d = _tr.sorulari_duzelt(db, Soru)
+        if _d:
+            print(f"✅ {_d} test sorusu düzeltildi.")
+    except Exception as e:
+        db.session.rollback()
+        print(f"⚠️ Test soruları düzeltilemedi: {e!r}")
+    try:
+        import blog_rehber
+        _r = blog_rehber.uygula(db, BlogMakale)
+        if _r:
+            print(f"✅ {_r} uzun rehber yazısı eklendi/güncellendi.")
+    except Exception as e:
+        db.session.rollback()
+        print(f"⚠️ Rehber yazıları eklenemedi: {e!r}")
 
 
 def _rozet_verisi(kullanici_id):
@@ -2093,6 +2121,9 @@ def meydan_okuma_olustur():
     return jsonify({'url': url, 'isim': isim})
 
 
+import test_rehberleri
+
+
 def _test_bilgisi(oyun, mod=None):
     """Test sayfasının altındaki "Bu test hakkında" bölümü için sunucuda üretilen içerik."""
     mod = mod or oyun.oyun_modu
@@ -2117,6 +2148,9 @@ def _test_bilgisi(oyun, mod=None):
             'adaylar': adaylari_cikar(mod, sorular),
             'benzerler': benzerler,
             'hazirlayan': oyun.olusturan.kullanici_adi if getattr(oyun, 'olusturan', None) else 'HangiEasy',
+            # Teste özel elle yazılmış bilgi bölümleri ve testin kendi verisinden cevap/açıklama listesi
+            'bolumler': [] if en else test_rehberleri.BOLUMLER.get((oyun.baslik or '').strip(), []),
+            'cevaplar': test_rehberleri.cevap_anahtari(mod, sorular, icerik, en=en),
         }
     except Exception as e:  # içerik bölümü bozulsa bile oyun açılmaya devam eder
         print(f"⚠️ Test bilgisi üretilemedi ({oyun.id}): {e!r}")
@@ -2940,18 +2974,14 @@ def serve_sitemap_xml():
     from xml.sax.saxutils import escape as xml_escape
     sabit = ['/', '/en', '/passaparola', '/guess-valorant', '/guess-lol', '/guess-turkey',
              '/guess-world', '/guess-word', '/world-cup-2026', '/kim-he-coiner-olmak-ister', '/blog',
-             '/gunun-cevabi', '/en/daily-answers', '/gundem', '/hikayeler', '/turkiye-ne-kadar-biliyor', '/en/how-much-do-people-know',
+             '/turkiye-ne-kadar-biliyor', '/en/how-much-do-people-know',
              '/hangi-hikaye', '/komplike-futbol', '/hakkimizda', '/iletisim',
              '/veri-gizlilik', '/kullanici-sozlesmesi', '/aydinlatma-metni']
     adresler = [(yol, None) for yol in sabit]
     adresler += [('/oyun/%d' % o.id, o.gundem_tarihi if o.gundem else None) for o in
                  Oyun.query.with_entities(Oyun.id, Oyun.gundem, Oyun.gundem_tarihi).order_by(Oyun.id).all()]
-    adresler += [('/gunluk/%d/arsiv' % o.id, None) for o in
-                 Oyun.query.with_entities(Oyun.id).filter(Oyun.oyun_modu.in_(gunluk.GUNLUK_MODLAR)).all()]
-    adresler += [(yol, None) for yol in CEVAPLAR['sitemap_adresleri']()]
-    adresler += [(yol, None) for yol in HIKAYE['sitemap_adresleri']()]
-    adresler += [('/blog/%s' % m.slug, m.tarih) for m in
-                 BlogMakale.query.with_entities(BlogMakale.slug, BlogMakale.tarih).all()]
+    # Otomatik üretilen ince sayfalar (günün cevabı, web hikâyeleri, arşivler) noindex: sitemap'e girmez.
+    adresler += [('/blog/%s' % m.slug, m.tarih) for m in BlogMakale.query.all() if m.yeterli]
     satirlar = ['<?xml version="1.0" encoding="UTF-8"?>',
                 '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for yol, tarih in adresler:
@@ -3003,7 +3033,7 @@ def _kullaniciyi_tamamen_sil(kullanici):
 @app.route('/blog')
 def blog_index():
     kullanici_adi = session.get('kullanici_adi')
-    makaleler = BlogMakale.query.order_by(BlogMakale.tarih.desc()).all()
+    makaleler = [m for m in BlogMakale.query.order_by(BlogMakale.tarih.desc()).all() if m.yeterli]
     return render_template('blog.html', makaleler=makaleler, kullanici_adi=kullanici_adi)
 
 @app.route('/blog/<slug>')

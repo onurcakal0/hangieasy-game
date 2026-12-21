@@ -58,9 +58,11 @@
         .vizyon-kart p { color: #ccc; font-size: 15px; line-height: 1.7; }
 
         .seo-metni { background: rgba(255,255,255,0.02); padding: 40px; border-radius: 20px; border-left: 5px solid #ff9f1c; margin-top: 40px; }
-        .seo-metni h2 { font-size: 32px; color: #fff; margin-bottom: 25px; font-weight: 900; }
+        .seo-metni h2 { font-size: 24px; color: #fff; margin-bottom: 12px; font-weight: 900; }
         .seo-metni p { color: #d1d5db; font-size: 16px; line-height: 1.8; margin-bottom: 20px; }
         .seo-metni strong { color: #ff9f1c; }
+        .seo-metni a, .vizyon-kart a { color: #ff9f1c; }
+        .seo-metni h2 + p { margin-bottom: 28px; }
     </style>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
 </head>
@@ -81,30 +83,38 @@
 
     <div class="hakkimizda-container">
         <div class="hakkimizda-baslik">
-            <h1>Onur Çakal A.Ş. <span>Vizyonu</span></h1>
-            <p>Sıradan testleri unutun. Biz, kullanıcıların hem yarışıp hem kazandığı yeni nesil bir interaktif ekosistem kuruyoruz.</p>
+            <h1>HangiEasy <span>Hakkında</span></h1>
+            <p>HangiEasy; bilgi yarışmaları, günlük bulmacalar ve kelime oyunlarını tek bir yerde, ücretsiz ve üyelik gerektirmeden oynayabileceğin Türkçe bir oyun sitesidir.</p>
         </div>
 
         <div class="vizyon-grid">
             <div class="vizyon-kart">
-                <i class="fas fa-rocket"></i>
-                <h3>Platformun Amacı</h3>
-                <p>HangiEasy, bilgi yarışmalarını pasif bir okuma deneyiminden çıkarıp, tamamen kullanıcı odaklı ve rekabetçi bir arenaya dönüştürmeyi hedefler. Sisteme dahil olan herkes kendi testlerini üreterek bu dijital dünyanın bir mimarı haline gelebilir.</p>
+                <i class="fas fa-puzzle-piece"></i>
+                <h3>Ne sunuyoruz?</h3>
+                <p>Çoktan seçmeli testler, 15 soruluk <a href="/kim-he-coiner-olmak-ister">Kim HE-Coin'er Olmak İster?</a> yarışması, <a href="/passaparola">Passaparola</a>, <a href="/guess-word">kelime tahmin oyunu</a>, ses ve görsel tahmin testleri, "O mu Bu mu?" kapışmaları ve her gün yenilenen bulmacalar (Günün Futbolcusu, Dörtlü Gruplar, Günün Ülkesi).</p>
             </div>
             <div class="vizyon-kart">
-                <i class="fas fa-shield-alt"></i>
-                <h3>Güvenlik & Teknoloji</h3>
-                <p>Sistem altyapımız, anlık binlerce bağlantıyı sorunsuz kaldırabilecek modern Python tabanlı frameworkler ve güçlü veritabanı yönetim sistemleriyle donatılmıştır. Kullanıcı deneyimi, hız ve güvenlik ilk önceliğimizdir.</p>
+                <i class="fas fa-pen-nib"></i>
+                <h3>İçerikler nasıl hazırlanıyor?</h3>
+                <p>Testlerin büyük çoğunluğu HangiEasy ekibi tarafından hazırlanır. Sorular genel kültür, coğrafya, tarih, spor, müzik ve popüler kültür alanlarından seçilir. E-posta adresini doğrulamış üyeler de kendi testlerini oluşturup paylaşabilir.</p>
             </div>
         </div>
 
         <div class="seo-metni">
-            <h2>HangiEasy Nedir ve Nasıl Çalışır?</h2>
-            <p>İnternet dünyasındaki içerik tüketim alışkanlıkları değişirken, <strong>HangiEasy</strong> bu değişimin tam merkezinde yer alıyor. Sadece içerik tüketilen değil, bizzat <strong>kullanıcıların ürettiği testler</strong>, anketler ve "O mu, Bu mu?" formatındaki kapışmalarla organik bir büyüme sağlayan eşsiz bir platformdur.</p>
-            
-            <p>HangiEasy bünyesinde yer alan oyunlaştırma (gamification) dinamikleri sayesinde kullanıcılar; çözdükleri her test, verdikleri her doğru cevap ve yarattıkları her popüler içerik için <strong>HE Coin</strong> isimli sanal para birimini kazanırlar. Bu ödül sistemi, kullanıcıların sistemdeki kalma sürelerini (session duration) maksimize ederken, genel kültür ve bilgi seviyelerini eğlenceli bir şekilde artırmalarını sağlar.</p>
+            <h2>HangiEasy nasıl çalışır?</h2>
+            <p>Sitedeki oyunların hepsi tarayıcıda çalışır; indirme ya da kurulum gerekmez. Bir testi bitirdiğinde sonucunu görür, istersen sonucunu harfleri ya da cevapları ele vermeyen bir özetle arkadaşlarınla paylaşırsın. Arkadaşına aynı testte meydan okuyabilir ya da özel bir oda kurup birlikte oynayabilirsin.</p>
 
-            <p>Gelişmiş arka plan (backend) mimarisi ile, kullanıcıların anlık reaksiyonları, tepkileri ve oyun skorları saliseler içerisinde işlenerek global liderlik tablolarına (Leaderboard) yansıtılır. Şeffaf, rekabetçi ve adil bu ortam, "Onur Çakal A.Ş." vizyonunun bir ürünüdür ve sürekli olarak yenilenen algoritmalarla Türkiye'nin en aktif bilgi yarışması ağı olma yolunda emin adımlarla ilerlemektedir.</p>
+            <h2>Günlük bulmacalar</h2>
+            <p>Günün Futbolcusu, Dörtlü Gruplar ve Günün Ülkesi bulmacaları her gün Türkiye saatiyle gece yarısı yenilenir ve o gün herkes aynı bulmacayı çözer. Her gün oynayan kullanıcılar serilerini büyütür. Bulmacaların nasıl çözüleceğine dair ayrıntılı rehberleri <a href="/blog">blogumuzda</a> bulabilirsin.</p>
+
+            <h2>Puanlar, HE-Coin ve haftalık lig</h2>
+            <p>Üye olmak isteğe bağlıdır. Üyeler çözdükleri testler ve günlük bulmacalar için HE-Coin adlı site içi puan kazanır. HE-Coin gerçek paraya çevrilemez; yalnızca sitedeki profil çerçevesi, ünvan ve seri dondurucu gibi kozmetik öğeler için kullanılır. Üyeler ayrıca kazandıkları deneyim puanıyla haftalık ligde yarışır.</p>
+
+            <h2>Hata bildirimi ve iletişim</h2>
+            <p>Bir soruda hata görürsen, bir cevabın yanlış olduğunu düşünürsen ya da bir öneride bulunmak istersen <a href="/iletisim">iletişim sayfasından</a> bize yazabilirsin. Bildirilen hataları inceleyip düzeltiyoruz.</p>
+
+            <h2>Gizlilik</h2>
+            <p>Kişisel verilerin nasıl işlendiğini <a href="/veri-gizlilik">Gizlilik Politikası</a>, <a href="/aydinlatma-metni">KVKK Aydınlatma Metni</a> ve <a href="/kullanici-sozlesmesi">Kullanıcı Sözleşmesi</a> sayfalarında ayrıntılı olarak açıklıyoruz. Üye olmadan oynadığında hesap bilgisi istenmez.</p>
         </div>
     </div>
 </body>

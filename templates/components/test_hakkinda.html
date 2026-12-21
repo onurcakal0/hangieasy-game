@@ -59,6 +59,16 @@
     .test-hakkinda .th-benzer img { width: 64px; height: 44px; object-fit: cover; border-radius: 6px; flex-shrink: 0; }
     .test-hakkinda .th-benzer span { font-size: 14px; font-weight: 600; line-height: 1.3; }
     .test-hakkinda .th-benzer small { display: block; font-weight: 400; color: var(--he-ink-3, #9584b8); font-size: 12px; margin-top: 2px; }
+    .test-hakkinda .th-kart p a { color: var(--he-accent, #ff9f1c); }
+    .test-hakkinda .th-cevaplar summary { cursor: pointer; list-style: none; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .test-hakkinda .th-cevaplar summary::-webkit-details-marker { display: none; }
+    .test-hakkinda .th-cevaplar summary h3 { margin: 0; }
+    .test-hakkinda .th-cevaplar summary span { font-size: 13px; font-weight: 700; color: var(--he-accent, #ff9f1c); }
+    .test-hakkinda .th-cevaplar[open] summary { margin-bottom: 14px; }
+    .test-hakkinda .th-liste { margin: 0; padding-left: 22px; }
+    .test-hakkinda .th-liste li { margin-bottom: 10px; color: var(--he-ink-2, #c9bbe6); }
+    .test-hakkinda .th-liste b { color: var(--he-ink, #fff4ec); }
+    .test-hakkinda .th-liste small { display: block; font-size: 13.5px; color: var(--he-ink-3, #9584b8); margin-top: 2px; line-height: 1.5; }
     @media (max-width: 600px) {
         .test-hakkinda { margin-top: 48px; padding: 0 14px; font-size: 15px; }
         .test-hakkinda .th-kart { padding: 22px 18px; }
@@ -80,6 +90,13 @@
         </ul>
     </div>
 
+    {% for bolum_basligi, paragraflar in tb.bolumler or [] %}
+    <div class="th-kart">
+        <h3>{{ bolum_basligi }}</h3>
+        {% for p in paragraflar %}<p>{{ p | safe }}</p>{% endfor %}
+    </div>
+    {% endfor %}
+
     <div class="th-kart">
         <h3>{{ L(tb.rehber.ad ~ ' nasıl oynanır?', 'How to play ' ~ tb.rehber.ad) }}</h3>
         <ol>
@@ -87,6 +104,23 @@
         </ol>
         <p class="th-ipucu"><b>{{ L('İpucu', 'Tip') }}:</b> {{ tb.rehber.ipucu }}</p>
     </div>
+
+    {% if tb.cevaplar %}
+    <div class="th-kart">
+        <details class="th-cevaplar">
+            <summary><h3>{{ tb.cevaplar.baslik }}</h3><span>{{ L('Göster (oyunu bitirdiysen aç)', 'Show (spoilers)') }}</span></summary>
+            {% if tb.cevaplar.tur == 'liste' %}
+            <ol class="th-liste">{% for o in tb.cevaplar.ogeler %}<li>{{ o }}</li>{% endfor %}</ol>
+            {% else %}
+            <ol class="th-liste">
+                {% for r in tb.cevaplar.satirlar %}
+                <li><span class="th-soru">{{ r.soru }}</span> <b>{{ r.cevap }}</b>{% if r.not_ %}<small>{{ r.not_ }}</small>{% endif %}</li>
+                {% endfor %}
+            </ol>
+            {% endif %}
+        </details>
+    </div>
+    {% endif %}
 
     {% if tb.adaylar %}
     <div class="th-kart">
