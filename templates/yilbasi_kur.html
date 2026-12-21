@@ -49,11 +49,12 @@
         <p style="font-size:13px;margin-top:12px">Ağacını linki olan herkes görebilir. Ağaç adına telefon, adres gibi özel bilgilerini yazma.</p>
     </form>
 </main>
+<script src="{{ url_for('static', filename='js/yilbasi_gorunum.js') }}"></script>
 <script>
 (function () {
     var f = document.getElementById('kur'), svg = document.querySelector('.ya-svg'), h = document.getElementById('hata');
     f.addEventListener('input', function () {
-        svg.dataset.tema = f.tema.value; svg.dataset.tepe = f.tepe.value;
+        svg.dataset.tema = f.tema.value; svg.dataset.tepe = f.tepe.value; G.ayarla({ tema: f.tema.value, tepe: f.tepe.value });
         document.getElementById('isimlik').textContent = f.ad.value.trim() || 'Ağacının adı';
     });
     var Y = {{ cizim.yerler|tojson }}, S = {{ susler.keys()|list|tojson }}, ya = document.getElementById('ya');
@@ -61,6 +62,8 @@
         var s = document.createElement('span'); s.className = 'ya-sus'; s.style.left = y[0] / 6 + '%'; s.style.top = y[1] / 7.6 + '%';
         s.innerHTML = '<svg viewBox="0 0 64 64"><use href="#ys-' + S[i % S.length] + '"/></svg>'; ya.appendChild(s);
     });
+    var G = ybGorunum(document.querySelector('.yb-sahne'), { motor: '{{ url_for('static', filename='js/yilbasi_3b.js') }}', tema: f.tema.value, tepe: f.tepe.value, sayi: function () { return 5; },
+        susler: function () { return S.map(function (s) { return { sus: s }; }); } });
     f.addEventListener('submit', function (e) {
         e.preventDefault(); h.hidden = true; var b = f.querySelector('[type=submit]'); b.disabled = true;
         fetch('/api/yilbasi/kaydet', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ad: f.ad.value, mesaj: f.mesaj.value, tema: f.tema.value, tepe: f.tepe.value }) })

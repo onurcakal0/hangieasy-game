@@ -151,8 +151,9 @@
 
 {% set ilham_misafir = ['Yeni yılda gülmekten karnın ağrısın, başka hiçbir yerin ağrımasın.', 'Ertelediğin o şeyi 2027’de yap. Ben alkışlamak için ilk sırada olacağım.', 'Şarjın hiç bitmesin, çayın hiç soğumasın, keyfin hiç kaçmasın.', 'Bu yıl en çok seninle güldüm. Yenisinde rekoru kıralım.', 'Kalbinden geçen, yolunun üstüne çıksın.', '2027 sana iyi davransın. Davranmazsa bana söyle, konuşurum.'] %}
 {% set ilham_ben = ['Sevgili 2027’deki ben, bu yıl en çok gurur duyduğum şey…', 'Umarım artık şunu dert etmiyorsundur: …', 'Bu mektubu okurken yanında kimler var? Onlara benden sarıl.', 'Yeni yıldan üç şey istiyorum: …'] %}
-<script type="application/json" id="yb-veri">{{ {'veri': veri, 'sahip': sahip, 'kod': agac.kod, 'ad': agac.ad, 'link': link, 'metin': 'Yılbaşı ağacıma bir dilek as 🎄', 'yerler': cizim.yerler, 'boy': sayfa_boyu, 'asamalar': asamalar, 'acilis': acilis, 'hikaye': '/og/yilbasi/' ~ agac.kod ~ '-hikaye.png?s=' ~ surum, 'ilham': ilham_ben if sahip else ilham_misafir}|tojson }}</script>
+<script type="application/json" id="yb-veri">{{ {'veri': veri, 'sahip': sahip, 'kod': agac.kod, 'ad': agac.ad, 'link': link, 'metin': 'Yılbaşı ağacıma bir dilek as 🎄', 'yerler': cizim.yerler, 'boy': sayfa_boyu, 'tema': agac.tema, 'tepe': agac.tepe, 'motor': url_for('static', filename='js/yilbasi_3b.js'), 'asamalar': asamalar, 'acilis': acilis, 'hikaye': '/og/yilbasi/' ~ agac.kod ~ '-hikaye.png?s=' ~ surum, 'ilham': ilham_ben if sahip else ilham_misafir}|tojson }}</script>
 <script src="{{ url_for('static', filename='js/yilbasi_sayac.js') }}"></script>
+<script src="{{ url_for('static', filename='js/yilbasi_gorunum.js') }}"></script>
 <script src="{{ url_for('static', filename='js/yilbasi_agac.js') }}"></script>
 {% include 'components/pwa.html' %}
 </body>

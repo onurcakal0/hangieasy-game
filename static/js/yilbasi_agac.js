@@ -1,6 +1,6 @@
 // Ağaç sayfası: süsleri dizer, dilek gönderir, gece yarısı mektupları açar.
 (function () {
-    var A = JSON.parse(document.getElementById('yb-veri').textContent), V = A.veri, sayfa = 0;
+    var A = JSON.parse(document.getElementById('yb-veri').textContent), V = A.veri, sayfa = 0, G = null;
     var kok = document.querySelector('.yb-agac-kol'), ya = document.getElementById('ya'), $ = function (i) { return document.getElementById(i); };
     var sakin = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -19,12 +19,14 @@
     }
 
     // ------------------------------------------------------------ çizim
+    function boy() { return G && G.uc() ? 60 : A.boy; }      // 3D ağacın çevresine daha çok süs sığar
     function ciz(yeniVar) {
-        var D = V.dilekler, n = D.length, son = Math.max(0, Math.ceil(n / A.boy) - 1);
+        var D = V.dilekler, n = D.length, son = Math.max(0, Math.ceil(n / boy()) - 1);
         if (yeniVar) sayfa = son;
         sayfa = Math.min(sayfa, son);
         ya.querySelectorAll('.ya-sus').forEach(function (e) { e.remove(); });
-        D.slice(sayfa * A.boy, (sayfa + 1) * A.boy).forEach(function (d, j) {
+        if (G) G.yenile(yeniVar ? n - 1 - sayfa * boy() : -1);
+        if (!(G && G.uc())) D.slice(sayfa * A.boy, (sayfa + 1) * A.boy).forEach(function (d, j) {
             var i = sayfa * A.boy + j, e = document.createElement(A.sahip ? 'button' : 'span');
             e.className = 'ya-sus' + (yeniVar && i === n - 1 ? ' yeni' : '') + (V.acildi && A.sahip && !d.okundu ? ' acilmadi' : '');
             e.style.left = A.yerler[j][0] / 6 + '%'; e.style.top = A.yerler[j][1] / 7.6 + '%';
@@ -32,7 +34,7 @@
             if (A.sahip) {
                 e.type = 'button';
                 e.setAttribute('aria-label', d.kendim ? 'Kendine yazdığın mektup' : d.isim + ' adlı kişinin dileği');
-                e.addEventListener('click', function () { V.acildi ? mektupAc(i) : toast((d.kendim ? '💌 Kendine mektubun' : '🔒 ' + d.isim) + ' · 1 Ocak 00.00’da açılır'); });
+                e.addEventListener('click', function () { susSec(i); });
             }
             ya.appendChild(e);
         });
@@ -55,6 +57,7 @@
         });
         if (A.sahip) liste();
     }
+    function susSec(i) { var d = V.dilekler[i]; V.acildi ? mektupAc(i) : toast((d.kendim ? '💌 Kendine mektubun' : '🔒 ' + d.isim) + ' · 1 Ocak 00.00’da açılır'); }
     $('yb-sayfala').children[0].onclick = function () { sayfa--; ciz(); };
     $('yb-sayfala').children[2].onclick = function () { sayfa++; ciz(); };
 
@@ -195,5 +198,10 @@
     }
     ybSayac(A.acilis, V.simdi, geceYarisi);
     ciz(); durum();
+    if (window.ybGorunum) G = ybGorunum(kok.querySelector('.yb-sahne'), {
+        motor: A.motor, tema: A.tema, tepe: A.tepe, giris: true, sayi: function () { return V.dilekler.length; },
+        susler: function () { return V.dilekler.slice(sayfa * 60, (sayfa + 1) * 60).map(function (d) { return { sus: d.sus, ad: A.sahip ? (d.kendim ? 'Ben' : d.isim) : '', isaret: V.acildi && A.sahip && !d.okundu }; }); },
+        tikla: function (i) { if (A.sahip) susSec(sayfa * 60 + i); }, degisti: function () { sayfa = 0; if (G) ciz(); }
+    });
     if (V.acildi && A.sahip && V.dilekler.some(function (d) { return !d.okundu; })) havai();
 })();

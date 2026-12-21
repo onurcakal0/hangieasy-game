@@ -113,6 +113,9 @@
     {% if kabul or benim %}<section class="t-son"><h2>Erken kuran, çok dilek toplar</h2><a class="yb-btn" href="{{ hedef }}">{{ yazi }}</a></section>{% endif %}
 </main>
 <footer class="t-alt"><a href="/veri-gizlilik">Gizlilik</a><a href="/kullanici-sozlesmesi">Kullanım koşulları</a><a href="/iletisim">İletişim</a></footer>
+<script src="{{ url_for('static', filename='js/yilbasi_gorunum.js') }}"></script>
+<script>ybGorunum(document.querySelector('.yb-sahne'), { motor: '{{ url_for('static', filename='js/yilbasi_3b.js') }}', tema: 'klasik', tepe: 'yildiz', giris: true, sayi: function () { return 24; },
+    susler: function () { var s = {{ susler.keys()|list|tojson }}; return s.concat(s).map(function (x) { return { sus: x }; }); } });</script>
 {% if not acildi %}<script src="{{ url_for('static', filename='js/yilbasi_sayac.js') }}"></script><script>ybSayac({{ acilis }}, {{ simdi }}, function () { setTimeout(function () { location.reload(); }, 1000 + Math.random() * 24000); });</script>{% endif %}
 {% include 'components/pwa.html' %}
 </body>
