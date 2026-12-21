@@ -37,7 +37,8 @@
         <a class="mk-dk" href="/world-cup-2026">🏆 Dünya Kupası paketi →</a>
     </div>
     <div class="mk-grid">
-    {% for o in mk_liste %}
+    {# /modlar/yeni/ kapaklı testler yalnızca kategori listelerinde görünür; vitrin kısa kalsın #}
+    {% for o in mk_liste if '/modlar/yeni/' not in (o.resim_url or '') %}
         {% set m = mk_modlar[o.oyun_modu] %}
         {% set slug = (o.resim_url or '').split('/')[-1].split('.')[0] %}
         {% set d = mk_demo.get(slug, {}) %}

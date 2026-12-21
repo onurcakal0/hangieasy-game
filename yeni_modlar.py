@@ -1056,9 +1056,14 @@ def _oge_sayisi(mod, icerik):
         return len(icerik.get('sorular', []))
     if mod in ('listeyi_tamamla', 'zaman_cizelgesi'):
         return len(icerik.get('ogeler', []))
-    if mod == 'emojiden_bil':
+    if mod in ('emojiden_bil', 'coktan_secmeli'):
         return len(icerik.get('sorular', []))
     return 0
+
+
+# Az testi olan kategorilere eklenen 30 test (içerikleri ayrı dosyada)
+from yeni_testler import TESTLER as _YENI_TESTLER
+VARSAYILAN_TESTLER += _YENI_TESTLER
 
 
 def varsayilan_testleri_esitle(db, Oyun):
@@ -1067,7 +1072,7 @@ def varsayilan_testleri_esitle(db, Oyun):
         icerik = dict(t['icerik'])
         icerik['oge_sayisi'] = _oge_sayisi(t['oyun_modu'], icerik)
         icerik_json = json.dumps(icerik, ensure_ascii=False, sort_keys=True)
-        resim = KAPAK.format(t['kapak'])
+        resim = t.get('resim') or KAPAK.format(t['kapak'])
         oyun = Oyun.query.filter_by(baslik=t['baslik'], oyun_modu=t['oyun_modu']).first()
         if not oyun:
             db.session.add(Oyun(baslik=t['baslik'], aciklama=t['aciklama'], kategori=t['kategori'],

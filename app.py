@@ -451,7 +451,7 @@ with app.app_context():
                 icerik="""<h2>Sıfırdan Bir Ekosistem Yaratmak</h2>
                 <p>Silikon Vadisi devleri binlerce mühendis ve devasa sunucu çiftlikleriyle çalışırken, bağımsız geliştiriciler (indie developers) yaratıcılıkları, esneklikleri ve tutkularıyla hayatta kalır.</p>
                 <h3>Tutku Odaklı Kodlama</h3>
-                <p>HangiEasy projesi, ticari kaygılardan ziyade "Daha iyi bir interaktif deneyim nasıl sunulur?" sorusuna verilmiş bir cevaptır. Onur Çakal A.Ş. vizyonuyla ortaya çıkan bu yapı, kodların sadece bir iş değil, bir sanat formu olduğunu kanıtlar.</p>
+                <p>HangiEasy projesi, ticari kaygılardan ziyade "Daha iyi bir interaktif deneyim nasıl sunulur?" sorusuna verilmiş bir cevaptır. Ortaya çıkan bu yapı, kodların sadece bir iş değil, bir sanat formu olduğunu kanıtlar.</p>
                 <p>Sabahlara kadar süren debug (hata ayıklama) süreçleri, kullanıcı geri bildirimleriyle şekillenen arayüzler ve her gün eklenen yeni özellikler, bu platformu soğuk bir şirket ürününden ziyade, yaşayan ve nefes alan bir organizma haline getiriyor.</p>""",
                 resim_url="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&q=80&w=800"
             )
@@ -1956,6 +1956,11 @@ with app.app_context():
         db.session.rollback()
         print(f"⚠️ Test soruları düzeltilemedi: {e!r}")
     try:
+        # Eski yazılarda kalan şirket ibaresini veritabanından da temizle
+        for _m in BlogMakale.query.filter(BlogMakale.icerik.contains('Onur Çakal A.Ş.')).all():
+            _m.icerik = (_m.icerik.replace('Onur Çakal A.Ş. vizyonuyla ortaya çıkan bu yapı', 'Ortaya çıkan bu yapı')
+                         .replace('Onur Çakal A.Ş.', 'HangiEasy'))
+        db.session.commit()
         import blog_rehber
         _r = blog_rehber.uygula(db, BlogMakale)
         if _r:

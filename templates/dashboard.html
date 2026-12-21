@@ -143,6 +143,10 @@
             box-shadow: 0 0 0 2px #1a1033, 0 0 0 3.5px rgba(255, 159, 28, .55);
         }
         .hx-avatar.buyuk { width: 48px; height: 48px; font-size: 20px; }
+        /* Fotoğraf ve kuşanılan çerçeve (halka stilleri theme.css'te) */
+        .hx-avatar.he-av { position: relative; }
+        .hx-avatar.he-av > img { position: absolute; inset: 0; }
+        .hx-avatar.cerceveli { box-shadow: none; }
         .hx-ok { width: 10px; height: 10px; transition: transform .25s; opacity: .7; }
         .hx-profil.acik .hx-ok { transform: rotate(180deg); }
         .hx-isim { max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -302,6 +306,8 @@
             width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block;
             border: 3px solid #1a1033; background: #261847;
         }
+        /* Hazır kapaklarda simge sağda: yuvarlak kırpma yazıyı değil simgeyi göstersin */
+        .hk-halka img[src*="/img/modlar/"] { object-position: 100% 50%; }
         .hk-halka .hk-ic { display: grid; place-items: center; font-size: 26px; background: linear-gradient(135deg, #2f1f57, #1d1238); }
         .hk-oge.izlendi .hk-halka { background: #4a3580; }
         .hk-oge.izlendi span { color: #9584b8; }
@@ -633,6 +639,13 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
     {% include 'components/pwa_head.html' %}
 </head>
+{% macro hx_avatar(ek) -%}
+{% set _c = gecerli_cerceve(kullanici) if kullanici else none -%}
+<span class="hx-avatar he-av {{ ek }}{{ ' cerceveli' if _c else '' }}">{{ session.kullanici_adi[:1] }}
+{%- if kullanici and kullanici.profil_resmi %}<img src="{{ kullanici.profil_resmi }}" alt="" onerror="this.remove()">{% endif -%}
+{%- if _c %}<i class="cerceve-ring cerceve-{{ _c }}"></i>{% endif -%}
+</span>
+{%- endmacro %}
 <body>
 
     <!-- SOL ÇEKMECE MENÜ -->
@@ -649,7 +662,7 @@
             {% if session.kullanici_adi %}
             <div class="sb-blok" style="--i:0">
                 <a href="/profil" class="sb-profil">
-                    <span class="hx-avatar buyuk">{{ session.kullanici_adi[:1] }}</span>
+                    {{ hx_avatar('buyuk') }}
                     <span class="sb-profil-bilgi">
                         <b>{{ session.kullanici_adi }}</b>
                         <span>🪙 {{ bakiye }} HE-Coin</span>{% if kullanici and kullanici.boss_bileti_alindi %}<span class="sb-rozet">🎫 Boss bileti</span>{% endif %}
@@ -800,7 +813,7 @@
                 <a href="/magaza" class="hx-coin" title="HE-Coin bakiyen">🪙 {{ bakiye }}</a>
                 <div class="hx-profil" id="hx-profil">
                     <button type="button" class="hx-avatar-btn" onclick="profilMenu(event)" aria-haspopup="true" aria-expanded="false">
-                        <span class="hx-avatar">{{ session.kullanici_adi[:1] }}</span>
+                        {{ hx_avatar('') }}
                         <span class="hx-isim">{{ session.kullanici_adi }}</span>
                         <svg class="hx-ok" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m3 4.5 3 3 3-3"/></svg>
                     </button>
@@ -1238,7 +1251,7 @@
         </p>
     </div>
 
-    <!-- 🌟 FOOTER (ONUR ÇAKAL A.Ş.) -->
+    <!-- 🌟 FOOTER -->
     <footer class="site-footer">
         <div class="footer-top-border"></div>
         <div class="footer-container">

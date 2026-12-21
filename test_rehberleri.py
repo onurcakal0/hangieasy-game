@@ -354,6 +354,10 @@ BOLUMLER = {
 }
 
 
+from yeni_testler import BOLUMLER as _YENI_BOLUMLER
+BOLUMLER.update(_YENI_BOLUMLER)
+
+
 def cevap_anahtari(mod, sorular, icerik, en=False):
     """Testin kendi verisinden 'Cevaplar' bölümü üretir. Uygun değilse None döner."""
     satirlar = []
@@ -365,7 +369,7 @@ def cevap_anahtari(mod, sorular, icerik, en=False):
     elif mod == 'coktan_secmeli':
         for s in icerik.get('sorular') or []:
             if s.get('soru') and s.get('dogru'):
-                satirlar.append(dict(soru=s['soru'], cevap=s['dogru'], not_=NOTLAR.get(s['soru'])))
+                satirlar.append(dict(soru=s['soru'], cevap=s['dogru'], not_=s.get('not') or NOTLAR.get(s['soru'])))
         tur = 'soru'
         # Hep aynı soru metni (ör. "Bu bayrak hangi ülkeye ait?"): yalnızca cevapları listele
         if satirlar and len({r['soru'] for r in satirlar}) == 1:
@@ -374,8 +378,12 @@ def cevap_anahtari(mod, sorular, icerik, en=False):
     elif mod == 'emojiden_bil':
         for s in icerik.get('sorular') or []:
             if s.get('cevap'):
-                satirlar.append(dict(soru=s.get('emoji', ''), cevap=s['cevap'], not_=NOTLAR.get(s['cevap'])))
+                satirlar.append(dict(soru=s.get('emoji', ''), cevap=s['cevap'], not_=s.get('not') or NOTLAR.get(s['cevap'])))
         tur = 'soru'
+    elif mod == 'kisilik_testi':
+        satirlar = [dict(soru=r.get('emoji', ''), cevap=r['ad'], not_=r.get('aciklama'))
+                    for r in (icerik.get('sonuclar') or {}).values() if r.get('ad')]
+        return dict(tur='soru', baslik=('Possible results' if en else 'Olası sonuçlar'), satirlar=satirlar) if satirlar else None
     elif mod == 'listeyi_tamamla':
         ogeler = [(o.get('etiket') + ' ' if o.get('etiket') else '') + o['ad'] for o in icerik.get('ogeler') or [] if o.get('ad')]
         if ogeler:
