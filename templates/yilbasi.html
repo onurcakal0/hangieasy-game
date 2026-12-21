@@ -1,5 +1,7 @@
 {% import 'components/yilbasi_svg.html' as ys %}
 {% set sss = [
+    ('Online yılbaşı ağacı nedir?', 'İnternette kurduğun, linkini paylaştığın bir yılbaşı ağacıdır. Arkadaşların bir süs seçip altına dileğini yazar, ağacın onların dilekleriyle süslenir. Dilekler 1 Ocak 2027 saat 00.00’da açılır.'),
+    ('Ağaç kurmak ücretli mi?', 'Hayır, tamamen ücretsizdir. Uygulama indirmek de gerekmez, telefondan ve bilgisayardan tarayıcıyla çalışır.'),
     ('Dileklerimi başka biri okuyabilir mi?', 'Sitede dilekleri yalnızca ağacın sahibi okuyabilir. Ağacını açan diğer kişiler süsleri ve toplam sayıyı görür; yazılanları ve kimin yazdığını görmez.'),
     ('Mektuplar ne zaman açılır?', '1 Ocak 2027 saat 00.00’da, Türkiye saatiyle. O ana kadar ağacın sahibi bile dileklerin içeriğini göremez.'),
     ('Dilek asmak için üye olmak gerekir mi?', 'Hayır. Linki açan herkes adını yazıp dilek asabilir. Kendi ağacını kurmak için ücretsiz üyelik gerekir, çünkü ağacın hesabında saklanır.'),
@@ -20,9 +22,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Yılbaşı Ağacı 2027: Kendi Dilek Ağacını Kur | HangiEasy</title>
+    <title>Online Yılbaşı Ağacı 2027: Kur, Dilek Topla | HangiEasy</title>
     {% set seo_aciklama_hazir = true %}
-    <meta name="description" content="Kendi yılbaşı ağacını ücretsiz kur, linkini paylaş, arkadaşların dilek assın. Mektuplar 1 Ocak 2027 saat 00.00’da açılır.">
+    <meta name="description" content="Online yılbaşı ağacını ücretsiz kur, linkini paylaş, arkadaşların süs seçip dilek assın. Dilek ağacındaki mektuplar 1 Ocak 2027 saat 00.00’da açılır.">
     <meta property="og:title" content="Yılbaşı ağacını kur, dilekler sana gelsin 🎄">
     <meta property="og:description" content="Linkini paylaş, arkadaşların süs seçip dilek assın. Mektuplar 1 Ocak 00.00’da açılır.">
     <meta property="og:image" content="https://www.hangieasy.com/og/yilbasi.png">
@@ -53,6 +55,7 @@
         .t-mesaj div { break-inside: avoid; padding: 16px 0; border-bottom: 1px solid var(--yb-cizgi); }
         .t-mesaj h3 { font-size: 15px; color: var(--yb-altin); margin-bottom: 4px; }
         .t-mesaj p { font-size: 17px; color: #fff4ec; }
+        .t-oku { display: flex; flex-wrap: wrap; gap: 10px 26px; margin-top: 24px; font-weight: 700; } .t-oku a { color: var(--yb-altin); }
         details { border-bottom: 1px solid var(--yb-cizgi); }
         summary { cursor: pointer; padding: 18px 0; font-weight: 800; font-size: 17px; }
         details p { padding: 0 0 20px; max-width: 720px; }
@@ -60,6 +63,7 @@
         .t-alt { text-align: center; padding: 22px; font-size: 14px; color: #b5a6d8; } .t-alt a { margin: 0 9px; }
         @media (max-width: 860px) { .t-ilk { grid-template-columns: minmax(0, 1fr); padding: 0 16px 60px; } .t-ilk .yb-sahne { max-width: 360px; margin: 0 auto; width: 100%; } .t-adim { grid-template-columns: 1fr; } .t-mesaj { columns: 1; } .t-dugmeler .yb-btn { flex: 1 1 100%; } .t-bolum { padding: 36px 16px; } }
     </style>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "HangiEasy Yılbaşı Ağacı", "url": "https://www.hangieasy.com/yilbasi", "image": "https://www.hangieasy.com/og/yilbasi.png", "description": "Online yılbaşı ağacı kur, linkini paylaş, arkadaşların dilek assın.", "applicationCategory": "EntertainmentApplication", "operatingSystem": "Web", "inLanguage": "tr", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}}</script>
     <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{% for s, c in sss %}{"@type": "Question", "name": {{ s|tojson }}, "acceptedAnswer": {"@type": "Answer", "text": {{ c|tojson }}}}{{ ',' if not loop.last }}{% endfor %}]}</script>
 </head>
 <body class="yb yanik hediyeli kardanadamli" data-yilbasi="sahne">
@@ -70,7 +74,7 @@
 <main>
     <section class="t-ilk">
         <div>
-            <h1>Yılbaşı ağacını kur, <em>dilekler sana gelsin</em></h1>
+            <h1>Online yılbaşı ağacını kur, <em>dilekler sana gelsin</em></h1>
             <p class="giris">Linkini paylaş. Arkadaşların bir süs seçip dilek assın. Mektuplar {{ 'açıldı, şimdi okuma zamanı' if acildi else '1 Ocak 2027, saat 00.00’a kadar mühürlü kalsın' }}.</p>
             <div class="t-dugmeler">{% if kabul or benim %}<a class="yb-btn" href="{{ hedef }}">{{ yazi }}</a>{% endif %}<a class="yb-btn ikinci" href="#nasil">Nasıl çalışır?</a></div>
             {% if not acildi %}<div class="yb-sayac" role="timer" aria-label="2027’ye kalan süre"><div><b data-yb="gun">00</b><span>gün</span></div><div><b data-yb="saat">00</b><span>saat</span></div><div><b data-yb="dk">00</b><span>dakika</span></div><div><b data-yb="sn">00</b><span>saniye</span></div></div>{% endif %}
@@ -98,6 +102,7 @@
     <section class="t-bolum">
         <h2>Ne yazacağını bilemeyenlere yılbaşı mesajları</h2>
         <div class="t-mesaj">{% for kime, m in mesajlar %}<div><h3>{{ kime }}</h3><p>{{ m }}</p></div>{% endfor %}</div>
+        <p class="t-oku"><a href="/blog/yilbasi-mesajlari-2027">Bütün yılbaşı mesajları</a><a href="/blog/yilbasi-agaci-nasil-suslenir-ne-zaman-kurulur">Yılbaşı ağacı nasıl süslenir?</a></p>
     </section>
 
     <section class="t-bolum">

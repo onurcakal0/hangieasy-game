@@ -372,3 +372,6 @@ def uygula(db, BlogMakale):
     if degisen:
         db.session.commit()
     return degisen
+
+from blog_yilbasi import YILBASI_REHBERLERI
+REHBERLER = REHBERLER + YILBASI_REHBERLERI
