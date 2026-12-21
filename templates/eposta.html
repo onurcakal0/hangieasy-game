@@ -1,0 +1,50 @@
+{# Üyelere giden e-postaların ortak tasarımı (eposta_hazirla). E-posta programları <style> ve SVG'yi
+   güvenilir göstermez: her şey tablo ve satır içi stil. #}
+{% set yazi = "font-family:'Instrument Sans','Segoe UI',Helvetica,Arial,sans-serif" %}
+{% set baslik_yazi = "font-family:Archivo,'Arial Black','Segoe UI',Helvetica,Arial,sans-serif" %}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark">
+<title>{{ baslik }}</title>
+</head>
+<body style="margin:0;padding:0;background:#1a1033" bgcolor="#1a1033">
+<div style="display:none;max-height:0;overflow:hidden;color:#1a1033;font-size:1px;line-height:1px">{{ onizleme }}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#1a1033" style="background:#1a1033">
+<tr><td align="center" style="padding:32px 14px">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px">
+    <tr><td align="center" style="padding-bottom:22px">
+      <a href="{{ site }}" style="{{ baslik_yazi }};font-size:28px;font-weight:900;letter-spacing:-0.5px;text-decoration:none;color:#ff9f1c"><span style="color:#ff9f1c">Hangi</span><span style="color:#ff3d9a">Easy</span></a>
+    </td></tr>
+    <tr><td bgcolor="#261847" style="background:#261847;border:1px solid #43306f;border-radius:22px;overflow:hidden">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+        <tr><td height="6" bgcolor="#ff3d9a" style="height:6px;line-height:6px;font-size:0;border-radius:22px 22px 0 0;background:#ff3d9a;background:linear-gradient(90deg,#ff9f1c,#ff3d9a,#8b5cf6,#3de0ff)">&nbsp;</td></tr>
+        <tr><td align="center" style="padding:34px 28px 36px">
+          <div style="font-size:46px;line-height:1.1">{{ simge }}</div>
+          <h1 style="margin:14px 0 0;{{ baslik_yazi }};font-size:27px;line-height:1.2;font-weight:900;color:#fff4ec">{{ baslik }}</h1>
+          {% for p in paragraflar %}<p style="margin:14px 0 0;{{ yazi }};font-size:16px;line-height:1.6;color:#cfc3e8">{{ p }}</p>{% endfor %}
+          {% if kod %}
+          <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:26px auto 0">
+            <tr><td align="center" bgcolor="#1a1033" style="background:#1a1033;border:2px solid #ff9f1c;border-radius:16px;padding:16px 18px 16px 28px;font-family:'Courier New',Courier,monospace;font-size:38px;line-height:1.1;font-weight:700;letter-spacing:10px;color:#ffcf5a;white-space:nowrap">{{ kod }}</td></tr>
+          </table>
+          {% endif %}
+          {% if odul %}<p style="margin:18px 0 0;{{ yazi }};font-size:15px;font-weight:700;color:#3ddc97">{{ odul }}</p>{% endif %}
+          {% if buton %}
+          <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:26px auto 0">
+            <tr><td align="center" bgcolor="#ff9f1c" style="background:#ff9f1c;border-radius:14px">
+              <a href="{{ buton[1] }}" style="display:inline-block;padding:15px 30px;{{ yazi }};font-size:16px;font-weight:700;color:#22143f;text-decoration:none">{{ buton[0] }}</a>
+            </td></tr>
+          </table>
+          {% endif %}
+        </td></tr>
+      </table>
+    </td></tr>
+    <tr><td align="center" style="padding:22px 16px 0;{{ yazi }};font-size:13px;line-height:1.6;color:#a294c4">
+      {{ dipnot }}<br><a href="{{ site }}" style="color:#cfc3e8;text-decoration:underline">hangieasy.com</a>
+    </td></tr>
+  </table>
+</td></tr>
+</table>
+</body>
+</html>

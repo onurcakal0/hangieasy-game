@@ -113,7 +113,7 @@
     {% if kabul or benim %}<section class="t-son"><h2>Erken kuran, çok dilek toplar</h2><a class="yb-btn" href="{{ hedef }}">{{ yazi }}</a></section>{% endif %}
 </main>
 <footer class="t-alt"><a href="/veri-gizlilik">Gizlilik</a><a href="/kullanici-sozlesmesi">Kullanım koşulları</a><a href="/iletisim">İletişim</a></footer>
-{% if not acildi %}<script src="{{ url_for('static', filename='js/yilbasi_sayac.js') }}"></script><script>ybSayac({{ acilis }}, {{ simdi }}, function () { setTimeout(function () { location.reload(); }, 1000 + Math.random() * 5000); });</script>{% endif %}
+{% if not acildi %}<script src="{{ url_for('static', filename='js/yilbasi_sayac.js') }}"></script><script>ybSayac({{ acilis }}, {{ simdi }}, function () { setTimeout(function () { location.reload(); }, 1000 + Math.random() * 24000); });</script>{% endif %}
 {% include 'components/pwa.html' %}
 </body>
 </html>

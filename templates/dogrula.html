@@ -21,7 +21,7 @@
         @keyframes orbFloat { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(40px, 60px) scale(1.15); } }
         .form-kutusu { background: rgba(38, 24, 71, 0.6); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.05); padding: 50px 40px; border-radius: 20px; width: 100%; max-width: 450px; text-align: center; box-shadow: 0 15px 35px rgba(0,0,0,0.5), 0 0 20px rgba(58, 157, 99, 0.1); position: relative; z-index: 1; }
         .logo { font-size: 36px; font-weight: 800; background: linear-gradient(90deg, #ff9f1c, #ff007a); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 5px; display: inline-block; letter-spacing: 1px; }
-        .form-kutusu p { color: #888; font-size: 14px; margin-bottom: 30px; letter-spacing: 0.5px; line-height: 1.6;}
+        .form-kutusu p { color: #c4b8dd; font-size: 14px; margin-bottom: 30px; letter-spacing: 0.5px; line-height: 1.6;}
         input[type="text"] { width: 100%; padding: 15px 20px; margin-bottom: 15px; border-radius: 12px; border: 1px dashed rgba(255, 159, 28, 0.5); background-color: rgba(0, 0, 0, 0.4); color: #ff9f1c; outline: none; font-size: 24px; font-weight: 900; letter-spacing: 10px; text-align: center; transition: all 0.3s ease; }
         input:focus { border-color: #ff9f1c; box-shadow: 0 0 15px rgba(255, 159, 28, 0.3); background-color: rgba(0, 0, 0, 0.6);}
         button { width: 100%; padding: 16px; background: linear-gradient(45deg, #ff9f1c, #ff007a); color: #fff; border: none; border-radius: 12px; font-weight: 800; font-size: 16px; text-transform: uppercase; letter-spacing: 1px; cursor: pointer; transition: all 0.3s ease; margin-top: 10px; }
@@ -29,6 +29,7 @@
         .alt-linkler { margin-top: 25px; display: flex; flex-direction: column; gap: 12px; }
         .alt-linkler a { color: #aaa; text-decoration: none; font-size: 13px; font-weight: 600; transition: 0.3s; }
         .alt-linkler a:hover { color: #fff; }
+        .alt-linkler a.devam { color: #ffcf5a; font-size: 15px; font-weight: 700; padding: 13px; border: 1px solid rgba(255, 207, 90, .45); border-radius: 12px; }
         .hata-mesaji { background: rgba(255, 75, 75, 0.1); border: 1px dashed #ff4b4b; color: #ff4b4b; padding: 12px; border-radius: 10px; margin-bottom: 20px; font-size: 13px; font-weight: 600; }
         .basari-mesaji { background: rgba(75, 255, 75, 0.1); border: 1px dashed #4bff4b; color: #4bff4b; padding: 12px; border-radius: 10px; margin-bottom: 20px; font-size: 13px; font-weight: 600; }
         
@@ -43,7 +44,8 @@
     <div class="form-kutusu">
         <div class="he-coin-badge">🎁 100 HE-Coin Ödüllü</div>
         <div class="logo">Hesabını Onayla</div>
-        <p>E-posta adresine (<strong>{{ eposta }}</strong>) 6 haneli özel bir kod gönderdik. Kodu aşağıya girerek hesabını aktifleştir.</p>
+        {% if kod_gitmedi %}<p>Hesabın açıldı ve giriş yaptın. Onay kodunu şu an <strong>{{ eposta }}</strong> adresine gönderemedik. Beklemene gerek yok: devam et, hesabını sonra profilinden onayla.</p>
+        {% else %}<p>E-posta adresine (<strong>{{ eposta }}</strong>) 6 haneli özel bir kod gönderdik. Kodu aşağıya girerek hesabını aktifleştir.</p>{% endif %}
         
         {% with messages = get_flashed_messages(with_categories=true) %}
             {% if messages %}
@@ -65,7 +67,7 @@
         
         <div class="alt-linkler">
             <a href="/yeniden-dogrula">Kodu alamadım, tekrar gönder</a>
-            <a href="/dashboard">← Ana Sayfaya Dön (Onaysız)</a>
+            <a class="devam" href="{{ '/yilbasi/kur' if agac_kuracak else '/' }}">{{ '🎄 Önce ağacımı kur, sonra onaylarım' if agac_kuracak else 'Sonra onaylarım, siteye geç' }}</a>
         </div>
     </div>
 </body>

@@ -280,6 +280,7 @@ def rotalari_kur(app, db, csrf, limiter, Kullanici, Bildirim, BildirimAbonelik, 
         if not k:
             session['sonra'] = '/yilbasi/kur'      # giriş / kayıt bitince buraya dönülür
             return redirect('/giris' if request.args.get('giris') else '/kayit')
+        session.pop('sonra', None)
         benim = agacim()
         if not benim and not kabul_acik():
             return redirect(url_for('yilbasi'))

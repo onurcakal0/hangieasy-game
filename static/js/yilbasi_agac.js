@@ -189,8 +189,9 @@
         });
     }
     setInterval(function () { if (!document.hidden && !document.querySelector('dialog[open]')) yenile().catch(function () {}); }, 45000);
-    function geceYarisi() {   // herkes aynı saniyede sormasın diye 0-4 sn dağıtılır
-        setTimeout(function dene() { yenile().then(function (v) { if (!v.acildi) setTimeout(dene, 2000); }).catch(function () { setTimeout(dene, 4000); }); }, Math.random() * 4000);
+    function geceYarisi() {   // herkes aynı saniyede sormasın diye 25 saniyeye dağıtılır
+        setTimeout(function dene() { yenile().then(function (v) { if (!v.acildi) setTimeout(dene, 2000 + Math.random() * 3000); }).catch(function () { setTimeout(dene, 4000 + Math.random() * 6000); }); }, Math.random() * 25000);
+        toast('🎆 Mutlu yıllar! Mektuplar birazdan açılıyor');
     }
     ybSayac(A.acilis, V.simdi, geceYarisi);
     ciz(); durum();

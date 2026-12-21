@@ -6,6 +6,7 @@ import time
 import uuid
 import random
 import secrets
+from types import SimpleNamespace
 from test_icerikleri import MOD_REHBERLERI, MOD_REHBERLERI_EN, TEST_YAZILARI, adaylari_cikar
 import re
 import string
@@ -16,6 +17,7 @@ from datetime import date
 from markupsafe import Markup
 from flask import Flask, render_template, jsonify, request, redirect, url_for, session, flash, send_from_directory, g
 from flask_sqlalchemy import SQLAlchemy
+from sqlalchemy.exc import IntegrityError
 from flask_socketio import SocketIO, emit, join_room
 from flask_cors import CORS
 from flask_wtf.csrf import CSRFProtect
@@ -85,7 +87,30 @@ limiter = Limiter(
     storage_uri="memory://"
 )
 # --- 📧 HANGIEASY POSTACI (RESEND API) ---
-def send_email_via_resend(to_email, subject, html_content):
+def eposta_hazirla(baslik, paragraflar, dipnot, simge='👋', kod=None, odul=None, buton=None, onizleme=''):
+    """Üyelere giden e-postaların ortak tasarımı. Döner: (html, düz metin)."""
+    site = 'https://www.hangieasy.com'
+    # render_template değil: bağlam işleyicileri veritabanına gider, e-posta beklerken bağlantı tutulmasın
+    html = app.jinja_env.get_template('eposta.html').render(
+        baslik=baslik, paragraflar=paragraflar, dipnot=dipnot, simge=simge, kod=kod, odul=odul, buton=buton,
+        onizleme=onizleme or paragraflar[0], site=site)
+    satirlar = [baslik, *paragraflar, kod, odul, buton and '%s: %s' % buton, dipnot, site]
+    return html, '\n\n'.join(x for x in satirlar if x)
+
+
+def onay_epostasi(kullanici_adi, kod, yeni=False):
+    """Onay kodu e-postası: (konu, html, düz metin)."""
+    html, metin = eposta_hazirla(
+        'Yeni kodun hazır' if yeni else 'Aramıza hoş geldin, %s!' % kullanici_adi,
+        ['Merhaba %s, hesabını onaylamak için bu kodu siteye yaz.' % kullanici_adi if yeni
+         else 'Hesabını onaylamak için bu kodu siteye yaz.'],
+        'Bu kod sana özel, kimseyle paylaşma. Kaydı sen yapmadıysan bu e-postayı yok sayabilirsin.',
+        simge='🔑' if yeni else '🎉', kod=kod, odul='Onaylayınca 100 HE-Coin hesabında.',
+        onizleme='Onay kodun: %s' % kod)
+    return '%s HangiEasy onay kodun' % kod, html, metin
+
+
+def send_email_via_resend(to_email, subject, html_content, metin=None):
     api_key = os.getenv('RESEND_API_KEY')
     if not api_key:
         print("❌ RESEND_API_KEY bulunamadı! Lütfen Vercel veya .env'ye ekleyin.")
@@ -102,9 +127,16 @@ def send_email_via_resend(to_email, subject, html_content):
         "subject": subject,
         "html": html_content
     }
+    if metin:
+        data["text"] = metin
     
     try:
-        response = requests.post(url, headers=headers, json=data, timeout=10)
+        for deneme in range(3):
+            response = requests.post(url, headers=headers, json=data, timeout=10)
+            # Aynı saniyede çok kayıt gelirse Resend 429 döner; günlük kota dolduysa beklemek işe yaramaz
+            if response.status_code != 429 or 'quota' in response.text or deneme == 2:
+                break
+            time.sleep(1 + random.random())
         response.raise_for_status()
         print(f"✅ Resend API ile e-posta gönderildi: {to_email}")
         return True, "E-posta başarıyla gönderildi."
@@ -138,6 +170,9 @@ STRIPE_PUBLIC_KEY = os.getenv('STRIPE_PUBLIC_KEY')
 stripe.api_key = os.getenv('STRIPE_SECRET_KEY')
 
 # --- BUNDAN SONRASI SENİN MODELLERİNLE (class Kullanici) DEVAM EDİYOR ---
+import yuk
+yuk.veritabanini_serbest_birak(app)
+yuk.yazma_sirasi_kur(app)
 db = SQLAlchemy(app)
 
 # --- MODELLER ---
@@ -931,6 +966,14 @@ def ai_analiz():
     return jsonify({"analiz": random.choice(analizler)})
 
 # --- ⚔️ CANLI DÜELLO (MİSAFİR DESTEKLİ) ---
+def duello_sirasi(f):
+    """Aynı odanın olayları sırayla işlenir: iki oyuncunun skoru birbirinin üstüne yazılmasın."""
+    @wraps(f)
+    def sarmal(data):
+        with yuk.sirayla('duello:%s' % (data or {}).get('oda')):
+            return f(data)
+    return sarmal
+
 aktif_odalar = {}
 
 @app.route('/duello-kur/<int:oyun_id>')
@@ -992,6 +1035,7 @@ def canli_yayin_izle(oda_kodu):
     # (Parantez içine o HTML dosyasının adını tam olarak yaz, örn: 'izleyici_ekrani.html')
     return render_template('izleyici_ekrani.html', yayin_kodu=oda_kodu, oyun=oyun)
 @socketio.on('odaya_katil')
+@duello_sirasi
 def socket_odaya_katil(data):
     """Düello lobisine socket bağlantısı. 2 oyuncu dolunca maçı başlatır."""
     oda = data.get('oda')
@@ -1021,6 +1065,7 @@ def socket_odaya_katil(data):
 
 
 @socketio.on('cevap_yolla')
+@duello_sirasi
 def cevap_yolla(data):
     oda    = data.get('oda')
     oyuncu = data.get('oyuncu') or session.get('kullanici_adi', 'Bilinmeyen')
@@ -1042,6 +1087,7 @@ def cevap_yolla(data):
 
 
 @socketio.on('oyun_bitti')
+@duello_sirasi
 def oyun_bitti_handler(data):
     """Bir oyuncu tüm soruları bitirince çağrılır. İkisi de bitince mac_bitti."""
     oda    = data.get('oda')
@@ -1223,20 +1269,38 @@ def get_rutbe_bilgisi(cozulen_test_sayisi):
 # --- 🌍 HANGIEASY ANA SAYFA (LANSMAN BİTTİ, SİSTEM CANLI!) ---
 # ANA SAYFA MOTORU
 # --- 🌍 DIŞARIDAN GELENLER İÇİN ANA SAYFA ---
+_ana_sayfa_onbellek = yuk.Onbellek(60)
+
+
+def _ana_sayfa_verisi():
+    """Ana sayfanın test ve yazı listesi, 60 saniye hafızada. Oturumdan bağımsız düz kopyalar döner."""
+    def kopya(satir):
+        return SimpleNamespace(**{c.key: getattr(satir, c.key) for c in db.inspect(satir).mapper.column_attrs})
+
+    def uret():
+        # En popüler üstte; İngilizce testler /en'de
+        oyunlar = []
+        for o in (Oyun.query.options(db.joinedload(Oyun.olusturan))
+                  .filter(db.or_(Oyun.dil.is_(None), Oyun.dil != 'en')).order_by(Oyun.oynanma_sayisi.desc()).all()):
+            k = kopya(o)
+            k.olusturan = SimpleNamespace(kullanici_adi=o.olusturan.kullanici_adi) if o.olusturan else None
+            oyunlar.append(k)
+        makaleler = [m for m in BlogMakale.query.order_by(BlogMakale.tarih.desc()).all() if m.yeterli][:4]
+        return oyunlar, [SimpleNamespace(slug=m.slug, baslik=m.baslik, ozet=m.ozet, resim_url=m.resim_url) for m in makaleler]
+
+    return _ana_sayfa_onbellek.al('tr', uret)
+
+
 @app.route('/')
 @app.route('/dashboard')
 def dashboard():
-    # Tüm testleri oynanma sayısına göre sırala (en popüler üstte); İngilizce testler /en'de
-    oyunlar = (Oyun.query.filter(db.or_(Oyun.dil.is_(None), Oyun.dil != 'en'))
-               .order_by(Oyun.oynanma_sayisi.desc()).all())
-    
+    oyunlar, son_makaleler = _ana_sayfa_verisi()
+
     kullanici = None
     kadi = session.get('kullanici_adi')
     if kadi and not kadi.startswith('Misafir_'):
         kullanici = Kullanici.query.filter_by(kullanici_adi=kadi).first()
         
-    son_makaleler = [m for m in BlogMakale.query.order_by(BlogMakale.tarih.desc()).all() if m.yeterli][:4]
-    
     return render_template('dashboard.html', oyunlar=oyunlar, kullanici=kullanici, son_makaleler=son_makaleler)
 
 @app.route('/en')
@@ -1887,9 +1951,7 @@ def oyun_sayfasi(oyun_id):
         'emojiden_bil': 'modlar/emojiden_bil.html',
         'coktan_secmeli': 'modlar/coktan_secmeli.html',
     }
-    if oyun.oynanma_sayisi is None:
-        oyun.oynanma_sayisi = 0
-    oyun.oynanma_sayisi += 1
+    oyun.oynanma_sayisi = db.func.coalesce(Oyun.oynanma_sayisi, 0) + 1   # sayımı veritabanı yapar: aynı anda girenler kaybolmaz
     db.session.commit()
     g.he_dil = oyun.dil or 'tr'
     return render_template(sablonlar.get(oyun.oyun_modu, 'index.html'), aktif_oyun=oyun_id, oyun_basligi=oyun.baslik,
@@ -2379,18 +2441,10 @@ def boss_abone():
     db.session.add(yeni_abone)
     db.session.commit()
     
-    # Send email via Resend
-    html_content = f"""
-    <div style="font-family: sans-serif; text-align: center; color: #fff; background-color: #111; padding: 40px; border-radius: 10px;">
-        <h1 style="color: #ff0055;">Boss Arenası Radarı Aktif! 🎯</h1>
-        <p style="font-size: 16px;">Selamlar cesur savaşçı,</p>
-        <p style="font-size: 16px;">E-posta adresin Boss Arenası radar sistemimize kaydedildi.</p>
-        <p style="font-size: 16px;">Büyük Boss uyandığı anda sana ilk haberi biz vereceğiz. Kılıcını bileyip hazır bekle!</p>
-        <br>
-        <p style="color: #666; font-size: 12px;">HangiEasy Krallığı</p>
-    </div>
-    """
-    send_email_via_resend(eposta, "Boss Uyandığında İlk Sen Öğren! 🐉", html_content)
+    html, metin = eposta_hazirla(
+        'Boss radarı açık', ['Boss Arenası açıldığında sana buradan haber vereceğiz.'],
+        'Bu e-postayı Boss Arenası bildirimine adresini yazdığın için aldın.', simge='🎯')
+    send_email_via_resend(eposta, 'Boss uyanınca ilk sen öğreneceksin', html, metin)
     
     return jsonify({'status': 'success'})
 
@@ -2480,23 +2534,20 @@ def kayit():
         )
         
         db.session.add(yeni_kullanici)
-        db.session.commit()
-        
-        html_content = f"""
-        <div style="background-color:#0b0c10; color:white; padding:30px; font-family:sans-serif; border-radius:10px; text-align:center;">
-            <h1 style="color:#00b09b;">Aramıza Hoş Geldin {kullanici_adi}!</h1>
-            <p style="color:#aaa; font-size:16px;">Hesabını onaylamak ve <strong style="color:#f39c12;">100 HE-Coin</strong> kazanmak için gereken kodun aşağıda!</p>
-            <div style="font-size:32px; font-weight:900; letter-spacing:10px; color:#f39c12; margin:30px 0; padding:20px; background:rgba(255,255,255,0.05); border-radius:10px; border:2px dashed #f39c12;">
-                {rastgele_kod}
-            </div>
-            <p style="color:#666; font-size:12px; margin-top:30px;">Bu kod senin içindir, lütfen kimseyle paylaşma.</p>
-        </div>
-        """
+        try:
+            db.session.commit()
+        except IntegrityError:      # aynı ad ya da e-posta aynı anda iki kez gönderildi
+            db.session.rollback()
+            flash("Bu e-posta veya kullanıcı adı zaten kullanımda! Lütfen giriş yapın veya başka bir tane deneyin.", "error")
+            return redirect(url_for('kayit'))
 
-        success, err_msg = send_email_via_resend(eposta, 'HangiEasy Krallığına Hoş Geldin! 👑', html_content)
-        if not success:
-            flash(f"E-posta gönderilemedi! Hata: {err_msg}", "error")
+        # Onaysız hesap /giris'te de girebiliyor: kod gecikse ya da hiç gelmese de üye yoluna devam eder
+        session['kullanici_adi'] = kullanici_adi
+        session['onayli_mi'] = False
+        session['rol'] = 'uye'
 
+        gitti, _ = send_email_via_resend(eposta, *onay_epostasi(kullanici_adi, rastgele_kod))
+        session['kod_gitmedi'] = not gitti
         session['onay_bekleyen_eposta'] = eposta
         return redirect(url_for('dogrula'))
 
@@ -2555,7 +2606,8 @@ def dogrula():
         else:
             flash("Hatalı kod girdiniz! Lütfen e-postanızı kontrol edin.", "error")
             
-    return render_template('dogrula.html', eposta=eposta)
+    return render_template('dogrula.html', eposta=eposta, kod_gitmedi=session.get('kod_gitmedi'),
+                           agac_kuracak=session.get('sonra') == '/yilbasi/kur')
 @app.route('/giris', methods=['GET', 'POST'])
 @limiter.limit("5 per minute", methods=['POST'])
 def giris():
@@ -2588,19 +2640,16 @@ def sifremi_unuttum():
             site_url = os.getenv('SITE_URL', 'https://hangieasy.com').rstrip('/')
             sifirlama_linki = f"{site_url}/sifreyi-yenile/{token}"
             
-            html_content = f"""
-            <div style="background-color:#0b0c10; color:white; padding:30px; font-family:sans-serif; border-radius:10px; text-align:center;">
-                <h1 style="color:#f39c12;">Şifre Sıfırlama ⚡</h1>
-                <p style="color:#aaa;">Merhaba {kullanici.kullanici_adi}! Şifreni sıfırlamak için aşağıdaki butona tıkla:</p>
-                <a href="{sifirlama_linki}" style="display:inline-block; padding:15px 30px; background-color:#f39c12; color:#000; text-decoration:none; font-weight:bold; border-radius:10px; margin-top:20px;">ŞİFREMİ YENİLE ⚡</a>
-                <p style="color:#666; font-size:12px; margin-top:30px;">Bu link 1 saat geçerlidir.</p>
-                <p style="color:#666; font-size:12px;">Eğer bu isteği sen yapmadıysan, bu mesajı görmezden gelebilirsin.</p>
-            </div>
-            """
-            
-            success, err_msg = send_email_via_resend(eposta, 'HangiEasy — Şifre Sıfırlama ⚡', html_content)
+            html, metin = eposta_hazirla(
+                'Şifreni yenile', ['Merhaba %s, yeni şifre belirlemek için düğmeye bas.' % kullanici.kullanici_adi],
+                'Bağlantı 1 saat geçerli. Bu isteği sen yapmadıysan bu e-postayı yok say, şifren değişmez.',
+                simge='🔒', buton=('Yeni şifre belirle', sifirlama_linki))
+            db.session.commit()     # e-posta beklenirken veritabanı bağlantısı tutulmasın
+
+            success, _ = send_email_via_resend(eposta, 'HangiEasy şifreni yenile', html, metin)
             if not success:
-                flash(f"E-posta gönderilemedi! Hata: {err_msg}", "error")
+                flash("E-posta şu an gönderilemedi. Lütfen biraz sonra tekrar dene.", "error")
+                return redirect(url_for('sifremi_unuttum'))
             
         flash("Eğer bu e-posta adresi sistemimizde kayıtlıysa, şifre sıfırlama bağlantısı gönderdik.", "success")
         return redirect(url_for('sifremi_unuttum'))
@@ -2660,26 +2709,15 @@ def yeniden_dogrula():
         return redirect(url_for('profil'))
 
     rastgele_kod = f"{secrets.randbelow(900000) + 100000}"
+    adres, ad = kullanici.eposta, kullanici.kullanici_adi
     kullanici.onay_kodu = rastgele_kod
     db.session.commit()
 
-    html_content = f"""
-    <div style="background-color:#0b0c10; color:white; padding:30px; font-family:sans-serif; border-radius:10px; text-align:center;">
-        <h1 style="color:#f39c12;">E-posta Doğrulama ⚡</h1>
-        <p style="color:#aaa;">Merhaba {kullanici.kullanici_adi}! Hesabını aktifleştirmek için yeni kodun aşağıda:</p>
-        <div style="font-size:32px; font-weight:900; letter-spacing:10px; color:#f39c12; margin:30px 0; padding:20px; background:rgba(255,255,255,0.05); border-radius:10px; border:2px dashed #f39c12;">
-            {rastgele_kod}
-        </div>
-        <p style="color:#666; font-size:12px; margin-top:30px;">Eğer kod çalışmazsa sayfadan tekrar kod isteyebilirsin.</p>
-    </div>
-    """
-
-    success, err_msg = send_email_via_resend(kullanici.eposta, 'HangiEasy — Yeni Onay Kodun ⚡', html_content)
-    if not success:
-        flash(f"E-posta gönderilemedi! Hata: {err_msg}", "error")
-    else:
-        session['onay_bekleyen_eposta'] = kullanici.eposta
-        flash("Yeni kod e-posta adresinize gönderildi.", "success")
+    success, _ = send_email_via_resend(adres, *onay_epostasi(ad, rastgele_kod, yeni=True))
+    session['onay_bekleyen_eposta'] = adres
+    session['kod_gitmedi'] = not success
+    if success:
+        flash("Yeni kod e-posta adresine gönderildi.", "success")
     return redirect(url_for('dogrula'))
 
 @app.route('/god-mode')
@@ -3073,7 +3111,7 @@ def blog_detay(slug):
     makale = BlogMakale.query.filter_by(slug=slug).first_or_404()
     
     # Görüntülenme sayısını artır
-    makale.goruntulenme += 1
+    makale.goruntulenme = db.func.coalesce(BlogMakale.goruntulenme, 0) + 1
     db.session.commit()
     
     return render_template('blog_detay.html', makale=makale, kullanici_adi=kullanici_adi)
