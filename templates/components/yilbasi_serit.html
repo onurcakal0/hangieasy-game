@@ -1,39 +1,45 @@
-{# Ana sayfadaki yılbaşı ağacı daveti. Dönem dışında hiç basılmaz (yilbasi_vitrin None döner). #}
+{# Ana sayfadaki yılbaşı sahnesi. Dönem dışında hiç basılmaz (yilbasi_vitrin None döner). #}
 {% set _y = yilbasi_vitrin() %}
 {% if _y %}
-<style>
-    .ybs { position: relative; display: grid; grid-template-columns: 150px 1fr auto; gap: 26px; align-items: center; max-width: 1080px; margin: 26px auto 0; padding: 22px 30px; border-radius: 26px; overflow: hidden; text-decoration: none; color: #fff4ec;
-        background: radial-gradient(60% 130% at 0% 0%, rgba(255, 61, 154, .5), transparent 70%), radial-gradient(60% 140% at 100% 100%, rgba(61, 150, 255, .45), transparent 70%), #21134a; border: 1px solid rgba(255, 255, 255, .15); }
-    .ybs-dis { padding: 0 5%; }
-    .ybs > svg { width: 150px; height: 150px; margin: -8px 0 -22px; }
-    .ybs h2 { font-size: clamp(22px, 2.700vw, 31px); line-height: 1.12; margin: 0 0 7px; }
-    .ybs p { margin: 0 0 14px; color: #dccff3; font-size: 15px; line-height: 1.5; max-width: 520px; }
-    .ybs b.cta { display: inline-block; padding: 13px 24px; border-radius: 999px; background: linear-gradient(90deg, #ffb13d, #ff8a1c); color: #2a1300; font-weight: 800; }
-    .ybs-sayac { display: flex; gap: 7px; }
-    .ybs-sayac span { min-width: 58px; padding: 10px 6px 8px; border-radius: 14px; text-align: center; background: rgba(15, 8, 38, .55); font-size: 11.500px; font-weight: 700; color: #c9bbe6; }
-    .ybs-sayac i { display: block; font: 900 25px/1.05 var(--he-f-display, sans-serif); color: #ffcf5a; font-style: normal; font-variant-numeric: tabular-nums; }
-    @media (max-width: 860px) {
-        .ybs-dis { padding: 0 14px; }
-        .ybs { grid-template-columns: 84px 1fr; gap: 14px; padding: 18px 16px; margin-top: 18px; }
-        .ybs > svg { width: 92px; height: 110px; margin: 0; align-self: start; }
-        .ybs p { font-size: 14px; }
-        .ybs-sayac { grid-column: 1 / -1; } .ybs-sayac span { flex: 1; min-width: 0; }
-    }
-</style>
-<div class="ybs-dis"><a class="ybs" href="{{ '/yilbasi/' ~ _y.agac.kod if _y.agac else '/yilbasi' }}">
-    <svg viewBox="0 0 150 150" aria-hidden="true"><path d="M67 122h16v22H67z" fill="#6b4531"/><path d="m75 66 52 56q-13 9-26 2-13 8-26 1-13 7-26-1-13 7-26-2z" fill="#15603f"/><path d="m75 42 42 50q-10 8-21 2-10 7-21 1-11 6-21-1-11 6-21-2z" fill="#1f8055"/><path d="m75 18 31 44q-8 7-16 2-7 6-15 1-8 5-15-1-8 5-16-2z" fill="#2ca06a"/><path d="m75 3 5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2z" fill="#ffcf5a"/><g><circle cx="66" cy="56" r="4" fill="#ff6b6b"/><circle cx="86" cy="52" r="4" fill="#ffd166"/><circle cx="54" cy="86" r="5" fill="#3de0ff"/><circle cx="78" cy="80" r="4.500" fill="#ff7abe"/><circle cx="98" cy="88" r="5" fill="#ffd166"/><circle cx="42" cy="117" r="5" fill="#ffd166"/><circle cx="70" cy="110" r="5" fill="#ff6b6b"/><circle cx="102" cy="116" r="5" fill="#96f0aa"/></g></svg>
-    <div>
+{% import 'components/yilbasi_svg.html' as ys %}
+{% macro kucuk(x, b, w, k1, k2, k3, g, genis=False) %}<div class="ya-ana-orman{{ ' genis' if genis }}" style="--x:{{ x }}%;--b:{{ b }}px;--w:{{ w }}px;--g:-{{ g }}s"><svg viewBox="0 0 150 146"><path d="M67 122h16v24H67z" fill="#6b4531"/><path d="m75 66 52 56q-13 9-26 2-13 8-26 1-13 7-26-1-13 7-26-2z" fill="{{ k1 }}"/><path d="m75 42 42 50q-10 8-21 2-10 7-21 1-11 6-21-1-11 6-21-2z" fill="{{ k2 }}"/><path d="m75 18 31 44q-8 7-16 2-7 6-15 1-8 5-15-1-8 5-16-2z" fill="{{ k3 }}"/><path d="m75 3 5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2z" fill="#ffcf5a"/><circle cx="66" cy="56" r="4.5" fill="#ff6b6b"/><circle cx="86" cy="52" r="4.5" fill="#ffd166"/><circle cx="54" cy="86" r="5" fill="#3de0ff"/><circle cx="78" cy="80" r="5" fill="#ff7abe"/><circle cx="98" cy="88" r="5" fill="#ffd166"/><circle cx="42" cy="117" r="5.5" fill="#ffd166"/><circle cx="70" cy="110" r="5.5" fill="#ff6b6b"/><circle cx="102" cy="116" r="5.5" fill="#96f0aa"/></svg></div>{% endmacro %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/yilbasi_ana.css') }}">
+{{ ys.semboller() }}
+<section class="ya-ana" id="ya-ana" aria-labelledby="ya-ana-baslik">
+    <div aria-hidden="true">
+        <div class="ya-ana-gok"></div>
+        <svg class="ya-ana-yildizlar" viewBox="0 0 1600 330" preserveAspectRatio="xMidYMin slice"><circle cx="377" cy="34" r="1.6"/><circle cx="247" cy="21" r="1.6"/><circle cx="1468" cy="264" r="2.2"/><circle cx="355" cy="177" r="1.4"/><circle cx="276" cy="35" r="1.3"/><circle cx="1483" cy="273" r="2.3"/><circle cx="1280" cy="63" r="1.4"/><circle cx="1003" cy="241" r="2.4"/><circle cx="1408" cy="28" r="1.9"/><circle cx="1074" cy="166" r="1.2"/><circle cx="757" cy="29" r="2.5"/><circle cx="1384" cy="180" r="1.4"/><circle cx="1454" cy="188" r="2.4"/><circle cx="1356" cy="167" r="1.6"/><circle cx="958" cy="142" r="1.2"/><circle cx="488" cy="268" r="1.0"/><circle cx="74" cy="206" r="1.4"/><circle cx="855" cy="155" r="1.5"/><circle cx="1595" cy="64" r="1.6"/><circle cx="324" cy="208" r="1.4"/><circle cx="569" cy="246" r="1.4"/><circle cx="893" cy="298" r="1.1"/><circle cx="98" cy="75" r="2.2"/><circle cx="984" cy="78" r="1.5"/><circle cx="284" cy="151" r="1.0"/><circle cx="1115" cy="295" r="2.5"/><circle cx="1175" cy="316" r="0.9"/><circle cx="462" cy="318" r="2.2"/><circle cx="656" cy="311" r="2.0"/><circle cx="1308" cy="96" r="1.2"/><circle cx="710" cy="45" r="1.5"/><circle cx="1538" cy="109" r="0.9"/><circle cx="71" cy="55" r="2.2"/><circle cx="580" cy="95" r="1.1"/><circle cx="1570" cy="139" r="1.3"/><circle cx="94" cy="18" r="1.2"/><circle cx="1082" cy="49" r="1.0"/><circle cx="785" cy="82" r="2.6"/><circle cx="195" cy="174" r="2.2"/><circle cx="654" cy="325" r="1.7"/><circle cx="386" cy="135" r="1.0"/><circle cx="673" cy="82" r="2.4"/><circle cx="1329" cy="164" r="1.0"/><circle cx="407" cy="79" r="1.3"/><circle cx="370" cy="287" r="1.1"/><circle cx="82" cy="306" r="1.9"/><circle cx="1584" cy="132" r="2.4"/><circle cx="1046" cy="260" r="2.2"/><circle cx="790" cy="30" r="1.3"/><circle cx="1398" cy="296" r="2.5"/><circle cx="538" cy="216" r="2.3"/><circle cx="1027" cy="268" r="1.8"/><circle cx="1047" cy="226" r="1.4"/><circle cx="1476" cy="315" r="1.0"/><circle cx="1553" cy="317" r="2.0"/><circle cx="71" cy="296" r="1.1"/><circle cx="1549" cy="220" r="1.0"/><circle cx="267" cy="209" r="1.9"/><circle cx="1194" cy="306" r="1.3"/><circle cx="5" cy="304" r="0.9"/><circle cx="1402" cy="38" r="2.3"/><circle cx="1252" cy="289" r="1.8"/><circle cx="1405" cy="66" r="2.0"/><circle cx="529" cy="294" r="2.2"/><circle cx="754" cy="173" r="0.9"/><circle cx="54" cy="196" r="1.7"/><circle cx="1383" cy="200" r="1.1"/><circle cx="580" cy="253" r="1.8"/><circle cx="16" cy="276" r="2.3"/><circle cx="136" cy="179" r="1.5"/></svg>
+        <div class="ya-ana-ay"></div><div class="ya-ana-kayan"></div>
+        <div class="ya-ana-kizak"><svg viewBox="0 0 270 80"><path d="M70 44h150" stroke="#ffcf5a" stroke-width="1.8"/><g transform="translate(125 0)"><path d="M10 44c0-8 6-12 16-12h14l8-14 8 2 4 7-8 4-6 14-4 5 3 14h-4l-6-13H20l-7 13H9l4-14z" fill="#a8693c"/><path d="M50 19c-6-4-7-10-5-15M54 18c0-6 4-9 8-11M47 10l-6-3M57 12l6 1" stroke="#e8c79a" stroke-width="2.400" fill="none" stroke-linecap="round"/><circle cx="61" cy="26" r="1.8" fill="#3b2036"/></g><g transform="translate(200 0)"><path d="M10 44c0-8 6-12 16-12h14l8-14 8 2 4 7-8 4-6 14-4 5 3 14h-4l-6-13H20l-7 13H9l4-14z" fill="#a8693c"/><path d="M50 19c-6-4-7-10-5-15M54 18c0-6 4-9 8-11M47 10l-6-3M57 12l6 1" stroke="#e8c79a" stroke-width="2.400" fill="none" stroke-linecap="round"/><circle cx="61" cy="26" r="3.4" fill="#ff3d4f"/></g><path d="M8 28c2 22 10 32 26 32h40c12 0 16-10 14-20-8 6-20 8-32 6-14-2-20-22-48-18z" fill="#d92b45"/><path d="M12 72h72c10 0 14-6 12-12M30 60v12M70 60v12" stroke="#ffcf5a" stroke-width="3" fill="none"/><path d="M10 32c-4-14 10-24 22-16 8 6 6 18 2 24z" fill="#8a5636"/><path d="M46 48c-2-16 4-24 14-24s16 10 14 24z" fill="#e5394e"/><circle cx="61" cy="19" r="8" fill="#ffd3b6"/><path d="M53 20c0 12 4 15 9 15s8-4 8-13c-4 3-12 3-17-2z" fill="#fff"/><path d="M52 16c0-12 14-14 20-4l4 6-8-2z" fill="#d92b45"/></svg></div>
+        <svg class="ya-ana-tepe arka" viewBox="0 0 1600 230" preserveAspectRatio="none"><path d="M0 96Q230 6 480 92T960 70t420-8 220 40v128H0z" fill="#6f7fc4"/><path d="M0 150Q300 62 640 146t560-30 400 22v92H0z" fill="#9db0e2"/></svg>
+        {{ kucuk(-4, 78, 150, '#4a248c', '#6a35b4', '#9d5cf0', 1) }}
+        {{ kucuk(33, 92, 118, '#2c627a', '#4d8ba3', '#a8d8e8', 3, True) }}
+        {{ kucuk(43, 74, 92, '#7a5118', '#b6802c', '#e3b45c', 2, True) }}
+        {{ kucuk(76, 104, 96, '#7a5118', '#b6802c', '#e3b45c', 4) }}
+        {{ kucuk(93, 70, 150, '#15603f', '#1f8055', '#2ca06a', 2) }}
+        <svg class="ya-ana-tepe on" viewBox="0 0 1600 118" preserveAspectRatio="none"><path d="M0 62Q360 4 800 40t800-6v84H0z" fill="#f1f6ff"/><path d="M0 92Q420 48 900 84t700-14v48H0z" fill="#dbe6fa"/></svg>
+        <div class="ya-ana-kardan">{{ ys.sus('kardanadam') }}</div>
+        <div class="ya-ana-kar"><i style="left:78%;width:6px;height:6px;animation-duration:8.6s;animation-delay:-5.8s"></i><i style="left:52%;width:8px;height:8px;animation-duration:7.5s;animation-delay:-3.2s"></i><i style="left:22%;width:5px;height:5px;animation-duration:6.1s;animation-delay:-9.5s"></i><i style="left:0%;width:8px;height:8px;animation-duration:5.3s;animation-delay:-10.0s"></i><i style="left:54%;width:8px;height:8px;animation-duration:10.5s;animation-delay:-8.6s"></i><i style="left:56%;width:4px;height:4px;animation-duration:10.6s;animation-delay:-5.6s"></i><i style="left:44%;width:4px;height:4px;animation-duration:8.7s;animation-delay:-4.3s"></i><i style="left:25%;width:4px;height:4px;animation-duration:8.6s;animation-delay:-10.8s"></i><i style="left:34%;width:6px;height:6px;animation-duration:7.6s;animation-delay:-6.7s"></i><i style="left:67%;width:8px;height:8px;animation-duration:8.7s;animation-delay:-3.1s"></i><i style="left:93%;width:8px;height:8px;animation-duration:6.2s;animation-delay:-8.7s"></i><i style="left:67%;width:8px;height:8px;animation-duration:10.3s;animation-delay:-0.8s"></i><i style="left:64%;width:4px;height:4px;animation-duration:10.4s;animation-delay:-3.6s"></i><i style="left:37%;width:5px;height:5px;animation-duration:6.0s;animation-delay:-9.7s"></i><i style="left:60%;width:6px;height:6px;animation-duration:8.1s;animation-delay:-8.3s"></i><i style="left:8%;width:8px;height:8px;animation-duration:7.2s;animation-delay:-8.9s"></i><i style="left:9%;width:8px;height:8px;animation-duration:6.1s;animation-delay:-10.9s"></i><i style="left:66%;width:4px;height:4px;animation-duration:11.0s;animation-delay:-0.8s"></i><i style="left:92%;width:5px;height:5px;animation-duration:10.9s;animation-delay:-1.9s"></i><i style="left:47%;width:6px;height:6px;animation-duration:10.3s;animation-delay:-2.4s"></i><i style="left:78%;width:5px;height:5px;animation-duration:9.0s;animation-delay:-9.4s"></i><i style="left:68%;width:5px;height:5px;animation-duration:10.3s;animation-delay:-2.6s"></i><i style="left:48%;width:5px;height:5px;animation-duration:6.3s;animation-delay:-4.0s"></i><i style="left:74%;width:6px;height:6px;animation-duration:8.2s;animation-delay:-5.8s"></i><i style="left:45%;width:8px;height:8px;animation-duration:9.8s;animation-delay:-5.6s"></i><i style="left:96%;width:6px;height:6px;animation-duration:6.9s;animation-delay:-4.8s"></i><i style="left:58%;width:6px;height:6px;animation-duration:6.5s;animation-delay:-9.9s"></i><i style="left:45%;width:4px;height:4px;animation-duration:8.4s;animation-delay:-9.1s"></i><i style="left:40%;width:5px;height:5px;animation-duration:7.3s;animation-delay:-0.3s"></i><i style="left:51%;width:4px;height:4px;animation-duration:7.7s;animation-delay:-10.6s"></i><i style="left:63%;width:6px;height:6px;animation-duration:7.1s;animation-delay:-8.8s"></i><i style="left:91%;width:4px;height:4px;animation-duration:9.5s;animation-delay:-5.3s"></i><i style="left:63%;width:4px;height:4px;animation-duration:7.9s;animation-delay:-6.6s"></i><i style="left:6%;width:8px;height:8px;animation-duration:10.5s;animation-delay:-0.8s"></i></div>
+    </div>
+    <div class="ya-ana-yazi">
     {% if _y.agac %}
-        <h2>{% if _y.acildi %}Mektupların açıldı! 🎆{% else %}Ağacında {{ _y.sayi }} dilek var{% endif %}</h2>
+        <h2 id="ya-ana-baslik">{% if _y.acildi %}Mektupların <em>açıldı!</em>{% elif _y.sayi %}Ağacında <em>{{ _y.sayi }} dilek</em> var{% else %}Ağacın <em>ilk dileğini</em> bekliyor{% endif %}</h2>
         <p>{% if _y.acildi %}Ağacında {{ _y.sayi }} dilek var. Mutlu yıllar!{% else %}Hepsi 1 Ocak 00.00’a kadar mühürlü. Linkini paylaş, dalların dolsun.{% endif %}</p>
-        <b class="cta">{{ 'Mektupları oku' if _y.acildi else 'Ağacıma git' }}</b>
+        <div class="ya-ana-dugmeler"><a href="/yilbasi/{{ _y.agac.kod }}">{{ 'Mektupları oku' if _y.acildi else 'Ağacıma git' }}</a>{% if not _y.acildi %}<button type="button" data-paylas="{{ _y.link }}">Linkimi paylaş</button>{% endif %}</div>
     {% else %}
-        <h2>Yılbaşı ağacını kur, dilekler sana gelsin</h2>
+        <h2 id="ya-ana-baslik">Yılbaşı ağacını kur, <em>dilekler sana gelsin</em></h2>
         <p>Linkini paylaş, arkadaşların süs seçip dilek assın. Mektuplar 1 Ocak 00.00’da açılır.</p>
-        <b class="cta">🎄 Ağacımı kur</b>
+        <div class="ya-ana-dugmeler"><a href="/yilbasi">🎄 Ağacımı kur</a></div>
     {% endif %}
     </div>
-    {% if not _y.acildi %}<div class="ybs-sayac" aria-hidden="true"><span><i data-yb="gun">00</i>gün</span><span><i data-yb="saat">00</i>saat</span><span><i data-yb="dk">00</i>dakika</span><span><i data-yb="sn">00</i>saniye</span></div>{% endif %}
-</a></div>
+    <button type="button" class="ya-ana-agac" aria-label="Ağacı silkele">
+        <span class="ya-ana-isima"></span>
+        <span class="ya-kutu">{{ ys.agac(_y.cizim, _y.agac.tema if _y.agac else 'klasik', _y.agac.tepe if _y.agac else 'yildiz', _y.tepeler) }}
+        {%- for s in _y.susler %}{% set yer = _y.cizim.yerler[loop.index0] %}<span class="ya-sus" style="left:{{ (yer[0] / 6)|round(2) }}%;top:{{ (yer[1] / 7.6)|round(2) }}%;animation-delay:{{ (loop.index0 * 0.07)|round(2) }}s,{{ (1 + loop.index0 * 0.07)|round(2) }}s">{{ ys.sus(s) }}</span>{% endfor %}</span>
+        <span class="ya-ana-balon">Dokun bana!</span>
+    </button>
+    {% if not _y.acildi %}<div class="ya-ana-sayac" aria-hidden="true"><small>Yeni yıla kalan</small><span><i data-yb="gun">00</i>gün</span><span><i data-yb="saat">00</i>saat</span><span><i data-yb="dk">00</i>dakika</span><span><i data-yb="sn">00</i>saniye</span></div>{% endif %}
+</section>
 {% if not _y.acildi %}<script src="{{ url_for('static', filename='js/yilbasi_sayac.js') }}"></script><script>ybSayac({{ _y.acilis }}, {{ _y.simdi }});</script>{% endif %}
+<script src="{{ url_for('static', filename='js/yilbasi_ana.js') }}"></script>
 {% endif %}

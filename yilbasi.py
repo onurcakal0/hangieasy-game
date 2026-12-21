@@ -259,8 +259,12 @@ def rotalari_kur(app, db, csrf, limiter, Kullanici, Bildirim, BildirimAbonelik, 
         if not tema_acik():
             return None
         agac = agacim()
+        # Kendi ağacı varsa dallarında gerçekten asılmış süsler, yoksa örnek bir ağaç görünür
+        susler = ([x for (x,) in db.session.query(YilbasiDilek.sus).filter_by(agac_id=agac.id)
+                   .order_by(YilbasiDilek.id).limit(26)] if agac else [list(SUSLER)[i * 5 % 12] for i in range(24)])
         return {'agac': agac, 'sayi': dilek_sayisi(agac) if agac else 0, 'acilis': _ms(ACILIS), 'simdi': _ms(simdi()),
-                'acildi': acildi_mi()}
+                'acildi': acildi_mi(), 'susler': susler, 'cizim': CIZIM, 'tepeler': TEPELER,
+                'link': kanonik + '/yilbasi/' + agac.kod if agac else ''}
 
     app.jinja_env.globals.update(yilbasi_head=yilbasi_head, yilbasi_vitrin=vitrin)
 
