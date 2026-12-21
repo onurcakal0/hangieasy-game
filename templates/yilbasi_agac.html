@@ -1,0 +1,159 @@
+{% import 'components/yilbasi_svg.html' as ys %}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>{{ agac.ad }} | HangiEasy Yılbaşı 2027</title>
+    <meta name="robots" content="noindex, follow">
+    {% set seo_aciklama_hazir = true %}
+    <meta property="og:title" content="{{ agac.ad }} 🎄 Bir dilek de sen as">
+    <meta property="og:description" content="Bir süs seç, dileğini yaz. Mektuplar 1 Ocak 2027 00.00’a kadar mühürlü.">
+    <meta property="og:image" content="https://www.hangieasy.com/og/yilbasi/{{ agac.kod }}.png?s={{ surum }}">
+    <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    {% include 'components/seo_head.html' %}
+    <script src="{{ url_for('static', filename='js/csrf.js') }}"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/yilbasi.css') }}">
+    {% include 'components/pwa_head.html' %}
+</head>
+<body class="yb" data-yilbasi="sahne">
+{{ ys.semboller() }}
+<div class="yb-kuzey" aria-hidden="true"></div>
+<header class="yb-ust">
+    <a href="/" class="logo">HangiEasy</a>
+    <nav>
+        {% if sahip %}<a href="/yilbasi/kur">Ağacımı düzenle</a>
+        {% elif benim %}<a href="/yilbasi/{{ benim.kod }}">🎄 Benim ağacım</a>
+        {% elif kabul %}<a href="/yilbasi/kur">🎄 Kendi ağacını kur</a>{% endif %}
+    </nav>
+</header>
+
+{% macro sayac() %}
+<div class="yb-sayac" role="timer" aria-label="2027’ye kalan süre">
+    <div><b data-yb="gun">00</b><span>gün</span></div><div><b data-yb="saat">00</b><span>saat</span></div>
+    <div><b data-yb="dk">00</b><span>dakika</span></div><div><b data-yb="sn">00</b><span>saniye</span></div>
+</div>
+{% endmacro %}
+
+<main class="yb-duzen">
+    <div class="yb-agac-kol">
+        <div class="yb-sahne">
+            <div class="ya" id="ya">{{ ys.agac(cizim, agac.tema, agac.tepe, tepeler) }}{{ ys.sus('kardanadam', 'yb-kardanadam') }}</div>
+            <div class="yb-isimlik">{{ agac.ad }}</div>
+            <div class="yb-sayfala" id="yb-sayfala" hidden><button type="button" aria-label="Önceki dilekler">‹</button><span></span><button type="button" aria-label="Sonraki dilekler">›</button></div>
+        </div>
+    </div>
+
+    <div>
+    {% if sahip %}
+        <section class="yb-kart">
+            <div data-once>
+                <h1><span class="yb-sayi" data-sayi>0</span> dilek asıldı</h1>
+                <p>Hepsi mühürlü. 1 Ocak 00.00’da buraya dön ve tek tek aç.</p>
+                {{ sayac() }}
+            </div>
+            <div data-sonra hidden>
+                <h1>Mutlu yıllar! 🎆</h1>
+                <p>Mühürler açıldı. Ağacında <b data-sayi>0</b> dilek var.</p>
+                <button type="button" class="yb-btn genis" id="yb-ac" hidden></button>
+            </div>
+            <div class="yb-asama" aria-hidden="true">{% for a in asamalar %}<i></i>{% endfor %}</div>
+            <p data-asama></p>
+        </section>
+
+        <section class="yb-kart">
+            <h2>Linkini paylaş, ağacın dolsun</h2>
+            <p>Linki açan herkes üye olmadan dilek asabilir.</p>
+            <div class="yb-link"><input id="yb-adres" readonly value="{{ link }}" aria-label="Ağacının linki" onfocus="this.select()"><button type="button" id="yb-kopya">Kopyala</button></div>
+            {% set metin = 'Yılbaşı ağacımı kurdum 🎄 Bir süs seç, bana dileğini yaz. 1 Ocak 00.00’da açacağım!' %}
+            <div class="yb-paylas">
+                <a class="wa" target="_blank" rel="noopener" href="https://wa.me/?text={{ (metin ~ ' ' ~ link)|urlencode }}">WhatsApp</a>
+                <button type="button" data-hikaye>📸 Hikâye görseli</button>
+                <a target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text={{ metin|urlencode }}&url={{ link|urlencode }}">X’te paylaş</a>
+                <button type="button" id="yb-diger">Diğer…</button>
+            </div>
+        </section>
+
+        <section class="yb-kart" data-once>
+            <h2>💌 2027’deki kendine yaz</h2>
+            <p>Bu yıldan ne kaldı, yeni yıldan ne bekliyorsun? Mektubun gece yarısına kadar sana da kapalı.</p>
+            <button type="button" class="yb-btn ikinci genis" data-dilek-ac>Kendime mektup yaz</button>
+        </section>
+
+        <section class="yb-kart" id="yb-liste-kart" hidden>
+            <h2>Dilek asanlar</h2>
+            <ul class="yb-liste" id="yb-liste"></ul>
+        </section>
+        <div class="yb-ayar"><a href="/yilbasi/kur">Ağacı düzenle</a><button type="button" id="yb-kabul"></button><button type="button" id="yb-sil">Ağacı sil</button></div>
+    {% else %}
+        <section class="yb-kart" id="yb-tesekkur" hidden>
+            <h1>Dileğin mühürlendi! 🎄</h1>
+            <p>{{ 'Ağacın sahibi şimdi açıp okuyabilir.' if acildi else 'Ağacın sahibi onu 1 Ocak 00.00’da açacak.' }} Sıra sende: kendi ağacını kur, dilekler sana gelsin.</p>
+            {% if benim %}<a class="yb-btn genis" href="/yilbasi/{{ benim.kod }}">Ağacıma git</a>{% else %}<a class="yb-btn genis" href="/yilbasi/kur">🎄 Kendi ağacımı kur</a>{% endif %}
+            <button type="button" class="yb-btn ikinci genis" id="yb-bir-daha" data-dilek-ac>Bir dilek daha as</button>
+        </section>
+        <section class="yb-kart" id="yb-davet">
+            <h1>{{ agac.ad }}</h1>
+            <p class="{{ 'yb-alinti' if agac.mesaj }}">{{ agac.mesaj or 'Bir süs seç, dileğini yaz, dala as.' }}</p>
+            {% if not kabul %}<p><b>Bu yılın ağaçları kapandı. Seneye görüşürüz!</b></p>
+            {% elif not agac.acik %}<p><b>Bu ağaç şu an yeni dilek almıyor.</b></p>
+            {% elif kalan <= 0 %}<p><b>Bu ağaca {{ 3 }} dilek astın, hepsi yerinde. 🎄</b></p>
+            {% else %}<button type="button" class="yb-btn genis" data-dilek-ac>Dilek as</button>{% endif %}
+        </section>
+        <section class="yb-kart">
+            <h2><span data-sayi>0</span> dilek asıldı</h2>
+            <div class="yb-asama" aria-hidden="true">{% for a in asamalar %}<i></i>{% endfor %}</div>
+            <p data-asama></p>
+            <div data-once>{{ sayac() }}<p>Dilekler 1 Ocak 00.00’a kadar mühürlü. Sonra da sitede yalnızca ağacın sahibi okur.</p></div>
+            <p data-sonra hidden>Mühürler açıldı. Dilekleri sitede yalnızca ağacın sahibi okur.</p>
+        </section>
+        {% if not benim and kabul %}
+        <section class="yb-kart"><h2>Senin ağacın nerede?</h2><p>Bir dakikada kur, linkini at, dilekler toplansın.</p><a class="yb-btn ikinci genis" href="/yilbasi/kur">Kendi ağacımı kur</a></section>
+        {% endif %}
+    {% endif %}
+    </div>
+</main>
+
+<dialog class="yb-pencere" id="yb-dilek" aria-labelledby="yb-d-baslik">
+    <button type="button" class="yb-kapat" aria-label="Kapat">×</button>
+    <form id="yb-form">
+        <h2 id="yb-d-baslik">{{ 'Kendine mektup' if sahip else 'Dileğini as' }}</h2>
+        <p>{{ 'Mühürlenir, 1 Ocak 00.00’da sen açarsın.' if sahip else 'Yalnızca ağacın sahibi okur. Astıktan sonra değiştiremezsin.' }}</p>
+        <div class="yb-alan">Süsünü seç
+            <fieldset class="yb-susler">{% for k, ad in susler.items() %}<label title="{{ ad }}"><input type="radio" name="sus" value="{{ k }}" aria-label="{{ ad }}" {{ 'checked' if loop.first }}>{{ ys.sus(k) }}</label>{% endfor %}</fieldset>
+        </div>
+        <label class="yb-alan">{{ 'Mektubun' if sahip else 'Dileğin' }}<textarea name="metin" maxlength="400" minlength="3" required placeholder="{{ 'Sevgili 2027’deki ben…' if sahip else 'Yeni yılda…' }}"></textarea></label>
+        <div class="yb-alt"><button type="button" id="yb-ilham">✨ İlham ver</button><span id="yb-harf">0 / 400</span></div>
+        {% if not sahip %}<label class="yb-alan">Adın<input name="isim" maxlength="30" minlength="2" required autocomplete="given-name" value="{{ k.kullanici_adi[:30] if k else '' }}" placeholder="Seni tanıyacağı bir ad"></label>{% endif %}
+        <input class="yb-tuzak" name="site" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <div class="yb-hata" id="yb-hata" role="alert" hidden></div>
+        <button type="submit" class="yb-btn genis" style="margin-top:18px">{{ 'Mühürle' if sahip else 'Ağaca as' }}</button>
+    </form>
+</dialog>
+
+{% if sahip %}
+<dialog class="yb-pencere yb-mektup" id="yb-mektup" aria-labelledby="yb-kimden">
+    <button type="button" class="yb-kapat" aria-label="Kapat">×</button>
+    <h2 id="yb-kimden" style="margin:6px 48px 0"></h2>
+    <button type="button" class="yb-zarf" id="yb-zarf" aria-label="Mektubu aç"><span class="arka"></span><span class="kagit"></span><span class="on"></span><span class="kapak"></span><span class="muhur">HE</span></button>
+    <article class="yb-yazi" aria-live="polite"><p id="yb-metin"></p><footer><span id="yb-imza"></span><small id="yb-tarih"></small></footer></article>
+    <div class="yb-gez"><button type="button" class="yb-btn ikinci" id="yb-once">‹ Önceki</button><span id="yb-kacinci"></span><button type="button" class="yb-btn ikinci" id="yb-sonra">Sonraki ›</button></div>
+</dialog>
+{% endif %}
+<div class="yb-toast" id="yb-toast" role="status"></div>
+
+{% set ilham_misafir = ['Yeni yılda gülmekten karnın ağrısın, başka hiçbir yerin ağrımasın.', 'Ertelediğin o şeyi 2027’de yap. Ben alkışlamak için ilk sırada olacağım.', 'Şarjın hiç bitmesin, çayın hiç soğumasın, keyfin hiç kaçmasın.', 'Bu yıl en çok seninle güldüm. Yenisinde rekoru kıralım.', 'Kalbinden geçen, yolunun üstüne çıksın.', '2027 sana iyi davransın. Davranmazsa bana söyle, konuşurum.'] %}
+{% set ilham_ben = ['Sevgili 2027’deki ben, bu yıl en çok gurur duyduğum şey…', 'Umarım artık şunu dert etmiyorsundur: …', 'Bu mektubu okurken yanında kimler var? Onlara benden sarıl.', 'Yeni yıldan üç şey istiyorum: …'] %}
+<script type="application/json" id="yb-veri">{{ {'veri': veri, 'sahip': sahip, 'kod': agac.kod, 'ad': agac.ad, 'link': link, 'metin': 'Yılbaşı ağacıma bir dilek as 🎄', 'yerler': cizim.yerler, 'boy': sayfa_boyu, 'asamalar': asamalar, 'acilis': acilis, 'hikaye': '/og/yilbasi/' ~ agac.kod ~ '-hikaye.png?s=' ~ surum, 'ilham': ilham_ben if sahip else ilham_misafir}|tojson }}</script>
+<script src="{{ url_for('static', filename='js/yilbasi_sayac.js') }}"></script>
+<script src="{{ url_for('static', filename='js/yilbasi_agac.js') }}"></script>
+{% include 'components/pwa.html' %}
+</body>
+</html>

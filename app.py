@@ -68,8 +68,18 @@ app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
 csrf = CSRFProtect(app)
 
 # Rate Limiting (Kaba Kuvvet Koruması - sadece belirtilen rotalara uygulanır)
+def istemci_ip():
+    """Ziyaretçinin gerçek IP'si. Site Cloudflare + nginx arkasında: uygulamaya her istek 127.0.0.1'den
+    gelir; o adres kullanılırsa istek limitleri kişi başı değil bütün site için ortak olur."""
+    ip = get_remote_address()
+    if ip in ('127.0.0.1', '::1'):
+        vekil = request.headers.get('CF-Connecting-IP') or request.headers.get('X-Forwarded-For', '').split(',')[-1]
+        return vekil.strip()[:64] or ip
+    return ip
+
+
 limiter = Limiter(
-    get_remote_address,
+    istemci_ip,
     app=app,
     default_limits=[],
     storage_uri="memory://"
@@ -334,6 +344,8 @@ import milyoner
 MilyonerSonuc, MilyonerAktif = milyoner.modelleri_tanimla(db)
 import lig
 LigUye, LigHafta, LigSonuc = lig.modelleri_tanimla(db)
+import yilbasi as yilbasi_modulu
+YilbasiAgac, YilbasiDilek = yilbasi_modulu.modelleri_tanimla(db)
 
 # Veritabanını kuran kodun (Burası doğru, kalsın)
 with app.app_context():
@@ -529,7 +541,7 @@ def admin_gerekli(f):
     return sarmal
 
 def _oturum_veya_ip():
-    return session.get('kullanici_adi') or get_remote_address()
+    return session.get('kullanici_adi') or istemci_ip()
 
 # Mağaza fiyatları sunucuda tutulur; istemciden gelen fiyat dikkate alınmaz.
 MAGAZA_URUNLERI = {
@@ -1931,6 +1943,8 @@ kozmetik.rotalari_kur(app, db, aktif_kullanici_getir)
 LIG = lig.rotalari_kur(app, db, Kullanici, OyunSonuc, MilyonerSonuc, LigUye, LigHafta, LigSonuc, aktif_kullanici_getir)
 MILYONER = milyoner.rotalari_kur(app, db, csrf, limiter, Kullanici, MilyonerSonuc, MilyonerAktif,
                                  aktif_kullanici_getir, KANONIK_SITE)
+YILBASI = yilbasi_modulu.rotalari_kur(app, db, csrf, limiter, Kullanici, Bildirim, BildirimAbonelik,
+                                      YilbasiAgac, YilbasiDilek, aktif_kullanici_getir, KANONIK_SITE)
 import hangisi_tasi
 with app.app_context():
     try:
@@ -2421,6 +2435,12 @@ def _oyunu_tamamen_sil(oyun):
     YayinOdasi.query.filter_by(oyun_id=oyun.id).delete()
     db.session.delete(oyun)
 
+def _sonraki_sayfa():
+    """Girişten önce açılmak istenen sayfa (oturumda saklanır). Yalnızca bilinen iç adresler kabul edilir."""
+    adres = session.pop('sonra', None)
+    return adres if adres == '/yilbasi/kur' else None
+
+
 @app.route('/kayit', methods=['GET', 'POST'])
 @limiter.limit("5 per minute", methods=['POST'])
 def kayit():
@@ -2492,7 +2512,7 @@ def dogrula():
         
     if kullanici.onayli_mi:
         session.pop('onay_bekleyen_eposta', None)
-        return render_template('dogrulama_basarili.html')
+        return render_template('dogrulama_basarili.html', sonra=_sonraki_sayfa())
 
     if request.method == 'POST':
         girilen_kod = request.form.get('kod')
@@ -2526,7 +2546,7 @@ def dogrula():
                     pass
             # ------------------------------------------
             
-            return render_template('dogrulama_basarili.html')
+            return render_template('dogrulama_basarili.html', sonra=_sonraki_sayfa())
         else:
             flash("Hatalı kod girdiniz! Lütfen e-postanızı kontrol edin.", "error")
             
@@ -2542,7 +2562,7 @@ def giris():
             session['kullanici_adi'] = kullanici.kullanici_adi
             session['onayli_mi'] = kullanici.onayli_mi  # Profile banner için
             session['rol'] = kullanici.rol or 'uye'
-            return redirect(url_for('dashboard'))
+            return redirect(_sonraki_sayfa() or url_for('dashboard'))
         else:
             hata = "Kullanıcı adı veya şifre hatalı!"
     return render_template('giris.html', hata=hata)
@@ -2978,7 +2998,7 @@ def serve_sitemap_xml():
     """Veritabanındaki tüm testler, Hangisi oyunları ve blog yazılarıyla güncel sitemap."""
     from xml.sax.saxutils import escape as xml_escape
     sabit = ['/', '/en', '/passaparola', '/guess-valorant', '/guess-lol', '/guess-turkey',
-             '/guess-world', '/guess-word', '/world-cup-2026', '/kim-he-coiner-olmak-ister', '/blog',
+             '/guess-world', '/guess-word', '/world-cup-2026', '/kim-he-coiner-olmak-ister', '/yilbasi', '/blog',
              '/turkiye-ne-kadar-biliyor', '/en/how-much-do-people-know',
              '/hangi-hikaye', '/komplike-futbol', '/hakkimizda', '/iletisim',
              '/veri-gizlilik', '/kullanici-sozlesmesi', '/aydinlatma-metni']
@@ -3013,6 +3033,7 @@ def hesabi_sil():
 
 def _kullaniciyi_tamamen_sil(kullanici):
     """Kullanıcıyı ve ona bağlı tüm verileri siler (commit etmez)."""
+    YILBASI['kullanici_verisini_sil'](kullanici.id)
     gunluk.GunlukSonuc.query.filter_by(kullanici_id=kullanici.id).delete()
     BildirimAbonelik.query.filter_by(kullanici_id=kullanici.id).delete()
     for model in (Yorum, Begeni):

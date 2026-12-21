@@ -1,0 +1,69 @@
+{# Yılbaşı ağacı çizimi ve süs simgeleri. Geometri yilbasi.py'den (cizim) gelir. #}
+{% macro semboller() %}
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+        <radialGradient id="yg-kirmizi" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff9a9a"/><stop offset=".35" stop-color="#e5394e"/><stop offset="1" stop-color="#8d1230"/></radialGradient>
+        <radialGradient id="yg-mavi" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#b6ecff"/><stop offset=".35" stop-color="#3f93ff"/><stop offset="1" stop-color="#1c3f9c"/></radialGradient>
+        <linearGradient id="yg-altin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b3"/><stop offset=".5" stop-color="#ffc83d"/><stop offset="1" stop-color="#d98a10"/></linearGradient>
+        <linearGradient id="yg-pembe" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9ccb"/><stop offset="1" stop-color="#ff2f7f"/></linearGradient>
+    </defs>
+    <symbol id="ys-top_kirmizi" viewBox="0 0 64 64"><path d="M26 8h12v9H26z" fill="#e6be5a"/><circle cx="32" cy="38" r="23" fill="url(#yg-kirmizi)"/><path d="M10 36c14 8 30 8 44 0v7c-14 8-30 8-44 0z" fill="#ffe3b0" opacity=".85"/></symbol>
+    <symbol id="ys-top_mavi" viewBox="0 0 64 64"><path d="M26 8h12v9H26z" fill="#e6be5a"/><circle cx="32" cy="38" r="23" fill="url(#yg-mavi)"/><g fill="#fff" opacity=".9"><circle cx="20" cy="40" r="2.6"/><circle cx="32" cy="46" r="2.6"/><circle cx="44" cy="40" r="2.6"/><circle cx="26" cy="29" r="2.6"/><circle cx="39" cy="29" r="2.6"/></g></symbol>
+    <symbol id="ys-can" viewBox="0 0 64 64"><path d="M32 8c3 0 5 2 5 5 9 3 12 11 13 21l5 12H9l5-12c1-10 4-18 13-21 0-3 2-5 5-5z" fill="url(#yg-altin)"/><circle cx="32" cy="51" r="6" fill="#b86c0c"/><path d="M20 14c-7-6-12-1-9 3s9 3 13-1zM44 14c7-6 12-1 9 3s-9 3-13-1z" fill="#e5394e"/></symbol>
+    <symbol id="ys-baston" viewBox="0 0 64 64"><path d="M26 58V24a10 10 0 0 1 20 0v5" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/><path d="M26 58V24a10 10 0 0 1 20 0v5" fill="none" stroke="#e5394e" stroke-width="10" stroke-dasharray="7 8"/></symbol>
+    <symbol id="ys-yildiz" viewBox="0 0 64 64"><path d="m32 6 7.6 16.4 18 2.2-13.3 12.3 3.5 17.7L32 45.7l-15.8 8.9 3.5-17.7L6.4 24.6l18-2.2z" fill="url(#yg-altin)" stroke="#fff3c4" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+    <symbol id="ys-kalp" viewBox="0 0 64 64"><path d="M32 56C8 40 6 27 9 19c4-10 18-10 23 0 5-10 19-10 23 0 3 8 1 21-23 37z" fill="url(#yg-pembe)"/><path d="M16 22c2-5 6-6 9-5" stroke="#fff" stroke-width="3.5" stroke-linecap="round" fill="none" opacity=".8"/></symbol>
+    <symbol id="ys-kar" viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="#2d6fae" opacity=".55"/><g stroke="#eefaff" stroke-width="4" stroke-linecap="round" fill="none"><path d="M32 9v46M12 20.500l40 23M12 43.500l40-23"/><path d="m26 13 6 6 6-6M26 51l6-6 6 6M12 29l8-3-1-8M52 35l-8 3 1 8M12 35l8 3-1 8M52 29l-8-3 1-8"/></g></symbol>
+    <symbol id="ys-corap" viewBox="0 0 64 64"><path d="M22 16h22v22c0 4-2 6-5 8L25 56c-6 4-14 0-14-6 0-4 2-6 5-8l6-5z" fill="#e5394e"/><path d="M11 50c0-4 2-6 5-8l9 14c-6 4-14 0-14-6z" fill="#3ddc97"/><rect x="18" y="8" width="30" height="12" rx="6" fill="#fff6ee"/></symbol>
+    <symbol id="ys-kardanadam" viewBox="0 0 64 64"><circle cx="32" cy="45" r="16" fill="#f4faff"/><circle cx="32" cy="25" r="12" fill="#fff"/><path d="M19 15h26v4H19zM24 4h16v12H24z" fill="#3b2566"/><path d="M24 11h16v4H24z" fill="#e5394e"/><circle cx="28" cy="23" r="1.800" fill="#22143f"/><circle cx="37" cy="23" r="1.800" fill="#22143f"/><path d="m32 26 9 2-9 2z" fill="#ff9f1c"/><path d="M21 34c7 4 15 4 22 0l1 5c-8 4-16 4-24 0z" fill="#ff3d9a"/><circle cx="32" cy="45" r="2" fill="#3b2566"/><circle cx="32" cy="52" r="2" fill="#3b2566"/></symbol>
+    <symbol id="ys-kurabiye" viewBox="0 0 64 64"><path d="M32 6a11 11 0 0 1 9 17l11 2a5 5 0 0 1 0 10l-10 1 6 16a5.500 5.500 0 0 1-10 4l-6-11-6 11a5.500 5.500 0 0 1-10-4l6-16-10-1a5 5 0 0 1 0-10l11-2a11 11 0 0 1 9-17z" fill="#c07a3e"/><g fill="none" stroke="#fff6ee" stroke-width="2.500" stroke-linecap="round"><path d="M27 20c3 3 7 3 10 0M13 28v4M51 28v4M19 50l6 3M45 50l-6 3"/></g><circle cx="28" cy="14" r="2" fill="#fff6ee"/><circle cx="36" cy="14" r="2" fill="#fff6ee"/><circle cx="32" cy="30" r="2.400" fill="#e5394e"/><circle cx="32" cy="38" r="2.400" fill="#3ddc97"/></symbol>
+    <symbol id="ys-hediye" viewBox="0 0 64 64"><rect x="10" y="26" width="44" height="30" rx="4" fill="#8b5cf6"/><rect x="7" y="18" width="50" height="12" rx="4" fill="#a78bfa"/><path d="M28 18h8v38h-8z" fill="#ffd166"/><path d="M32 18c-4-12-18-13-17-5 1 5 10 6 17 5zM32 18c4-12 18-13 17-5-1 5-10 6-17 5z" fill="none" stroke="#ffd166" stroke-width="4.500"/></symbol>
+    <symbol id="ys-futbol" viewBox="0 0 64 64"><circle cx="32" cy="34" r="24" fill="#fbfbff"/><path d="m32 24 9 7-3.500 10h-11L23 31z" fill="#261847"/><path d="M32 24V11M41 31l13-5M37.500 41l8 12M26.500 41l-8 12M23 31l-13-5" stroke="#261847" stroke-width="2.500"/><path d="m25 11 7 4 7-4c-5-2-9-2-14 0zM55 26l-3 8 4 6c1-5 1-9-1-14zM9 26l3 8-4 6c-1-5-1-9 1-14zM41 56l5-3 5-3c-3 4-6 5-10 6zM23 56l-5-3-5-3c3 4 6 5 10 6z" fill="#261847"/></symbol>
+</svg>
+{% endmacro %}
+
+{% macro sus(ad, sinif='') %}<svg class="{{ sinif }}" viewBox="0 0 64 64" aria-hidden="true"><use href="#ys-{{ ad }}"/></svg>{% endmacro %}
+
+{% macro tepe_ciz(ad) %}
+<g class="ya-tepe" data-tepe="{{ ad }}">
+    {% if ad == 'kalp' %}<path d="M300 130c-52-34-54-62-46-78 10-20 38-19 46 3 8-22 36-23 46-3 8 16 6 44-46 78z" fill="url(#yg-pembe)"/>
+    {% elif ad == 'kar' %}<g stroke="#eefaff" stroke-width="7" stroke-linecap="round" fill="none"><path d="M300 42v92M260 65l80 46M260 111l80-46"/><path d="m287 50 13 13 13-13M287 126l13-13 13 13M262 82l17-5-4-17M338 94l-17 5 4 17M262 94l17 5-4 17M338 82l-17-5 4-17"/></g>
+    {% elif ad == 'top' %}<svg x="254" y="38" width="92" height="98" viewBox="6 8 52 52"><use href="#ys-futbol"/></svg>
+    {% else %}<path d="m300 38 14 31 34 4-25 23 6.500 33.500L300 113l-29.500 16.500L277 96l-25-23 34-4z" fill="url(#yg-altin)" stroke="#fff3c4" stroke-width="2" stroke-linejoin="round"/>{% endif %}
+</g>
+{% endmacro %}
+
+{# cizim: yilbasi.CIZIM  · temalar: yilbasi.TEMALAR #}
+{% macro agac(cizim, tema, tepe, tepeler) %}
+<svg class="ya-svg" viewBox="0 0 600 760" data-tema="{{ tema }}" data-tepe="{{ tepe }}" aria-hidden="true">
+    <defs>
+        <radialGradient id="ya-hale"><stop offset="0" stop-color="#ffe08a" stop-opacity=".75"/><stop offset="1" stop-color="#ffe08a" stop-opacity="0"/></radialGradient>
+        <radialGradient id="ya-zemin"><stop offset="0" stop-color="#1b1240" stop-opacity=".45"/><stop offset="1" stop-color="#1b1240" stop-opacity="0"/></radialGradient>
+        <linearGradient id="ya-kat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--ya-2)"/><stop offset="1" stop-color="var(--ya-1)"/></linearGradient>
+    </defs>
+    <ellipse cx="300" cy="738" rx="270" ry="20" fill="url(#ya-zemin)"/>
+    <path d="M276 660h48l5 82h-58z" fill="#5c3a28"/><path d="M276 660h16l-3 82h-18z" fill="#7a4f37"/>
+    <g class="ya-govde">
+    {% for i in range(5, -1, -1) %}
+        <path d="{{ cizim.katlar[i] }}" fill="var(--ya-golge)" transform="translate(0 6)"/>
+        <path d="{{ cizim.katlar[i] }}" fill="url(#ya-kat)"/>
+        <path d="{{ cizim.igneler[i][0] }}" class="ya-igne"/>
+        <path d="{{ cizim.igneler[i][1] }}" class="ya-igne acik"/>
+        {% if tema == 'karli' or tema == '*' %}<path d="{{ cizim.katlar[i] }}" class="ya-kar" fill="none"/>{% endif %}
+    {% endfor %}
+    </g>
+    <g class="ya-isiklar">
+    {% for tel, noktalar in cizim.zincirler %}
+        <path d="{{ tel }}" fill="none" stroke="var(--ya-golge)" stroke-width="1.6" opacity=".7"/>
+        {% for x, y in noktalar %}<circle cx="{{ x }}" cy="{{ y }}" r="4.6" class="r{{ (loop.index0 + loop.length) % 5 }}"/>{% endfor %}
+    {% endfor %}
+    </g>
+    <circle class="ya-hale" cx="300" cy="86" r="96" fill="url(#ya-hale)"/>
+    {% if tepe == '*' %}{% for t in tepeler %}{{ tepe_ciz(t) }}{% endfor %}{% else %}{{ tepe_ciz(tepe) }}{% endif %}
+    <g class="ya-hediyeler">
+        <svg x="96" y="668" width="84" height="84" viewBox="0 0 64 64"><use href="#ys-hediye"/></svg>
+        <svg x="408" y="676" width="74" height="74" viewBox="0 0 64 64" style="filter:hue-rotate(95deg)"><use href="#ys-hediye"/></svg>
+        <svg x="172" y="694" width="58" height="58" viewBox="0 0 64 64" style="filter:hue-rotate(210deg)"><use href="#ys-hediye"/></svg>
+    </g>
+</svg>
+{% endmacro %}

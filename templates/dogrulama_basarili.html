@@ -37,8 +37,8 @@
             Tebrikler, e-posta adresini doğruladın ve HangiEasy arenasına resmi olarak giriş yaptın! <br><br>
             🎁 <strong>Büyük Başlangıç:</strong> Hesabına <strong style="color: #ff9f1c;">100 HE-Coin</strong> eklendi! Artık zekanı konuşturup mağazadan dilediğini alabilirsin.
         </div>
-        <a href="/giris" style="text-decoration: none;">
-            <button type="button">SİSTEME GİRİŞ YAP ➔</button>
+        <a href="{{ sonra or '/giris' }}" style="text-decoration: none;">
+            <button type="button">{{ '🎄 YILBAŞI AĞACINI KUR ➔' if sonra else 'SİSTEME GİRİŞ YAP ➔' }}</button>
         </a>
     </div>
 </body>

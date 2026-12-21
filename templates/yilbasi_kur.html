@@ -1,0 +1,73 @@
+{% import 'components/yilbasi_svg.html' as ys %}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Yılbaşı Ağacını Kur | HangiEasy</title>
+    <meta name="robots" content="noindex">
+    {% include 'components/seo_head.html' %}
+    <script src="{{ url_for('static', filename='js/csrf.js') }}"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/yilbasi.css') }}">
+    <style>
+        .secim { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; border: 0; }
+        .secim label { position: relative; cursor: pointer; text-align: center; font-size: 12.5px; font-weight: 700; }
+        .secim input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+        .secim i { display: grid; place-items: center; height: 58px; margin-bottom: 5px; border-radius: 15px; border: 2px solid transparent; background: var(--r, rgba(255, 255, 255, .08)); font-style: normal; font-size: 26px; }
+        .secim input:checked + i { border-color: var(--yb-altin); box-shadow: 0 0 0 3px rgba(255, 207, 90, .22); }
+        .secim input:focus-visible + i { outline: 2px solid #fff; }
+    </style>
+</head>
+<body class="yb yanik hediyeli" data-yilbasi="sahne">
+{{ ys.semboller() }}
+<header class="yb-ust"><a href="/" class="logo">HangiEasy</a><nav><a href="{{ '/yilbasi/' ~ benim.kod if benim else '/yilbasi' }}">Geri</a></nav></header>
+{% set tema = benim.tema if benim else 'klasik' %}{% set tepe = benim.tepe if benim else 'yildiz' %}
+<main class="yb-duzen">
+    <div class="yb-agac-kol"><div class="yb-sahne">
+        <div class="ya" id="ya">{{ ys.agac(cizim, '*', '*', tepeler)|replace('data-tema="*" data-tepe="*"', 'data-tema="' ~ tema ~ '" data-tepe="' ~ tepe ~ '"')|safe }}</div>
+        <div class="yb-isimlik" id="isimlik">{{ benim.ad if benim else onerilen }}</div>
+    </div></div>
+    <form class="yb-kart" id="kur">
+        <h1>{{ 'Ağacını düzenle' if benim else 'Ağacını kur' }}</h1>
+        <p>{{ 'Asılan dilekler yerinde kalır.' if benim else 'Seç, adını koy, linkini paylaş. Hepsi bu.' }}</p>
+        <label class="yb-alan">Ağacının adı<input name="ad" required minlength="2" maxlength="40" value="{{ benim.ad if benim else onerilen }}"></label>
+        <div class="yb-alan">Renk<fieldset class="secim">
+            {% for k, t in temalar.items() %}<label><input type="radio" name="tema" value="{{ k }}" {{ 'checked' if k == tema }}><i style="--r: linear-gradient(135deg, rgb{{ t[1][2] }}, rgb{{ t[1][0] }})"></i>{{ t[0] }}</label>{% endfor %}
+        </fieldset></div>
+        <div class="yb-alan">Tepe süsü<fieldset class="secim">
+            {% for k, ad in tepeler.items() %}<label><input type="radio" name="tepe" value="{{ k }}" {{ 'checked' if k == tepe }}><i>{{ {'yildiz': '⭐', 'kalp': '💗', 'kar': '❄️', 'top': '⚽'}[k] }}</i>{{ ad }}</label>{% endfor %}
+        </fieldset></div>
+        <label class="yb-alan">Ziyaretçilere notun <span style="font-weight:500;color:#b5a6d8">(isteğe bağlı)</span><input name="mesaj" maxlength="140" value="{{ benim.mesaj if benim else '' }}" placeholder="Örn: 2026’da beni güldürenler, buraya!"></label>
+        <div class="yb-hata" id="hata" role="alert" hidden></div>
+        <button class="yb-btn genis" type="submit">{{ 'Kaydet' if benim else 'Ağacımı kur' }}</button>
+        <p style="font-size:13px;margin-top:12px">Ağacını linki olan herkes görebilir. Ağaç adına telefon, adres gibi özel bilgilerini yazma.</p>
+    </form>
+</main>
+<script>
+(function () {
+    var f = document.getElementById('kur'), svg = document.querySelector('.ya-svg'), h = document.getElementById('hata');
+    f.addEventListener('input', function () {
+        svg.dataset.tema = f.tema.value; svg.dataset.tepe = f.tepe.value;
+        document.getElementById('isimlik').textContent = f.ad.value.trim() || 'Ağacının adı';
+    });
+    var Y = {{ cizim.yerler|tojson }}, S = {{ susler.keys()|list|tojson }}, ya = document.getElementById('ya');
+    if (!{{ 'true' if benim else 'false' }}) Y.slice(0, 12).forEach(function (y, i) {
+        var s = document.createElement('span'); s.className = 'ya-sus'; s.style.left = y[0] / 6 + '%'; s.style.top = y[1] / 7.6 + '%';
+        s.innerHTML = '<svg viewBox="0 0 64 64"><use href="#ys-' + S[i % S.length] + '"/></svg>'; ya.appendChild(s);
+    });
+    f.addEventListener('submit', function (e) {
+        e.preventDefault(); h.hidden = true; var b = f.querySelector('[type=submit]'); b.disabled = true;
+        fetch('/api/yilbasi/kaydet', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ad: f.ad.value, mesaj: f.mesaj.value, tema: f.tema.value, tepe: f.tepe.value }) })
+            .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.hata || 'Kaydedilemedi, tekrar dene.'); location.href = j.adres; }); })
+            .catch(function (x) { h.textContent = x.message; h.hidden = false; b.disabled = false; });
+    });
+})();
+</script>
+</body>
+</html>

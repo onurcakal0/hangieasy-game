@@ -1,0 +1,114 @@
+{% import 'components/yilbasi_svg.html' as ys %}
+{% set sss = [
+    ('Dileklerimi başka biri okuyabilir mi?', 'Sitede dilekleri yalnızca ağacın sahibi okuyabilir. Ağacını açan diğer kişiler süsleri ve toplam sayıyı görür; yazılanları ve kimin yazdığını görmez.'),
+    ('Mektuplar ne zaman açılır?', '1 Ocak 2027 saat 00.00’da, Türkiye saatiyle. O ana kadar ağacın sahibi bile dileklerin içeriğini göremez.'),
+    ('Dilek asmak için üye olmak gerekir mi?', 'Hayır. Linki açan herkes adını yazıp dilek asabilir. Kendi ağacını kurmak için ücretsiz üyelik gerekir, çünkü ağacın hesabında saklanır.'),
+    ('Ağacımdaki bir dileği silebilir miyim?', 'Evet. Ağacının sahibi olarak istediğin dileği silebilir, yeni dilek kabulünü durdurabilir ya da ağacını tamamen kaldırabilirsin.'),
+    ('Bir ağaca kaç dilek asabilirim?', 'Aynı ağaca en fazla 3 dilek asabilirsin. Farklı arkadaşlarının ağaçlarına ayrı ayrı dilek bırakabilirsin.'),
+    ('Kendime de yazabilir miyim?', 'Evet. Kendi ağacına 2027’deki kendin için mektup bırakabilirsin. O da gece yarısına kadar mühürlü kalır.')
+] %}
+{% set mesajlar = [
+    ('En yakın arkadaşa', 'Bu yıl en çok seninle güldüm. 2027’de rekoru kıralım.'),
+    ('Sevgiliye', 'Yeni yıldan tek isteğim var: her geri sayımda elim senin elinde olsun.'),
+    ('Aileye', 'Sofranız kalabalık, sağlığınız yerinde, kahkahanız bol olsun. İyi ki varsınız.'),
+    ('Uzaktakine', 'Aramızda kilometreler var ama gece yarısı aynı dakikada aynı şeyi dileyeceğiz.'),
+    ('İş arkadaşına', '2027’de toplantıların kısa, tatillerin uzun, kahven hep sıcak olsun.'),
+    ('Sınava hazırlanana', 'Çalıştığın yerden çıksın, çıkmayanı da şans tamamlasın.')
+] %}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Yılbaşı Ağacı 2027: Kendi Dilek Ağacını Kur | HangiEasy</title>
+    {% set seo_aciklama_hazir = true %}
+    <meta name="description" content="Kendi yılbaşı ağacını ücretsiz kur, linkini paylaş, arkadaşların dilek assın. Mektuplar 1 Ocak 2027 saat 00.00’da açılır.">
+    <meta property="og:title" content="Yılbaşı ağacını kur, dilekler sana gelsin 🎄">
+    <meta property="og:description" content="Linkini paylaş, arkadaşların süs seçip dilek assın. Mektuplar 1 Ocak 00.00’da açılır.">
+    <meta property="og:image" content="https://www.hangieasy.com/og/yilbasi.png">
+    <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    {% include 'components/seo_head.html' %}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/yilbasi.css') }}">
+    {% include 'components/pwa_head.html' %}
+    <style>
+        .t-ilk { display: grid; grid-template-columns: 1fr minmax(0, 480px); gap: 40px; align-items: center; max-width: 1160px; margin: 0 auto; padding: 6px 5% 80px; }
+        .t-ilk h1 { font-size: clamp(38px, 5.600vw, 66px); line-height: 1.02; letter-spacing: -.025em; margin-bottom: 18px; }
+        .t-ilk h1 em { font-style: normal; color: var(--yb-altin); }
+        .t-ilk .giris { font-size: 18px; line-height: 1.6; color: #dccff3; max-width: 480px; margin-bottom: 24px; }
+        .t-dugmeler { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 28px; }
+        .t-toplam { margin-top: 14px; color: #c9bbe6; font-size: 14px; font-weight: 700; }
+        .t-bolum { max-width: 1060px; margin: 0 auto; padding: 46px 5%; }
+        .t-bolum > h2 { font-size: clamp(26px, 3.600vw, 38px); margin-bottom: 24px; }
+        .t-adim { display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px; }
+        .t-adim svg { width: 70px; height: 70px; margin-right: -16px; filter: drop-shadow(0 5px 7px rgba(0, 0, 0, .35)); }
+        .t-adim h3 { font-size: 21px; margin: 14px 0 6px; }
+        .t-adim p, .t-mesaj p, details p { color: #d6caef; line-height: 1.6; }
+        .t-mesaj { columns: 2; column-gap: 40px; }
+        .t-mesaj div { break-inside: avoid; padding: 16px 0; border-bottom: 1px solid var(--yb-cizgi); }
+        .t-mesaj h3 { font-size: 15px; color: var(--yb-altin); margin-bottom: 4px; }
+        .t-mesaj p { font-size: 17px; color: #fff4ec; }
+        details { border-bottom: 1px solid var(--yb-cizgi); }
+        summary { cursor: pointer; padding: 18px 0; font-weight: 800; font-size: 17px; }
+        details p { padding: 0 0 20px; max-width: 720px; }
+        .t-son { text-align: center; padding: 60px 5% 90px; } .t-son h2 { font-size: clamp(28px, 4vw, 44px); margin-bottom: 20px; }
+        .t-alt { text-align: center; padding: 22px; font-size: 14px; color: #b5a6d8; } .t-alt a { margin: 0 9px; }
+        @media (max-width: 860px) { .t-ilk { grid-template-columns: minmax(0, 1fr); padding: 0 16px 60px; } .t-ilk .yb-sahne { max-width: 360px; margin: 0 auto; width: 100%; } .t-adim { grid-template-columns: 1fr; } .t-mesaj { columns: 1; } .t-dugmeler .yb-btn { flex: 1 1 100%; } .t-bolum { padding: 36px 16px; } }
+    </style>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{% for s, c in sss %}{"@type": "Question", "name": {{ s|tojson }}, "acceptedAnswer": {"@type": "Answer", "text": {{ c|tojson }}}}{{ ',' if not loop.last }}{% endfor %}]}</script>
+</head>
+<body class="yb yanik hediyeli kardanadamli" data-yilbasi="sahne">
+{{ ys.semboller() }}
+<header class="yb-ust"><a href="/" class="logo">HangiEasy</a><nav><a href="/">Ana sayfa</a>{% if not session.get('kullanici_adi') %}<a href="/yilbasi/kur?giris=1">Giriş yap</a>{% endif %}</nav></header>
+{% set hedef = '/yilbasi/' ~ benim.kod if benim else '/yilbasi/kur' %}
+{% set yazi = 'Ağacıma git' if benim else '🎄 Ağacımı kur' %}
+<main>
+    <section class="t-ilk">
+        <div>
+            <h1>Yılbaşı ağacını kur, <em>dilekler sana gelsin</em></h1>
+            <p class="giris">Linkini paylaş. Arkadaşların bir süs seçip dilek assın. Mektuplar {{ 'açıldı, şimdi okuma zamanı' if acildi else '1 Ocak 2027, saat 00.00’a kadar mühürlü kalsın' }}.</p>
+            <div class="t-dugmeler">{% if kabul or benim %}<a class="yb-btn" href="{{ hedef }}">{{ yazi }}</a>{% endif %}<a class="yb-btn ikinci" href="#nasil">Nasıl çalışır?</a></div>
+            {% if not acildi %}<div class="yb-sayac" role="timer" aria-label="2027’ye kalan süre"><div><b data-yb="gun">00</b><span>gün</span></div><div><b data-yb="saat">00</b><span>saat</span></div><div><b data-yb="dk">00</b><span>dakika</span></div><div><b data-yb="sn">00</b><span>saniye</span></div></div>{% endif %}
+            {% if dilek_toplam >= 100 %}<p class="t-toplam">Şimdiye kadar {{ '{:,}'.format(agac_toplam).replace(',', '.') }} ağaca {{ '{:,}'.format(dilek_toplam).replace(',', '.') }} dilek asıldı.</p>{% endif %}
+        </div>
+        <div class="yb-sahne"><div class="ya">{{ ys.agac(cizim, 'klasik', 'yildiz', tepeler) }}
+            {% for k in susler %}{% set y = cizim.yerler[loop.index0] %}<span class="ya-sus" style="left:{{ y[0] / 6 }}%;top:{{ y[1] / 7.6 }}%">{{ ys.sus(k) }}</span>{% endfor %}
+            {{ ys.sus('kardanadam', 'yb-kardanadam') }}</div></div>
+    </section>
+
+    <section class="t-bolum" id="nasil">
+        <h2>Nasıl çalışır?</h2>
+        <div class="t-adim">
+            <div>{{ ys.sus('yildiz') }}{{ ys.sus('top_kirmizi') }}{{ ys.sus('can') }}<h3>1. Ağacını kur</h3><p>Rengini, tepe süsünü ve adını seç. Bir dakika sürer, ücretsizdir.</p></div>
+            <div>{{ ys.sus('kalp') }}{{ ys.sus('hediye') }}{{ ys.sus('kurabiye') }}<h3>2. Linkini paylaş</h3><p>WhatsApp’tan at ya da hazır görseli hikâyene koy. Arkadaşların üye olmadan dilek asar.</p></div>
+            <div>{{ ys.sus('kardanadam') }}{{ ys.sus('kar') }}{{ ys.sus('top_mavi') }}<h3>3. Gece yarısı aç</h3><p>Saat 00.00’da mühürler kalkar. Zarfları tek tek açıp kimin ne dilediğini okursun.</p></div>
+        </div>
+    </section>
+
+    <section class="t-bolum">
+        <h2>Dilek geldikçe ağacın büyür</h2>
+        <div class="t-mesaj">{% for n, ad, simge in asamalar %}<div><h3>{{ n }} dilek</h3><p>{{ simge }} {{ ad }}</p></div>{% endfor %}</div>
+    </section>
+
+    <section class="t-bolum">
+        <h2>Ne yazacağını bilemeyenlere yılbaşı mesajları</h2>
+        <div class="t-mesaj">{% for kime, m in mesajlar %}<div><h3>{{ kime }}</h3><p>{{ m }}</p></div>{% endfor %}</div>
+    </section>
+
+    <section class="t-bolum">
+        <h2>Merak edilenler</h2>
+        {% for s, c in sss %}<details {{ 'open' if loop.first }}><summary>{{ s }}</summary><p>{{ c }}</p></details>{% endfor %}
+    </section>
+
+    {% if kabul or benim %}<section class="t-son"><h2>Erken kuran, çok dilek toplar</h2><a class="yb-btn" href="{{ hedef }}">{{ yazi }}</a></section>{% endif %}
+</main>
+<footer class="t-alt"><a href="/veri-gizlilik">Gizlilik</a><a href="/kullanici-sozlesmesi">Kullanım koşulları</a><a href="/iletisim">İletişim</a></footer>
+{% if not acildi %}<script src="{{ url_for('static', filename='js/yilbasi_sayac.js') }}"></script><script>ybSayac({{ acilis }}, {{ simdi }}, function () { setTimeout(function () { location.reload(); }, 1000 + Math.random() * 5000); });</script>{% endif %}
+{% include 'components/pwa.html' %}
+</body>
+</html>

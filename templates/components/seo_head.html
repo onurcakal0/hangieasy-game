@@ -3,6 +3,7 @@
 <link rel="canonical" href="{{ seo_canonical }}">
 <meta property="og:url" content="{{ seo_canonical }}">
 <meta property="og:site_name" content="HangiEasy">
+{{ yilbasi_head() }}
 {%- if request.endpoint not in ('komplike_futbol', 'hangi_hikaye') %}
 {#- Mobil: iOS, 16px'ten küçük yazılı kutuya dokununca sayfayı yakınlaştırır; dokunmatik ekranda kutular 16px olsun #}
 <style>

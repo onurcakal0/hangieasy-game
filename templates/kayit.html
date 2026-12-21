@@ -23,6 +23,7 @@
             <a href="/" class="au-logo au-mobil-logo">HangiEasy</a>
             <h1>Hesap oluştur</h1>
             <p>Zaten üye misin? <a href="/giris">Giriş yap</a></p>
+            {% if session.get('sonra') == '/yilbasi/kur' %}<p style="color:#ffcf5a;font-weight:700">🎄 Bitince yılbaşı ağacını kurmaya devam edeceksin.</p>{% endif %}
 
             {% with messages = get_flashed_messages(with_categories=true) %}
                 {% for category, message in messages %}
