@@ -10,7 +10,7 @@ REHBERLER = [
         slug='kim-milyoner-olmak-ister-tarzi-bilgi-yarismasi-taktikleri',
         baslik="Kim Milyoner Olmak İster Tarzı Bilgi Yarışmasında Kazanmanın 7 Taktiği",
         ozet="Jokerleri ne zaman kullanmalı, barajlarda nasıl düşünmeli, ne zaman çekilmeli? 15 soruluk bilgi yarışmasında daha ileri gitmenin pratik ve matematiksel yolları.",
-        resim_url='/og/milyoner.png',
+        resim_url='/static/img/blog/milyoner.jpg',
         icerik="""<p>15 soruluk klasik bilgi yarışması formatında en çok elenilen yer, bilinmeyen sorular değildir. Asıl kayıplar aceleyle verilen cevaplardan, yanlış zamanda harcanan jokerlerden ve "bir soru daha" hırsından gelir. Bu rehberde HangiEasy'deki <a href="/kim-he-coiner-olmak-ister">Kim HE-Coin'er Olmak İster?</a> yarışmasının kurallarını temel alarak, hangi aşamada nasıl düşünmen gerektiğini adım adım anlatıyoruz. Taktiklerin çoğu televizyondaki benzer yarışmalar için de geçerlidir.</p>
 
 <h2>Önce kuralları netleştirelim</h2>
@@ -53,7 +53,7 @@ REHBERLER = [
         slug='gunun-futbolcusu-nasil-cozulur-kariyer-yolu-rehberi',
         baslik="Günün Futbolcusu Nasıl Çözülür? Kariyer Yolu Bulmacası İçin Rehber",
         ozet="Kulüp geçmişinden futbolcuyu bulmak için ipuçlarını hangi sırayla değerlendirmelisin? Kariyer Yolu bulmacasında daha az tahminde çözmenin yöntemleri.",
-        resim_url='/static/img/modlar/kariyer.png',
+        resim_url='/static/img/blog/gunun_futbolcusu.jpg',
         icerik="""<p>Kariyer Yolu, bir futbolcunun oynadığı kulüpleri sırayla gördüğün ve kim olduğunu tahmin ettiğin günlük bir bulmacadır. HangiEasy'de her gün yeni bir futbolcu sorulur ve herkes aynı gün aynı bulmacayı çözer. Bu rehberde ipuçlarını nasıl okuyacağını, ilk tahmini nasıl seçeceğini ve kulüp geçmişinden futbolcuyu daraltmanın pratik yollarını anlatıyoruz.</p>
 
 <h2>Oyunun kuralları</h2>
@@ -103,7 +103,7 @@ REHBERLER = [
         slug='dortlu-gruplar-bulmaca-stratejisi',
         baslik="Dörtlü Gruplar Bulmacası: 16 Kelimeyi 4 Gruba Ayırmanın Stratejisi",
         ozet="Dörtlü Gruplar'da tuzak kelimeleri nasıl fark edersin, hangi grubu önce kurmalısın? Dört hata hakkını korumanın pratik yöntemleri.",
-        resim_url='/static/img/modlar/dortlu.png',
+        resim_url='/static/img/blog/dortlu_gruplar.jpg',
         icerik="""<p>Dörtlü Gruplar, 16 kelimeyi gizli bağlantılarına göre dört gruba ayırdığın günlük bir kelime bulmacasıdır. Kural basittir ama bulmacanın zorluğu, bazı kelimelerin birden fazla gruba uyuyormuş gibi görünmesinden gelir. Bu rehberde tuzakları nasıl tanıyacağını, hangi sırayla ilerleyeceğini ve dört hata hakkını nasıl koruyacağını anlatıyoruz.</p>
 
 <h2>Oyunun kuralları</h2>
@@ -147,7 +147,7 @@ REHBERLER = [
         slug='gunun-ulkesi-ipuclariyla-ulke-bulma-rehberi',
         baslik="Günün Ülkesi: İpuçlarından Ülkeyi Bulmanın Yolları",
         ozet="Kıta, nüfus, bayrak renkleri, ünlü kişi ve başkent ipuçlarıyla ülkeyi en az tahminde bulmak için coğrafya stratejileri.",
-        resim_url='/static/img/modlar/gunun_ulkesi.png',
+        resim_url='/static/img/blog/gunun_ulkesi.jpg',
         icerik="""<p>Günün Ülkesi, her gün sorulan tek bir ülkeyi ipuçlarından yola çıkarak bulduğun bir coğrafya bulmacasıdır. İlk ipucu her zaman açıktır, diğerleri yanlış tahmin yaptıkça açılır. Bu rehberde her ipucunun aday listesini nasıl daralttığını ve ilk tahmini nasıl seçmen gerektiğini anlatıyoruz.</p>
 
 <h2>Oyunun kuralları</h2>
@@ -191,7 +191,7 @@ REHBERLER = [
         slug='en-zor-bayrak-testi-dunya-bayraklarini-ezberleme',
         baslik="En Zor Bayrak Testi: Dünya Bayraklarını Kolayca Ezberlemenin Yolları",
         ozet="Birbirine benzeyen bayrakları ayırt etmenin, renk ve sembol gruplarıyla ezberlemenin pratik yöntemleri. Bayrak testlerinde hızlanmak için rehber.",
-        resim_url='/static/img/modlar/dk_ulkeler.png',
+        resim_url='/static/img/blog/bayraklar.jpg',
         icerik="""<p>Dünyada 190'dan fazla ülke bayrağı vardır ve bunların önemli bir kısmı aynı renklerden ya da benzer desenlerden oluşur. Bayrak testlerini zorlaştıran şey, bayrakları tek tek ezberlemeye çalışmaktır. Bu rehberde bayrakları gruplar halinde öğrenmenin, birbirine benzeyenleri ayırt etmenin ve testlerde hızlanmanın yollarını anlatıyoruz.</p>
 
 <h2>Neden gruplarla öğrenmeliyiz?</h2>
@@ -234,7 +234,7 @@ REHBERLER = [
         slug='gunluk-bulmaca-oyunlari-wordle-benzeri-turkce',
         baslik="Wordle Benzeri Türkçe Kelime Oyunu: Daha Az Tahminde Çözmenin Yolları",
         ozet="Türkçe kelime tahmin oyunlarında ilk kelime nasıl seçilir, renkler nasıl okunur, Türkçeye özgü tuzaklar nelerdir? Guess The Word için strateji rehberi.",
-        resim_url=None,
+        resim_url='/static/img/blog/kelime_oyunu.jpg',
         icerik="""<p>Wordle'ın dünya çapında yayılmasının sırrı basitti: herkes aynı kelimeyi tahmin eder ve sonucunu harfleri göstermeden renkli karelerle paylaşır. Türkçe kelime tahmin oyunları aynı mantıkla çalışır ama Türkçenin harf yapısı ve ekleri işleri biraz farklılaştırır. Bu rehberde HangiEasy'deki <a href="/guess-word">Guess The Word</a> oyunu üzerinden ilk kelime seçimini, renklerin nasıl okunacağını ve Türkçeye özgü tuzakları anlatıyoruz.</p>
 
 <h2>Oyunun kuralları</h2>
@@ -278,7 +278,7 @@ REHBERLER = [
         slug='passaparola-nasil-oynanir-taktikler',
         baslik="Passaparola Nasıl Oynanır? 3 Dakikada Daha Çok Harf Bilmenin Taktikleri",
         ozet="Passaparola'da süreyi nasıl yönetirsin, ne zaman pas demelisin? Harf çarkını tamamlamak için tanım okuma ve kelime bulma taktikleri.",
-        resim_url=None,
+        resim_url='/static/img/blog/passaparola.jpg',
         icerik="""<p>Passaparola, her harf için verilen tanımdan kelimeyi bulmaya çalıştığın, televizyondan tanıdığımız bir kelime yarışmasıdır. A'dan Z'ye dizilmiş harf çarkını sınırlı sürede tamamlamak hem kelime bilgisi hem de soğukkanlılık ister. Bu rehberde HangiEasy'deki <a href="/passaparola">Passaparola</a> oyununun kurallarını ve daha çok harf bilmeni sağlayacak taktikleri anlatıyoruz.</p>
 
 <h2>Oyunun kuralları</h2>
@@ -318,7 +318,7 @@ REHBERLER = [
         slug='81-ili-ezberlemenin-yollari-plaka-kodlari',
         baslik="Türkiye'nin 81 İlini Ezberlemenin En Kolay Yolları (Plaka Kodlarıyla)",
         ozet="81 ili ve plaka kodlarını aklında tutmak için alfabetik sıra, bölgeler ve sonradan il olan şehirler üzerinden pratik bir ezber yöntemi.",
-        resim_url='/static/img/modlar/iller.png',
+        resim_url='/static/img/blog/iller.jpg',
         icerik="""<p>"81 ilin hepsini sayabilir misin?" sorusu kulağa kolay gelir ama birkaç dakika içinde hepsini hatırlamak çoğu kişi için zordur. Genellikle büyük şehirler hemen akla gelir, birkaç küçük il ise unutulur. Bu rehberde 81 ili ve plaka kodlarını aklında tutmanın sistemli yollarını anlatıyoruz.</p>
 
 <h2>Plaka kodlarının mantığı</h2>

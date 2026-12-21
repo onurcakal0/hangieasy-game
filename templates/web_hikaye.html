@@ -37,6 +37,12 @@
         .rozet { display: inline-block; padding: 6px 14px; border-radius: 999px; background: #ff9f1c; color: #1a1033; font-weight: 700; font-size: 14px; }
         .istat { font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 88px; color: #ff9f1c; line-height: 1; margin: 0; }
         .son-btn { display: inline-block; margin-top: 22px; padding: 14px 26px; border-radius: 999px; background: linear-gradient(90deg, #ff9f1c, #ff3d9a); color: #1a1033; font-weight: 700; font-size: 18px; }
+        /* Kapat düğmesi: telefonda sol üstte (sağ üstte paylaş/ses simgeleri var), geniş ekranda sağ üstte */
+        .kapat { position: fixed; z-index: 2147483647; top: calc(22px + env(safe-area-inset-top)); left: 12px; width: 44px; height: 44px; border-radius: 50%;
+                 display: grid; place-items: center; color: #fff; background: rgba(26, 16, 51, .6); text-decoration: none; }
+        .kapat:hover, .kapat:focus-visible { background: rgba(255, 255, 255, .22); }
+        .kapat svg { width: 22px; height: 22px; display: block; }
+        @media (min-width: 768px) { .kapat { top: 24px; left: auto; right: 24px; width: 52px; height: 52px; background: rgba(255, 255, 255, .14); } }
     </style>
 </head>
 <body>
@@ -93,5 +99,17 @@
         </amp-story-page-outlink>
     </amp-story-page>
 </amp-story>
+{# Sayfa noindex olduğu için AMP önbelleğine girmez; küçük betik burada sorun çıkarmaz #}
+<a class="kapat" id="kapat" href="{{ L('/dashboard', '/en') }}" aria-label="{{ L('Hikâyeyi kapat', 'Close story') }}" title="{{ L('Kapat', 'Close') }}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+</a>
+<script>
+    (function () {
+        var k = document.getElementById('kapat'), geri = document.referrer.indexOf(location.origin + '/') === 0;
+        // Site içinden gelindiyse kaldığı sayfaya, dışarıdan gelindiyse ana sayfaya
+        if (geri) k.href = document.referrer;
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') location.href = k.href; });
+    })();
+</script>
 </body>
 </html>

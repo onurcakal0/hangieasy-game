@@ -5,7 +5,7 @@ EK_REHBERLER = [
         slug='haftalik-lig-he-coin-ve-seri-rehberi',
         baslik="Haftalık Lig, HE-Coin ve Seri: HangiEasy'de Puan Sistemi Nasıl İşler?",
         ozet="Deneyim puanı nasıl kazanılır, lig atlamak için haftada ne kadar oynamalısın, HE-Coin ne işe yarar ve serini nasıl korursun? Puan sisteminin tamamı.",
-        resim_url=None,
+        resim_url='/static/img/blog/haftalik_lig.jpg',
         icerik="""<p>HangiEasy'de oyunları üye olmadan da oynayabilirsin. Üye olduğunda ise çözdüğün her test ve bulmaca üç ayrı sisteme katkı sağlar: haftalık ligde yarıştığın <strong>deneyim puanı (XP)</strong>, mağazada harcayabileceğin <strong>HE-Coin</strong> ve her gün oynadıkça büyüyen <strong>seri</strong>. Bu rehberde üçünün nasıl çalıştığını ve birbirine nasıl bağlandığını anlatıyoruz.</p>
 
 <h2>Haftalık lig nedir?</h2>
@@ -47,7 +47,7 @@ EK_REHBERLER = [
         slug='piksel-avcisi-ve-ses-parcasi-puan-taktikleri',
         baslik="Piksel Avcısı ve Ses Parçası: Hız ve Puan Arasındaki Denge",
         ozet="Bulanık görselden ya da 1 saniyelik ses parçasından tahmin yapan oyunlarda puan nasıl hesaplanır, ne zaman cevap vermelisin?",
-        resim_url=None,
+        resim_url='/static/img/blog/piksel_ses.jpg',
         icerik="""<p>Bazı oyunlar yalnızca doğru cevabı değil, doğru cevaba ne kadar hızlı ulaştığını da ölçer. HangiEasy'deki Piksel Avcısı ve Ses Parçası bu türün iki örneğidir: birinde görsel yavaş yavaş netleşir, diğerinde şarkı her seferinde biraz daha uzun çalar. İkisinde de erken cevap veren daha çok puan alır ama erken cevap yanılma riskini artırır. Bu rehberde puanların nasıl hesaplandığını ve riskle ödülü nasıl dengeleyeceğini anlatıyoruz.</p>
 
 <h2>Piksel Avcısı nasıl çalışır?</h2>
@@ -82,7 +82,7 @@ EK_REHBERLER = [
         slug='kor-siralama-stratejisi-bilinmeyeni-yerlestirmek',
         baslik="Kör Sıralama Stratejisi: Sıradaki Öğeyi Bilmeden Doğru Yere Koymak",
         ozet="Kör Sıralama'da ilk öğeyi nereye koymalısın? Belirsizlik altında sıralama yapmanın basit kuralları ve sık yapılan hatalar.",
-        resim_url='/static/img/football_cover.png',
+        resim_url='/static/img/blog/kor_siralama.jpg',
         icerik="""<p>Kör Sıralama, öğeleri tek tek gördüğün ve her birini hemen bir sıraya yerleştirdiğin bir oyundur. İşin zorluğu, bir öğeyi yerleştirirken sıradaki öğelerin ne olduğunu bilmemendir. En sevdiğin takımı 1. sıraya koyduktan sonra ondan daha iyisi gelirse, artık yerini değiştiremezsin. Bu rehberde belirsizlik altında nasıl karar vereceğini ve sık yapılan hataları anlatıyoruz.</p>
 
 <h2>Oyunun kuralları</h2>
@@ -114,7 +114,7 @@ EK_REHBERLER = [
         slug='zaman-cizelgesi-oyunu-tarihleri-dogru-siralama',
         baslik="Zaman Çizelgesi Oyunu: Olayları Tarih Bilmeden Doğru Sıraya Koymak",
         ozet="Tam yılı bilmesen de olayları doğru sıraya koyabilirsin. Çapa tarihler, dönem ipuçları ve mantık yürütmeyle Zaman Çizelgesi'nde daha çok kart yerleştir.",
-        resim_url='/static/img/modlar/tarih.png',
+        resim_url='/static/img/blog/zaman_cizelgesi.jpg',
         icerik="""<p>Zaman Çizelgesi oyununda sana bir olay gösterilir ve onu çizelgedeki doğru yere yerleştirmen istenir. Yılı tam olarak bilmek gerekmez; olayın, çizelgedeki diğer olaylardan önce mi sonra mı gerçekleştiğini bilmek yeterlidir. Bu rehberde tarih bilgin sınırlı olsa bile daha çok kartı doğru yerleştirmeni sağlayacak yöntemleri anlatıyoruz.</p>
 
 <h2>Oyunun kuralları</h2>
@@ -150,7 +150,7 @@ EK_REHBERLER = [
         slug='dunya-baskentleri-ezberleme-karistirilan-baskentler',
         baslik="Dünya Başkentleri: En Çok Karıştırılan Başkentler ve Ezberleme Yolları",
         ozet="Avustralya'nın başkenti neden Sidney değil? En büyük şehri başkent olmayan ülkeler, birden fazla başkenti olanlar ve başkentleri kalıcı ezberlemenin yöntemleri.",
-        resim_url='/static/img/modlar/dk_ulkeler.png',
+        resim_url='/static/img/blog/baskentler.jpg',
         icerik="""<p>Başkent soruları bilgi yarışmalarının vazgeçilmezidir ve en çok yanlış cevap verilen soru türlerinden biridir. Bunun en büyük nedeni, pek çok ülkenin en büyük ve en tanınmış şehrinin başkent olmamasıdır. Bu rehberde en sık karıştırılan başkentleri, birden fazla başkenti olan ülkeleri ve başkentleri kalıcı olarak ezberlemenin yollarını anlatıyoruz.</p>
 
 <h2>En büyük şehri başkent olmayan ülkeler</h2>
@@ -209,7 +209,7 @@ EK_REHBERLER = [
         slug='iyi-bir-quiz-nasil-hazirlanir-soru-yazma-rehberi',
         baslik="İyi Bir Quiz Nasıl Hazırlanır? Soru Yazmanın 8 Kuralı",
         ozet="Oyuncuların sonuna kadar çözdüğü ve paylaştığı bir test hazırlamak için soru seçimi, şık yazımı, zorluk dengesi ve konu seçimi üzerine pratik rehber.",
-        resim_url=None,
+        resim_url='/static/img/blog/quiz_yazma.jpg',
         icerik="""<p>Bir testi iyi yapan şey yalnızca soruların doğru olması değildir. İyi bir test, oyuncuyu ilk sorudan yakalar, sonuna kadar oynatır ve bitirdiğinde sonucunu paylaşma isteği uyandırır. Bu rehberde HangiEasy'de kendi testini hazırlarken işine yarayacak soru yazma kurallarını anlatıyoruz. Kurallar okul sınavından televizyon yarışmasına kadar her türlü quiz için geçerlidir.</p>
 
 <h2>1. Konuyu dar tut</h2>
@@ -253,7 +253,7 @@ EK_REHBERLER = [
         slug='genel-kulturu-gelistirmenin-yollari',
         baslik="Genel Kültürü Geliştirmenin 9 Pratik Yolu",
         ozet="Bilgi yarışmalarında daha çok soru bilmek için ezberden fazlası gerekir. Günlük alışkanlıklar, aktif hatırlama ve merakla genel kültürünü kalıcı olarak geliştirmenin yolları.",
-        resim_url=None,
+        resim_url='/static/img/blog/genel_kultur.jpg',
         icerik="""<p>Genel kültür, bir anda öğrenilen bir şey değil; yıllar içinde biriken merakın sonucudur. Ama bu birikimi hızlandırmak mümkündür. Bilgi yarışmalarında daha çok soru bilen kişiler genellikle daha çok kitap okuyanlar değil, öğrendiklerini düzenli olarak hatırlayan ve farklı alanları birbirine bağlayanlardır. Bu rehberde genel kültürünü kalıcı olarak geliştirmenin pratik yollarını anlatıyoruz.</p>
 
 <h2>1. Her gün az ama düzenli</h2>
