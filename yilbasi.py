@@ -47,6 +47,18 @@ SUSLER = {
     'yildiz': 'Yıldız', 'kalp': 'Kalp', 'kar': 'Kar tanesi', 'corap': 'Çorap',
     'kardanadam': 'Kardan adam', 'kurabiye': 'Zencefil kurabiye', 'hediye': 'Hediye', 'futbol': 'Futbol topu',
 }
+# Her ağaca bir kez asılan ekip notu; ağaç numarasına göre sırayla seçilir. Ağaç sahibi silebilir, silinen geri gelmez.
+EKIP_ADI = 'HangiEasy Yönetim Ekibi'
+EKIP_NOTLARI = [
+    ('yildiz', 'Bu ağacı kurduğun için teşekkürler! 2027’de bildiğin sorular bilmediklerinden, güldüğün günler üzüldüklerinden çok olsun.'),
+    ('hediye', 'Yeni yılda şıkların hep belli, cevapların hep doğru olsun. İyi ki buradasın!'),
+    ('kalp', '2027 sana sağlık, huzur ve bol bol kahkaha getirsin. Bu yıl da birlikte oynayalım!'),
+    ('can', 'Yeni yılın en güzel sorusu: Hangisi daha güzel, geçen yıl mı 2027 mi? Umarız cevabın her gün 2027 olur.'),
+    ('kar', 'Dilek ağacın hiç boş kalmasın, etrafında seni düşünen insanlar hiç eksilmesin. Mutlu yıllar!'),
+    ('kurabiye', 'Serin hiç bozulmasın, moralin hiç düşmesin. 2027’de aklındaki o şeyi yapacağına inanıyoruz.'),
+    ('kardanadam', 'Yeni yıl sana erimeyen dostluklar, sıcacık sofralar ve güzel sürprizler getirsin.'),
+    ('top_kirmizi', '2027’de joker hakkın bol, süren uzun, yolun açık olsun. Bizimle olduğun için teşekkür ederiz!'),
+]
 # (gereken dilek, ad, açıklama)
 ASAMALAR = [
     (1, 'Işıklar yanar', '💡'), (5, 'Altına hediyeler gelir', '🎁'), (10, 'Kardan adam gelir', '⛄'),
@@ -179,6 +191,12 @@ def modelleri_tanimla(db):
         okundu = db.Column(db.Boolean, default=False)
         tarih = db.Column(db.DateTime, default=datetime.utcnow)
 
+    class YilbasiEkipNotu(db.Model):
+        """Ekip notu asılmış ağaçlar: sahibi notu silerse yeniden asılmasın."""
+        __tablename__ = 'yilbasi_ekip_notu'
+        agac_id = db.Column(db.Integer, primary_key=True, autoincrement=False)
+
+    YilbasiAgac.EkipNotu = YilbasiEkipNotu
     return YilbasiAgac, YilbasiDilek
 
 
@@ -220,6 +238,19 @@ def rotalari_kur(app, db, csrf, limiter, Kullanici, Bildirim, BildirimAbonelik, 
         k = aktif_kullanici_getir()
         return YilbasiAgac.query.filter_by(kullanici_id=k.id).first() if k else None
 
+    def ekip_notu_as(agac):
+        """Ağaca ekip notunu asar (commit etmez); ağacın id'si belli olmalı."""
+        sus, metin = EKIP_NOTLARI[agac.id % len(EKIP_NOTLARI)]
+        db.session.add(YilbasiAgac.EkipNotu(agac_id=agac.id))
+        db.session.add(YilbasiDilek(agac_id=agac.id, isim=EKIP_ADI, metin=metin, sus=sus))
+
+    def eksik_ekip_notlari():
+        """Bu özellikten önce kurulmuş ağaçlar için; açılışta çalışır, ikinci kez asmaz."""
+        asili = db.session.query(YilbasiAgac.EkipNotu.agac_id)
+        for agac in YilbasiAgac.query.filter(YilbasiAgac.id.notin_(asili)).all():
+            ekip_notu_as(agac)
+        db.session.commit()
+
     def dilek_sayisi(agac):
         return YilbasiDilek.query.filter_by(agac_id=agac.id).count()
 
@@ -240,7 +271,7 @@ def rotalari_kur(app, db, csrf, limiter, Kullanici, Bildirim, BildirimAbonelik, 
     # -------------------------------------------------------------- sayfalar
     @app.route('/yilbasi')
     def yilbasi():
-        return render_template('yilbasi.html', benim=agacim(), dilek_toplam=YilbasiDilek.query.count(),
+        return render_template('yilbasi.html', benim=agacim(), dilek_toplam=YilbasiDilek.query.filter(YilbasiDilek.isim != EKIP_ADI).count(),
                                agac_toplam=YilbasiAgac.query.count(), **ortak())
 
     @app.route('/yilbasi/kur')
@@ -259,7 +290,7 @@ def rotalari_kur(app, db, csrf, limiter, Kullanici, Bildirim, BildirimAbonelik, 
         agac = YilbasiAgac.query.filter_by(kod=kod).first() or abort(404)
         k = aktif_kullanici_getir()
         sahip = bool(k and k.id == agac.kullanici_id)
-        surum = hashlib.md5(('%s|%s|%s' % (agac.ad, agac.tema, agac.tepe)).encode()).hexdigest()[:8]
+        surum = hashlib.md5(('v2|%s|%s|%s' % (agac.ad, agac.tema, agac.tepe)).encode()).hexdigest()[:8]
         yanit = app.make_response(render_template(
             'yilbasi_agac.html', agac=agac, sahip=sahip, k=k, veri=agac_verisi(agac, sahip), surum=surum,
             link=kanonik + '/yilbasi/' + agac.kod, benim=agac if sahip else agacim(), sayfa_boyu=SAYFA_BOYU,
@@ -316,6 +347,9 @@ def rotalari_kur(app, db, csrf, limiter, Kullanici, Bildirim, BildirimAbonelik, 
         agac.tema = v.get('tema') if v.get('tema') in TEMALAR else 'klasik'
         agac.tepe = v.get('tepe') if v.get('tepe') in TEPELER else 'yildiz'
         try:
+            if agac.id is None:
+                db.session.flush()
+                ekip_notu_as(agac)
             db.session.commit()
         except Exception:            # çift tıklama: ağaç az önce açılmış
             db.session.rollback()
@@ -348,6 +382,8 @@ def rotalari_kur(app, db, csrf, limiter, Kullanici, Bildirim, BildirimAbonelik, 
         metin = re.sub(r'\n{3,}', '\n\n', _temiz(v.get('metin'), DILEK_UZUNLUK + 1))
         if len(isim) < 2:
             return jsonify(hata='Adını yaz ki dileğin kimden geldiği belli olsun.'), 400
+        if not sahip and re.search(r'hang[iıİ]\W*easy', isim, re.I):      # ekip notu taklit edilemesin
+            return jsonify(hata='Bu adı yalnızca HangiEasy ekibi kullanabilir. Kendi adını yaz.'), 400
         if len(metin) < 3:
             return jsonify(hata='Dileğin çok kısa.'), 400
         if len(metin) > DILEK_UZUNLUK:
@@ -422,6 +458,7 @@ def rotalari_kur(app, db, csrf, limiter, Kullanici, Bildirim, BildirimAbonelik, 
 
     def _agaci_sil(agac):
         YilbasiDilek.query.filter_by(agac_id=agac.id).delete()
+        YilbasiAgac.EkipNotu.query.filter_by(agac_id=agac.id).delete()
         db.session.delete(agac)
 
     def kullanici_verisini_sil(kullanici_id):
@@ -441,14 +478,12 @@ def rotalari_kur(app, db, csrf, limiter, Kullanici, Bildirim, BildirimAbonelik, 
         hikaye = kod.endswith('-hikaye')
         agac = YilbasiAgac.query.filter_by(kod=kod[:-7] if hikaye else kod).first() or abort(404)
         anahtar = ('yb', hikaye, agac.kod, agac.ad, agac.tema, agac.tepe)
-        return og_gorsel._gonder(anahtar, lambda: gorsel_ciz(agac.ad, agac.tema, agac.tepe, hikaye,
-                                                             'hangieasy.com/yilbasi/' + agac.kod))
+        return og_gorsel._gonder(anahtar, lambda: gorsel_ciz(agac.ad, agac.tema, agac.tepe, hikaye))
 
     @app.route('/og/yilbasi.png')
     @limiter.limit('120 per minute')
     def og_yilbasi_genel():
-        return og_gorsel._gonder(('yb-genel',), lambda: gorsel_ciz('Yılbaşı Ağacı', 'klasik', 'yildiz', False,
-                                                                   'hangieasy.com/yilbasi'))
+        return og_gorsel._gonder(('yb-genel',), lambda: gorsel_ciz('Yılbaşı Ağacı', 'klasik', 'yildiz', False))
 
     # -------------------------------------------------------------- gece yarısı bildirimi
     def acilis_bildirimleri():
@@ -491,6 +526,13 @@ def rotalari_kur(app, db, csrf, limiter, Kullanici, Bildirim, BildirimAbonelik, 
                 except Exception as e:
                     db.session.rollback()
                     print(f"⚠️ Yılbaşı bildirimleri: {e!r}")
+
+    with app.app_context():
+        try:
+            eksik_ekip_notlari()
+        except Exception as e:
+            db.session.rollback()
+            print(f"⚠️ Yılbaşı ekip notları: {e!r}")
 
     threading.Thread(target=_bekle, daemon=True).start()
     return {'kullanici_verisini_sil': kullanici_verisini_sil, 'acilis_bildirimleri': acilis_bildirimleri}
@@ -587,7 +629,7 @@ def _tepe_ciz(im, tepe):
             d.polygon([(cx, cy), pts[2 * i], pts[(2 * i + 1) % 10]], fill=(255, 232, 150))
 
 
-def gorsel_ciz(ad, tema, tepe, hikaye, adres):
+def gorsel_ciz(ad, tema, tepe, hikaye):
     from PIL import Image, ImageDraw, ImageFilter
     from og_gorsel import ALTIN, BEYAZ, PEMBE, SOLUK, TURUNCU, _font, _satirlara_bol
     G, Y = (1080, 1920) if hikaye else (1200, 630)
@@ -626,11 +668,8 @@ def gorsel_ciz(ad, tema, tepe, hikaye, adres):
             d.text((540, y), s, font=_font(True, 76), fill=BEYAZ, anchor='ma')
             y += 90
         d.text((540, y + 12), 'Ağacıma bir dilek as', font=_font(True, 44), fill=ALTIN, anchor='ma')
-        d.text((540, 1545), 'Dilekler 1 Ocak 00.00’a kadar mühürlü', font=_font(True, 36), fill=(66, 44, 110), anchor='ma')
-        f = _font(True, 38)
-        w = d.textlength(adres, font=f)
-        d.rounded_rectangle((540 - w / 2 - 44, 1625, 540 + w / 2 + 44, 1725), 50, fill=TURUNCU)
-        d.text((540, 1675), adres, font=f, fill=(27, 13, 0), anchor='mm')
+        # Adres yazılmaz: bağlantıyı kişi hikâyesine link çıkartmasıyla kendisi ekler, altta ona yer kalır
+        d.text((540, 1560), 'Dilekler 1 Ocak 00.00’a kadar mühürlü', font=_font(True, 40), fill=(66, 44, 110), anchor='ma')
     else:
         d.ellipse((520, 530, 1500, 900), fill=(226, 236, 250))
         a = agac.resize((470, 611), Image.LANCZOS)
