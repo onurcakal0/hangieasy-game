@@ -30,7 +30,7 @@
 {% set tema = benim.tema if benim else 'klasik' %}{% set tepe = benim.tepe if benim else 'yildiz' %}
 <main class="yb-duzen">
     <div class="yb-agac-kol"><div class="yb-sahne">
-        <div class="ya" id="ya">{{ ys.agac(cizim, '*', '*', tepeler)|replace('data-tema="*" data-tepe="*"', 'data-tema="' ~ tema ~ '" data-tepe="' ~ tepe ~ '"')|safe }}</div>
+        <div class="ya" id="ya">{{ ys.agac(cizim, tema, tepe, tepeler, True) }}</div>
         <div class="yb-isimlik" id="isimlik">{{ benim.ad if benim else onerilen }}</div>
     </div></div>
     <form class="yb-kart" id="kur">

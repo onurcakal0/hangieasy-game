@@ -617,6 +617,11 @@ def kanonik_adrese_yonlendir():
     return None
 
 
+# Açık tema (çerez he_tema=acik): renkleri giden HTML/CSS'te çevirir
+import acik_tema
+acik_tema.kur(app)
+
+
 @app.after_request
 def noindex_basligi(response):
     if request.endpoint in NOINDEX_ENDPOINTLER:

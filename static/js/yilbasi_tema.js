@@ -62,7 +62,7 @@
         requestAnimationFrame(function kare(t) {
             requestAnimationFrame(kare);
             if (kapali || document.hidden || t - son < 32) return;
-            son = t; k.clearRect(0, 0, W, H); k.fillStyle = '#fff';
+            son = t; k.clearRect(0, 0, W, H); k.fillStyle = kok.dataset.tema === 'acik' ? '#a78fd6' : '#fff';
             P.forEach(function (p) {
                 p.y += p.v * 1.6; if (p.y > H + 4) { p.y = -4; p.x = Math.random(); }
                 var X = p.x * W + Math.sin(t / 2400 + p.f) * 16, kenar = Math.abs(p.x - .5) * 2;   // 0 orta, 1 kenar

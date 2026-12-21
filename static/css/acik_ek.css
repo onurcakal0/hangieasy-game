@@ -1,0 +1,40 @@
+/* Açık temanın elle düzeltmeleri. Yalnızca he_tema=acik iken yüklenir; renkler burada yazıldığı gibi kullanılır. */
+:root { color-scheme: light; }
+
+/* Menü düğmesi ve ortak yapım sekmeleri */
+.hx-menu { background: linear-gradient(#fff, #fff) padding-box, linear-gradient(135deg, #ff9f1c, #ff007a) border-box !important; }
+.hx-menu i:not(:nth-child(2)) { background: #3a2766 !important; }
+.sidebar-link-hh { background: linear-gradient(135deg, #2b2206, #351010) !important; }
+.sidebar-link-kf { background: linear-gradient(135deg, #06281a, #17231d) !important; }
+
+/* Milyoner amblemi ve jokerler koyu mavi kalır */
+.my-amblem span, .amblem span, .joker { color: #fff !important; }
+
+/* "Hangisi popüler": yazı fotoğrafın üstünde, koyu perde ve açık yazı kalır */
+.oyun-alani > .kart::after { background: linear-gradient(to top, rgba(11, 12, 16, .9), rgba(11, 12, 16, .4)) !important; }
+.oyun-alani > .kart .baslik { color: #fff; text-shadow: 0 4px 14px rgba(0, 0, 0, .8); }
+.oyun-alani > .kart .alt-metin { color: #d9d4e6; }
+.oyun-alani > .kart .veri-kutusu:not(.dogru):not(.yanlis) { color: #3de0ff; }
+
+/* Yılbaşı */
+.yb-isimlik { color: #fff4ec; }
+.yt-dugme { background: #fff; color: #6a4ab0; border-color: #d9c9f0; opacity: .9; box-shadow: 0 4px 14px rgba(74, 38, 130, .16); }
+.yt-kapali .yt-dugme { opacity: .6; }
+
+/* Mağaza süzgeci: seçili düğme */
+.u-filtre button.aktif { color: #2c2148; }
+
+/* Haritalar: sınırlar beyaz zeminde seçilsin */
+.il-path:not(.bulundu):not(.kacirildi) { fill: #d9cdf0; stroke: #8d78bd; }
+.country-path:not(.bulundu):not(.bulunamadi) { fill: #cdbfe9; stroke: #8d78bd; }
+
+/* Tarih alanının takvim simgesi (koyu temada beyaza çevriliyordu) */
+::-webkit-calendar-picker-indicator { filter: none !important; }
+
+/* Zemini ayrı kuraldan gelen küçük parçalar */
+.sb-profil-bilgi span { color: #6b4c08; }
+.muhur, .secenek.yanlis .h, .secenek.yanlis .t { color: #fff !important; }
+.secenek.yanlis, .secenek.yanlis > div { background: linear-gradient(180deg, #dc2626, #b91c1c); }
+.secenek.dogru .h, .secenek.secili .h { color: #04210f; }
+.btn-pass span, .btn-submit span { color: inherit !important; }
+.btn-anasayfa[style*="background"] { color: #2c2148; }

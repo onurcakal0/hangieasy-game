@@ -34,7 +34,7 @@
 {% endmacro %}
 
 {# cizim: yilbasi.CIZIM  · temalar: yilbasi.TEMALAR #}
-{% macro agac(cizim, tema, tepe, tepeler) %}
+{% macro agac(cizim, tema, tepe, tepeler, hepsi=False) %}
 <svg class="ya-svg" viewBox="0 0 600 760" data-tema="{{ tema }}" data-tepe="{{ tepe }}" aria-hidden="true">
     <defs>
         <radialGradient id="ya-hale"><stop offset="0" stop-color="#ffe08a" stop-opacity=".75"/><stop offset="1" stop-color="#ffe08a" stop-opacity="0"/></radialGradient>
@@ -49,7 +49,7 @@
         <path d="{{ cizim.katlar[i] }}" fill="url(#ya-kat)"/>
         <path d="{{ cizim.igneler[i][0] }}" class="ya-igne"/>
         <path d="{{ cizim.igneler[i][1] }}" class="ya-igne acik"/>
-        {% if tema == 'karli' or tema == '*' %}<path d="{{ cizim.katlar[i] }}" class="ya-kar" fill="none"/>{% endif %}
+        {% if tema == 'karli' or hepsi %}<path d="{{ cizim.katlar[i] }}" class="ya-kar" fill="none"/>{% endif %}
     {% endfor %}
     </g>
     <g class="ya-isiklar">
@@ -59,7 +59,7 @@
     {% endfor %}
     </g>
     <circle class="ya-hale" cx="300" cy="86" r="96" fill="url(#ya-hale)"/>
-    {% if tepe == '*' %}{% for t in tepeler %}{{ tepe_ciz(t) }}{% endfor %}{% else %}{{ tepe_ciz(tepe) }}{% endif %}
+    {% if hepsi %}{% for t in tepeler %}{{ tepe_ciz(t) }}{% endfor %}{% else %}{{ tepe_ciz(tepe) }}{% endif %}
     <g class="ya-hediyeler">
         <svg x="96" y="668" width="84" height="84" viewBox="0 0 64 64"><use href="#ys-hediye"/></svg>
         <svg x="408" y="676" width="74" height="74" viewBox="0 0 64 64" style="filter:hue-rotate(95deg)"><use href="#ys-hediye"/></svg>
