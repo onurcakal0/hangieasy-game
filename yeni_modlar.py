@@ -1074,6 +1074,10 @@ from goodbye_2026 import TESTLER as _GOODBYE_TESTLER
 VARSAYILAN_TESTLER += _GOODBYE_TESTLER
 
 
+# Gerçek fotoğraflı testler: her kategoriye beş test
+from resimli_testler import TESTLER as _RESIMLI_TESTLER
+VARSAYILAN_TESTLER += _RESIMLI_TESTLER
+
 # Hangi Yer? fotoğraf paketleri (/hangi-yer)
 import hangi_yer
 VARSAYILAN_TESTLER += hangi_yer.TESTLER

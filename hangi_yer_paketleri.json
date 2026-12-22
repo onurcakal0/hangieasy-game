@@ -3285,5 +3285,947 @@
     2026
    ]
   }
+ },
+ {
+  "baslik": "Hangi Yer? Dünyanın Köprüleri",
+  "aciklama": "Rialto mu, Ponte Vecchio mu? Köprüyü gör, dünya haritasında yerini işaretle.",
+  "kapak": "/static/img/modlar/foto/kapak-y_kopru.webp",
+  "bolum": [
+   "Köprünün taşıyıcısına bak",
+   [
+    "Taş kemerler eski Roma'ya ve Osmanlı'ya, çelik kafesler 19. yüzyıla, ince kablolar ise bugüne işaret eder. Köprünün yaşını tahmin edince aranacak bölge de daralır.",
+    "Suyun rengi ve çevredeki binalar en az köprü kadar bilgi verir. Balkanlar'da yemyeşil akan nehirler, Venedik'te kapıya kadar gelen kanallar, Japonya'da kırmızı ahşap korkuluklar tipiktir."
+   ]
+  ],
+  "icerik": {
+   "ayar": "konum",
+   "bolge": "dunya",
+   "tema": "mimarlik",
+   "tanitim": "İki yakayı birleştiren yapılar çoğu zaman şehrin de simgesidir. 14 ünlü köprünün fotoğrafına bak ve haritada yerini bul.",
+   "fotolar": [
+    {
+     "no": 1,
+     "img": "/static/img/modlar/foto/70522c7695d6f8.webp",
+     "ad": "Rialto Köprüsü",
+     "yer": "Venedik, İtalya",
+     "bilgi": "Büyük Kanal'ın en eski köprüsüdür, 1591'de tamamlandı.",
+     "lat": 45.438,
+     "lng": 12.3356,
+     "kredi": "kallerna",
+     "lisans": "CC BY-SA 4.0",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:Rialto_2025_4.jpg"
+    },
+    {
+     "no": 2,
+     "img": "/static/img/modlar/foto/c808ff23a8b74c.webp",
+     "ad": "Ponte Vecchio",
+     "yer": "Floransa, İtalya",
+     "bilgi": "Üzerinde kuyumcu dükkânları sıralanır.",
+     "lat": 43.768,
+     "lng": 11.2532,
+     "kredi": "Ingo Mehling",
+     "lisans": "CC BY-SA 4.0",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:Ponte_Vecchio_from_Ponte_alle_Grazie.jpg"
+    },
+    {
+     "no": 3,
+     "img": "/static/img/modlar/foto/07f0dc65e9e28c.webp",
+     "ad": "Mostar Köprüsü",
+     "yer": "Mostar, Bosna-Hersek",
+     "bilgi": "Osmanlı köprüsü 2004'te aslına uygun olarak yeniden açıldı.",
+     "lat": 43.3373,
+     "lng": 17.815,
+     "kredi": "No machine-readable author provided. Mhare assumed (based on copyright claims).",
+     "lisans": "CC BY-SA 2.5",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:Stari_Most22.jpg"
+    },
+    {
+     "no": 4,
+     "img": "/static/img/modlar/foto/3253487e218678.webp",
+     "ad": "Zincirli Köprü",
+     "yer": "Budapeşte, Macaristan",
+     "bilgi": "Buda ile Peşte'yi birbirine bağlayan ilk kalıcı köprüdür.",
+     "lat": 47.4989,
+     "lng": 19.0436,
+     "kredi": "Alireza Javaheri",
+     "lisans": "CC BY 3.0",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:Budapest_-_Chain_Bridge_-_panoramio.jpg"
+    },
+    {
+     "no": 5,
+     "img": "/static/img/modlar/foto/eb292e6485474e.webp",
+     "ad": "Helix Köprüsü",
+     "yer": "Singapur",
+     "bilgi": "Biçimi DNA sarmalından esinlenir.",
+     "lat": 1.2876,
+     "lng": 103.861,
+     "kredi": "Zairon",
+     "lisans": "CC BY-SA 4.0",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:Singapore_Helix_Bridge_%26_Marina_Bay_Sands_3.jpg"
+    },
+    {
+     "no": 6,
+     "img": "/static/img/modlar/foto/4986b32d7fd25b.webp",
+     "ad": "Sidney Liman Köprüsü",
+     "yer": "Sidney, Avustralya",
+     "bilgi": "Yerliler ona askı der; üzerine tırmanılabilir.",
+     "lat": -33.8522,
+     "lng": 151.2107,
+     "kredi": "Servite et contribuere",
+     "lisans": "CC0",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:Sydney_Harbour_Bridge-16_October_2025.jpg"
+    },
+    {
+     "no": 7,
+     "img": "/static/img/modlar/foto/073e1520a4a442.webp",
+     "ad": "Øresund Köprüsü",
+     "yer": "Danimarka ile İsveç arası",
+     "bilgi": "Bir noktada yapay adaya iner ve tünele dönüşür.",
+     "lat": 55.5764,
+     "lng": 12.8216,
+     "kredi": "Jorchr",
+     "lisans": "CC BY-SA 3.0",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:%C3%96resundsbron_fr%C3%A5n_Lernacken.jpg"
+    },
+    {
+     "no": 8,
+     "img": "/static/img/modlar/foto/702949a3561831.webp",
+     "ad": "Dom Luís I Köprüsü",
+     "yer": "Porto, Portekiz",
+     "bilgi": "İki katlıdır; mimarı Eiffel'in eski ortağıydı.",
+     "lat": 41.1397,
+     "lng": -8.6094,
+     "kredi": "Diego Delso",
+     "lisans": "CC BY-SA 3.0",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:Puente_Don_Luis_I,_Oporto,_Portugal,_2012-05-09,_DD_02.JPG"
+    },
+    {
+     "no": 9,
+     "img": "/static/img/modlar/foto/99690f976eafda.webp",
+     "ad": "Altın Köprü",
+     "yer": "Da Nang, Vietnam",
+     "bilgi": "Dev taş eller köprüyü tutuyormuş gibi görünür.",
+     "lat": 15.9949,
+     "lng": 107.9963,
+     "kredi": ". Ray in Manila",
+     "lisans": "CC BY 2.0",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:The_Golden_Bridge,_Ba_Na_Hills,_Vietnam.jpg"
+    },
+    {
+     "no": 10,
+     "img": "/static/img/modlar/foto/74a67d117441f3.webp",
+     "ad": "Kapellbrücke",
+     "yer": "Luzern, İsviçre",
+     "bilgi": "14. yüzyılda yapılan, üstü kapalı ahşap köprüdür.",
+     "lat": 47.0516,
+     "lng": 8.3075,
+     "kredi": "Simon Koopmann",
+     "lisans": "CC BY-SA 2.5",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:Kapellbruecke.JPG"
+    },
+    {
+     "no": 11,
+     "img": "/static/img/modlar/foto/e42cfd3e142de9.webp",
+     "ad": "Pont du Gard",
+     "yer": "Güney Fransa",
+     "bilgi": "Romalıların su kemeri yaklaşık 49 metre yüksekliğindedir.",
+     "lat": 43.9473,
+     "lng": 4.5355,
+     "kredi": "Mimova(Mimova (talk))",
+     "lisans": "Kamu malı",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:Pontdugard.jpg"
+    },
+    {
+     "no": 12,
+     "img": "/static/img/modlar/foto/92f23c7e840c0c.webp",
+     "ad": "Akaşi Kaikyō Köprüsü",
+     "yer": "Kobe, Japonya",
+     "bilgi": "2022'ye kadar dünyanın en uzun açıklıklı asma köprüsüydü.",
+     "lat": 34.6164,
+     "lng": 135.0203,
+     "kredi": "H.Oomori",
+     "lisans": "CC BY-SA 3.0",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:Akashi_Big_Bridge.jpg"
+    },
+    {
+     "no": 13,
+     "img": "/static/img/modlar/foto/f36a31b75dd169.webp",
+     "ad": "1915 Çanakkale Köprüsü",
+     "yer": "Çanakkale, Türkiye",
+     "bilgi": "2.023 metrelik orta açıklığıyla rekorun sahibidir.",
+     "lat": 40.3399,
+     "lng": 26.6367,
+     "kredi": "Glabb",
+     "lisans": "CC BY-SA 3.0",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:1915_%C3%87anakkale_Bridge2.JPG"
+    },
+    {
+     "no": 14,
+     "img": "/static/img/modlar/foto/d769cb679e1a1e.webp",
+     "ad": "Kintai Köprüsü",
+     "yer": "Iwakuni, Japonya",
+     "bilgi": "Beş kemerli ahşap köprü 1673'ten beri yenilenerek yaşatılıyor.",
+     "lat": 34.1676,
+     "lng": 132.1784,
+     "kredi": "Sailko",
+     "lisans": "CC BY 3.0",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:Iwakuni,_ponte_kintai-kyo,_00.jpg"
+    }
+   ]
+  }
+ },
+ {
+  "baslik": "Hangi Yer? Kaleler ve Saraylar",
+  "aciklama": "Versay, Himeji, Edinburgh... Kralların evlerini dünya haritasında bul.",
+  "kapak": "/static/img/modlar/foto/kapak-y_kale.webp",
+  "bolum": [
+   "Kale mi, saray mı?",
+   [
+    "Kale savunmak için, saray göstermek için yapılır. Kalın duvar, dar pencere ve yüksek konum kaleyi; geniş bahçeler ve büyük pencereler sarayı ele verir.",
+    "Toplar yaygınlaşınca yüksek surlar işe yaramaz oldu. 16. yüzyıldan sonra hükümdarlar kalelerden inip bahçeli saraylara taşındı."
+   ]
+  ],
+  "icerik": {
+   "ayar": "konum",
+   "bolge": "dunya",
+   "tema": "tarih",
+   "tanitim": "Bir tepenin üstünde ya da bir bahçenin ortasında yükselen 14 kale ve saray. Fotoğrafa bak, haritada yerini işaretle.",
+   "fotolar": [
+    {
+     "no": 1,
+     "img": "/static/img/modlar/foto/b0361fc63f4381.webp",
+     "ad": "Versay Sarayı",
+     "yer": "Versay, Fransa",
+     "bilgi": "Aynalı Galeri'de 357 ayna bulunur.",
+     "lat": 48.8047,
+     "lng": 2.1203,
+     "kredi": "ToucanWings",
+     "lisans": "CC BY-SA 3.0",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:Versailles_Palace_(FRA)_%E2%80%93_Equestrian_Olympic_Venue.jpg"
+    },
+    {
+     "no": 2,
+     "img": "/static/img/modlar/foto/d37009361bab25.webp",
+     "ad": "Schönbrunn Sarayı",
+     "yer": "Viyana, Avusturya",
+     "bilgi": "Habsburgların yazlık sarayıydı, 1.441 odası vardır.",
+     "lat": 48.1848,
+     "lng": 16.3123,
+     "kredi": "C.Stadler/Bwag",
+     "lisans": "CC BY-SA 4.0",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:Wien_-_Schloss_Sch%C3%B6nbrunn.JPG"
+    },
+    {
+     "no": 3,
+     "img": "/static/img/modlar/foto/1bba52287ba6f3.webp",
+     "ad": "Himeji Kalesi",
+     "yer": "Himeji, Japonya",
+     "bilgi": "Japonya'nın en iyi korunmuş kalesidir.",
+     "lat": 34.8394,
+     "lng": 134.6936,
+     "kredi": "Nikos Kitsakis",
+     "lisans": "CC BY-SA 4.0",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:Himeji_castle_in_may_2015.jpg"
+    },
+    {
+     "no": 4,
+     "img": "/static/img/modlar/foto/104fa77075a98a.webp",
+     "ad": "Edinburgh Kalesi",
+     "yer": "Edinburgh, İskoçya",
+     "bilgi": "Sönmüş bir yanardağın üzerindedir.",
+     "lat": 55.9487,
+     "lng": -3.2007,
+     "kredi": "瑞丽江的河水",
+     "lisans": "CC BY-SA 4.0",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:Edinburgh_Castle_-_aerial_-_2025-04-19_01_(cropped).jpg"
+    },
+    {
+     "no": 5,
+     "img": "/static/img/modlar/foto/e9dae6fd281318.webp",
+     "ad": "Yasak Şehir",
+     "yer": "Pekin, Çin",
+     "bilgi": "24 imparator burada yaşadı.",
+     "lat": 39.9158,
+     "lng": 116.3908,
+     "kredi": "N509FZ",
+     "lisans": "CC BY-SA 4.0",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:Hall_of_Supreme_Harmony_(20241127120000).jpg"
+    },
+    {
+     "no": 6,
+     "img": "/static/img/modlar/foto/816ac62de37b03.webp",
+     "ad": "Bran Kalesi",
+     "yer": "Transilvanya, Romanya",
+     "bilgi": "Drakula efsanesiyle ünlendi.",
+     "lat": 45.515,
+     "lng": 25.3671,
+     "kredi": "Dobre Cezar",
+     "lisans": "CC BY-SA 3.0 ro",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:Castelul_Bran2.jpg"
+    },
+    {
+     "no": 7,
+     "img": "/static/img/modlar/foto/7168bb3de4c447.webp",
+     "ad": "Pena Sarayı",
+     "yer": "Sintra, Portekiz",
+     "bilgi": "Sarı ve kırmızı boyasıyla masal şatosuna benzer.",
+     "lat": 38.7878,
+     "lng": -9.3906,
+     "kredi": "Singa Hitam",
+     "lisans": "CC BY 2.0",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:Sintra_-_Palacio_da_Pena_(20332995770).jpg"
+    },
+    {
+     "no": 8,
+     "img": "/static/img/modlar/foto/08e8d6f58f164a.webp",
+     "ad": "Prag Kalesi",
+     "yer": "Prag, Çekya",
+     "bilgi": "Alanı bakımından dünyanın en büyük tarihî kalelerindendir.",
+     "lat": 50.09,
+     "lng": 14.4,
+     "kredi": "Tilman2007",
+     "lisans": "CC BY-SA 4.0",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:Karl%C5%AFv_most_Praha,_Star%C3%A9_M%C4%9Bsto_20170810_007.jpg"
+    },
+    {
+     "no": 9,
+     "img": "/static/img/modlar/foto/30606de244ed7d.webp",
+     "ad": "Malbork Kalesi",
+     "yer": "Malbork, Polonya",
+     "bilgi": "Töton Şövalyelerinin tuğla kalesidir.",
+     "lat": 54.0397,
+     "lng": 19.0278,
+     "kredi": "DerHexer; derivate work: Carschten",
+     "lisans": "CC BY-SA 3.0",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:Panorama_of_Malbork_Castle,_part_4.jpg"
+    },
+    {
+     "no": 10,
+     "img": "/static/img/modlar/foto/10d92c8429d995.webp",
+     "ad": "Hawa Mahal",
+     "yer": "Jaipur, Hindistan",
+     "bilgi": "Yüzlerce küçük penceresi yüzünden Rüzgâr Sarayı denir.",
+     "lat": 26.924,
+     "lng": 75.8267,
+     "kredi": "Chainwit.",
+     "lisans": "CC BY-SA 4.0",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:East_facade_Hawa_Mahal_Jaipur_from_ground_level_(July_2022)_-_img_01.jpg"
+    },
+    {
+     "no": 11,
+     "img": "/static/img/modlar/foto/6cc716d71da2cd.webp",
+     "ad": "Krak des Chevaliers",
+     "yer": "Humus yakını, Suriye",
+     "bilgi": "Haçlılardan kalan en ünlü kaledir.",
+     "lat": 34.7569,
+     "lng": 36.2947,
+     "kredi": "Gianfranco Gazzetti",
+     "lisans": "CC BY-SA 4.0",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:KRAK_DES_CHEVALIERS_-_GAR_-_6-00.jpg"
+    },
+    {
+     "no": 12,
+     "img": "/static/img/modlar/foto/2df3a49ac05518.webp",
+     "ad": "Peterhof Sarayı",
+     "yer": "Sankt-Peterburg yakını, Rusya",
+     "bilgi": "Pompasız çalışan çeşmeleriyle ünlüdür.",
+     "lat": 59.8863,
+     "lng": 29.9097,
+     "kredi": "Florstein (Telegram:WikiPhoto.Space)",
+     "lisans": "CC BY-SA 4.0",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:Grand_Cascade_in_Peterhof_01.jpg"
+    },
+    {
+     "no": 13,
+     "img": "/static/img/modlar/foto/8fdc5afee37000.webp",
+     "ad": "Osaka Kalesi",
+     "yer": "Osaka, Japonya",
+     "bilgi": "Bugünkü ana kule 1931'de yeniden yapıldı.",
+     "lat": 34.6872,
+     "lng": 135.5258,
+     "kredi": "Bilinmiyor",
+     "lisans": "Kamu malı",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:Osaka_Castle_Nishinomaru_Garden_April_2005.JPG"
+    },
+    {
+     "no": 14,
+     "img": "/static/img/modlar/foto/9077a11fe34513.webp",
+     "ad": "Chambord Şatosu",
+     "yer": "Loire Vadisi, Fransa",
+     "bilgi": "Çift sarmallı merdiveninde inenle çıkan karşılaşmaz.",
+     "lat": 47.6161,
+     "lng": 1.5172,
+     "kredi": "No machine-readable author provided. Calips assumed (based on copyright claims).",
+     "lisans": "CC BY-SA 3.0",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:France_Loir-et-Cher_Chambord_Chateau_03.jpg"
+    }
+   ]
+  }
+ },
+ {
+  "baslik": "Hangi Yer? Kutsal Yapılar",
+  "aciklama": "Köln Katedrali'nden Şeyh Zayid Camii'ne: İnancın yapılarını haritada bul.",
+  "kapak": "/static/img/modlar/foto/kapak-y_kutsal.webp",
+  "bolum": [
+   "Mimariden bölgeye",
+   [
+    "Aynı inancın yapıları bile iklime göre değişir. Mali'de cami kerpiçten, Norveç'te kilise ahşaptan, Rusya'da kubbe karı üzerinde tutmasın diye soğan biçiminde yapılır.",
+    "Büyük katedrallerin çoğunu başlatanlar bitişini göremedi. Köln Katedrali'nin yapımı 1248'de başladı, 1880'de tamamlandı."
+   ]
+  ],
+  "icerik": {
+   "ayar": "konum",
+   "bolge": "dunya",
+   "tema": "mimarlik",
+   "tanitim": "Camiler, katedraller, tapınaklar. Farklı inançların en etkileyici 14 yapısı karşında; yerlerini haritada işaretle.",
+   "fotolar": [
+    {
+     "no": 1,
+     "img": "/static/img/modlar/foto/254b8aba755168.webp",
+     "ad": "Köln Katedrali",
+     "yer": "Köln, Almanya",
+     "bilgi": "İkiz kuleleri 157 metredir.",
+     "lat": 50.9414,
+     "lng": 6.9583,
+     "kredi": "Raimond Spekking",
+     "lisans": "CC BY-SA 4.0",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:K%C3%B6lner_Dom_-_Westfassade_2022_ohne_Ger%C3%BCst-0968_b.jpg"
+    },
+    {
+     "no": 2,
+     "img": "/static/img/modlar/foto/eacfd2fce719c1.webp",
+     "ad": "Aziz Petrus Bazilikası",
+     "yer": "Vatikan",
+     "bilgi": "Kubbesini Mikelanj tasarladı.",
+     "lat": 41.9022,
+     "lng": 12.4534,
+     "kredi": "Alvesgaspar",
+     "lisans": "CC BY-SA 4.0",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:Basilica_di_San_Pietro_in_Vaticano_September_2015-1a.jpg"
+    },
+    {
+     "no": 3,
+     "img": "/static/img/modlar/foto/aa470495f573df.webp",
+     "ad": "Notre-Dame",
+     "yer": "Paris, Fransa",
+     "bilgi": "2019'daki yangından sonra Aralık 2024'te yeniden açıldı.",
+     "lat": 48.853,
+     "lng": 2.3498,
+     "kredi": "Ali Sabbagh",
+     "lisans": "CC0",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:Notre-Dame_de_Paris,_4_October_2017.jpg"
+    },
+    {
+     "no": 4,
+     "img": "/static/img/modlar/foto/8379eec2c4c7f4.webp",
+     "ad": "Milano Katedrali",
+     "yer": "Milano, İtalya",
+     "bilgi": "Çatısında binlerce heykel bulunur.",
+     "lat": 45.464,
+     "lng": 9.1906,
+     "kredi": "Jakub Hałun",
+     "lisans": "CC BY-SA 4.0",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:20110724_Milan_Cathedral_5260.jpg"
+    },
+    {
+     "no": 5,
+     "img": "/static/img/modlar/foto/0a53f65f15d3e1.webp",
+     "ad": "Altın Tapınak",
+     "yer": "Amritsar, Hindistan",
+     "bilgi": "Sihlerin en kutsal tapınağıdır; her gün binlerce kişiye ücretsiz yemek verilir.",
+     "lat": 31.62,
+     "lng": 74.8767,
+     "kredi": "Shagil Kannur",
+     "lisans": "CC BY-SA 4.0",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:The_Golden_Temple_of_Amrithsar_7.jpg"
+    },
+    {
+     "no": 6,
+     "img": "/static/img/modlar/foto/367636627fd3ac.webp",
+     "ad": "Kinkaku-ji",
+     "yer": "Kyoto, Japonya",
+     "bilgi": "Üst iki katı altın varakla kaplıdır.",
+     "lat": 35.0395,
+     "lng": 135.7285,
+     "kredi": "Fg2",
+     "lisans": "Kamu malı",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:Kinkaku3402CBcropped.jpg"
+    },
+    {
+     "no": 7,
+     "img": "/static/img/modlar/foto/a1611b8b106b2d.webp",
+     "ad": "Paro Taktsang",
+     "yer": "Bhutan",
+     "bilgi": "Kaplan Yuvası denen manastır 3.120 metrede kayalığa asılıdır.",
+     "lat": 27.4917,
+     "lng": 89.3633,
+     "kredi": "Original: Nina R from Africa Derivative work: UnpetitproleX",
+     "lisans": "CC BY 2.0",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:Paro_Taktsang,_Bhutan_(edited).jpg"
+    },
+    {
+     "no": 8,
+     "img": "/static/img/modlar/foto/162a00226f0a51.webp",
+     "ad": "Wat Arun",
+     "yer": "Bangkok, Tayland",
+     "bilgi": "Kulesi renkli porselen parçalarıyla süslüdür.",
+     "lat": 13.7437,
+     "lng": 100.4889,
+     "kredi": "Mastertongapollo",
+     "lisans": "CC BY-SA 4.0",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:%E0%B9%80%E0%B8%88%E0%B8%94%E0%B8%B5%E0%B8%A2%E0%B9%8C%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%98%E0%B8%B2%E0%B8%99%E0%B8%97%E0%B8%A3%E0%B8%87%E0%B8%9B%E0%B8%A3%E0%B8%B2%E0%B8%87%E0%B8%84%E0%B9%8C%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B8%AD%E0%B8%A3%E0%B8%B8%E0%B8%932.jpg"
+    },
+    {
+     "no": 9,
+     "img": "/static/img/modlar/foto/f280550203665b.webp",
+     "ad": "Borgund Kilisesi",
+     "yer": "Borgund, Norveç",
+     "bilgi": "12. yüzyıldan kalma ahşap bir kilisedir.",
+     "lat": 61.0472,
+     "lng": 7.8122,
+     "kredi": "mendhak",
+     "lisans": "CC BY-SA 2.0",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:2018_Borgund_Stave_Church.jpg"
+    },
+    {
+     "no": 10,
+     "img": "/static/img/modlar/foto/f58c89b916de0a.webp",
+     "ad": "Lalibela",
+     "yer": "Lalibela, Etiyopya",
+     "bilgi": "Tek parça kayadan aşağı doğru oyuldu.",
+     "lat": 12.0316,
+     "lng": 39.0411,
+     "kredi": "Sailko",
+     "lisans": "CC BY 3.0",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:Lalibela,_san_giorgio,_esterno_24.jpg"
+    },
+    {
+     "no": 11,
+     "img": "/static/img/modlar/foto/c55aaec41c2fac.webp",
+     "ad": "İmam Camii",
+     "yer": "İsfahan, İran",
+     "bilgi": "Mavi çinileri Safevi döneminden kalmadır.",
+     "lat": 32.6548,
+     "lng": 51.6778,
+     "kredi": "Bilinmiyor",
+     "lisans": "CC BY-SA 2.5",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:Naghsh-e-jahan_masjed-e-shah_esfahan.jpg"
+    },
+    {
+     "no": 12,
+     "img": "/static/img/modlar/foto/d025d2bde12e66.webp",
+     "ad": "Las Lajas",
+     "yer": "İpiales, Kolombiya",
+     "bilgi": "Bir kanyonun üzerindeki köprüye kuruludur.",
+     "lat": 0.8055,
+     "lng": -77.586,
+     "kredi": "Diego Delso",
+     "lisans": "CC BY-SA 4.0",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:Santuario_de_Las_Lajas,_Ipiales,_Colombia,_2015-07-21,_DD_21-23_HDR.jpg"
+    },
+    {
+     "no": 13,
+     "img": "/static/img/modlar/foto/95d25db41ad532.webp",
+     "ad": "II. Hasan Camii",
+     "yer": "Kazablanka, Fas",
+     "bilgi": "Kısmen okyanusun üzerine yapıldı.",
+     "lat": 33.6073,
+     "lng": -7.6326,
+     "kredi": "Milamber's portfolio",
+     "lisans": "CC BY 2.0",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:Sunshine_on_mosque_Hassan_II_in_Casablanca,_Morocco_-_Flickr_-_Milamber%27s_portfolio.jpg"
+    }
+   ]
+  }
+ },
+ {
+  "baslik": "Hangi Yer? Adalar ve Sahiller",
+  "aciklama": "Bora Bora, Navagio, Lofoten... Tatil hayallerini dünya haritasında bul.",
+  "kapak": "/static/img/modlar/foto/kapak-y_ada.webp",
+  "bolum": [
+   "Denizin rengi ne anlatır?",
+   [
+    "Turkuaz deniz sığ su ve açık renkli kum demektir; tropik mercan adalarında sık görülür. Beyaz kireç taşı kayalıklar Akdeniz'i, sütun biçimli koyu kayalar ise yanardağ kökenli bir adayı düşündürür.",
+    "Bitki örtüsünü atlama. Hindistan cevizi ağacı tropikleri, çam ve zeytin Akdeniz'i, ağaçsız yeşil yamaçlar kuzeyi gösterir."
+   ]
+  ],
+  "icerik": {
+   "ayar": "konum",
+   "bolge": "dunya",
+   "tema": "doga",
+   "tanitim": "Turkuaz su her yerde aynı görünür mü? Dünyanın 14 ünlü adası ve sahili karşında; haritada yerlerini işaretle.",
+   "fotolar": [
+    {
+     "no": 1,
+     "img": "/static/img/modlar/foto/9cb93cb3bf021d.webp",
+     "ad": "Bora Bora",
+     "yer": "Fransız Polinezyası",
+     "bilgi": "Lagünün ortasında sönmüş bir yanardağ yükselir.",
+     "lat": -16.498,
+     "lng": -151.736,
+     "capi": 25,
+     "kredi": "The TerraMar Project",
+     "lisans": "CC BY 2.0",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:Bora_Bora_(16542797633).jpg"
+    },
+    {
+     "no": 2,
+     "img": "/static/img/modlar/foto/5200f58122d774.webp",
+     "ad": "Navagio Plajı",
+     "yer": "Zakintos, Yunanistan",
+     "bilgi": "Kumsaldaki batık gemiyle ünlüdür.",
+     "lat": 37.8596,
+     "lng": 20.6249,
+     "capi": 25,
+     "kredi": "moorpheus",
+     "lisans": "CC0",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:Cyclades_navagio_greece.jpg"
+    },
+    {
+     "no": 3,
+     "img": "/static/img/modlar/foto/e8bb65352291b2.webp",
+     "ad": "Lofoten Adaları",
+     "yer": "Norveç",
+     "bilgi": "Kutup dairesinin kuzeyindedir.",
+     "lat": 68.3331,
+     "lng": 14.6664,
+     "capi": 25,
+     "kredi": "Lukas Beck",
+     "lisans": "CC BY 4.0",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:Moskenes_Reinebringen_lub_2025-07-21_img09_Aussicht.jpg"
+    },
+    {
+     "no": 4,
+     "img": "/static/img/modlar/foto/cfa9dde963ecb2.webp",
+     "ad": "Maya Koyu",
+     "yer": "Phi Phi Leh, Tayland",
+     "bilgi": "Kumsal filminden sonra ünlendi.",
+     "lat": 7.6831,
+     "lng": 98.7661,
+     "capi": 25,
+     "kredi": "Mikecleggphoto from www.travelanddestinations.com",
+     "lisans": "CC BY-SA 4.0",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:Maya_Bay,_Thailand_by_Mike_Clegg_Photography.jpg"
+    },
+    {
+     "no": 5,
+     "img": "/static/img/modlar/foto/560050453aaa75.webp",
+     "ad": "Capri",
+     "yer": "Napoli Körfezi, İtalya",
+     "bilgi": "Faraglioni kayalıklarıyla tanınır.",
+     "lat": 40.55,
+     "lng": 14.2333,
+     "capi": 25,
+     "kredi": "Nicolas Buffler from Guilherand Granges, France",
+     "lisans": "CC BY-SA 2.0",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:Italie_2020_(49608950896).jpg"
+    },
+    {
+     "no": 6,
+     "img": "/static/img/modlar/foto/c0f20dac60ab10.webp",
+     "ad": "La Digue",
+     "yer": "Seyşeller",
+     "bilgi": "Dev granit kayalarla çevrili bir plajdır.",
+     "lat": -4.3716,
+     "lng": 55.8272,
+     "capi": 25,
+     "kredi": "Tobias Alt, Tobi 87",
+     "lisans": "CC BY-SA 4.0",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:Anse_Source_d%27Argent-La_Digue-Seychellen.jpg"
+    },
+    {
+     "no": 7,
+     "img": "/static/img/modlar/foto/3127fdbfe34d5a.webp",
+     "ad": "Durdle Door",
+     "yer": "Dorset, İngiltere",
+     "bilgi": "Deniz kireç taşını oyarak bu kemeri oluşturdu.",
+     "lat": 50.6211,
+     "lng": -2.2767,
+     "capi": 25,
+     "kredi": "Saffron Blaze",
+     "lisans": "CC BY-SA 3.0",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:Durdle_Door_Overview.jpg"
+    },
+    {
+     "no": 8,
+     "img": "/static/img/modlar/foto/9b46cefcd258b9.webp",
+     "ad": "Kelebekler Vadisi",
+     "yer": "Muğla, Türkiye",
+     "bilgi": "Yüksek kayalıkların arasındaki koya çoğunlukla tekneyle ulaşılır.",
+     "lat": 36.4968,
+     "lng": 29.1273,
+     "capi": 25,
+     "kredi": "Ezzeldin.Elbaksawy",
+     "lisans": "CC BY-SA 4.0",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:Butterfly_Valley,_Fethiye.jpg"
+    },
+    {
+     "no": 9,
+     "img": "/static/img/modlar/foto/13d90bd6489acb.webp",
+     "ad": "Whitehaven Plajı",
+     "yer": "Queensland, Avustralya",
+     "bilgi": "Kumu neredeyse tamamen silisten oluşur.",
+     "lat": -20.2827,
+     "lng": 149.0349,
+     "capi": 25,
+     "kredi": "DANIEL JULIE from Paris, France",
+     "lisans": "CC BY 2.0",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:Whitehaven_Bay_and_Beach.jpg"
+    },
+    {
+     "no": 10,
+     "img": "/static/img/modlar/foto/5a1c87b6399c25.webp",
+     "ad": "Reynisfjara",
+     "yer": "Vík, İzlanda",
+     "bilgi": "Siyah kumu ve bazalt sütunlarıyla ünlüdür.",
+     "lat": 63.4049,
+     "lng": -19.064,
+     "capi": 25,
+     "kredi": "Frerk Meyer from Buchholz in der Nordheide, Niedersachsen",
+     "lisans": "CC BY-SA 2.0",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:Reynisfjara_Black_Sand_Beach_1991_-_Iceland_-_explored_30.10.24_-_Flickr_-_greenoid.jpg"
+    },
+    {
+     "no": 11,
+     "img": "/static/img/modlar/foto/519391c16301a1.webp",
+     "ad": "Benagil Mağarası",
+     "yer": "Algarve, Portekiz",
+     "bilgi": "Tavanındaki delikten içeri ışık girer.",
+     "lat": 37.0873,
+     "lng": -8.4236,
+     "capi": 25,
+     "kredi": "Marian78ro",
+     "lisans": "CC BY-SA 4.0",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:Benagil_Cave_seen_by_above.jpg"
+    },
+    {
+     "no": 12,
+     "img": "/static/img/modlar/foto/60db1ae7593a54.webp",
+     "ad": "Jeju Adası",
+     "yer": "Jeju, Güney Kore",
+     "bilgi": "Deniz altındaki bir püskürmeyle oluşan tüf konisidir.",
+     "lat": 33.4581,
+     "lng": 126.9425,
+     "capi": 25,
+     "kredi": "Korea.net / Korean Culture and Information Service",
+     "lisans": "CC BY-SA 2.0",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:Seongsan_Ilchulbong_from_the_air.jpg"
+    },
+    {
+     "no": 13,
+     "img": "/static/img/modlar/foto/7b46f34ac03984.webp",
+     "ad": "Galápagos",
+     "yer": "Ekvador",
+     "bilgi": "Darwin'in gözlem yaptığı takımadalardandır.",
+     "lat": -0.285,
+     "lng": -90.5486,
+     "capi": 25,
+     "kredi": "Pete from USA",
+     "lisans": "CC BY-SA 2.0",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:Bartoleme_Island.jpg"
+    },
+    {
+     "no": 14,
+     "img": "/static/img/modlar/foto/f280b964ad14cd.webp",
+     "ad": "Zlatni Rat",
+     "yer": "Brač, Hırvatistan",
+     "bilgi": "Ucunun biçimi akıntı ve rüzgâra göre değişir.",
+     "lat": 43.2558,
+     "lng": 16.6339,
+     "capi": 25,
+     "kredi": "Miran Hojnik",
+     "lisans": "CC BY 2.0",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:Bol_(33626391504).jpg"
+    }
+   ]
+  }
+ },
+ {
+  "baslik": "Hangi Yer? Avrupa Şehirleri",
+  "aciklama": "Kopenhag'ın renkli evlerinden Tallinn'in kulelerine: Sokağı gör, şehri haritada bul.",
+  "kapak": "/static/img/modlar/foto/kapak-y_sehir.webp",
+  "bolum": [
+   "Avrupa'yı çatılarından okumak",
+   [
+    "Kuzeyde çatılar kar tutmasın diye diktir, güneyde ise daha yatık ve kiremit kırmızısıdır. Hollanda ve Belçika'da basamaklı üçgen cepheler, Baltık şehirlerinde sivri kuleler dikkat çeker.",
+    "Emin değilsen haritanın ortasına oynamak akıllıcadır. Puan uzaklığa göre verildiği için Orta Avrupa'ya koyduğun bir iğne nadiren çok uzağa düşer."
+   ]
+  ],
+  "icerik": {
+   "ayar": "konum",
+   "bolge": "dunya",
+   "tema": "gezi",
+   "tanitim": "Avrupa'nın 14 şehrinden meydan ve sokak görüntüleri. Mimariye, tabelalara ve ışığa bakıp haritada yerini işaretle.",
+   "fotolar": [
+    {
+     "no": 1,
+     "img": "/static/img/modlar/foto/528bcbf57f4822.webp",
+     "ad": "Nyhavn",
+     "yer": "Kopenhag, Danimarka",
+     "bilgi": "Andersen bu limandaki evlerden birkaçında yaşadı.",
+     "lat": 55.6799,
+     "lng": 12.5904,
+     "kredi": "kallerna",
+     "lisans": "CC BY-SA 4.0",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:Nyhavn_Copenhagen_2.jpg"
+    },
+    {
+     "no": 2,
+     "img": "/static/img/modlar/foto/184a86c0b37112.webp",
+     "ad": "Brüksel Büyük Meydanı",
+     "yer": "Brüksel, Belçika",
+     "bilgi": "İki yılda bir meydana çiçek halısı serilir.",
+     "lat": 50.8467,
+     "lng": 4.3525,
+     "kredi": "Celuici",
+     "lisans": "CC BY-SA 4.0",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:Grand-Place,_Brussels_-_panorama,_June_2018.jpg"
+    },
+    {
+     "no": 3,
+     "img": "/static/img/modlar/foto/9775a7b4616271.webp",
+     "ad": "Bruges",
+     "yer": "Belçika",
+     "bilgi": "Kanallarıyla Kuzeyin Venedik'i diye anılır.",
+     "lat": 51.2089,
+     "lng": 3.2242,
+     "kredi": "Jean-Christophe BENOIST",
+     "lisans": "CC BY 2.5",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:Brugge-CanalRozenhoedkaai.JPG"
+    },
+    {
+     "no": 4,
+     "img": "/static/img/modlar/foto/73050c8ad3a400.webp",
+     "ad": "Tallinn Eski Kenti",
+     "yer": "Tallinn, Estonya",
+     "bilgi": "Orta Çağ surlarının büyük bölümü ayaktadır.",
+     "lat": 59.4372,
+     "lng": 24.7454,
+     "kredi": "Jpatokal",
+     "lisans": "CC BY-SA 3.0",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:Tallinn_Skyline_Green.jpg"
+    },
+    {
+     "no": 5,
+     "img": "/static/img/modlar/foto/79f5f144e9901d.webp",
+     "ad": "Riga",
+     "yer": "Riga, Letonya",
+     "bilgi": "Karabaşlılar Evi savaşta yıkıldı, 1999'da yeniden yapıldı.",
+     "lat": 56.9471,
+     "lng": 24.1069,
+     "kredi": "Diliff",
+     "lisans": "CC BY-SA 3.0",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:House_of_Blackheads_at_Dusk_3,_Riga,_Latvia_-_Diliff.jpg"
+    },
+    {
+     "no": 6,
+     "img": "/static/img/modlar/foto/5db0834ba949a5.webp",
+     "ad": "Kraków Ana Meydanı",
+     "yer": "Kraków, Polonya",
+     "bilgi": "Avrupa'nın en büyük Orta Çağ meydanlarındandır.",
+     "lat": 50.0617,
+     "lng": 19.9372,
+     "kredi": "Jorge Lascar",
+     "lisans": "CC BY 2.0",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:Sukiennice_and_Main_Market_Square_Krakow_Poland.JPG"
+    },
+    {
+     "no": 7,
+     "img": "/static/img/modlar/foto/29086293384b46.webp",
+     "ad": "Ljubljana",
+     "yer": "Ljubljana, Slovenya",
+     "bilgi": "Üçlü Köprü yan yana üç köprüden oluşur.",
+     "lat": 46.0511,
+     "lng": 14.5062,
+     "kredi": "Jean-Pierre Dalbéra from Paris, France",
+     "lisans": "CC BY 2.0",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:Le_triple_pont_(Ljubljana)_(9380933958).jpg"
+    },
+    {
+     "no": 8,
+     "img": "/static/img/modlar/foto/bad4561e2ba176.webp",
+     "ad": "Rothenburg",
+     "yer": "Bavyera, Almanya",
+     "bilgi": "Surlarla çevrili bir Orta Çağ kentidir.",
+     "lat": 49.3772,
+     "lng": 10.1789,
+     "kredi": "Berthold Werner",
+     "lisans": "Kamu malı",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:Rothenburg_BW_4.JPG"
+    },
+    {
+     "no": 9,
+     "img": "/static/img/modlar/foto/f81e021ed11d35.webp",
+     "ad": "Colmar",
+     "yer": "Alsace, Fransa",
+     "bilgi": "Yarı ahşap renkli evleriyle ünlüdür.",
+     "lat": 48.0741,
+     "lng": 7.3583,
+     "kredi": "Eric Gaba (Sting - fr:Sting)",
+     "lisans": "CC BY-SA 3.0",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:Maison_Pfister_Colmar_2011-04.jpg"
+    },
+    {
+     "no": 10,
+     "img": "/static/img/modlar/foto/0edb0742c9eeb9.webp",
+     "ad": "Sevilla",
+     "yer": "Sevilla, İspanya",
+     "bilgi": "Meydan 1929 İber-Amerika Sergisi için yapıldı.",
+     "lat": 37.3771,
+     "lng": -5.9869,
+     "kredi": "Carlos Delgado",
+     "lisans": "CC BY-SA 4.0",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:Plaza_de_Espa%C3%B1a_(Sevilla)_-_01.jpg"
+    },
+    {
+     "no": 11,
+     "img": "/static/img/modlar/foto/d525ba4cfc9a9d.webp",
+     "ad": "Bern",
+     "yer": "Bern, İsviçre",
+     "bilgi": "Ünlü saat kulesi 13. yüzyıldan kalmadır.",
+     "lat": 46.9481,
+     "lng": 7.4478,
+     "kredi": "Mike Lehmann, Mike Switzerland 13:37, 2 July 2006 (UTC)",
+     "lisans": "CC BY-SA 3.0",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:Zytglogge_01.jpg"
+    },
+    {
+     "no": 12,
+     "img": "/static/img/modlar/foto/2bf3f4855554b3.webp",
+     "ad": "Stockholm Gamla Stan",
+     "yer": "Stockholm, İsveç",
+     "bilgi": "Eski şehrin en eski meydanıdır.",
+     "lat": 59.325,
+     "lng": 18.0708,
+     "kredi": "Øyvind Holmstad",
+     "lisans": "CC BY-SA 3.0",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:Stortorget_i_Gamla_Stan_i_Stockholm-2.JPG"
+    },
+    {
+     "no": 13,
+     "img": "/static/img/modlar/foto/bfad68e3613027.webp",
+     "ad": "Üsküp Taş Köprü",
+     "yer": "Üsküp, Kuzey Makedonya",
+     "bilgi": "Fatih Sultan Mehmed döneminde yapıldı.",
+     "lat": 41.997,
+     "lng": 21.4331,
+     "kredi": "Делфина",
+     "lisans": "CC BY-SA 3.0",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:08_Skopje.jpg"
+    },
+    {
+     "no": 14,
+     "img": "/static/img/modlar/foto/d8f019f383dcae.webp",
+     "ad": "Matera",
+     "yer": "Basilicata, İtalya",
+     "bilgi": "Kayaya oyulmuş evlerinde binlerce yıl yaşandı.",
+     "lat": 40.6667,
+     "lng": 16.6,
+     "kredi": "Benjamin Smith",
+     "lisans": "CC BY-SA 4.0",
+     "kaynak": "https://commons.wikimedia.org/wiki/File:Matera_-_View_from_Sant%27Agostino.jpg"
+    }
+   ]
+  }
  }
 ]

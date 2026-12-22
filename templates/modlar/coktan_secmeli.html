@@ -7,6 +7,8 @@
     .cs-sure div { height: 100%; width: 100%; background: linear-gradient(90deg, #3de0ff, #ff9f1c); transition: width .1s linear; }
     .cs-sure.az div { background: linear-gradient(90deg, #ff6b8a, #ff3d6e); }
     .cs-resim { display: block; width: 100%; max-height: 300px; object-fit: contain; border-radius: 14px; background: var(--he-bg-2, #150d2b); margin-bottom: 14px; animation: csGir .35s; }
+    .cs-resim.foto { height: clamp(190px, 40vh, 330px); max-height: none; }   /* sabit yükseklik: fotoğraf gelince şıklar kaymaz */
+    .cs-kapak { display: block; width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: 14px; }
     .cs-soru { text-align: center; font-size: clamp(18px, 3.2vw, 24px); font-weight: 800; line-height: 1.35; margin: 6px 0 20px; animation: csGir .35s; }
     @keyframes csGir { from { opacity: 0; transform: translateY(8px); } }
     .cs-secenekler { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -24,7 +26,7 @@
     .cs-son { text-align: center; }
     .cs-son h2 { font-size: 40px; color: var(--he-accent, #ff9f1c); }
     .cs-son .butonlar { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
-    @media (max-width: 520px) { .cs-secenekler { grid-template-columns: 1fr; } }
+    @media (max-width: 520px) { .cs-secenekler { grid-template-columns: 1fr; } .cs-resim.foto { height: clamp(170px, 30vh, 260px); } }
 {% endblock %}
 {% block mod_icerik %}
     <div class="md-kart" id="cs-alan"></div>
@@ -34,7 +36,7 @@
 (function () {
     // ICERIK: { sure: saniye, sorular: [{ soru, resim, secenekler: [4], dogru: "metin" }] }
     const sorular = heKaristir(ICERIK.sorular || []), SURE = Math.max(5, +(ICERIK.sure || 20));
-    const alan = document.getElementById('cs-alan');
+    const alan = document.getElementById('cs-alan'), KAPAK = {{ (oyun.resim_url if oyun else '')|tojson }};
     let sira = 0, skor = 0, dogruSayi = 0, sayac = null, baslangic = 0, kilit = false, izgara = [];
 
     function soru() {
@@ -43,12 +45,27 @@
         alan.innerHTML = `
             <div class="cs-ust"><span>${L('Soru', 'Question')} ${sira + 1}/${sorular.length}</span><span>${L('Puan', 'Score')}: <b id="cs-skor">${skor}</b></span></div>
             <div class="cs-sure" id="cs-sure-kutu"><div id="cs-sure"></div></div>
-            ${s.resim ? `<img class="cs-resim" src="${heKacis(s.resim)}" alt="" onerror="this.remove()">` : ''}
+            ${s.resim ? `<img class="cs-resim${s.kaynak ? ' foto' : ''}" src="${heKacis(s.resim)}" alt="" onerror="this.remove()">` : ''}
             <div class="cs-soru">${heKacis(s.soru || '')}</div>
             <div class="cs-secenekler">${secenekler.map((c, i) => `<button class="cs-secenek" data-c="${heKacis(c)}"><span class="h">${'ABCD'[i] || ''}</span><span>${heKacis(c)}</span></button>`).join('')}</div>
             <div class="cs-puan" id="cs-puan"></div>`;
         alan.querySelectorAll('.cs-secenek').forEach(b => b.addEventListener('click', () => cevap(b)));
         kilit = false; baslangic = Date.now();
+        clearInterval(sayac);
+        const sonraki = sorular[sira + 1];
+        if (sonraki && sonraki.resim) new Image().src = sonraki.resim;
+        // Süre, fotoğraf ekrana gelince başlar; yavaş bağlantıda oyuncu puan kaybetmesin (en çok 8 sn beklenir)
+        const foto = alan.querySelector('.cs-resim'), buSoru = sira;
+        if (foto && !foto.complete) {
+            let basladi = false;
+            const basla = () => { if (!basladi && sira === buSoru && !kilit) { basladi = true; sureBaslat(); } };
+            const yedek = setTimeout(basla, 8000);
+            ['load', 'error'].forEach(o => foto.addEventListener(o, () => { clearTimeout(yedek); basla(); }, { once: true }));
+        } else sureBaslat();
+    }
+
+    function sureBaslat() {
+        baslangic = Date.now();
         clearInterval(sayac);
         sayac = setInterval(() => {
             const gecen = (Date.now() - baslangic) / 1000;
@@ -93,7 +110,7 @@
     }
 
     if (sorular.length) {
-        alan.innerHTML = `<div class="cs-son"><div style="font-size:56px">🧠⏱️</div>
+        alan.innerHTML = `<div class="cs-son">${sorular[0].kaynak && KAPAK ? `<img class="cs-kapak" src="${heKacis(KAPAK)}" alt="">` : '<div style="font-size:56px">🧠⏱️</div>'}
             <p style="color:var(--he-ink-2);margin:10px 0 18px">${L(`${sorular.length} soru, her biri için ${SURE} saniye. Hızlı cevap daha çok puan!`, `${sorular.length} questions, ${SURE} seconds each. Faster answers score more!`)}</p>
             <button class="md-btn" id="cs-basla">▶ ${L('Başla', 'Start')}</button></div>`;
         document.getElementById('cs-basla').addEventListener('click', soru);

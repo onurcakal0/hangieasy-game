@@ -2324,6 +2324,7 @@ def meydan_okuma_olustur():
     return jsonify({'url': url, 'isim': isim})
 
 
+import resimli_testler
 import test_rehberleri
 
 
@@ -2355,6 +2356,7 @@ def _test_bilgisi(oyun, mod=None):
             # Teste özel elle yazılmış bilgi bölümleri ve testin kendi verisinden cevap/açıklama listesi
             'bolumler': [] if en else test_rehberleri.BOLUMLER.get((oyun.baslik or '').strip(), []),
             'cevaplar': test_rehberleri.cevap_anahtari(mod, sorular, icerik, en=en),
+            'foto_kaynaklari': resimli_testler.kaynaklar(icerik),
         }
     except Exception as e:  # içerik bölümü bozulsa bile oyun açılmaya devam eder
         print(f"⚠️ Test bilgisi üretilemedi ({oyun.id}): {e!r}")

@@ -13,6 +13,8 @@
     }
     .kt-secenek:hover { border-color: var(--he-accent, #ff9f1c); transform: translateX(4px); }
     .kt-secenek.secili { background: rgba(255, 159, 28, .15); border-color: var(--he-accent, #ff9f1c); }
+    .kt-foto { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 14px; background: var(--he-bg-2, #150d2b); margin-bottom: 16px; }
+    .kt-sonuc .kt-foto { max-width: 480px; margin: 12px auto 14px; }
     .kt-sonuc { text-align: center; }
     .kt-sonuc .emoji { font-size: 84px; line-height: 1; margin: 6px 0 10px; }
     .kt-sonuc .ust { color: var(--he-ink-2, #c9bbe6); font-weight: 700; letter-spacing: .1em; font-size: 13px; text-transform: uppercase; }
@@ -41,10 +43,13 @@
         alan.innerHTML = `
             <div class="kt-ilerleme"><div style="width:${(sira / sorular.length) * 100}%"></div></div>
             <div class="kt-sayac">${L('Soru', 'Question')} ${sira + 1} / ${sorular.length}</div>
+            ${s.resim ? `<img class="kt-foto" src="${heKacis(s.resim)}" alt="" onerror="this.remove()">` : ''}
             <div class="kt-soru">${heKacis(s.metin)}</div>
             <div class="kt-secenekler">${secenekler.map((o, i) =>
                 `<button class="kt-secenek" data-sonuc="${heKacis(o.sonuc)}">${heKacis(o.metin)}</button>`).join('')}</div>`;
         alan.querySelectorAll('.kt-secenek').forEach(b => b.addEventListener('click', () => sec(b)));
+        const sonraki = sorular[sira + 1];
+        if (sonraki && sonraki.resim) new Image().src = sonraki.resim;
     }
 
     function sec(buton) {
@@ -71,7 +76,7 @@
         alan.innerHTML = `
             <div class="kt-sonuc">
                 <div class="ust">${L('Senin sonucun', 'Your result')}</div>
-                <div class="emoji">${heKacis(r.emoji || '✨')}</div>
+                ${r.resim ? `<img class="kt-foto" src="${heKacis(r.resim)}" alt="${heKacis(r.ad)}">` : `<div class="emoji">${heKacis(r.emoji || '✨')}</div>`}
                 <h2>${heKacis(r.ad)}</h2>
                 <p>${heKacis(r.aciklama)}</p>
                 <div class="kt-dagilim">${dagilim.map(d => `

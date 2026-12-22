@@ -69,6 +69,10 @@
     .test-hakkinda .th-liste li { margin-bottom: 10px; color: var(--he-ink-2, #c9bbe6); }
     .test-hakkinda .th-liste b { color: var(--he-ink, #fff4ec); }
     .test-hakkinda .th-liste small { display: block; font-size: 13.5px; color: var(--he-ink-3, #9584b8); margin-top: 2px; line-height: 1.5; }
+    .test-hakkinda .th-fotolu { min-height: 62px; overflow: hidden; }
+    .test-hakkinda .th-fotolu img { float: left; width: 84px; height: 58px; object-fit: cover; border-radius: 8px; margin: 2px 12px 2px 0; }
+    .test-hakkinda .th-kaynak { font-size: 13.5px; overflow-wrap: anywhere; }
+    .test-hakkinda .th-kaynak a { color: var(--he-accent, #ff9f1c); }
     @media (max-width: 600px) {
         .test-hakkinda { margin-top: 48px; padding: 0 14px; font-size: 15px; }
         .test-hakkinda .th-kart { padding: 22px 18px; }
@@ -114,10 +118,22 @@
             {% else %}
             <ol class="th-liste">
                 {% for r in tb.cevaplar.satirlar %}
-                <li><span class="th-soru">{{ r.soru }}</span> <b>{{ r.cevap }}</b>{% if r.not_ %}<small>{{ r.not_ }}</small>{% endif %}</li>
+                <li{% if r.resim %} class="th-fotolu"{% endif %}>{% if r.resim %}<img src="{{ r.resim }}" alt="{{ r.cevap }}" loading="lazy">{% endif %}<span class="th-soru">{{ r.soru }}</span> <b>{{ r.cevap }}</b>{% if r.not_ %}<small>{{ r.not_ }}</small>{% endif %}</li>
                 {% endfor %}
             </ol>
             {% endif %}
+        </details>
+    </div>
+    {% endif %}
+
+    {% if tb.foto_kaynaklari %}
+    <div class="th-kart">
+        <details class="th-cevaplar">
+            <summary><h3>Fotoğraf kaynakları</h3><span>Göster (cevapları içerir)</span></summary>
+            <p>Fotoğraflar Wikimedia Commons'tan alındı, boyutları küçültüldü, bazıları kırpıldı.</p>
+            <ul class="th-liste th-kaynak">
+                {% for f in tb.foto_kaynaklari %}<li><b>{{ f.ad }}</b> · {{ f.kredi }} · {{ f.lisans }} · <a href="{{ f.kaynak }}" target="_blank" rel="noopener nofollow">Commons sayfası</a></li>{% endfor %}
+            </ul>
         </details>
     </div>
     {% endif %}
