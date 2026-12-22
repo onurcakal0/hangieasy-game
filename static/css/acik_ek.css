@@ -41,3 +41,4 @@
 
 /* Parti oyunları: canlı zemindeki beyaz yazı */
 .po-duyuru b, .po-duyuru span { color: #fff !important; }
+html .au-alan input[type="date"] { color-scheme: light; }

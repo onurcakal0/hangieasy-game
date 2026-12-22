@@ -78,7 +78,9 @@
         border: 1px solid rgba(255, 255, 255, .1); background: rgba(255, 255, 255, .04); color: #fff4ec; font-size: 15px;
         transition: border-color .2s, background .2s, box-shadow .2s;
     }
-    .au-alan input[type="date"] { padding-top: 18px; color-scheme: dark; }
+    /* iOS kendi tarih görünümünde box-sizing'i yok sayar: kutu taşar, uzar, yazı ortalanır. appearance: none bunu kapatır. */
+    .au-alan input[type="date"] { -webkit-appearance: none; appearance: none; display: flex; align-items: center; min-width: 0; max-width: 100%; color-scheme: dark; }
+    .au-alan input[type="date"]::-webkit-date-and-time-value { margin: 0; text-align: left; }
     .au-alan label {
         position: absolute; left: 46px; top: 50%; transform: translateY(-50%); color: #9584b8; font-size: 15px; pointer-events: none;
         transition: top .18s, font-size .18s, color .18s;
@@ -159,6 +161,10 @@
         }
         .au-mobil-logo { display: inline-block; margin-bottom: 26px; }
         .au-kutu h1 { font-size: 28px; }
+        /* Tema ve kar düğmeleri formun üstünde yüzmesin: logonun hizasında, sağ üstte dursun */
+        body { position: relative; }
+        body .tm-yuzen, body .yt-dugme { position: absolute; top: 26px; bottom: auto; left: auto; right: 20px; }
+        body .yt-dugme { right: 70px; }
     }
     @media (prefers-reduced-motion: reduce) {
         .au-kart, .au-kart .bar i, .au-btn::after, .au-hata { animation: none; }
