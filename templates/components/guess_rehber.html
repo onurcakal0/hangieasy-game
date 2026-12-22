@@ -1,0 +1,108 @@
+{# Guess oyunlarının altındaki rehber: guess_kod ile seçilir. Sayılar oyunun kendi listelerinden hesaplandı
+   (ajan ve şampiyon listesi, kelime destesi, harita dosyası); liste değişirse burası da güncellenmeli. #}
+<style>
+    .gr { width: 100%; max-width: 860px; margin: 56px auto 0; padding: 0 20px 48px; color: #e4dcf5; font-size: 16px; line-height: 1.65; text-align: left; box-sizing: border-box; }
+    .gr h2 { font-size: 25px; line-height: 1.25; color: #fff4ec; margin: 38px 0 12px; font-weight: 800; } .gr h3 { font-size: 17px; color: #ff9f1c; margin: 20px 0 5px; font-weight: 800; }
+    .gr p { margin: 0 0 12px; } .gr ul, .gr ol { margin: 0 0 14px; padding-left: 22px; } .gr li { margin-bottom: 7px; } .gr a { color: #ff9f1c; }
+    .gr table { width: 100%; border-collapse: collapse; margin: 6px 0 16px; } .gr th, .gr td { padding: 10px 12px 10px 0; border-bottom: 1px solid #3a2766; text-align: left; vertical-align: top; } .gr th { color: #c9bbe6; font-size: 14px; } .gr td:first-child { font-weight: 700; color: #fff4ec; }
+    .gr details { border-bottom: 1px solid #3a2766; } .gr summary { cursor: pointer; padding: 13px 0; font-weight: 700; color: #fff4ec; }
+</style>
+<section class="gr seo-container">
+{% if guess_kod == 'valorant' %}
+    <h2>Valorant ajan tahmini nasıl oynanır?</h2>
+    <p>Oyun 26 ajandan birini gizlice seçer. Sen bir ajan adı yazarsın, tahmininin cinsiyeti, rolü ve çıkış yılı gizli ajanla karşılaştırılır. Sekiz hakkın var.</p>
+    <ul><li><b>Yeşil:</b> o özellik gizli ajanla aynı.</li><li><b>Sarı:</b> yalnızca yılda çıkar, arada bir yıl var demektir.</li><li><b>Kırmızı:</b> özellik farklı. Yıl kutusundaki ok, gizli ajanın daha yeni mi (↑) yoksa daha eski mi (↓) olduğunu söyler.</li></ul>
+    <h2>İlk tahmin hangi ajan olmalı?</h2>
+    <p>Listedeki her ajanı ilk tahmin olarak denedik ve ipuçlarından sonra ortalama kaç ajanın olası kaldığını hesapladık. En iyi açılış <b>Neon</b>: 26 ajandan geriye ortalama 2,3 aday kalıyor. Fade, Harbor ve Yoru 2,5 ile hemen arkasında.</p>
+    <p>Sebep yıl. Oyundaki ajanların 11'i 2020'de çıktı, sonraki yıllarda sayı azaldı. 2021 ya da 2022 ajanıyla başlarsan ok seni kesin olarak ikiye böler. En zayıf açılış ise Clove: geriye ortalama 9 aday bırakıyor, çünkü cinsiyet ipucu neredeyse hiçbir şey elemiyor.</p>
+    <h2>Oyundaki ajanlar, rollerine göre</h2>
+    <table><tr><th>Rol</th><th>Ajanlar ve çıkış yılları</th></tr>
+        <tr><td>Düellocu (Duelist)</td><td>Phoenix, Jett, Reyna (2020), Yoru (2021), Neon (2022), Iso (2023), Waylay (2025)</td></tr>
+        <tr><td>Öncü (Initiator)</td><td>Sova, Breach (2020), Skye, KAY/O (2021), Fade (2022), Gekko (2023), Tejo (2025)</td></tr>
+        <tr><td>Kontrol Uzmanı (Controller)</td><td>Brimstone, Viper, Omen (2020), Astra (2021), Harbor (2022), Clove (2024)</td></tr>
+        <tr><td>Gözcü (Sentinel)</td><td>Cypher, Sage, Killjoy (2020), Chamber (2021), Deadlock (2023), Vyse (2024)</td></tr></table>
+    <h2>Üç kısa taktik</h2>
+    <ol><li>İkinci tahminde rolü mutlaka değiştir. Kırmızı gelen rolü yeniden denemek hakkı boşa harcar.</li><li>Yıl kırmızı ve ok yukarıysa en az iki yıl ileri git. Bir yıllık fark sarı görünürdü.</li><li>2020 yeşil geldiyse rol ve cinsiyet işi bitirir: o yıldan her rolde yalnızca iki ya da üç ajan var.</li></ol>
+{% elif guess_kod == 'lol' %}
+    <h2>LoL şampiyon tahmini nasıl oynanır?</h2>
+    <p>Oyun 168 şampiyondan birini gizler. Her tahminde şampiyonunun cinsiyeti, rolü, menzili ve çıkış yılı gizli olanla karşılaştırılır. Sekiz hakkın var. Yeşil aynı, kırmızı farklı demektir. Yıl kutusu bir yıl farkta sarı olur, ok da gizli şampiyonun daha yeni (↑) ya da daha eski (↓) olduğunu gösterir.</p>
+    <h2>En iyi ilk tahmin</h2>
+    <p>168 şampiyonun hepsini açılış tahmini olarak hesapladık. En iyileri <b>Jarvan IV, Lee Sin, Renekton, Rumble, Volibear, Wukong ve Yorick</b>: ipuçlarından sonra ortalama 8-9 aday kalıyor. Hepsi listenin ortasındaki yıllardan, yakın menzilli erkek dövüşçü. Bu grup hem kalabalık hem de yıl okunu en verimli kullanan grup.</p>
+    <p>Yeni şampiyonla başlamak kötü fikir. Smolder ya da Milio ile açarsan ortalama 35 aday kalır, çünkü "daha eski" cevabı neredeyse hiçbir şey anlatmaz.</p>
+    <h2>Rollere göre dağılım</h2>
+    <table><tr><th>Rol</th><th>Sayı</th><th>Yakın / uzak</th><th>Örnekler</th></tr>
+        <tr><td>Dövüşçü</td><td>44</td><td>40 / 4</td><td>Aatrox, Camille, Darius, Garen, Irelia</td></tr>
+        <tr><td>Büyücü</td><td>36</td><td>1 / 35</td><td>Ahri, Annie, Azir, Brand, Hwei</td></tr>
+        <tr><td>Nişancı</td><td>28</td><td>0 / 28</td><td>Ashe, Caitlyn, Ezreal, Jhin, Jinx</td></tr>
+        <tr><td>Tank</td><td>22</td><td>22 / 0</td><td>Alistar, Amumu, Leona, Malphite, Ornn</td></tr>
+        <tr><td>Suikastçı</td><td>21</td><td>19 / 2</td><td>Akali, Ekko, Katarina, Kayn, Master Yi</td></tr>
+        <tr><td>Destek</td><td>17</td><td>4 / 13</td><td>Bard, Janna, Lulu, Nami, Soraka</td></tr></table>
+    <h2>Kuralı bozan şampiyonlar</h2>
+    <p>Rol çoğu zaman menzili de söyler. Söylemediği yerler oyunu kazandırır:</p>
+    <ul><li><b>Uzak menzilli dövüşçüler:</b> Gnar, Jayce, Kayle, Urgot.</li><li><b>Uzak menzilli suikastçılar:</b> LeBlanc ve Nidalee.</li><li><b>Yakın menzilli destekler:</b> Braum, Rakan, Tahm Kench, Taric.</li><li><b>Yakın menzilli tek büyücü:</b> Sylas.</li></ul>
+    <h2>Yılları akılda tutmak</h2>
+    <p>Şampiyonların dörtte biri, 42 tanesi, 2009'da oyunla birlikte geldi. 2010, 2011 ve 2012 yılları 67 şampiyon daha ekledi. 2013'ten sonra tempo düştü, hiçbir yılda sekizi geçmedi. Yani ok "daha yeni" diyorsa ve 2013'ü geçtiysen aday sayısı hızla azalır.</p>
+    <p>2020 ve sonrası listede şunlar var: Lillia, Rell, Samira, Seraphine, Sett, Yone (2020), Akshan, Gwen, Vex, Viego (2021), Bel'Veth, K'Sante, Nilah, Renata Glasc, Zeri (2022), Briar, Hwei, Milio, Naafiri (2023), Aurora, Smolder (2024).</p>
+{% elif guess_kod == 'word' %}
+    <h2>Kelime tahmin oyunu nasıl oynanır?</h2>
+    <p>Gizli Türkçe kelimeyi altı denemede bul. 4, 5 ya da 6 harfli oynayabilirsin. Her tahminin sözlükte olmalı, yoksa satır sarsılır ve hakkın gitmez.</p>
+    <ul><li><b>Yeşil:</b> harf doğru, yeri de doğru.</li><li><b>Sarı:</b> harf kelimede var, yeri başka.</li><li><b>Gri:</b> harf kelimede yok ya da yazdığın kadar çok geçmiyor.</li></ul>
+    <h2>Türkçede en iyi başlangıç kelimeleri</h2>
+    <p>Gizli kelimeler gündelik kelimelerden seçilir. Bu destedeki her kelimeyi ilk tahmin olarak denedik ve renklerden sonra ortalama kaç adayın kaldığını hesapladık. Az kalan iyidir.</p>
+    <table><tr><th>Uzunluk</th><th>En iyi açılışlar</th><th>Kalan aday</th></tr>
+        <tr><td>4 harf</td><td>kara, kira, kart, arka, zeka</td><td>148 kelimeden 12-14</td></tr>
+        <tr><td>5 harf</td><td>kalem, kural, emlak, kanat, maske</td><td>213 kelimeden 8-10</td></tr>
+        <tr><td>6 harf</td><td>kervan, market, kurban, kartal, mantar</td><td>97 kelimeden yaklaşık 2</td></tr></table>
+    <p>Altı harfli mod daha zor görünür ama açılıştan sonra daha az aday bırakır. Altı kutu, dört kutudan çok daha fazla ipucu verir.</p>
+    <h2>Hangi harfler daha sık geçer?</h2>
+    <p>Beş harfli gündelik kelimelerde sıralama şöyle: <b>A</b> kelimelerin yüzde 57'sinde var. Ardından E (34), K (34), R (29), L (26), N (23) ve M (22) gelir. Ünlüyle başlayan kelime az, sessizle biten çoktur:</p>
+    <ul><li>İlk harf en çok K, B ya da S.</li><li>Son harf en çok K ya da N. A üçüncü sırada.</li></ul>
+    <h2>Takıldığında</h2>
+    <ol><li><b>Büyük ünlü uyumunu kullan.</b> A çıktıysa sonraki hecede E ya da İ ihtimali düşer. "Kalem" ve "kitap" gibi alıntı kelimeler bu kurala uymaz.</li><li><b>Aynı harfin iki kez geçebileceğini unutma.</b> Beş harfli destenin yaklaşık yarısında tekrar eden bir harf var.</li><li><b>İkinci tahminde yeni harfler dene.</b> İlk satırda iki harf bulduysan bile dört yeni harf görmek genellikle daha çok aday eler.</li><li><b>Ğ, J ve V'yi sona bırak.</b> Ğ hiçbir kelimenin başında bulunmaz.</li></ol>
+{% elif guess_kod == 'turkey' %}
+    <h2>81 il oyunu nasıl oynanır?</h2>
+    <p>Harita boş gelir ve 10 dakikan başlar. Aklına gelen ili yaz: doğruysa haritada boyanır, listede plaka numarasıyla açılır. Enter'a basman gerekmez, sırası da önemli değil. Büyük küçük harf ve Türkçe karakter fark etmez, "sanliurfa" da olur.</p>
+    <p>Halk arasındaki kısa adlar kabul edilir: Afyon, Maraş, Antep, Urfa. İzmit yazarsan Kocaeli, Adapazarı yazarsan Sakarya açılır.</p>
+    <h2>10 dakikada 81 il için plan</h2>
+    <p>Süre il başına yaklaşık 7 saniye bırakır. Rastgele yazınca hangi ili atladığını görmek zorlaşır. Bölge bölge gitmek bunu önler:</p>
+    <table><tr><th>Bölge</th><th>İl</th><th>İller</th></tr>
+        <tr><td>Marmara</td><td>11</td><td>Edirne, Kırklareli, Tekirdağ, İstanbul, Kocaeli, Yalova, Sakarya, Bilecik, Bursa, Balıkesir, Çanakkale</td></tr>
+        <tr><td>Ege</td><td>8</td><td>İzmir, Manisa, Aydın, Muğla, Denizli, Uşak, Kütahya, Afyonkarahisar</td></tr>
+        <tr><td>Akdeniz</td><td>8</td><td>Antalya, Burdur, Isparta, Mersin, Adana, Osmaniye, Hatay, Kahramanmaraş</td></tr>
+        <tr><td>İç Anadolu</td><td>13</td><td>Eskişehir, Ankara, Çankırı, Kırıkkale, Kırşehir, Yozgat, Sivas, Kayseri, Nevşehir, Niğde, Aksaray, Konya, Karaman</td></tr>
+        <tr><td>Karadeniz</td><td>18</td><td>Bolu, Düzce, Zonguldak, Bartın, Karabük, Kastamonu, Sinop, Samsun, Çorum, Amasya, Tokat, Ordu, Giresun, Gümüşhane, Trabzon, Bayburt, Rize, Artvin</td></tr>
+        <tr><td>Doğu Anadolu</td><td>14</td><td>Malatya, Elazığ, Tunceli, Erzincan, Erzurum, Bingöl, Muş, Bitlis, Van, Hakkari, Ağrı, Iğdır, Kars, Ardahan</td></tr>
+        <tr><td>Güneydoğu Anadolu</td><td>9</td><td>Gaziantep, Kilis, Adıyaman, Şanlıurfa, Diyarbakır, Mardin, Batman, Siirt, Şırnak</td></tr></table>
+    <h2>Plaka numaraları ipucu verir</h2>
+    <p>1'den 67'ye kadar plakalar alfabetik gider: 1 Adana, 67 Zonguldak. Sırayı bozan üç il eski adıyla numara almıştır: 33 Mersin (İçel), 46 Kahramanmaraş (Maraş) ve 63 Şanlıurfa (Urfa). 68 ve sonrası, sonradan il olan yerlerdir ve kuruluş sırasını izler:</p>
+    <p>68 Aksaray, 69 Bayburt, 70 Karaman, 71 Kırıkkale, 72 Batman, 73 Şırnak, 74 Bartın, 75 Ardahan, 76 Iğdır, 77 Yalova, 78 Karabük, 79 Kilis, 80 Osmaniye, 81 Düzce.</p>
+    <p>Listede boş kalan kutunun numarasına bak. 40'ların başındaysa K ile başlayan bir ili, 60 ile 67 arasındaysa T, U, V, Y ya da Z ile başlayan birini (63 hariç) arıyorsundur.</p>
+    <h2>Birbirine karışan iller</h2>
+    <ul><li>Kırıkkale, Kırklareli ve Kırşehir üç ayrı ildir. Kırklareli Trakya'da, diğer ikisi İç Anadolu'dadır.</li><li>Karabük Karadeniz'de, Karaman İç Anadolu'nun güneyindedir.</li><li>Bartın, Batman, Bayburt ve Burdur dört ayrı ildir. Adları benzediği için birini atlamak kolaydır, art arda yaz.</li></ul>
+{% elif guess_kod == 'world' %}
+    <h2>Dünya ülkeleri oyunu nasıl oynanır?</h2>
+    <p>Boş bir dünya haritası ve 30 dakika. Bildiğin ülkeyi yaz, doğruysa haritada boyanır ve kıtasının listesinde açılır. Enter gerekmez. Türkçe adı da İngilizce adı da geçer: "Almanya" ya da "Germany" yazabilirsin. Haritayı yakınlaştırıp küçük ülkelere bakabilir, kıta düğmeleriyle tek kıtaya odaklanabilirsin.</p>
+    <p>Haritada 209 yer var. Bu sayı bir ülke listesi değildir: kullandığımız harita dosyası Grönland, Porto Riko ve Guam gibi bağlı bölgeleri ve birkaç adayı da ayrı çizer. Haritadaki sınırlar hazır harita dosyasından gelir, sitenin görüşünü yansıtmaz.</p>
+    <h2>Kıtalara göre dağılım</h2>
+    <table><tr><th>Kıta</th><th>Yer</th><th>Atlaması kolay olanlar</th></tr>
+        <tr><td>Afrika</td><td>54</td><td>Lesotho, Esvatini, Cibuti, Komorlar, Sao Tome ve Principe, Gine Bissau</td></tr>
+        <tr><td>Asya</td><td>51</td><td>Butan, Brunei, Doğu Timor, Laos, Bahreyn, Tacikistan</td></tr>
+        <tr><td>Avrupa</td><td>46</td><td>Lihtenştayn, San Marino, Andorra, Moldova, Karadağ, Faroe Adaları</td></tr>
+        <tr><td>Kuzey Amerika</td><td>29</td><td>Belize, Grenada, Saint Lucia, Dominika, Antigua ve Barbuda</td></tr>
+        <tr><td>Okyanusya</td><td>17</td><td>Nauru, Tuvalu, Palau, Kiribati, Vanuatu, Tonga</td></tr>
+        <tr><td>Güney Amerika</td><td>12</td><td>Surinam, Guyana, Paraguay</td></tr></table>
+    <h2>Hangi sırayla gitmeli?</h2>
+    <ol><li><b>Güney Amerika ile başla.</b> Yalnızca 12 ülke var, iki dakikada bir kıtayı kapatırsın.</li><li><b>Avrupa'yı kuzeyden güneye tara.</b> İskandinavya, Baltık üçlüsü (Estonya, Letonya, Litvanya), Orta Avrupa, Balkanlar.</li><li><b>Asya'da adı "-istan" ile bitenleri art arda yaz.</b> Kazakistan, Özbekistan, Türkmenistan, Kırgızistan, Tacikistan, Afganistan, Pakistan. Türkçede Hindistan ve Suudi Arabistan da bu ses ailesindedir.</li><li><b>Afrika'yı kıyıdan dolaş.</b> Fas'tan başla, Akdeniz kıyısından Mısır'a, Kızıldeniz'den güneye in, Atlas kıyısından geri çık. İç ülkeleri sona bırak.</li><li><b>Ada ülkeleri için son on dakikayı ayır.</b> Karayipler ve Okyanusya'da adlar az duyulur, hatırlamak zaman ister.</li></ol>
+    <h2>Akılda kalan üç bilgi</h2>
+    <ul><li>Güney Amerika'da denize kıyısı olmayan iki ülke vardır: Bolivya ve Paraguay.</li><li>Lesotho'nun her yanı Güney Afrika ile çevrilidir. San Marino ve Vatikan da aynı şekilde İtalya'nın içindedir.</li><li>Denize ulaşmak için en az iki ülke geçmek gereken yalnızca iki ülke vardır: Lihtenştayn ve Özbekistan.</li></ul>
+{% endif %}
+    <h2>Sık sorulanlar</h2>
+    <details open><summary>Oynamak ücretli mi, üye olmak gerekir mi?</summary><p>Hayır. Oyun tarayıcıda açılır, üyelik gerekmez ve istediğin kadar oynayabilirsin.</p></details>
+    {% if guess_kod in ('valorant', 'lol') %}<details><summary>Seri (streak) nerede tutuluyor?</summary><p>Art arda kaç kez bildiğin ve en iyi serin bu tarayıcıda saklanır. Başka telefona geçersen ya da tarayıcı verilerini silersen sıfırdan başlar.</p></details>
+    <details><summary>En yeni {{ 'ajan' if guess_kod == 'valorant' else 'şampiyon' }} neden yok?</summary><p>Listeyi elle güncelliyoruz, yeni çıkanların eklenmesi gecikebilir. Eksik gördüğünü <a href="/iletisim">iletişim sayfasından</a> yazabilirsin.</p></details>
+    <p>Bu oyun Riot Games tarafından yapılmadı ya da onaylanmadı. {{ 'Valorant' if guess_kod == 'valorant' else 'League of Legends' }}, Riot Games'in markasıdır.</p>{% endif %}
+    {% if guess_kod == 'word' %}<details><summary>Her gün aynı kelime mi geliyor?</summary><p>Hayır. Her yeni oyunda desteden rastgele bir kelime seçilir, günde bir oyunla sınırlı değilsin.</p></details>{% endif %}
+    {% if guess_kod in ('turkey', 'world') %}<details><summary>Süre bitince eksikleri görebilir miyim?</summary><p>Evet. Bitiş ekranındaki "Haritayı İncele" düğmesi haritaya döner, bulamadıkların listede açılır.</p></details>{% endif %}
+    <h2>Sıradaki oyun</h2>
+    <p>{% for k, y, a in [('turkey', '/guess-turkey', '81 ili bul'), ('world', '/guess-world', 'Dünya ülkelerini bul'), ('word', '/guess-word', 'Kelimeyi bil'), ('valorant', '/guess-valorant', 'Valorant ajanını bil'), ('lol', '/guess-lol', 'LoL şampiyonunu bil'), ('yer', '/hangi-yer', 'Hangi Yer?')] if k != guess_kod %}<a href="{{ y }}">{{ a }}</a>{{ ' · ' if not loop.last }}{% endfor %}</p>
+</section>

@@ -676,8 +676,8 @@ SEO_ACIKLAMALARI = {
                       "Ücretsiz Valorant tahmin oyunu.",
     'guess_lol': "Guess the LoL Champion: ipuçlarıyla gizli League of Legends şampiyonunu tahmin et. "
                  "Ücretsiz LoL tahmin oyunu.",
-    'guess_turkey': "Türkiye şehir tahmin oyunu: ipuçlarıyla gizli ili bul, Türkiye coğrafyası bilgini sına.",
-    'guess_world': "Ülke tahmin oyunu: ipuçlarıyla gizli dünya ülkesini bul, coğrafya bilgini test et.",
+    'guess_turkey': "Boş Türkiye haritasında 81 ili 10 dakikada bul. İl adını yaz, haritada boyansın; bölge bölge liste ve plaka ipuçlarıyla.",
+    'guess_world': "Boş dünya haritasında ülkeleri 30 dakikada bul. Türkçe ya da İngilizce adını yaz, haritada boyansın. Ücretsiz coğrafya oyunu.",
     'guess_word': "Kelime tahmin oyunu: gizli kelimeyi sınırlı denemede bul. Ücretsiz Türkçe kelime oyunu.",
     'world_cup_2026': "2026 Dünya Kupası testleri: bayraklar, futbolcular, takımlar ve stadyumlar hakkında quizler. "
                       "Dünya Kupası bilgini HangiEasy'da sına.",

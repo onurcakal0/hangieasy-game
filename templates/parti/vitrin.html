@@ -16,4 +16,17 @@
     </section>
     <section><div class="pg">{% for k, b in PARTI_OYUNLARI.items() %}<a href="{{ b.yol }}"><img src="{{ url_for('static', filename='img/parti/' ~ k ~ '.svg') }}" alt="" width="132" height="132"><b>{{ b.ad }}</b><small>{{ b.kisa }}</small></a>{% endfor %}</div></section>
     <section><h2>Bütün gece tek masa</h2><ol class="pt-adim"><li>Masanı kur. Oyunu sonra da değiştirebilirsin, herkes yerinde kalır.</li><li>Linki WhatsApp’tan at ya da beş haneli kodu söyle. Üyelik gerekmez.</li><li>Oyundan oyuna geçin. Puanlar gecenin sıralamasında birikir.</li></ol></section>
+    <section><h2>Hangi oyun size göre?</h2><table class="pt-puan pt-secim">
+        <tr><td><a href="/tombala">Tombala</a></td><td>Kalabalık aileler için. Kural anlatmak gerekmez, çocuklar ve büyükler birlikte oynar. Tek dokunuş yeter.</td><td>2-20 kişi</td></tr>
+        <tr><td><a href="/isim-sehir-hayvan">İsim Şehir Hayvan</a></td><td>Uzaktan oynamaya en uygunu. Herkes aynı anda yazar, sırasını bekleyen olmaz.</td><td>2-20 kişi</td></tr>
+        <tr><td><a href="/sessiz-sinema">Sessiz Sinema</a></td><td>Aynı odadaysanız ve kalkıp hareket edecek yer varsa. Uzaktaysanız görüntülü arama gerekir.</td><td>3-20 kişi</td></tr>
+        <tr><td><a href="/5-saniye">5 Saniye</a></td><td>Kısa süreniz varsa. Bir kart yarım dakika sürmez, istediğiniz yerde bırakırsınız.</td><td>2-20 kişi</td></tr>
+        <tr><td><a href="/ben-kimim">Ben Kimim?</a></td><td>Sakin bir masa ve sohbet için. Sorular yazılabildiği için uzaktan da rahat oynanır.</td><td>2-20 kişi</td></tr>
+        <tr><td><a href="/yasakli-kelime">Yasaklı Kelime</a></td><td>Rekabet seven iki takım için. Karşı takım kartı görür ve hatayı yakalar.</td><td>3-20 kişi</td></tr></table></section>
+    <section><h2>Masayı kurarken işe yarayanlar</h2><ul class="pt-liste"><li><b>Aynı odadaysanız sesi tek telefonda açın.</b> Tombalada sayıları masayı kuranın telefonu okur, diğer telefonlar siz mikrofon düğmesine basmadıkça susar.</li><li><b>Uzaktaysanız önce sesli ya da görüntülü arama açın.</b> Sitede sesli konuşma yok, oyun ekranı yalnızca kartları, süreyi ve puanı taşır.</li><li><b>Geç gelen oturabilir.</b> Tombalada oyun sürerken bile kart alır, diğer oyunlarda en geç bir sonraki oyunda sıraya girer.</li><li><b>Bağlantısı kopan yerini kaybetmez.</b> Aynı telefondan linki yeniden açınca adı ve puanı durur. Masayı kuran uzun süre dönmezse yetki sıradaki oyuncuya geçer.</li><li><b>Karışık yaşta desteyi seçin.</b> 5 Saniye'de "Kolay", Ben Kimim'de "Hayvan, meslek, eşya" çocuklarla daha iyi gider.</li></ul></section>
+    <section><h2>Merak edilenler</h2>
+        <details open><summary>Parti oyunları ücretli mi?</summary><p>Hayır. Masa kurmak da masaya oturmak da ücretsiz. Üyelik ve uygulama gerekmez.</p></details>
+        <details><summary>Herkesin telefonu olmak zorunda mı?</summary><p>Her oyuncunun kendi ekranı olmalı, çünkü kartlar ve gizli kelimeler kişiye özel. Tablet ve bilgisayar da olur.</p></details>
+        <details><summary>Gecenin sıralaması nasıl hesaplanıyor?</summary><p>Tombalada kazandığın puanlar doğrudan eklenir. Diğer oyunlarda ilk üç sıra 3, 2 ve 1 puan alır. Takımla oynanan oyunlarda kazanan takımdaki herkese 3 puan yazılır.</p></details>
+        <details><summary>Masa ne kadar açık kalır?</summary><p>Son oyundan sonra üç gün. Aynı linkle ertesi akşam kaldığınız puanlarla devam edebilirsiniz.</p></details></section>
 {% endblock %}
