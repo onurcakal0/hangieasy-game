@@ -1,0 +1,121 @@
+{#
+  Oyun modu kartı: {% from 'components/mk_kart.html' import mk_karti %}{{ mk_karti(oyun) }}
+  Üstte modun nasıl oynandığını gösteren saf CSS mini animasyon (ya da kapak görseli) var.
+  Stiller components/mk_stil.html'de.
+#}
+{% set mk_modlar = {
+    'kisilik_testi':   {'ad': 'Kişilik Testi',   'renk': '#ff3d9a', 'meta': '8 soru · 2 dk'},
+    'listeyi_tamamla': {'ad': 'Listeyi Tamamla', 'renk': '#3de0ff', 'meta': 'Süreli'},
+    'kariyer_yolu':    {'ad': 'Günlük',          'renk': '#3ddc97', 'meta': 'Her gün yeni'},
+    'zaman_cizelgesi': {'ad': 'Zaman Çizelgesi', 'renk': '#ff9f1c', 'meta': '3 can'},
+    'dortlu_gruplar':  {'ad': 'Günlük',          'renk': '#b98cff', 'meta': 'Her gün yeni'},
+    'gunun_ulkesi':    {'ad': 'Günlük',          'renk': '#3d8bff', 'meta': 'Her gün yeni'},
+    'emojiden_bil':    {'ad': 'Emojiden Bil',    'renk': '#ffd166', 'meta': '12 soru · 4 şık'},
+    'coktan_secmeli':  {'ad': 'Çoktan Seçmeli',  'renk': '#ff7a59', 'meta': '4 şık · süreli'},
+    'turnuva_agaci':   {'ad': 'Turnuva Ağacı',   'renk': '#ff9f1c', 'meta': '16-32 aday'},
+    'hangi_yer':       {'ad': 'Hangi Yer?',      'renk': '#35c9a5', 'meta': '5 tur · 120 sn'}
+} %}
+{# Kapak dosya adına göre teste özel demo verisi #}
+{% set mk_demo = {
+    'mevki':  {'s': ['Kalede beklerim', 'Golü ben atarım', 'Pası ben veririm'], 'r': '⚽ Forvet'},
+    'yemek':  {'s': ['Acıya bayılırım', 'Tatlısız olmaz', 'Hamur işi aşkı'], 'r': '🥟 Mantı'},
+    'iller':  {'w': ['06 Ankara', '34 İstanbul', '35 İzmir', '01 Adana', '16 Bursa', '61 Trabzon'], 'y': 'Trabzon', 'n': '81'},
+    'ab':     {'w': ['Almanya', 'Fransa', 'İtalya', 'İspanya', 'Hollanda', 'Belçika'], 'y': 'Belçika', 'n': '27'},
+    'sampiyonlar': {'w': ['Galatasaray', 'Fenerbahçe', 'Beşiktaş', 'Trabzonspor', 'Bursaspor', 'Başakşehir'], 'y': 'Başakşehir', 'n': '6'},
+    'teknoloji':     {'t': [('1976', 'Apple'), ('1995', 'Windows 95'), ('2022', 'ChatGPT')], 'k': ('2007', 'İlk iPhone')},
+    'tarih':         {'t': [('1071', 'Malazgirt'), ('1453', 'İstanbul\'un fethi'), ('1923', 'Cumhuriyet')], 'k': ('1299', 'Osmanlı kuruldu')},
+    'futbol_tarihi': {'t': [('1905', 'Galatasaray'), ('1959', 'İlk lig'), ('2000', 'UEFA Kupası')], 'k': ('1907', 'Fenerbahçe')},
+    'emoji_film':    {'e': '🦁👑', 'o': ['Aslan Kral', 'Madagaskar', 'Zootropolis', 'Kral Arthur']},
+    'emoji_atasozu': {'e': '💧💧🌊', 'o': ['Damlaya damlaya göl olur', 'Su testisi su yolunda kırılır', 'Akan su yosun tutmaz', 'Sabreden derviş muradına ermiş']}
+} %}
+{% macro mk_karti(o) %}
+        {% set m = mk_modlar[o.oyun_modu] %}
+        {% set slug = (o.resim_url or '').split('/')[-1].split('.')[0] %}
+        {% set d = mk_demo.get(slug, {}) %}
+        <a href="/oyun/{{ o.id }}" class="mk" style="--c: {{ m.renk }};">
+            <div class="mk-sahne" aria-hidden="true">
+
+            {# Kendine ait animasyon verisi olmayan testlerde kapak görseli #}
+            {% if not d and o.oyun_modu not in ('kariyer_yolu', 'gunun_ulkesi', 'dortlu_gruplar') %}
+                <img class="mk-kapak" src="{{ o.resim_url or '' }}" alt="" loading="lazy" width="640" height="360">
+
+            {% elif o.oyun_modu == 'kisilik_testi' %}
+                <div class="mk-kt">
+                    <div class="mk-kt-bar"><i></i></div>
+                    {% for s in d.get('s', ['Seçenek A', 'Seçenek B', 'Seçenek C']) %}
+                    <div class="mk-kt-s mk-kt-s{{ loop.index }}">{{ s }}</div>
+                    {% endfor %}
+                    <div class="mk-kt-sonuc"><small>SONUCUN</small><b>{{ d.get('r', '✨ Sen') }}</b></div>
+                </div>
+
+            {% elif o.oyun_modu == 'listeyi_tamamla' %}
+                <div class="mk-lt">
+                    <div class="mk-lt-girdi"><span class="mk-lt-yaz">{{ d.get('y', 'Yaz…') }}</span><em>/{{ d.get('n', '?') }}</em></div>
+                    <div class="mk-lt-izgara">
+                    {% for w in d.get('w', ['', '', '', '', '', '']) %}
+                        <span style="--i: {{ loop.index0 }}">{{ w }}</span>
+                    {% endfor %}
+                    </div>
+                    <div class="mk-lt-sure"><i></i></div>
+                </div>
+
+            {% elif o.oyun_modu == 'kariyer_yolu' %}
+                <div class="mk-ky">
+                    {% for k in ['Ajax', 'Juventus', 'Barcelona', 'Milan'] %}
+                    <span class="mk-ky-k" style="--i: {{ loop.index0 }}">{{ k }}</span>
+                    {% endfor %}
+                    <div class="mk-ky-tahmin"><span class="mk-ky-soru">?</span><span class="mk-ky-cevap">✓ İbrahimović</span></div>
+                </div>
+
+            {% elif o.oyun_modu == 'gunun_ulkesi' %}
+                <div class="mk-ky">
+                    {% for k in ['🌍 Asya', '👥 ~124 milyon', '⬜🔴', '⭐ Suşi'] %}
+                    <span class="mk-ky-k mk-gu-k" style="--i: {{ loop.index0 }}">{{ k }}</span>
+                    {% endfor %}
+                    <div class="mk-ky-tahmin"><span class="mk-ky-soru">?</span><span class="mk-ky-cevap">✓ Japonya</span></div>
+                </div>
+
+            {% elif o.oyun_modu == 'zaman_cizelgesi' %}
+                {% set t = d.get('t', [('1900', ''), ('1950', ''), ('2000', '')]) %}
+                {% set k = d.get('k', ('1925', '')) %}
+                <div class="mk-zc">
+                    <div class="mk-zc-cizgi"></div>
+                    <div class="mk-zc-kart mk-zc-a"><b>{{ t[0][0] }}</b><span>{{ t[0][1] }}</span></div>
+                    <div class="mk-zc-kart mk-zc-b"><b>{{ t[1][0] }}</b><span>{{ t[1][1] }}</span></div>
+                    <div class="mk-zc-kart mk-zc-c"><b>{{ t[2][0] }}</b><span>{{ t[2][1] }}</span></div>
+                    <div class="mk-zc-kart mk-zc-yeni"><b>{{ k[0] }}</b><span>{{ k[1] }}</span></div>
+                </div>
+
+            {% elif o.oyun_modu == 'dortlu_gruplar' %}
+                <div class="mk-dg">
+                {% for g in [0, 1, 2, 3, 1, 0, 3, 2, 2, 3, 0, 1, 3, 2, 1, 0] %}
+                    <i class="mk-dg-g{{ g }}"></i>
+                {% endfor %}
+                </div>
+
+            {% elif o.oyun_modu == 'emojiden_bil' %}
+                <div class="mk-eb">
+                    <div class="mk-eb-emoji">{{ d.get('e', '🤔') }}</div>
+                    <div class="mk-eb-sik">
+                    {% for s in d.get('o', ['A', 'B', 'C', 'D']) %}
+                        <span class="{% if loop.first %}mk-eb-dogru{% endif %}">{{ s }}</span>
+                    {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+
+                {% if m.ad == 'Günlük' %}<span class="mk-gunluk"><i></i>BUGÜNÜN BULMACASI</span>{% endif %}
+            </div>
+            <div class="mk-govde">
+                <span class="mk-tur">{{ m.ad if m.ad != 'Günlük' else ({'kariyer_yolu': 'Kariyer Yolu', 'gunun_ulkesi': 'Günün Ülkesi'}.get(o.oyun_modu, 'Dörtlü Gruplar')) }}</span>
+                <h3>{{ o.baslik }}</h3>
+                <p>{{ o.aciklama }}</p>
+                <div class="mk-alt-satir">
+                    <span class="mk-meta">{{ m.meta }}</span>
+                    <span class="mk-oyna">Oyna
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                    </span>
+                </div>
+            </div>
+        </a>
+{% endmacro %}

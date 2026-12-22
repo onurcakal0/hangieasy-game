@@ -139,7 +139,7 @@
         <div class="md-kart" style="text-align:center; margin-bottom:14px;">
             <p style="font-size:40px">🛠️</p>
             <p style="color:var(--he-ink-2); margin:8px 0 14px">{{ L('Bu testin içeriği henüz hazırlanıyor.', 'This quiz is still being prepared.') }}</p>
-            {% if oyun.oyun_modu in ('kisilik_testi', 'listeyi_tamamla', 'zaman_cizelgesi', 'emojiden_bil') %}
+            {% if oyun.oyun_modu in ('kisilik_testi', 'listeyi_tamamla', 'zaman_cizelgesi', 'emojiden_bil', 'hangi_yer') %}
             <a class="md-btn ikincil" href="{{ url_for('mod_duzenle', oyun_id=oyun.id) }}">Testin sahibiysen: içeriği düzenle</a>
             {% endif %}
         </div>

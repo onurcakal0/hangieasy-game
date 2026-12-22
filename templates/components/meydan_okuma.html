@@ -370,7 +370,8 @@
         }
         const hazir = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
         // sessiz: sonuç önceden kaydedilmişse (günlük bulmaca) pencereyi kendiliğinden açma
-        if (s.sessiz) hazir.then(() => document.getElementById('mo-ac-btn').classList.add('acik'));
+        // acma: sonuç kaydedilir ama pencereyi oyunun kendi sonuç ekranı açar
+        if (s.sessiz || s.acma) hazir.then(() => document.getElementById('mo-ac-btn').classList.add('acik'));
         else hazir.then(() => setTimeout(window.heSonucAc, 1100));
     };
 

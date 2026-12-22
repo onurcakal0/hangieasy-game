@@ -190,6 +190,16 @@ MOD_REHBERLERI = {
         ],
         'ipucu': 'Doğru ya da yanlış cevap yok. Kararsız kaldığında kartın altındaki kısa bilgiyi oku.',
     },
+    'hangi_yer': {
+        'ad': 'Hangi Yer?',
+        'adimlar': [
+            'Her turda gerçek bir fotoğraf görürsün; büyütüp ayrıntılarına bakabilirsin.',
+            'Çekildiği yeri düşündüğün noktada haritaya dokunup iğneyi bırakırsın.',
+            'Paket yıl da soruyorsa kaydırıcıdan yılı seçersin.',
+            'Sunucu mesafeyi ve yıl farkını hesaplar; 5 turun sonunda bütün iğnelerini aynı haritada görürsün.',
+        ],
+        'ipucu': 'Önce kıtayı bul: bitki örtüsü, tabelaların alfabesi ve çatıların biçimi çoğu zaman yeter. Sonra yakınlaştır.',
+    },
     'gunun_ulkesi': {
         'ad': 'Günün Ülkesi',
         'adimlar': [

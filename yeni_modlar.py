@@ -1060,6 +1060,8 @@ def _oge_sayisi(mod, icerik):
         return len(icerik.get('sorular', []))
     if mod == 'turnuva_agaci':
         return len(icerik.get('adaylar', []))
+    if mod == 'hangi_yer':
+        return len(icerik.get('fotolar', []))
     return 0
 
 
@@ -1070,6 +1072,11 @@ VARSAYILAN_TESTLER += _YENI_TESTLER
 # Goodbye 2026 kataloğu (/goodbye-2026)
 from goodbye_2026 import TESTLER as _GOODBYE_TESTLER
 VARSAYILAN_TESTLER += _GOODBYE_TESTLER
+
+
+# Hangi Yer? fotoğraf paketleri (/hangi-yer)
+import hangi_yer
+VARSAYILAN_TESTLER += hangi_yer.TESTLER
 
 
 def varsayilan_testleri_esitle(db, Oyun):
@@ -1098,7 +1105,7 @@ def varsayilan_testleri_esitle(db, Oyun):
 # ---------------------------------------------------------------------------
 # Kullanıcıların kendi testleri: test oluşturucudan gelen içeriği doğrula
 # ---------------------------------------------------------------------------
-DUZENLENEBILIR_MODLAR = ('kisilik_testi', 'listeyi_tamamla', 'zaman_cizelgesi', 'emojiden_bil')
+DUZENLENEBILIR_MODLAR = ('kisilik_testi', 'listeyi_tamamla', 'zaman_cizelgesi', 'emojiden_bil', 'hangi_yer')
 
 
 def _bas_harf(alan):
@@ -1194,6 +1201,9 @@ def icerik_dogrula(mod, veri):
             sorular.append({'emoji': _metin(s.get('emoji'), 'Emoji', 1, 20), 'cevap': cevap})
         yedek = [_metin(y, 'Yanlış şık', 1, 60) for y in (veri.get('yedek') or [])[:40] if str(y).strip()]
         temiz.update(sorular=sorular, yedek=yedek)
+
+    elif mod == 'hangi_yer':
+        temiz.update(hangi_yer.icerik_dogrula(veri, _metin, _adet))
 
     temiz['oge_sayisi'] = _oge_sayisi(mod, temiz)
     return temiz

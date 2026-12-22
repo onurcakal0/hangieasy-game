@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta property="og:image" content="https://www.hangieasy.com/static/img/modlar/yer/katalog.jpg">
+    {% include 'components/seo_head.html' %}
+    <script src="{{ url_for('static', filename='js/csrf.js') }}"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hangi Yer? Fotoğraf Kaynakları | HangiEasy</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4362078981934571" crossorigin="anonymous"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: #1a1033; color: #fff4ec; min-height: 100vh; overflow-x: hidden; }
+        .ky-ust {
+            display: flex; align-items: center; justify-content: space-between; padding: 14px 5%; position: sticky; top: 0; z-index: 50;
+            border-bottom: 1px solid #3a2766; background: rgba(26, 16, 51, .85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+        }
+        .logo {
+            font-size: 24px; font-weight: 800; text-decoration: none; background: linear-gradient(90deg, #ff9f1c, #ff007a);
+            -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .ky-geri { color: #c9bbe6; text-decoration: none; font-weight: 700; font-size: 14px; border: 1px solid #4a3580; border-radius: 999px; padding: 8px 16px; }
+        .ky-geri:hover { border-color: #ff9f1c; color: #fff4ec; }
+        .ky-btn { display: inline-flex; align-items: center; justify-content: center; padding: 15px 26px; border-radius: 12px; background: #ff9f1c; color: #2a1300; font-weight: 800; font-size: 16px; text-decoration: none; border: 1px solid transparent; }
+        .ky-btn:hover { filter: brightness(1.07); }
+        .ky-btn.iki { background: #150d2b; color: #fff4ec; border-color: #4a3580; }
+        @media (max-width: 600px) { .ky-ust { padding: 12px 14px; } }
+
+        main { max-width: 900px; margin: 0 auto; padding: 34px 18px 60px; }
+        main h1 { font-size: clamp(28px, 6vw, 40px); } main > p { color: #c9bbe6; line-height: 1.65; margin: 12px 0 24px; }
+        details { border-bottom: 1px solid #3a2766; } summary { cursor: pointer; padding: 16px 0; font-weight: 800; font-size: 18px; }
+        ul { list-style: none; padding-bottom: 16px; } li { padding: 9px 0; color: #c9bbe6; font-size: 14.5px; line-height: 1.5; overflow-wrap: anywhere; }
+        li b { color: #fff4ec; } main a { color: #ff9f1c; }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+    {% include 'components/pwa_head.html' %}
+</head>
+<body>
+    <header class="ky-ust">
+        <a href="/" class="logo">HangiEasy</a>
+        <a href="/hangi-yer" class="ky-geri">← Hangi Yer?</a>
+    </header>
+    <main>
+        <h1>Fotoğraf kaynakları</h1>
+        <p>Hangi Yer? paketlerindeki fotoğraflar Wikimedia Commons'tan ve NASA'nın görsel arşivinden alındı, boyutları küçültüldü, bazıları kırpıldı. Bu liste oyunun cevaplarını içerir; önce oynamanı öneririz. Harita verisi <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> katkıcılarına, harita karoları <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a>'e, uydu görünümü NASA'ya, ülke sınırları Natural Earth'e aittir.</p>
+        {% for p in paketler %}
+        <details><summary>{{ p.baslik }}</summary><ul>
+            {% for f in p.icerik.fotolar %}<li><b>{{ f.ad }}</b> · {{ f.kredi }} · {{ f.lisans }} · <a href="{{ f.kaynak }}" target="_blank" rel="noopener">Commons sayfası</a></li>{% endfor %}
+        </ul></details>
+        {% endfor %}
+    </main>
+    {% include 'components/pwa.html' %}
+</body>
+</html>

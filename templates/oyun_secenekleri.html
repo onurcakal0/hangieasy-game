@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta property="og:image" content="https://www.hangieasy.com/static/img/modlar/oyun-secenekleri.jpg">
+    {% include 'components/seo_head.html' %}
+    <script src="{{ url_for('static', filename='js/csrf.js') }}"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Oyun Seçeneklerimiz: Bütün Oyun Modları | HangiEasy</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4362078981934571" crossorigin="anonymous"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: #1a1033; color: #fff4ec; min-height: 100vh; overflow-x: hidden; }
+        .ky-ust {
+            display: flex; align-items: center; justify-content: space-between; padding: 14px 5%; position: sticky; top: 0; z-index: 50;
+            border-bottom: 1px solid #3a2766; background: rgba(26, 16, 51, .85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+        }
+        .logo {
+            font-size: 24px; font-weight: 800; text-decoration: none; background: linear-gradient(90deg, #ff9f1c, #ff007a);
+            -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .ky-geri { color: #c9bbe6; text-decoration: none; font-weight: 700; font-size: 14px; border: 1px solid #4a3580; border-radius: 999px; padding: 8px 16px; }
+        .ky-geri:hover { border-color: #ff9f1c; color: #fff4ec; }
+        .ky-btn { display: inline-flex; align-items: center; justify-content: center; padding: 15px 26px; border-radius: 12px; background: #ff9f1c; color: #2a1300; font-weight: 800; font-size: 16px; text-decoration: none; border: 1px solid transparent; }
+        .ky-btn:hover { filter: brightness(1.07); }
+        .ky-btn.iki { background: #150d2b; color: #fff4ec; border-color: #4a3580; }
+        @media (max-width: 600px) { .ky-ust { padding: 12px 14px; } }
+
+        .os { max-width: 1200px; margin: 0 auto; padding: 0 5% 60px; }
+        .os-giris { padding: 46px 0 22px; } .os-giris h1 { font-size: clamp(34px, 7vw, 62px); line-height: 1; font-weight: 900; letter-spacing: -.02em; }
+        .os-giris p { max-width: 640px; margin-top: 14px; font-size: 17px; line-height: 1.6; color: #c9bbe6; }
+        .os-gez { display: flex; flex-wrap: wrap; gap: 9px; margin-bottom: 14px; }
+        .os-gez a { padding: 10px 15px; border-radius: 12px; font-weight: 700; font-size: 14.5px; text-decoration: none; color: #fff4ec; background: #261847; border: 1px solid #3a2766; }
+        .os-gez a:hover { border-color: #ff9f1c; }
+        .os-bolum { padding-top: 34px; scroll-margin-top: 60px; } .os-bolum h2 { font-size: clamp(22px, 5vw, 28px); }
+        .os-bolum > p { color: #c9bbe6; margin: 6px 0 18px; font-size: 15.5px; line-height: 1.55; max-width: 720px; }
+        .os-ozel { margin: 40px -5.6% 0; }
+        @media (max-width: 640px) { .os .mk-grid { margin: 0 -5.6vw; padding: 4px 5.6vw 14px; } .os-gez { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -5.6vw 6px; padding: 2px 5.6vw; } .os-gez a { white-space: nowrap; } .os-giris { padding: 30px 0 18px; } }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+    {% include 'components/pwa_head.html' %}
+</head>
+<body>
+    <header class="ky-ust">
+        <a href="/" class="logo">HangiEasy</a>
+        <a href="/" class="ky-geri">← Tüm testler</a>
+    </header>
+    {% from 'components/mk_kart.html' import mk_karti %}
+    <main class="os">
+        <section class="os-giris"><h1>Oyun Seçeneklerimiz</h1><p>Kendini tanı, listeyi tamamla, tarihi sıraya diz ya da bir fotoğrafın yerini haritada bul. Bir mod seç, ilk oyununa başla.</p></section>
+        <nav class="os-gez" aria-label="Oyun modları">
+            {% for b in bolumler %}<a href="#{{ b.kod }}">{{ b.emoji }} {{ b.ad }}</a>{% endfor %}<a href="#ozel">🎯 Özel oyunlar</a>
+        </nav>
+        {% for b in bolumler %}
+        <section class="os-bolum" id="{{ b.kod }}"><h2>{{ b.emoji }} {{ b.ad }}</h2><p>{{ b.yazi }}</p>
+            <div class="mk-grid">{% for o in b.oyunlar %}{{ mk_karti(o) }}{% endfor %}</div></section>
+        {% endfor %}
+        <div class="os-ozel" id="ozel">{% include 'components/ozel_oyunlar.html' %}</div>
+    </main>
+    {% include 'components/mk_stil.html' %}
+    {% include 'components/pwa.html' %}
+</body>
+</html>

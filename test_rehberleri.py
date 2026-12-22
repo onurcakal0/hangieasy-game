@@ -358,6 +358,8 @@ from yeni_testler import BOLUMLER as _YENI_BOLUMLER
 BOLUMLER.update(_YENI_BOLUMLER)
 from goodbye_2026 import BOLUMLER as _GOODBYE_BOLUMLER
 BOLUMLER.update(_GOODBYE_BOLUMLER)
+from hangi_yer import BOLUMLER as _YER_BOLUMLERI
+BOLUMLER.update(_YER_BOLUMLERI)
 
 
 def cevap_anahtari(mod, sorular, icerik, en=False):

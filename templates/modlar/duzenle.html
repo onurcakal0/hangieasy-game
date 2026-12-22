@@ -53,6 +53,20 @@
         @media (max-width: 600px) { .secenek { grid-template-columns: 1fr 36px; } .secenek select { grid-column: 1 / 2; } }
     </style>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+{% if oyun.oyun_modu == 'hangi_yer' %}
+<style>
+        .hyd-foto { display: grid; grid-template-columns: 132px minmax(0, 1fr) 36px; gap: 12px; padding: 12px; margin-bottom: 10px; border-radius: 14px; border: 1px solid #3a2766; background: #1f1440; }
+        .hyd-foto > img { width: 132px; height: 100px; object-fit: cover; border-radius: 10px; } .hyd-alan { display: grid; grid-template-columns: 1fr 110px; gap: 8px; } .hyd-alan .tam { grid-column: 1 / -1; }
+        .hyd-yer { font: inherit; font-weight: 800; font-size: 14px; cursor: pointer; padding: 11px 12px; border-radius: 11px; border: 1px solid #4a3580; background: #150d2b; color: #fff4ec; text-align: left; }
+        .hyd-yer.var { border-color: #3ddc97; } .hyd-yukle { display: block; padding: 24px; text-align: center; cursor: pointer; border: 2px dashed #4a3580; border-radius: 14px; font-size: 15px; text-transform: none; letter-spacing: 0; color: #fff4ec; margin: 0 0 12px; }
+        .hyd-yukle:hover, .hyd-yukle:focus-within { border-color: #ff9f1c; } .hyd-yukle input { position: absolute; opacity: 0; width: 1px; height: 1px; } .hyd-yukle small { display: block; margin-top: 6px; font-weight: 600; color: #c9bbe6; line-height: 1.5; }
+        .hyd-pencere { position: fixed; inset: 0; z-index: 100; background: #0d0722; } .hyd-pencere[hidden] { display: none; } .hyd-harita { position: absolute; inset: 0; }
+        .hyd-ust { position: absolute; z-index: 3; left: 12px; right: 12px; top: 12px; display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; background: #261847; border: 1px solid #4a3580; font-weight: 700; font-size: 14.5px; }
+        .hyd-ust img { width: 74px; height: 54px; object-fit: cover; border-radius: 8px; } .hyd-ust span { flex: 1; } .hyd-ust button { flex: none; }
+        .hy-igne svg { display: block; filter: drop-shadow(0 5px 5px rgba(0, 0, 0, .45)); } .hy-duz { overflow: hidden; touch-action: none; } .hy-duz-ic { position: absolute; } .hy-duz-ic img, .hy-duz-ic > svg { position: absolute; inset: 0; width: 100%; height: 100%; } .hy-duz .hy-igne { position: absolute; transform: translate(-50%, -100%); }
+        @media (max-width: 600px) { .hyd-foto { grid-template-columns: 1fr 36px; } .hyd-foto > img { width: 100%; height: 150px; } .hyd-foto > .hyd-alan { grid-column: 1 / -1; order: 3; } }
+    </style>
+{% endif %}
 </head>
 <body>
     <header class="ust">
@@ -79,6 +93,10 @@
         <button class="md-btn" id="kaydet">💾 Kaydet</button>
     </div>
 
+{% if oyun.oyun_modu == 'hangi_yer' %}
+<script src="{{ url_for('static', filename='js/hangi_yer_harita.js') }}"></script>
+<script src="{{ url_for('static', filename='js/hangi_yer_duzenle.js') }}"></script>
+{% endif %}
 <script>
 (function () {
     const MOD = {{ oyun.oyun_modu|tojson }}, OYUN_ID = {{ oyun.id }};
@@ -88,7 +106,12 @@
     document.getElementById('tanitim').value = V.tanitim || '';
     let topla;
 
-    if (MOD === 'kisilik_testi') {
+    const durum = document.getElementById('durum');
+    if (MOD === 'hangi_yer') {
+        topla = HYDuzenle(ed, V, OYUN_ID, (m, hata) => { durum.className = 'durum' + (hata ? ' hata' : ''); durum.textContent = m; });
+    }
+
+    else if (MOD === 'kisilik_testi') {
         const anahtarlar = Object.keys(V.sonuclar || {});
         let sonuclar = anahtarlar.length ? anahtarlar.map(a => V.sonuclar[a])
             : [{ emoji: '🦁', ad: '', aciklama: '' }, { emoji: '🦊', ad: '', aciklama: '' }];
@@ -196,7 +219,6 @@
         });
     }
 
-    const durum = document.getElementById('durum');
     document.getElementById('kaydet').addEventListener('click', async () => {
         const veri = Object.assign(topla(), { tanitim: document.getElementById('tanitim').value });
         durum.className = 'durum'; durum.textContent = 'Kaydediliyor…';

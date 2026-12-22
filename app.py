@@ -629,7 +629,7 @@ NOINDEX_ENDPOINTLER = {
     'test_olustur', 'soru_ekle', 'mod_duzenle', 'magaza', 'profil', 'god_mode', 'boss_arenasi',
     'baska_profil', 'duello_kur', 'duello_lobisi', 'canli_yayin_izle', 'yayin_baslat',
     'yayinci_odasi', 'istatistikler_sayfasi', 'gizli_oda', 'cikis', 'oyun_gom', 'test_istatistik',
-    'admin_analiz', 'cevrimdisi', 'haftalik_eposta_iptal', 'haftalik_eposta_onizleme',
+    'admin_analiz', 'cevrimdisi', 'hangi_yer_kaynaklar', 'haftalik_eposta_iptal', 'haftalik_eposta_onizleme',
 }
 
 
@@ -680,6 +680,11 @@ SEO_ACIKLAMALARI = {
                       "Dünya Kupası bilgini HangiEasy'da sına.",
     'goodbye_2026': "2026'nın en iyi şarkısı, filmi, dizisi, oyunu ve anı hangisiydi? Goodbye 2026 turnuvalarında yılın "
                     "enlerini sen seç, 2026 bilgi testleriyle hafızanı sına.",
+    'hangi_yer': "Fotoğraf nerede çekildi? Gerçek fotoğraflara bak, yerini dünya haritasında işaretle, yılını tahmin et. "
+                 "Ücretsiz Türkçe konum tahmin oyunu: 5 tur, 120 saniye.",
+    'oyun_secenekleri': "HangiEasy oyun modları: Hangi Yer?, günlük bulmacalar, kişilik testleri, listeyi tamamla, zaman çizelgesi, "
+                        "emojiden bil, turnuva ağacı ve daha fazlası.",
+    'hangi_yer_kaynaklar': "Hangi Yer? oyunundaki fotoğrafların kaynakları, fotoğrafçıları ve lisansları.",
     'milyoner_sayfasi': "Kim HE-Coin'er Olmak İster? 15 soru, 3 joker, 1.000.000 puan. Ücretsiz bilgi yarışması.",
     'blog_index': "HangiEasy Blog: quiz ipuçları, bilgi yarışması stratejileri, HE-Coin rehberleri ve yayıncılar için "
                   "kullanım kılavuzları.",
@@ -1331,6 +1336,33 @@ def goodbye_2026():
                                      for i, o in enumerate(oyunlar, 1)])
 
 
+# Oyun Seçeneklerimiz sayfasındaki sıra: (mod, emoji, ad, açıklama)
+OYUN_SECENEKLERI = [
+    ('gunluk', '📅', 'Günlük bulmacalar', 'Her gün yeni bir ülke, futbolcu ve dört gizli grup. Herkes aynı bulmacayı çözer, seri yapanlar sıralamaya girer.'),
+    ('hangi_yer', '📍', 'Hangi Yer?', 'Gerçek bir fotoğraf gelir; çekildiği yeri dünya haritasında işaretler, yılını tahmin edersin.'),
+    ('kisilik_testi', '✨', 'Kişilik testleri', 'Soruları içinden geldiği gibi cevapla, sana en yakın sonucu öğren.'),
+    ('listeyi_tamamla', '📝', 'Listeyi tamamla', 'Süre bitmeden aklına gelen bütün cevapları yaz, boş kutu bırakma.'),
+    ('zaman_cizelgesi', '⏳', 'Zaman çizelgesi', 'Olayları doğru tarih sırasına yerleştir. Üç hata hakkın var.'),
+    ('emojiden_bil', '😎', 'Emojiden bil', 'Filmler, diziler ve atasözleri emojilere saklandı. Dört şıktan doğrusunu bul.'),
+    ('turnuva_agaci', '🏆', 'Turnuva ağacı', 'Adaylar ikişer ikişer gelir, sen seçersin. Finale kalan senin şampiyonun olur.'),
+    ('coktan_secmeli', '🧠', 'Çoktan seçmeli', 'Klasik bilgi yarışması: dört şık, bir doğru, hızlıya daha çok puan.'),
+]
+
+
+@app.route('/oyun-secenekleri')
+def oyun_secenekleri():
+    oyunlar = [o for o in _ana_sayfa_verisi()[0] if o.olusturan_id is None and o.kategori != 'World Cup 2026']
+    bolumler = []
+    for kod, emoji, ad, yazi in OYUN_SECENEKLERI:
+        modlar = gunluk.GUNLUK_MODLAR if kod == 'gunluk' else (kod,)
+        secilen = [o for o in oyunlar if o.oyun_modu in modlar]
+        # Animasyonlu kartı olan (ilk) testler başta, kalanlar oynanma sırasıyla
+        secilen.sort(key=lambda o: '/modlar/yeni/' in (o.resim_url or ''))
+        if secilen:
+            bolumler.append({'kod': kod, 'emoji': emoji, 'ad': ad, 'yazi': yazi, 'oyunlar': secilen})
+    return render_template('oyun_secenekleri.html', bolumler=bolumler)
+
+
 @app.route('/gizli-test-odasi')
 def gizli_oda():
     return redirect(url_for('dashboard'))
@@ -1965,12 +1997,16 @@ def oyun_sayfasi(oyun_id):
         'emojiden_bil': 'modlar/emojiden_bil.html',
         'coktan_secmeli': 'modlar/coktan_secmeli.html',
         'turnuva_agaci': 'modlar/turnuva_agaci.html',
+        'hangi_yer': 'modlar/hangi_yer.html',
     }
     oyun.oynanma_sayisi = db.func.coalesce(Oyun.oynanma_sayisi, 0) + 1   # sayımı veritabanı yapar: aynı anda girenler kaybolmaz
     db.session.commit()
     g.he_dil = oyun.dil or 'tr'
+    icerik = _oyun_icerigi(oyun)
+    if oyun.oyun_modu == hangi_yer.MOD:      # cevaplar (konum, yıl) sayfaya yazılmaz
+        icerik = hangi_yer.sayfa_icerigi(icerik)
     return render_template(sablonlar.get(oyun.oyun_modu, 'index.html'), aktif_oyun=oyun_id, oyun_basligi=oyun.baslik,
-                           oyun=oyun, test_bilgisi=_test_bilgisi(oyun), icerik=_oyun_icerigi(oyun),
+                           oyun=oyun, test_bilgisi=_test_bilgisi(oyun), icerik=icerik,
                            meydan=_meydan_coz(request.args.get('m'), oyun.id),
                            arsiv_gun=GUNLUK['arsiv_gunu'](oyun))
 
@@ -2132,6 +2168,7 @@ gunluk.EK_VERI = _rozet_verisi
 
 # --- Kullanıcıların yeni mod testleri: içerik düzenleyici ---
 from yeni_modlar import DUZENLENEBILIR_MODLAR, icerik_dogrula
+import hangi_yer
 
 
 def _duzenleyebilir_mi(oyun):
@@ -2165,6 +2202,11 @@ def mod_icerik_kaydet(oyun_id):
     oyun.icerik = json.dumps(temiz, ensure_ascii=False)
     db.session.commit()
     return jsonify(tamam=True, url=url_for('oyun_sayfasi', oyun_id=oyun.id))
+
+
+# Hangi Yer?: fotoğrafı dünya haritasında bul (/hangi-yer)
+hangi_yer.rotalari_kur(app, db, Oyun, limiter, _oyun_icerigi, _duzenleyebilir_mi,
+                       lambda: supabase.storage.from_("medya"), _oturum_veya_ip)
 
 
 @app.route('/oyun/<int:oyun_id>/ses-parcasi')
@@ -3094,11 +3136,11 @@ def serve_sitemap_xml():
     """Veritabanındaki tüm testler, Hangisi oyunları ve blog yazılarıyla güncel sitemap."""
     from xml.sax.saxutils import escape as xml_escape
     sabit = ['/', '/en', '/passaparola', '/guess-valorant', '/guess-lol', '/guess-turkey',
-             '/guess-world', '/guess-word', '/goodbye-2026', '/world-cup-2026', '/kim-he-coiner-olmak-ister', '/yilbasi', '/blog',
+             '/guess-world', '/guess-word', '/hangi-yer', '/oyun-secenekleri', '/goodbye-2026', '/world-cup-2026', '/kim-he-coiner-olmak-ister', '/yilbasi', '/blog',
              '/turkiye-ne-kadar-biliyor', '/en/how-much-do-people-know',
              '/hangi-hikaye', '/komplike-futbol', '/hakkimizda', '/iletisim',
              '/veri-gizlilik', '/kullanici-sozlesmesi', '/aydinlatma-metni']
-    adresler = [(yol, datetime(2026, 12, 22) if yol in ('/yilbasi', '/goodbye-2026') else None) for yol in sabit]
+    adresler = [(yol, datetime(2026, 12, 22) if yol in ('/yilbasi', '/goodbye-2026', '/hangi-yer', '/oyun-secenekleri') else None) for yol in sabit]
     adresler += [('/oyun/%d' % o.id, o.gundem_tarihi if o.gundem else None) for o in
                  Oyun.query.with_entities(Oyun.id, Oyun.gundem, Oyun.gundem_tarihi).order_by(Oyun.id).all()]
     # Otomatik üretilen ince sayfalar (günün cevabı, web hikâyeleri, arşivler) noindex: sitemap'e girmez.

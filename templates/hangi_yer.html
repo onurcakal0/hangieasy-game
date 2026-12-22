@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta property="og:image" content="https://www.hangieasy.com/static/img/modlar/yer/katalog.jpg">
+    {% include 'components/seo_head.html' %}
+    <script src="{{ url_for('static', filename='js/csrf.js') }}"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hangi Yer? Fotoğrafı Dünya Haritasında Bul | HangiEasy</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4362078981934571" crossorigin="anonymous"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: #1a1033; color: #fff4ec; min-height: 100vh; overflow-x: hidden; }
+        .ky-ust {
+            display: flex; align-items: center; justify-content: space-between; padding: 14px 5%; position: sticky; top: 0; z-index: 50;
+            border-bottom: 1px solid #3a2766; background: rgba(26, 16, 51, .85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+        }
+        .logo {
+            font-size: 24px; font-weight: 800; text-decoration: none; background: linear-gradient(90deg, #ff9f1c, #ff007a);
+            -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .ky-geri { color: #c9bbe6; text-decoration: none; font-weight: 700; font-size: 14px; border: 1px solid #4a3580; border-radius: 999px; padding: 8px 16px; }
+        .ky-geri:hover { border-color: #ff9f1c; color: #fff4ec; }
+        .ky-btn { display: inline-flex; align-items: center; justify-content: center; padding: 15px 26px; border-radius: 12px; background: #ff9f1c; color: #2a1300; font-weight: 800; font-size: 16px; text-decoration: none; border: 1px solid transparent; }
+        .ky-btn:hover { filter: brightness(1.07); }
+        .ky-btn.iki { background: #150d2b; color: #fff4ec; border-color: #4a3580; }
+        @media (max-width: 600px) { .ky-ust { padding: 12px 14px; } }
+
+        .hu-giris { position: relative; overflow: hidden; background: radial-gradient(circle at 74% 50%, #1b2f63, #0d0722 62%); color: #fff; }
+        .hu-kure { position: absolute; inset: 0 0 0 42%; }
+        .hu-kure .maplibregl-ctrl-attrib { opacity: .75; }
+        .hu-yildiz { position: absolute; inset: 0; background-image: radial-gradient(1.4px 1.4px at 12% 22%, #fff, transparent), radial-gradient(1px 1px at 32% 72%, #fff, transparent), radial-gradient(1.6px 1.6px at 48% 14%, #ffd166, transparent), radial-gradient(1px 1px at 58% 84%, #fff, transparent), radial-gradient(1.4px 1.4px at 88% 12%, #fff, transparent), radial-gradient(1px 1px at 95% 62%, #fff, transparent), radial-gradient(1px 1px at 22% 48%, #fff, transparent); opacity: .7; }
+        .hu-ic { position: relative; z-index: 2; max-width: 1180px; margin: 0 auto; padding: 74px 22px 78px; pointer-events: none; }
+        .hu-ic > * { max-width: 520px; } .hu-ic a { pointer-events: auto; }
+        .hu-ic h1 { font-size: clamp(46px, 8.5vw, 92px); line-height: .96; font-weight: 900; letter-spacing: -.02em; color: #fff; }
+        .hu-ic h1 b { color: #ff9f1c; }
+        .hu-ic p { margin: 18px 0 20px; font-size: 18px; line-height: 1.55; color: #e4dcf5; }
+        .hu-ic ul { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+        .hu-ic li { padding: 7px 13px; border-radius: 999px; font-size: 14px; font-weight: 700; color: #fff; background: rgba(13, 7, 34, .6); border: 1px solid rgba(255, 255, 255, .3); }
+        .hu-dugme { display: flex; flex-wrap: wrap; gap: 10px; }
+        .hu-dugme .ky-btn.iki { background: rgba(13, 7, 34, .6); color: #fff; border-color: rgba(255, 255, 255, .45); }
+        .hu-sayfa { max-width: 1180px; margin: 0 auto; padding: 34px 22px 60px; }
+        .hu-temalar { display: flex; gap: 9px; overflow-x: auto; scrollbar-width: none; margin: 0 -22px 26px; padding: 2px 22px; }
+        .hu-temalar::-webkit-scrollbar { display: none; }
+        .hu-temalar button, .hu-sekme button { font-family: inherit; cursor: pointer; white-space: nowrap; font-weight: 700; font-size: 14.5px; color: #c9bbe6; }
+        .hu-temalar button { padding: 11px 16px; border-radius: 12px; background: #261847; border: 1px solid #3a2766; }
+        .hu-temalar button[aria-pressed="true"] { border-color: #ff9f1c; color: #fff4ec; box-shadow: inset 0 0 0 1px #ff9f1c; }
+        .hu-satir { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; }
+        .hu-satir h2, .hu-nasil h2, .hu-yap h2 { font-size: clamp(22px, 5vw, 28px); }
+        .hu-sekme { display: flex; padding: 4px; border-radius: 12px; background: #150d2b; border: 1px solid #3a2766; }
+        .hu-sekme button { border: 0; background: none; padding: 9px 14px; border-radius: 9px; }
+        .hu-sekme button[aria-pressed="true"] { background: #ff9f1c; color: #2a1300; }
+        .hu-izgara { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 18px; }
+        .hu-kart { display: flex; flex-direction: column; overflow: hidden; border-radius: 18px; text-decoration: none; color: #fff4ec; background: #261847; border: 1px solid #3a2766; transition: transform .2s, border-color .2s; }
+        .hu-kart[hidden] { display: none; }
+        .hu-kart:hover, .hu-kart:focus-visible { transform: translateY(-4px); border-color: #ff9f1c; }
+        .hu-kapak { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #150d2b; }
+        .hu-kapak img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s; }
+        .hu-kart:hover .hu-kapak img { transform: scale(1.05); }
+        .hu-kapak span { position: absolute; left: 10px; bottom: 10px; padding: 5px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 800; background: rgba(12, 7, 28, .8); color: #fff; }
+        .hu-yazi { padding: 16px 18px 18px; display: flex; flex-direction: column; flex: 1; }
+        .hu-yazi h3 { font-size: 19px; line-height: 1.25; margin-bottom: 6px; }
+        .hu-yazi p { font-size: 14.5px; line-height: 1.5; color: #c9bbe6; flex: 1; margin-bottom: 12px; }
+        .hu-yazi small { font-size: 13px; color: #c9bbe6; font-weight: 700; }
+        .hu-bos { color: #c9bbe6; padding: 20px 0; }
+        .hu-nasil { margin-top: 46px; scroll-margin-top: 80px; }
+        .hu-nasil details { border-bottom: 1px solid #3a2766; }
+        .hu-nasil summary { cursor: pointer; padding: 16px 0; font-weight: 800; font-size: 17px; }
+        .hu-nasil details p { color: #c9bbe6; line-height: 1.65; padding: 0 0 18px; max-width: 760px; }
+        .hu-nasil a { color: #ff9f1c; font-weight: 700; }
+        .hu-yap { margin-top: 40px; padding: 28px; border-radius: 20px; background: #261847; border: 1px solid #3a2766; display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+        .hu-yap p { color: #c9bbe6; line-height: 1.6; margin-top: 6px; max-width: 620px; }
+        @media (max-width: 760px) {
+            .hu-kure { inset: auto 0 0 0; height: 330px; } .hu-ic { padding: 38px 18px 318px; } .hu-ic p { font-size: 16.5px; }
+            .hu-dugme .ky-btn { flex: 1 1 auto; } .hu-sayfa { padding: 26px 18px 50px; } .hu-temalar { margin: 0 -18px 22px; padding: 2px 18px; }
+            .hu-sekme { width: 100%; } .hu-sekme button { flex: 1; padding: 10px 4px; font-size: 13.5px; }
+        }
+        @media (prefers-reduced-motion: reduce) { .hu-kart, .hu-kapak img { transition: none; } }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+    {% include 'components/pwa_head.html' %}
+    <script type="application/ld+json">{{ {
+        '@context': 'https://schema.org', '@type': 'CollectionPage', 'name': 'Hangi Yer?', 'inLanguage': 'tr', 'url': 'https://www.hangieasy.com/hangi-yer',
+        'mainEntity': {'@type': 'ItemList', 'itemListElement': liste_ld}
+    }|tojson }}</script>
+</head>
+<body>
+    <header class="ky-ust">
+        <a href="/" class="logo">HangiEasy</a>
+        <a href="/" class="ky-geri">← Ana sayfa</a>
+    </header>
+    <main>
+        <section class="hu-giris">
+            <div class="hu-yildiz"></div><div class="hu-kure" id="hu-kure" aria-hidden="true"></div>
+            <div class="hu-ic">
+                <h1>Hangi <b>Yer?</b></h1>
+                <p>Gerçek bir fotoğraf görüyorsun. Nerede çekildiğini dünya haritasında işaretle, yılını seç. Doğruya ne kadar yakınsan o kadar çok puan.</p>
+                <ul><li>5 tur</li><li>Tur başına 120 saniye</li><li>Konum ve yıl</li></ul>
+                <div class="hu-dugme">{% if ilk %}<a class="ky-btn" href="/oyun/{{ ilk.id }}?oyna={{ ilk.ayar }}">Hemen oyna</a>{% endif %}<a class="ky-btn iki" href="#nasil">Nasıl oynanır?</a></div>
+            </div>
+        </section>
+        <div class="hu-sayfa">
+            <div class="hu-temalar" role="group" aria-label="Kategoriler">
+                <button type="button" data-tema="" aria-pressed="true">🌍 Hepsi</button>
+                {% for k, e, ad in temalar %}<button type="button" data-tema="{{ k }}" aria-pressed="false">{{ e }} {{ ad }}</button>{% endfor %}
+            </div>
+            <div class="hu-satir">
+                <h2>Fotoğraf paketleri</h2>
+                <div class="hu-sekme" role="group" aria-label="Sıralama">
+                    <button type="button" data-sira="populer" aria-pressed="true">Popüler</button><button type="button" data-sira="yeni" aria-pressed="false">En yeni</button><button type="button" data-sira="secki" aria-pressed="false">Editörün seçimi</button>
+                </div>
+            </div>
+            <div class="hu-izgara" id="hu-izgara">
+                {% for p in paketler %}
+                <a class="hu-kart" href="/oyun/{{ p.id }}" data-id="{{ p.id }}" data-oy="{{ p.oynanma }}" data-tema="{{ p.tema }}" data-secki="{{ 1 if p.secki else 0 }}">
+                    <div class="hu-kapak"><img src="{{ p.resim }}" alt="" width="1200" height="675" loading="lazy"><span>{{ p.n }} fotoğraf · {{ ayar_adlari[p.ayar] }}</span></div>
+                    <div class="hu-yazi"><h3>{{ p.baslik }}</h3><p>{{ p.aciklama }}</p><small>{{ p.yapan }}{% if p.oynanma %} · {{ '{:,}'.format(p.oynanma).replace(',', '.') }} kez oynandı{% endif %}</small></div>
+                </a>
+                {% endfor %}
+            </div>
+            <p class="hu-bos" id="hu-bos" hidden>Bu kategoride henüz paket yok. İlkini sen yapabilirsin.</p>
+
+            <section class="hu-nasil" id="nasil">
+                <h2>Nasıl oynanır?</h2>
+                <details open><summary>Oyun nasıl ilerliyor?</summary><p>Her oyunda paketten rastgele 5 fotoğraf gelir ve her biri için 120 saniyen olur. Fotoğrafı büyütüp ayrıntılara bakabilirsin. Haritada istediğin yere dokunup iğneyi bırak, yıl soruluyorsa kaydırıcıdan seç ve “Tahmin et”e bas. İğnenin yerini tahmini gönderene kadar değiştirebilirsin.</p></details>
+                <details><summary>Hangi oyun türleri var?</summary><p>Konum ve yıl paketlerinde ikisini birden, yalnızca konumu ya da yalnızca yılı tahmin etmeyi seçebilirsin. Bazı paketler tek soruludur: gezi paketleri konumu, teknoloji paketi çıkış yılını sorar.</p></details>
+                <details><summary>Puan nasıl hesaplanıyor?</summary><p>Bir turda en çok 1.000, oyunda en çok 5.000 puan var. Puanın büyük kısmı isabetten gelir: iğnen gerçek yere, seçtiğin yıl doğru yıla ne kadar yakınsa o kadar yüksek olur. Kalan yüzde 10 hız payıdır ve isabetinle çarpılır, yani rastgele hızlı basmak işe yaramaz. Türkiye paketlerinde ölçek daha dardır.</p></details>
+                <details><summary>Hangi ipuçlarına bakmalıyım?</summary><p>Tabelaların alfabesi, trafiğin yönü, çatı biçimleri, bitki örtüsü ve gölgelerin uzunluğu en iyi ipuçlarıdır. Eski karelerde giysilere, araçlara ve fotoğrafın renk tonuna bak.</p></details>
+                <details><summary>Fotoğraflar nereden geliyor?</summary><p>Hazır paketlerdeki bütün kareler gerçektir ve Wikimedia Commons ile NASA arşivindeki özgür lisanslı ya da kamu malı fotoğraflardan seçildi. Fotoğrafçının adı ve lisansı her turun sonunda yazar; tam liste <a href="/hangi-yer/kaynaklar">fotoğraf kaynakları</a> sayfasında.</p></details>
+            </section>
+            <section class="hu-yap"><div><h2>Kendi paketini yap</h2><p>Gezi fotoğraflarını yükle, yerlerini haritada işaretle, arkadaşlarına “Burası neresi?” diye sor. Fotoğraflardaki gizli konum ve cihaz bilgisi yüklerken silinir.</p></div><a class="ky-btn" href="/test-olustur?mod=hangi_yer">Paket oluştur</a></section>
+        </div>
+    </main>
+    <script src="{{ url_for('static', filename='js/hangi_yer_harita.js') }}"></script>
+    <script>
+    (function () {
+        const izgara = document.getElementById('hu-izgara'), kartlar = [...izgara.children];
+        let tema = '', sira = 'populer';
+        function uygula() {
+            const s = { populer: (a, b) => b.dataset.oy - a.dataset.oy || a.dataset.id - b.dataset.id, yeni: (a, b) => b.dataset.id - a.dataset.id, secki: (a, b) => a.dataset.id - b.dataset.id }[sira];
+            let n = 0;
+            kartlar.sort(s).forEach(k => { k.hidden = !((!tema || k.dataset.tema === tema) && (sira !== 'secki' || k.dataset.secki === '1')); if (!k.hidden) n++; izgara.appendChild(k); });
+            document.getElementById('hu-bos').hidden = n > 0;
+        }
+        document.querySelectorAll('.hu-temalar button, .hu-sekme button').forEach(b => b.addEventListener('click', () => {
+            b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+            if ('tema' in b.dataset) tema = b.dataset.tema; else sira = b.dataset.sira;
+            uygula();
+        }));
+        // Dönen dünya, sayfa açıldıktan sonra yüklenir
+        const kur = () => HYHarita.kur(document.getElementById('hu-kure'), { stil: 'uydu', donen: true }).catch(() => {});
+        addEventListener('load', () => (window.requestIdleCallback || ((f) => setTimeout(f, 300)))(kur));
+    })();
+    </script>
+    {% include 'components/pwa.html' %}
+</body>
+</html>

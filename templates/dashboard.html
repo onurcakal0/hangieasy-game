@@ -385,47 +385,6 @@
         .vizyon-kutusu h4 { color: #fff4ec; font-size: 16px; margin-bottom: 8px; font-weight: 800; }
         .vizyon-kutusu p { color: #a29d91; font-size: 13px; line-height: 1.6; }
 
-        /* GURUR TABLOSU / ÖNE ÇIKANLAR */
-        .gurur-vitrini { max-width: 1200px; margin: 40px auto 0; padding: 0 5%; position: relative; }
-        .gurur-baslik {
-            font-family: 'Archivo', sans-serif; font-stretch: 110%;
-            font-size: 26px; font-weight: 800; color: #fff4ec; margin-bottom: 16px;
-            display: flex; align-items: baseline; gap: 12px; letter-spacing: -.01em;
-        }
-        .gurur-baslik span { font-family: 'Instrument Sans', sans-serif; font-stretch: normal; color: #ff9f1c; font-size: 12px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
-
-        .slider-kutu {
-            width: 100%; height: 420px; border-radius: 14px; overflow: hidden;
-            position: relative; border: 1px solid #3a2766; background: #261847;
-        }
-        .slider-track { display: flex; height: 100%; width: 100%; transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1); }
-        .slide { min-width: 100%; height: 100%; position: relative; }
-        .slide img { width: 100%; height: 100%; object-fit: cover; }
-
-        .slide-katman {
-            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            background: linear-gradient(to top, rgba(26, 16, 51,.96) 0%, rgba(26, 16, 51,.55) 38%, rgba(26, 16, 51,0) 72%);
-            display: flex; flex-direction: column; justify-content: flex-end; padding: 36px 40px;
-        }
-        .slide-etiket {
-            background: #ff9f1c; color: #2a1300; display: inline-block; padding: 4px 9px;
-            border-radius: 5px; font-weight: 800; font-size: 11px; text-transform: uppercase;
-            margin-bottom: 14px; letter-spacing: .08em; width: fit-content;
-        }
-        .slide-baslik { font-size: 40px; font-weight: 900; color: #fff; margin-bottom: 8px; line-height: 1.05; max-width: 820px; }
-        .slide-aciklama { font-size: 15px; color: #cfcabe; margin-bottom: 22px; max-width: 600px; line-height: 1.55; }
-
-        .slide-btn {
-            background: #ff9f1c; color: #2a1300;
-            padding: 12px 22px; border-radius: 9px; text-decoration: none; font-weight: 800;
-            font-size: 15px; transition: background .15s; display: inline-block; align-self: flex-start; cursor: pointer; border: none;
-        }
-        .slide-btn:hover { background: #ffb84d; }
-
-        .slider-noktalar { position: absolute; bottom: 28px; right: 40px; display: flex; gap: 6px; z-index: 10; }
-        .nokta { width: 22px; height: 4px; border-radius: 2px; background: rgba(255,255,255,0.28); cursor: pointer; transition: background .2s, width .2s; }
-        .nokta.aktif { background: #ff9f1c; width: 36px; }
-
         /* İçerik Grid */
         .icerik { padding: 56px 5%; position: relative; z-index: 2;}
         .vitrin-basligi {
@@ -512,15 +471,6 @@
             .dc-box span { font-size: 22px; }
             .dc-box .label { font-size: 8px; letter-spacing: 1px; }
             .dc-sep { font-size: 16px; }
-
-            .gurur-vitrini { padding: 0 14px; margin-top: 28px; }
-            .gurur-baslik { font-size: 20px; flex-wrap: wrap; row-gap: 2px; }
-            .gurur-baslik span { flex-basis: 100%; margin-left: 0; }
-            .slider-kutu { height: 340px; }
-            .slide-katman { padding: 22px 20px; }
-            .slide-baslik { font-size: 24px; }
-            .slide-aciklama { font-size: 13px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-            .slider-noktalar { right: 20px; bottom: 20px; }
 
             .icerik { padding: 28px 14px 30px; }
             .vitrin-basligi { font-size: 22px; margin-bottom: 22px; }
@@ -704,6 +654,7 @@
             <div class="sb-blok" style="--i:3">
                 <div class="sb-baslik">Keşfet</div>
                 <a href="/lig" class="sb-satir"><em>🏆</em><span>Haftalık lig<small>XP topla, Elmas'a yüksel</small></span><i class="sb-yeni">YENİ</i></a>
+                <a href="/oyun-secenekleri" class="sb-satir"><em>🎲</em><span>Oyun seçeneklerimiz</span></a>
                 <a href="/gundem" class="sb-satir"><em>🔥</em><span>Gündemdeki testler</span></a>
                 <a href="/gunun-cevabi" class="sb-satir"><em>💡</em><span>Günün cevapları<small>İpuçları ve dünün cevabı</small></span></a>
                 <a href="/hikayeler" class="sb-satir"><em>📱</em><span>Hikâyeler</span><i class="sb-yeni">YENİ</i></a>
@@ -727,6 +678,7 @@
 
             <div class="sb-blok" style="--i:5">
                 <div class="sb-baslik">Özel oyunlar</div>
+                <a href="/hangi-yer" class="sb-satir"><em>📍</em><span>Hangi Yer?<small>Fotoğrafı haritada bul</small></span><i class="sb-yeni">YENİ</i></a>
                 <a href="/guess-valorant" class="sb-satir"><em>🔫</em><span>Valorant ajanını bil</span></a>
                 <a href="/guess-lol" class="sb-satir"><em>⚔️</em><span>LoL şampiyonunu bil</span></a>
                 <a href="/guess-turkey" class="sb-satir"><em>🇹🇷</em><span>Türkiye şehrini bil</span></a>
@@ -873,49 +825,12 @@
 
     {% include 'components/yilbasi_serit.html' %}
 
-    <!-- SLIDER / GURUR TABLOSU -->
-    {% set _gundem = gundem_testleri('tr', 3) %}
-    {% set _gundem_idler = _gundem|map(attribute='id')|list %}
-    {% set trend_oyunlar = (_gundem + (oyunlar|rejectattr('id', 'in', _gundem_idler)|list))[:3] %}
-    {% if trend_oyunlar|length > 0 %}
-    <div class="gurur-vitrini">
-        <div class="gurur-baslik">HangiEasy Gurur Tablosu <span>Günün bombası</span></div>
-        <div class="slider-kutu">
-            <div class="slider-track" id="sliderTrack">
-                {% for oyun in trend_oyunlar %}
-                <div class="slide">
-                    <img src="{{ oyun.resim_url }}" alt="{{ oyun.baslik }}" loading="lazy">
-                    <div class="slide-katman">
-                        <div class="slide-etiket">{% if oyun.id in _gundem_idler %}🔥 Gündemde{% else %}Trend #{{ loop.index - _gundem|length }}{% endif %}</div>
-                        <h2 class="slide-baslik"><a class="kart-link" href="{{ url_for('oyun_sayfasi', oyun_id=oyun.id) }}">{{ oyun.baslik }}</a></h2>
-                        <p class="slide-aciklama">{{ oyun.aciklama }}</p>
-                        <button class="slide-btn"
-                            data-baslik="{{ oyun.baslik }}" 
-                            data-aciklama="{{ oyun.aciklama }}" 
-                            data-resim="{{ oyun.resim_url }}" 
-                            data-yazar="{{ oyun.olusturan.kullanici_adi | default('onur') }}" 
-                            data-tarih="{{ oyun.olusturma_tarihi | default('Yakın Zamanda') }}"
-                            data-link-tek="{{ url_for('oyun_sayfasi', oyun_id=oyun.id) }}"
-                            data-link-vs="{{ url_for('duello_kur', oyun_id=oyun.id) }}"
-                            data-link-yayin="{{ url_for('yayin_baslat', oyun_id=oyun.id) }}"
-                            data-oyun-modu="{{ oyun.oyun_modu }}"
-                            onclick="modalAc(this)">İncele</button>
-                    </div>
-                </div>
-                {% endfor %}
-            </div>
-            <div class="slider-noktalar" id="sliderNoktalar">
-                {% for oyun in trend_oyunlar %}
-                <div class="nokta {% if loop.index == 1 %}aktif{% endif %}" onclick="slaytaGit({{ loop.index0 }})"></div>
-                {% endfor %}
-            </div>
-        </div>
-    </div>
-    {% endif %}
-
-    <!-- 🆕 YENİ MODLAR: animasyonlu önizlemeli kartlar -->
+    <!-- OYUN SEÇENEKLERİMİZ: animasyonlu önizlemeli kartlar -->
     {% include 'components/milyoner_bant.html' %}
     {% include 'components/mod_kartlari.html' %}
+
+    <!-- ⚔️ ÖZEL OYUNLAR: animasyonlu önizlemeli kartlar -->
+    {% include 'components/ozel_oyunlar.html' %}
 
     <!-- OYUN KATEGORİ LİSTESİ ALANI -->
     <div class="icerik">
@@ -965,9 +880,6 @@
             {% endfor %}
         </div>
     </div>
-
-    <!-- ⚔️ ÖZEL OYUNLAR: animasyonlu önizlemeli kartlar -->
-    {% include 'components/ozel_oyunlar.html' %}
 
     <!-- ÖNİZLEME MODALI -->
     <div id="onizleme-modal" class="modal-overlay" onclick="modalDisaTikla(event)">
@@ -1078,20 +990,6 @@
             });
         });
 
-        // --- GURUR TABLOSU MOTORU ---
-        let suAnkiSlayt = 0;
-        const track = document.getElementById('sliderTrack');
-        const noktalar = document.querySelectorAll('.nokta');
-        const toplamSlayt = noktalar.length; // Otomatik hesaplansın
-
-        function slaytaGit(index) {
-            if(!track) return;
-            suAnkiSlayt = index;
-            track.style.transform = `translateX(-${suAnkiSlayt * 100}%)`;
-            noktalar.forEach(n => n.classList.remove('aktif'));
-            if(noktalar[suAnkiSlayt]) noktalar[suAnkiSlayt].classList.add('aktif');
-        }
-
         // --- KATEGORİ SLİDER OKLARI ---
         function kaydir(btn, miktar) {
             let slider = btn.parentElement.querySelector('.kategori-slider');
@@ -1109,13 +1007,6 @@
             // İlk tetikleme
             slider.dispatchEvent(new Event('scroll'));
         });
-
-        if(toplamSlayt > 1) {
-            setInterval(() => {
-                let sonraki = (suAnkiSlayt + 1) % toplamSlayt;
-                slaytaGit(sonraki);
-            }, 4000);
-        }
 
         // --- MODAL (ÖNİZLEME) MOTORU ---
         function modalAc(element) {
@@ -1277,7 +1168,8 @@
                 <ul>
                     <li><a href="/goodbye-2026">Goodbye 2026</a></li>
                     <li><a href="/world-cup-2026">World Cup 2026</a></li>
-                    <li><a href="#ozel-oyunlar">O mu, Bu mu?</a></li>
+                    <li><a href="/oyun-secenekleri">Oyun Seçeneklerimiz</a></li>
+                    <li><a href="/hangi-yer">Hangi Yer?</a></li>
                     <li><a href="/blog">Blog & Rehber</a></li>
                     <li><a href="/hakkimizda">Hakkımızda</a></li>
                 </ul>

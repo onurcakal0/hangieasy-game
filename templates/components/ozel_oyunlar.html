@@ -1,9 +1,11 @@
 {#
-  Ana sayfa "Özel Oyunlar" vitrini (Guess The ..., Passaparola).
-  Kart iskeleti ve ortak stiller components/mod_kartlari.html'den gelir (.mk, .mk-sahne, .mk-govde ...);
+  Ana sayfa "Özel Oyunlar" vitrini (Hangi Yer?, Guess The ..., Passaparola).
+  Kart iskeleti ve ortak stiller components/mk_stil.html'den gelir (.mk, .mk-sahne, .mk-govde ...);
   bu dosya önce o bileşenin sayfaya eklenmiş olmasını bekler.
 #}
 {% set ozel_oyunlar = [
+    {'url': '/hangi-yer', 'renk': '#35c9a5', 'tur': 'Yeni · Dünya haritası', 'baslik': 'Hangi Yer?',
+     'aciklama': 'Gerçek fotoğrafa bak, çekildiği yeri dünya haritasında işaretle, yılını tahmin et.', 'meta': '5 tur · 120 sn', 'sahne': 'yer'},
     {'url': '/guess-valorant', 'renk': '#ff4655', 'tur': 'Valorant', 'baslik': 'Guess The Valorant Agent',
      'aciklama': '26 Valorant ajanından birini tahmin et! 8 hakkın var, ipuçlarını takip et.', 'meta': '8 tahmin hakkı', 'sahne': 'tablo',
      'basliklar': ['Ajan', 'Rol', 'Ülke', 'Yıl'],
@@ -24,11 +26,11 @@
 <section class="mk-vitrin" aria-labelledby="oz-baslik">
     <div class="mk-ust">
         <h2 id="oz-baslik">Özel Oyunlar</h2>
-        <span class="mk-alt">Tahmin et, haritayı doldur, çemberi tamamla</span>
+        <span class="mk-alt">Fotoğrafı haritada bul, kelimeyi çöz, çemberi tamamla</span>
     </div>
     <div class="mk-grid">
     {% for g in ozel_oyunlar %}
-        <a href="{{ g.url }}" class="mk" style="--c: {{ g.renk }};">
+        <a href="{{ g.url }}" class="mk{% if g.sahne == 'yer' %} oz-buyuk{% endif %}" style="--c: {{ g.renk }};">
             <div class="mk-sahne" aria-hidden="true">
 
             {% if g.sahne == 'tablo' %}
@@ -43,6 +45,17 @@
                     </div>
                     {% endfor %}
                     <div class="oz-tb-kazandi">✓ {{ g.satirlar[-1][0][0] }}</div>
+                </div>
+
+            {% elif g.sahne == 'yer' %}
+                <div class="oz-yer">
+                    <div class="oz-yer-k"><img class="oz-yer-harita" src="{{ url_for('static', filename='img/modlar/yer/kart_harita.webp') }}" alt="" loading="lazy" width="720" height="360">
+                    {% for ad, x, y in [('Roma', 53.47, 26.73), ('Gize', 58.65, 33.35), ('Machu Picchu', 29.85, 57.3)] %}
+                    <span class="oz-yer-pin oz-yer-p{{ loop.index0 }}" style="left: {{ x }}%; top: {{ y }}%"><b>{{ ad }}</b></span>
+                    {% endfor %}</div>
+                    {% for k in ['roma', 'gize', 'machu'] %}
+                    <img class="oz-yer-foto oz-yer-f{{ loop.index0 }}" src="{{ url_for('static', filename='img/modlar/yer/kart_' ~ k ~ '.webp') }}" alt="" loading="lazy" width="240" height="180">
+                    {% endfor %}
                 </div>
 
             {% elif g.sahne == 'turkiye' %}
@@ -130,6 +143,25 @@
         background: var(--c); color: #fff; opacity: 0; transform: scale(.6); animation: ozKazandi 6s infinite;
     }
     @keyframes ozKazandi { 0%, 48% { opacity: 0; transform: scale(.6); } 54%, 82% { opacity: 1; transform: scale(1); } 92%, 100% { opacity: 0; } }
+
+    /* ---------- Hangi Yer? fotoğraf ve iğne ---------- */
+    .oz-yer { position: absolute; inset: 0; background: #0b2447; }
+    .oz-yer-k { position: absolute; left: 50%; top: 50%; width: max(100%, 345px); aspect-ratio: 2; transform: translate(-50%, -46%); }
+    .oz-yer-harita { width: 100%; height: 100%; display: block; }
+    .oz-yer-foto { position: absolute; left: 10px; top: 10px; width: 92px; height: 69px; object-fit: cover; border-radius: 9px; border: 2.5px solid #fff; box-shadow: 0 8px 20px rgba(0, 0, 0, .5); opacity: 0; animation: ozYerFoto 9s infinite; }
+    .oz-yer-f1, .oz-yer-p1 { animation-delay: 3s !important; } .oz-yer-f2, .oz-yer-p2 { animation-delay: 6s !important; }
+    @keyframes ozYerFoto { 0% { opacity: 0; transform: scale(.7) rotate(-6deg); } 4%, 30% { opacity: 1; transform: none; } 34%, 100% { opacity: 0; transform: scale(.92); } }
+    .oz-yer-pin { position: absolute; width: 16px; height: 16px; margin: -20px 0 0 -8px; border-radius: 50% 50% 50% 0; rotate: -45deg; background: #ff007a; border: 2.5px solid #fff; opacity: 0; animation: ozYerPin 9s infinite; }
+    .oz-yer-pin b { position: absolute; rotate: 45deg; left: 14px; top: 0; white-space: nowrap; padding: 2px 8px; border-radius: 7px; font-size: 11px; font-weight: 800; background: #fff; color: #1a1033; }
+    @keyframes ozYerPin { 0%, 9% { opacity: 0; transform: translate(26px, -26px); } 14%, 30% { opacity: 1; transform: none; } 34%, 100% { opacity: 0; } }
+
+    @media (min-width: 641px) {   /* tam satır kart: solda harita, sağda metin */
+        .oz-buyuk { grid-column: 1 / -1; flex-direction: row !important; }
+        .oz-buyuk .mk-sahne { flex: 1.5; height: auto; min-height: 290px; border-bottom: 0; }
+        .oz-buyuk .mk-govde { flex: 1; justify-content: center; padding: 28px 30px; }
+        .oz-buyuk h3 { font-size: 30px; } .oz-buyuk .mk-govde p { font-size: 15.5px; flex: 0 0 auto; margin-bottom: 18px; }
+        .oz-buyuk .oz-yer-foto { width: 176px; height: 132px; left: 16px; top: 16px; }
+    }
 
     /* ---------- Türkiye haritası ---------- */
     .oz-tr { position: absolute; inset: 22px 16px 26px; }
