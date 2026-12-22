@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>{{ bilgi.ad }} · Masa {{ kod }} | HangiEasy</title>
+    {% set seo_aciklama_hazir = true %}
+    <meta name="description" content="{{ bilgi.kisa }}. Üye olmadan, kendi telefonundan katıl.">
+    <meta property="og:title" content="{{ (sahip ~ ' seni ' ~ bilgi.ad ~ ' masasına çağırıyor') if sahip else (bilgi.ad ~ ' masasına gel') }}">
+    <meta property="og:description" content="{{ bilgi.kisa }}. Üye olmadan, kendi telefonundan katıl.">
+    <meta property="og:image" content="{{ kanonik }}/static/img/parti/og-{{ oyun_kodu }}.jpg">
+    <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    {% include 'components/seo_head.html' %}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/parti.css') }}">
+    {% include 'components/pwa_head.html' %}
+</head>
+<body class="po po-masa po-oda o-{{ oyun_kodu }}">
+    <header class="po-ust">
+        <a href="/" class="logo">HangiEasy</a>
+        <span id="po-ust-ad">{{ bilgi.ad }}</span>
+        <nav>
+            <button type="button" class="po-simge" id="po-bitir" data-is="bitir" hidden>Bitir</button>
+            <button type="button" class="po-simge" id="po-oku" data-is="oku" aria-pressed="false" aria-label="Çıkan sayıları sesli oku" title="Çıkan sayıları sesli oku" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+            <button type="button" class="po-simge" data-is="ses" aria-pressed="true" aria-label="Oyun sesleri" title="Oyun sesleri"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 0 1 0 6M19.500 6.500a8 8 0 0 1 0 11"/></svg></button>
+            <button type="button" class="po-simge" data-is="ayril" aria-label="Masadan kalk" title="Masadan kalk"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg></button>
+        </nav>
+    </header>
+    <div class="po-kopuk" id="po-kopuk" role="status" hidden>Bağlantı koptu, yeniden bağlanıyor…</div>
+    <main id="masa"><p class="po-bekle">Masa hazırlanıyor…</p></main>
+    <div class="po-bilgi" id="po-bilgi" role="status"></div>
+    {% include 'parti/veri.html' %}
+    <script>
+        window.PARTI = { kod: {{ kod|tojson }}, oyun: {{ oyun_kodu|tojson }}, sahip: {{ sahip|tojson }}, uye: {{ uye_adi|tojson }}, kuran: {{ (request.args.get('kuran') == '1')|tojson }},
+            link: location.origin + '/parti/' + {{ kod|tojson }}, oyunlar: PARTI_VERI };
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
+    <script src="{{ url_for('static', filename='js/parti.js') }}"></script>
+</body>
+</html>

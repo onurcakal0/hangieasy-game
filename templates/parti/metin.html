@@ -1,0 +1,45 @@
+{# Oyunların anlatım metinleri: tanıtım sayfaları ve masadaki "Nasıl oynanır?" aynı yerden okur. #}
+{% set METIN = {
+    'tombala': {
+        'baslik': 'Online Tombala: Arkadaşlarınla Telefondan Oyna', 'giris': 'Torbayı biz karıştırıyoruz, sayıları biz çekiyoruz. Kart herkesin kendi telefonunda.',
+        'nasil': ['Herkese üç satırlı bir kart gelir. Her satırda beş sayı vardır.', 'Torbadan 1 ile 90 arasında sayılar çıkar. Çıkan sayı kartında varsa üstüne dokun.', 'Satırın dolunca büyük düğme belirir. Herkesten önce bas!'],
+        'puanlar': [('Çinko', 'Bir satırın tamamı', '+1'), ('İkinci çinko', 'İki satırın tamamı', '+2'), ('Tombala', 'Kartın tamamı', '+3')],
+        'sss': [('Aynı anda iki kişinin satırı dolarsa ne olur?', 'İlk kişi bağırdıktan sonra yedi saniye daha süre vardır. Satırı dolu olan herkes “Ben de!” diyerek aynı puanı alır.'),
+                ('Sayıları birinin okuması gerekir mi?', 'Hayır. Sayılar kendiliğinden çıkar, mikrofon düğmesini açan telefon da sesli okur. İsterseniz çekme hızını “Elle” yapıp torbayı masayı kurana bırakabilirsiniz.'),
+                ('Tombala kaç kişiyle oynanır?', 'En az 2, en çok 20 kişiyle. Herkes farklı bir kart alır.')]},
+    'isim-sehir': {
+        'baslik': 'Online İsim Şehir Hayvan: Telefondan Birlikte Oyna', 'giris': 'Kâğıt kalem yok. Harf herkese aynı anda gelir, puanı site hesaplar.',
+        'nasil': ['Bir harf çıkar. Her başlığa o harfle başlayan bir kelime yaz.', 'Hepsini dolduran “Bitirdim!” der, diğerlerine 10 saniye kalır.', 'Cevaplar açılır. Uydurma bulduğuna “Olmaz” de, çoğunluk derse puan gitmez.'],
+        'puanlar': [('Tek bilen', 'O başlıkta senden başka geçerli cevap yok', '20'), ('Farklı cevap', 'Kimse aynısını yazmadı', '10'), ('Aynı cevap', 'Bir başkası da yazdı', '5')],
+        'sss': [('Hangi başlıklar var?', 'İsim, şehir ve hayvanla başlar. Masayı kuran bitki, eşya, ülke ve yemek ekleyebilir.'),
+                ('Hangi harfler çıkar?', 'Ğ ve J dışındaki bütün harfler. Aynı oyunda bir harf iki kez gelmez.'),
+                ('Yanlış cevaba kim karar verir?', 'Harfe uymayan cevabı site eler, gerisine masa karar verir. Diğer oyuncuların yarısından çoğu itiraz ederse cevap sayılmaz.')]},
+    'sessiz-sinema': {
+        'baslik': 'Sessiz Sinema Kelimeleri: Online Film ve Deyim Destesi', 'giris': 'Film, deyim ve gündelik hâller hazır. Kelime yalnızca anlatanın telefonunda görünür.',
+        'nasil': ['İki takıma ayrılın ya da herkes tek oynasın. Sırası gelen kelimeyi telefonunda görür.', 'Konuşmadan, ses çıkarmadan anlatır. Bilindikçe “Bildiler!” düğmesine basar, yeni kelime gelir.', 'Üç pas hakkı vardır. Süre bitince sıra karşı takıma geçer.'],
+        'puanlar': [('Bildiler', 'Takımına yazılır', '+1'), ('Herkes tek oyununda', 'Hem bilen hem anlatan alır', '+1'), ('Pas', 'Her sırada üç hak', '0')],
+        'sss': [('Film olduğunu nasıl anlatırım?', 'Elinle eski bir kamerayı çevirir gibi yap. Kelime sayısını parmaklarınla, kaçıncı kelimeyi anlattığını yine parmakla göster.'),
+                ('Uzaktan oynanır mı?', 'Evet. Görüntülü bir arama açın, herkes masaya kendi telefonundan otursun. Kelime yalnızca anlatana ve karşı takıma görünür.'),
+                ('Kaç kişi gerekir?', 'Takım oyunu için en az 4, herkes tek oynayacaksa en az 3 kişi.')]},
+    'bes-saniye': {
+        'baslik': '5 Saniye Oyunu: Online Oyna, Süre Bitmeden Üç Tane Say', 'giris': 'Kolay sanılır. Kart açılır, saat işler ve aklına hiçbir şey gelmez.',
+        'nasil': ['Sıran gelince “Kartı aç” de. Kartta bir konu yazar.', 'Beş saniye içinde konuya uyan üç şeyi yüksek sesle say.', 'Masadakiler oy verir. Çoğunluk “saydı” derse puan senin.'],
+        'puanlar': [('Üçünü saydın', 'Masanın onayıyla', '+1'), ('Oylar eşit', 'Karar oynayanın lehine', '+1'), ('Sayamadın', 'Sıra yanındakine geçer', '0')],
+        'sss': [('Kartlarda neler var?', '“Üç tane kahvaltıda yenen şey” gibi kolaylar, “üç Güney Amerika ülkesi” gibi zorlar, bir de komik ve yılbaşı desteleri. Masayı kuran seçer.'),
+                ('Aynı kart tekrar gelir mi?', 'Aynı masada deste bitene kadar gelmez.'),
+                ('Kaç kişiyle oynanır?', 'En az 2, en çok 20 kişiyle. En keyiflisi 4 ile 8 kişi arası.')]},
+    'ben-kimim': {
+        'baslik': 'Ben Kimim Oyunu: Online Oyna, Alnındaki İsmi Bul', 'giris': 'Alnına kâğıt yapıştırmak yok. Senin kim olduğunu herkes görür, senin ekranında soru işareti durur.',
+        'nasil': ['Herkese gizli bir isim verilir. Diğerlerininkini görürsün, kendininkini göremezsin.', 'Sıran gelince cevabı evet ya da hayır olan bir soru sor. “Evet” aldıkça sormaya devam edersin.', 'Bulduğunu düşündüğünde adını yaz. Yanlışsa sıra geçer.'],
+        'puanlar': [('İlk bulan', 'Herkesten önce', '+5'), ('İkinci bulan', 'Her sırada bir puan azalır', '+4'), ('Sonrakiler', 'Beşinciden sonra hep', '+1')],
+        'sss': [('Ne sorabilirim?', '“Gerçek biri miyim?”, “Erkek miyim?”, “Çizgi filmde mi oynuyorum?” gibi cevabı evet ya da hayır olan her şeyi.'),
+                ('Soruyu yazmak zorunda mıyım?', 'Hayır. Aynı odadaysanız sesli sorup kutuyu boş bırakın. Uzaktaysanız yazın, herkes ekranında görsün.'),
+                ('Yazım hatası yaparsam?', 'Küçük harf hataları ve bilinen takma adlar kabul edilir.')]},
+    'yasakli-kelime': {
+        'baslik': 'Yasaklı Kelime Oyunu: Online Oyna, Kartları Hazır', 'giris': 'Simidi susam, halka, fırın, çay ve gevrek demeden anlatabilir misin?',
+        'nasil': ['İki takıma ayrılın ya da herkes tek oynasın. Anlatan, kelimeyi ve beş yasağı telefonunda görür.', 'Yasak kelimeleri ve köklerini söylemeden takımına anlatır.', 'Karşı takım kartı görür, kaçan kelimede “YASAK!” düğmesine basar.'],
+        'puanlar': [('Bildiler', 'Takımına yazılır', '+1'), ('Yasak', 'Yasaklı kelimeyi söyledin', '−1'), ('Pas', 'Her sırada üç hak', '0')],
+        'sss': [('Destede kaç kart var?', '150 kart. Yemekten spora, teknolojiden yılbaşına kadar. Aynı masada deste bitene kadar tekrar gelmez.'),
+                ('Kelimenin kökünü söylemek yasak mı?', 'Evet. Kelimenin kendisi, kökü, eş anlamlısının yasak listesinde olanı ve İngilizcesi sayılır. Tartışmada karar karşı takımındır.'),
+                ('Kaç kişi gerekir?', 'Takım oyunu için en az 4, herkes tek oynayacaksa en az 3 kişi.')]}
+} %}

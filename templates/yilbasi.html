@@ -119,6 +119,8 @@
         <p class="t-oku"><a href="/blog/yilbasi-mesajlari-2027">Bütün yılbaşı mesajları</a><a href="/blog/yilbasi-agaci-nasil-suslenir-ne-zaman-kurulur">Yılbaşı ağacı nasıl süslenir?</a></p>
     </section>
 
+    {% set parti_baslik = 'Yılbaşı gecesi oyunları' %}{% include 'components/parti_sira.html' %}
+
     <section class="t-bolum">
         <h2>Merak edilenler</h2>
         {% for s, c in sss %}<details {{ 'open' if loop.first }}><summary>{{ s }}</summary><p>{{ c }}</p></details>{% endfor %}

@@ -1,0 +1,30 @@
+{% extends 'parti/kabuk.html' %}
+{% from 'parti/metin.html' import METIN %}
+{% set m = METIN[kod] %}
+{% block baslik %}{{ m.baslik }}{% endblock %}
+{% block meta %}
+    <meta property="og:title" content="{{ m.baslik }}">
+    <meta property="og:image" content="{{ kanonik }}/static/img/parti/og-{{ kod }}.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">{{ {"@context": "https://schema.org", "@type": "WebApplication", "name": bilgi.ad, "url": kanonik ~ bilgi.yol, "applicationCategory": "GameApplication", "operatingSystem": "Web", "inLanguage": "tr", "description": bilgi.kisa, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "publisher": {"@type": "Organization", "name": "HangiEasy", "url": kanonik}}|tojson }}</script>
+{% endblock %}
+{% block sinif %}o-{{ kod }}{% endblock %}
+{% block icerik %}
+    <section class="pt-ilk">
+        <div>
+            <h1>{{ bilgi.ad }}</h1>
+            <p class="giris">{{ m.giris }}</p>
+            <form class="pt-form" action="/parti/kur" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="oyun" value="{{ kod }}">
+                <label><span>Adın</span><input name="ad" maxlength="16" placeholder="Masada görünecek adın" autocomplete="nickname" value="{{ uye_adi }}" required></label><button class="po-btn buyuk" type="submit">Masa kur</button></form>
+            {% include 'parti/kod.html' %}
+            <p class="pt-not">Bir masaya 20 kişi oturabilir. Kimsenin üye olması ya da bir şey indirmesi gerekmez.</p>
+        </div>
+        <div class="pt-resim"><img src="{{ url_for('static', filename='img/parti/' ~ kod ~ '.svg') }}" alt="" width="300" height="300"></div>
+    </section>
+    <section><h2>Nasıl oynanır?</h2><ol class="pt-adim">{% for x in m.nasil %}<li>{{ x }}</li>{% endfor %}</ol></section>
+    <section><h2>Puanlar</h2><table class="pt-puan">{% for a, b, c in m.puanlar %}<tr><td>{{ a }}</td><td>{{ b }}</td><td>{{ c }}</td></tr>{% endfor %}</table></section>
+    {% if ornekler %}<section><h2>{{ ornekler[0] }}</h2><ul class="pt-ornek">{% for x, y in ornekler[1] %}<li>{{ x }}{% if y %}<small>{{ y }}</small>{% endif %}</li>{% endfor %}</ul></section>{% endif %}
+    <section><h2>Merak edilenler</h2>{% for s, c in m.sss %}<details {{ 'open' if loop.first }}><summary>{{ s }}</summary><p>{{ c }}</p></details>{% endfor %}
+        <details><summary>Oynamak ücretli mi?</summary><p>Hayır, bütün parti oyunları ücretsiz. Telefonun, tabletin ya da bilgisayarın tarayıcısında açılır.</p></details></section>
+    <section><h2>Aynı masada başka ne oynanır?</h2><div class="pg">{% for k, b in PARTI_OYUNLARI.items() if k != kod %}<a href="{{ b.yol }}"><img src="{{ url_for('static', filename='img/parti/' ~ k ~ '.svg') }}" alt="" width="132" height="132" loading="lazy"><b>{{ b.ad }}</b><small>{{ b.kisa }}</small></a>{% endfor %}</div></section>
+{% endblock %}

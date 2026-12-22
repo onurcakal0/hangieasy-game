@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>{% block baslik %}{% endblock %} | HangiEasy</title>
+    {% block meta %}{% endblock %}
+    {% include 'components/seo_head.html' %}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4362078981934571" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/parti.css') }}">
+    {% include 'components/pwa_head.html' %}
+</head>
+<body class="po po-masa {% block sinif %}{% endblock %}">
+<header class="po-ust"><a href="/" class="logo">HangiEasy</a><nav><a href="{% block geri %}/parti-oyunlari{% endblock %}">{% block geri_ad %}Parti oyunları{% endblock %}</a></nav></header>
+<main class="pt">{% block icerik %}{% endblock %}</main>
+<footer class="pt-alt"><a href="/veri-gizlilik">Gizlilik</a><a href="/kullanici-sozlesmesi">Kullanım koşulları</a><a href="/iletisim">İletişim</a></footer>
+<script>
+(function () {
+    var a = document.querySelector('input[name=ad]'), k = document.querySelector('.pt-kod input');
+    try { a.value = localStorage.getItem('parti:ad') || a.value; } catch (e) {}
+    a.form.addEventListener('submit', function () { try { localStorage.setItem('parti:ad', a.value.trim()); } catch (e) {} });
+    k.addEventListener('input', function () { var s = k.value.replace(/\D/g, '').slice(0, 5); k.value = s.length > 2 ? s.slice(0, 2) + ' ' + s.slice(2) : s; });
+})();
+</script>
+{% include 'components/pwa.html' %}
+</body>
+</html>

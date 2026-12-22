@@ -1,0 +1,19 @@
+{% extends 'parti/kabuk.html' %}
+{% block baslik %}Parti Oyunları: Telefondan Arkadaşlarınla Oyna{% endblock %}
+{% block meta %}
+    <meta property="og:title" content="Parti Oyunları: masanı kur, linkini gönder">
+    <meta property="og:image" content="https://www.hangieasy.com/static/img/parti/og-parti.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+{% endblock %}
+{% block geri %}/{% endblock %}{% block geri_ad %}Ana sayfa{% endblock %}
+{% block icerik %}
+    <section style="padding-top:44px" class="pt-ilk">
+        <div><h1>Parti Oyunları</h1><p class="giris">Bir masa kur, linkini gönder. Herkes kendi telefonundan oynar; aynı odada da olur, uzaktan da.</p></div>
+        <div>{% if bulunamadi %}<p class="po-uyari" role="alert" style="margin-bottom:16px">Bu kodla açık masa yok. Kodu kontrol et ya da yeni masa kur.</p>{% endif %}
+            <form class="pt-form" action="/parti/kur" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="oyun" value="tombala">
+                <label><span>Adın</span><input name="ad" maxlength="16" placeholder="Masada görünecek adın" autocomplete="nickname" value="{{ uye_adi }}" required></label><button class="po-btn buyuk" type="submit">Masa kur</button></form>
+            {% include 'parti/kod.html' %}</div>
+    </section>
+    <section><div class="pg">{% for k, b in PARTI_OYUNLARI.items() %}<a href="{{ b.yol }}"><img src="{{ url_for('static', filename='img/parti/' ~ k ~ '.svg') }}" alt="" width="132" height="132"><b>{{ b.ad }}</b><small>{{ b.kisa }}</small></a>{% endfor %}</div></section>
+    <section><h2>Bütün gece tek masa</h2><ol class="pt-adim"><li>Masanı kur. Oyunu sonra da değiştirebilirsin, herkes yerinde kalır.</li><li>Linki WhatsApp’tan at ya da beş haneli kodu söyle. Üyelik gerekmez.</li><li>Oyundan oyuna geçin. Puanlar gecenin sıralamasında birikir.</li></ol></section>
+{% endblock %}

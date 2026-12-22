@@ -1,0 +1,2 @@
+{% from 'parti/metin.html' import METIN %}
+<script>window.PARTI_VERI = { {% for k, b in PARTI_OYUNLARI.items() %}{{ k|tojson }}: { ad: {{ b.ad|tojson }}, img: {{ url_for('static', filename='img/parti/' ~ k ~ '.svg')|tojson }}, en_az: {{ b.en_az }}, ayar: {{ b.ayar.items()|list|tojson }}, nasil: {{ METIN[k].nasil|tojson }} },{% endfor %} };</script>

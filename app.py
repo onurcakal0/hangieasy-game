@@ -381,6 +381,8 @@ import lig
 LigUye, LigHafta, LigSonuc = lig.modelleri_tanimla(db)
 import yilbasi as yilbasi_modulu
 YilbasiAgac, YilbasiDilek = yilbasi_modulu.modelleri_tanimla(db)
+import parti
+PartiOdasi = parti.modelleri_tanimla(db)
 
 # Veritabanını kuran kodun (Burası doğru, kalsın)
 with app.app_context():
@@ -630,6 +632,7 @@ NOINDEX_ENDPOINTLER = {
     'baska_profil', 'duello_kur', 'duello_lobisi', 'canli_yayin_izle', 'yayin_baslat',
     'yayinci_odasi', 'istatistikler_sayfasi', 'gizli_oda', 'cikis', 'oyun_gom', 'test_istatistik',
     'admin_analiz', 'cevrimdisi', 'hangi_yer_kaynaklar', 'haftalik_eposta_iptal', 'haftalik_eposta_onizleme',
+    'parti_masasi', 'parti_gir',
 }
 
 
@@ -685,6 +688,20 @@ SEO_ACIKLAMALARI = {
     'oyun_secenekleri': "HangiEasy oyun modları: Hangi Yer?, günlük bulmacalar, kişilik testleri, listeyi tamamla, zaman çizelgesi, "
                         "emojiden bil, turnuva ağacı ve daha fazlası.",
     'hangi_yer_kaynaklar': "Hangi Yer? oyunundaki fotoğrafların kaynakları, fotoğrafçıları ve lisansları.",
+    'parti_oyunlari': "Tombala, İsim Şehir Hayvan, Sessiz Sinema, 5 Saniye, Ben Kimim ve Yasaklı Kelime: masanı kur, linkini gönder, "
+                      "herkes kendi telefonundan oynasın. Ücretsiz, üyeliksiz.",
+    'parti_tombala': "Online tombala: masanı kur, linkini gönder, 20 kişiye kadar telefondan oynayın. Kartlar ve sayılar hazır. "
+                     "Ücretsiz, üyeliksiz.",
+    'parti_isim_sehir': "Online İsim Şehir Hayvan: harf herkese aynı anda gelir, puanı site hesaplar. Arkadaşlarınla telefondan "
+                        "ücretsiz oyna.",
+    'parti_sessiz_sinema': "Sessiz sinema kelimeleri hazır: film, deyim ve yılbaşı desteleriyle takım kurun, telefondan oynayın. "
+                           "Ücretsiz, üyeliksiz.",
+    'parti_bes_saniye': "5 Saniye oyunu: kart açılır, beş saniyede üç tane sayarsın, masa karar verir. Kolay, zor ve komik "
+                        "kartlarla ücretsiz oyna.",
+    'parti_ben_kimim': "Ben Kimim oyunu: alnındaki ismi herkes görür, bir tek sen göremezsin. Evet hayır sorularıyla bul. "
+                       "Telefondan ücretsiz oyna.",
+    'parti_yasakli_kelime': "Yasaklı Kelime oyunu: beş yasak kelimeyi söylemeden anlat, karşı takım yakalasın. 150 hazır kart, "
+                            "telefondan ücretsiz.",
     'milyoner_sayfasi': "Kim HE-Coin'er Olmak İster? 15 soru, 3 joker, 1.000.000 puan. Ücretsiz bilgi yarışması.",
     'blog_index': "HangiEasy Blog: quiz ipuçları, bilgi yarışması stratejileri, HE-Coin rehberleri ve yayıncılar için "
                   "kullanım kılavuzları.",
@@ -1027,7 +1044,11 @@ def odaya_katil():
     if YayinOdasi.query.filter_by(yayin_kodu=oda_kodu).first():
         return redirect(url_for('canli_yayin_izle', oda_kodu=oda_kodu))
 
-    # ❌ İKİSİ DE DEĞİLSE
+    # 🎉 3. PARTİ MASASI MI?
+    if PARTI['masalar'].getir(oda_kodu):
+        return redirect('/parti/' + oda_kodu)
+
+    # ❌ HİÇBİRİ DEĞİLSE
     flash("Böyle bir oda bulunamadı veya sona ermiş! Kodu kontrol et.", "error")
     return redirect(url_for('dashboard'))
 @app.route('/canli-izle/<oda_kodu>')
@@ -2100,6 +2121,8 @@ MILYONER = milyoner.rotalari_kur(app, db, csrf, limiter, Kullanici, MilyonerSonu
                                  aktif_kullanici_getir, KANONIK_SITE)
 YILBASI = yilbasi_modulu.rotalari_kur(app, db, csrf, limiter, Kullanici, Bildirim, BildirimAbonelik,
                                       YilbasiAgac, YilbasiDilek, aktif_kullanici_getir, KANONIK_SITE)
+PARTI = parti.rotalari_kur(app, db, socketio, limiter, PartiOdasi, KANONIK_SITE,
+                           kod_dolu=lambda kod: DuelloOdasi.query.filter_by(oda_kodu=kod).first() is not None)
 import hangisi_tasi
 with app.app_context():
     try:
@@ -3136,11 +3159,12 @@ def serve_sitemap_xml():
     """Veritabanındaki tüm testler, Hangisi oyunları ve blog yazılarıyla güncel sitemap."""
     from xml.sax.saxutils import escape as xml_escape
     sabit = ['/', '/en', '/passaparola', '/guess-valorant', '/guess-lol', '/guess-turkey',
-             '/guess-world', '/guess-word', '/hangi-yer', '/oyun-secenekleri', '/goodbye-2026', '/world-cup-2026', '/kim-he-coiner-olmak-ister', '/yilbasi', '/blog',
+             '/guess-world', '/guess-word', '/hangi-yer', '/oyun-secenekleri', '/goodbye-2026', '/world-cup-2026', '/kim-he-coiner-olmak-ister', '/yilbasi', '/blog', '/parti-oyunlari',
+             '/tombala', '/isim-sehir-hayvan', '/sessiz-sinema', '/5-saniye', '/ben-kimim', '/yasakli-kelime',
              '/turkiye-ne-kadar-biliyor', '/en/how-much-do-people-know',
              '/hangi-hikaye', '/komplike-futbol', '/hakkimizda', '/iletisim',
              '/veri-gizlilik', '/kullanici-sozlesmesi', '/aydinlatma-metni']
-    adresler = [(yol, datetime(2026, 12, 22) if yol in ('/yilbasi', '/goodbye-2026', '/hangi-yer', '/oyun-secenekleri') else None) for yol in sabit]
+    adresler = [(yol, datetime(2026, 12, 22) if yol in ('/yilbasi', '/goodbye-2026', '/hangi-yer', '/oyun-secenekleri', '/parti-oyunlari') or yol in PARTI['yollar'] else None) for yol in sabit]
     adresler += [('/oyun/%d' % o.id, o.gundem_tarihi if o.gundem else None) for o in
                  Oyun.query.with_entities(Oyun.id, Oyun.gundem, Oyun.gundem_tarihi).order_by(Oyun.id).all()]
     # Otomatik üretilen ince sayfalar (günün cevabı, web hikâyeleri, arşivler) noindex: sitemap'e girmez.
@@ -3295,6 +3319,7 @@ def robots_txt():
         "Disallow: /duello-kur/\n"
         "Disallow: /yayin-baslat/\n"
         "Disallow: /canli-izle/\n"
+        "Disallow: /parti/gir\n"
         "\n"
         "Sitemap: " + KANONIK_SITE + "/sitemap.xml\n"
     )

@@ -38,3 +38,6 @@
 .secenek.dogru .h, .secenek.secili .h { color: #04210f; }
 .btn-pass span, .btn-submit span { color: inherit !important; }
 .btn-anasayfa[style*="background"] { color: #2c2148; }
+
+/* Parti oyunları: canlı zemindeki beyaz yazı */
+.po-duyuru b, .po-duyuru span { color: #fff !important; }
