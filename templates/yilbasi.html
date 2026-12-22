@@ -4,6 +4,7 @@
     ('Ağaç kurmak ücretli mi?', 'Hayır, tamamen ücretsizdir. Uygulama indirmek de gerekmez, telefondan ve bilgisayardan tarayıcıyla çalışır.'),
     ('Dileklerimi başka biri okuyabilir mi?', 'Sitede dilekleri yalnızca ağacın sahibi okuyabilir. Ağacını açan diğer kişiler süsleri ve toplam sayıyı görür; yazılanları ve kimin yazdığını görmez.'),
     ('Mektuplar ne zaman açılır?', '1 Ocak 2027 saat 00.00’da, Türkiye saatiyle. O ana kadar ağacın sahibi bile dileklerin içeriğini göremez.'),
+    ('2026’dan Son Mektup nedir?', 'Ağacının anı olarak saklanan hâlidir. 1 Ocak 2027 saat 00.00’dan sonra ağacının görselini ve asılan bütün dilekleri, yazanların adlarıyla birlikte tek bir PDF olarak ücretsiz indirirsin. PDF’i yalnızca ağacın sahibi alabilir.'),
     ('Dilek asmak için üye olmak gerekir mi?', 'Hayır. Linki açan herkes adını yazıp dilek asabilir. Kendi ağacını kurmak için ücretsiz üyelik gerekir, çünkü ağacın hesabında saklanır.'),
     ('Ağacımdaki bir dileği silebilir miyim?', 'Evet. Ağacının sahibi olarak istediğin dileği silebilir, yeni dilek kabulünü durdurabilir ya da ağacını tamamen kaldırabilirsin.'),
     ('Bir ağaca kaç dilek asabilirim?', 'Aynı ağaca en fazla 3 dilek asabilirsin. Farklı arkadaşlarının ağaçlarına ayrı ayrı dilek bırakabilirsin.'),
@@ -51,6 +52,10 @@
         .t-adim svg { width: 70px; height: 70px; margin-right: -16px; filter: drop-shadow(0 5px 7px rgba(0, 0, 0, .35)); }
         .t-adim h3 { font-size: 21px; margin: 14px 0 6px; }
         .t-adim p, .t-mesaj p, details p { color: #d6caef; line-height: 1.6; }
+        .t-mektup { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 460px); gap: 44px; align-items: center; }
+        .t-mektup h2 { font-size: clamp(26px, 3.600vw, 38px); margin-bottom: 14px; }
+        .t-mektup p { color: #d6caef; line-height: 1.6; font-size: 17px; margin-bottom: 12px; }
+        .t-mektup img { display: block; width: 100%; height: auto; }
         .t-mesaj { columns: 2; column-gap: 40px; }
         .t-mesaj div { break-inside: avoid; padding: 16px 0; border-bottom: 1px solid var(--yb-cizgi); }
         .t-mesaj h3 { font-size: 15px; color: var(--yb-altin); margin-bottom: 4px; }
@@ -61,7 +66,7 @@
         details p { padding: 0 0 20px; max-width: 720px; }
         .t-son { text-align: center; padding: 60px 5% 90px; } .t-son h2 { font-size: clamp(28px, 4vw, 44px); margin-bottom: 20px; }
         .t-alt { text-align: center; padding: 22px; font-size: 14px; color: #b5a6d8; } .t-alt a { margin: 0 9px; }
-        @media (max-width: 860px) { .t-ilk { grid-template-columns: minmax(0, 1fr); padding: 0 16px 60px; } .t-ilk .yb-sahne { max-width: 360px; margin: 0 auto; width: 100%; } .t-adim { grid-template-columns: 1fr; } .t-mesaj { columns: 1; } .t-dugmeler .yb-btn { flex: 1 1 100%; } .t-bolum { padding: 36px 16px; } }
+        @media (max-width: 860px) { .t-ilk { grid-template-columns: minmax(0, 1fr); padding: 0 16px 60px; } .t-ilk .yb-sahne { max-width: 360px; margin: 0 auto; width: 100%; } .t-adim, .t-mektup { grid-template-columns: minmax(0, 1fr); } .t-mektup { gap: 24px; } .t-mektup img { max-width: 380px; margin: 0 auto; } .t-mesaj { columns: 1; } .t-dugmeler .yb-btn { flex: 1 1 100%; } .t-bolum { padding: 36px 16px; } }
     </style>
     <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "HangiEasy Yılbaşı Ağacı", "url": "https://www.hangieasy.com/yilbasi", "image": "https://www.hangieasy.com/og/yilbasi.png", "description": "Online yılbaşı ağacı kur, linkini paylaş, arkadaşların dilek assın.", "applicationCategory": "EntertainmentApplication", "operatingSystem": "Web", "inLanguage": "tr", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}}</script>
     <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{% for s, c in sss %}{"@type": "Question", "name": {{ s|tojson }}, "acceptedAnswer": {"@type": "Answer", "text": {{ c|tojson }}}}{{ ',' if not loop.last }}{% endfor %}]}</script>
@@ -90,8 +95,17 @@
         <div class="t-adim">
             <div>{{ ys.sus('yildiz') }}{{ ys.sus('top_kirmizi') }}{{ ys.sus('can') }}<h3>1. Ağacını kur</h3><p>Rengini, tepe süsünü ve adını seç. Bir dakika sürer, ücretsizdir.</p></div>
             <div>{{ ys.sus('kalp') }}{{ ys.sus('hediye') }}{{ ys.sus('kurabiye') }}<h3>2. Linkini paylaş</h3><p>WhatsApp’tan at ya da hazır görseli hikâyene koy. Arkadaşların üye olmadan dilek asar.</p></div>
-            <div>{{ ys.sus('kardanadam') }}{{ ys.sus('kar') }}{{ ys.sus('top_mavi') }}<h3>3. Gece yarısı aç</h3><p>Saat 00.00’da mühürler kalkar. Zarfları tek tek açıp kimin ne dilediğini okursun.</p></div>
+            <div>{{ ys.sus('kardanadam') }}{{ ys.sus('kar') }}{{ ys.sus('top_mavi') }}<h3>3. Gece yarısı aç</h3><p>Saat 00.00’da mühürler kalkar. Zarfları tek tek açar, sonra hepsini PDF mektup olarak saklarsın.</p></div>
         </div>
+    </section>
+
+    <section class="t-bolum t-mektup" id="son-mektup">
+        <div>
+            <h2>Ağacın boşa gitmez: 2026’dan Son Mektup</h2>
+            <p>Yılbaşı geçince dilekler kaybolmasın. {{ 'Şimdi ağacına gir' if acildi else '1 Ocak 00.00’dan sonra ağacına gir' }}, ağacının görselini ve sana yazılan her şeyi tek bir PDF mektup olarak indir.</p>
+            <p>Kim ne yazdıysa, adıyla birlikte içinde. Telefonunda sakla ya da bastırıp çekmecene koy. Herkese ücretsiz.</p>
+        </div>
+        <img src="{{ url_for('static', filename='img/yilbasi_mektup.webp') }}" width="920" height="800" loading="lazy" alt="Örnek mektup: kapakta süslü yılbaşı ağacı, arkasında arkadaşlardan gelen dilekler">
     </section>
 
     <section class="t-bolum">

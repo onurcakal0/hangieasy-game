@@ -6,6 +6,7 @@ dilek metni ağaç sahibi dahil hiç kimseye gönderilmez. Açıldıktan sonra d
     /yilbasi                    tanıtım sayfası
     /yilbasi/kur                ağaç kurma / düzenleme (üyelik ister)
     /yilbasi/<kod>              ağacın kendisi (linki bilen herkes dilek asabilir)
+    2026'dan Son Mektup: açılıştan sonra sahibi ağacını ve dilekleri PDF indirir (static/js/yilbasi_mektup.js)
     /og/yilbasi/<kod>.png       link önizlemesi (1200x630)
     /og/yilbasi/<kod>-hikaye.png  Instagram/WhatsApp hikâyesi (1080x1920)
 
@@ -508,7 +509,7 @@ def rotalari_kur(app, db, csrf, limiter, Kullanici, Bildirim, BildirimAbonelik, 
             n = dilek_sayisi(agac)
             if n:
                 db.session.add(Bildirim(kullanici_id=agac.kullanici_id,
-                                        mesaj='🎆 Mutlu yıllar! Ağacındaki %d dilek açıldı.' % n))
+                                        mesaj='🎆 Mutlu yıllar! Ağacındaki %d dilek açıldı. Hepsini PDF mektup olarak da saklayabilirsin.' % n))
             db.session.commit()
             if not (n and webpush and gizli and eposta):
                 continue

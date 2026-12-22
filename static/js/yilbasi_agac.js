@@ -85,6 +85,7 @@
         var kalan = V.dilekler.filter(function (d) { return !d.okundu; }).length, b = $('yb-ac');
         b.hidden = !V.dilekler.length;
         b.textContent = kalan ? '💌 ' + (kalan === V.dilekler.length ? 'Mektupları aç' : kalan + ' mektup daha var') + '' : 'Mektupları tekrar oku';
+        $('yb-son-mektup').hidden = V.acildi && !V.dilekler.length;
         $('yb-kabul').textContent = V.acik ? 'Yeni dilek kabulünü durdur' : 'Dilek kabulünü yeniden aç';
     }
 
@@ -110,6 +111,24 @@
         if (!navigator.share) $('yb-diger').hidden = true;
         $('yb-diger').onclick = function () { navigator.share({ title: A.ad, text: A.metin, url: A.link }).catch(function () {}); };
     }
+
+    // ------------------------------------------------------------ 2026'dan Son Mektup (PDF)
+    if ($('yb-pdf')) $('yb-pdf').onclick = function () {
+        var b = this, p = $('yb-pdf-paylas'), eski = 'PDF’i indir';
+        b.disabled = true; p.hidden = true; b.textContent = 'Mektubun hazırlanıyor…';
+        new Promise(function (tamam, hata) {      // çizim kodu yalnızca istenince iner
+            if (window.ybMektup) return tamam();
+            var s = document.createElement('script'); s.src = A.mektup; s.onload = tamam; s.onerror = function () { s.remove(); hata(); }; document.head.appendChild(s);
+        }).then(function () {
+            return ybMektup({ ad: A.ad, kisi: A.kisi, dilekler: V.dilekler, yerler: A.yerler, logo: A.logo, ilerleme: function (i, n) { b.textContent = 'Hazırlanıyor: ' + i + ' / ' + n + ' sayfa'; } });
+        }).then(function (bl) {
+            var f = new File([bl], '2026dan-son-mektup.pdf', { type: 'application/pdf' }), a = document.createElement('a');
+            a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
+            toast('Mektubun indirildi 📜'); eski = 'Tekrar indir';
+            if (navigator.canShare && navigator.canShare({ files: [f] })) { p.hidden = false; p.onclick = function () { navigator.share({ files: [f] }).catch(function () {}); }; }
+        }).catch(function () { toast('PDF hazırlanamadı, tekrar dene.'); }).then(function () { b.disabled = false; b.textContent = eski; });
+    };
 
     // ------------------------------------------------------------ dilek yazma
     var dp = $('yb-dilek'), form = $('yb-form');

@@ -87,6 +87,16 @@
             <button type="button" class="yb-btn ikinci genis" data-dilek-ac>Kendime mektup yaz</button>
         </section>
 
+        <section class="yb-kart yb-son-mektup" id="yb-son-mektup">
+            <h2>📜 2026’dan Son Mektup</h2>
+            <p data-once>Ağacın boşa gitmesin. 1 Ocak 00.00’dan sonra ağacının görselini ve asılan bütün dilekleri tek bir PDF mektup olarak buradan ücretsiz indirebileceksin.</p>
+            <div data-sonra hidden>
+                <p id="yb-pdf-yazi">Ağacının görseli ve asılan bütün dilekler, isimleriyle tek bir PDF’te. İndir, sakla, istersen bastır. Ücretsiz.</p>
+                <button type="button" class="yb-btn genis" id="yb-pdf">PDF’i indir</button>
+                <button type="button" class="yb-btn ikinci genis" id="yb-pdf-paylas" hidden>Dosyalara kaydet ya da gönder</button>
+            </div>
+        </section>
+
         <section class="yb-kart" id="yb-liste-kart" hidden>
             <h2>Dilek asanlar</h2>
             <ul class="yb-liste" id="yb-liste"></ul>
@@ -125,7 +135,7 @@
     <button type="button" class="yb-kapat" aria-label="Kapat">×</button>
     <form id="yb-form">
         <h2 id="yb-d-baslik">{{ 'Kendine mektup' if sahip else 'Dileğini as' }}</h2>
-        <p>{{ 'Mühürlenir, 1 Ocak 00.00’da sen açarsın.' if sahip else 'Yalnızca ağacın sahibi okur. Astıktan sonra değiştiremezsin.' }}</p>
+        <p>{{ 'Mühürlenir, 1 Ocak 00.00’da sen açarsın.' if sahip else 'Yalnızca ağacın sahibi okur, isterse yıl sonunda PDF olarak saklar. Astıktan sonra değiştiremezsin.' }}</p>
         <div class="yb-alan">Süsünü seç
             <fieldset class="yb-susler">{% for k, ad in susler.items() %}<label title="{{ ad }}"><input type="radio" name="sus" value="{{ k }}" aria-label="{{ ad }}" {{ 'checked' if loop.first }}>{{ ys.sus(k) }}</label>{% endfor %}</fieldset>
         </div>
@@ -151,7 +161,7 @@
 
 {% set ilham_misafir = ['Yeni yılda gülmekten karnın ağrısın, başka hiçbir yerin ağrımasın.', 'Ertelediğin o şeyi 2027’de yap. Ben alkışlamak için ilk sırada olacağım.', 'Şarjın hiç bitmesin, çayın hiç soğumasın, keyfin hiç kaçmasın.', 'Bu yıl en çok seninle güldüm. Yenisinde rekoru kıralım.', 'Kalbinden geçen, yolunun üstüne çıksın.', '2027 sana iyi davransın. Davranmazsa bana söyle, konuşurum.'] %}
 {% set ilham_ben = ['Sevgili 2027’deki ben, bu yıl en çok gurur duyduğum şey…', 'Umarım artık şunu dert etmiyorsundur: …', 'Bu mektubu okurken yanında kimler var? Onlara benden sarıl.', 'Yeni yıldan üç şey istiyorum: …'] %}
-<script type="application/json" id="yb-veri">{{ {'veri': veri, 'sahip': sahip, 'kod': agac.kod, 'ad': agac.ad, 'link': link, 'metin': 'Yılbaşı ağacıma bir dilek as 🎄', 'yerler': cizim.yerler, 'boy': sayfa_boyu, 'tema': agac.tema, 'tepe': agac.tepe, 'motor': url_for('static', filename='js/yilbasi_3b.js'), 'asamalar': asamalar, 'acilis': acilis, 'hikaye': '/og/yilbasi/' ~ agac.kod ~ '-hikaye.png?s=' ~ surum, 'ilham': ilham_ben if sahip else ilham_misafir}|tojson }}</script>
+<script type="application/json" id="yb-veri">{{ {'veri': veri, 'sahip': sahip, 'kod': agac.kod, 'ad': agac.ad, 'link': link, 'metin': 'Yılbaşı ağacıma bir dilek as 🎄', 'yerler': cizim.yerler, 'boy': sayfa_boyu, 'tema': agac.tema, 'tepe': agac.tepe, 'motor': url_for('static', filename='js/yilbasi_3b.js'), 'asamalar': asamalar, 'acilis': acilis, 'kisi': k.kullanici_adi if sahip else '', 'mektup': url_for('static', filename='js/yilbasi_mektup.js'), 'logo': url_for('static', filename='img/pwa/ikon-192.png'), 'hikaye': '/og/yilbasi/' ~ agac.kod ~ '-hikaye.png?s=' ~ surum, 'ilham': ilham_ben if sahip else ilham_misafir}|tojson }}</script>
 <script src="{{ url_for('static', filename='js/yilbasi_sayac.js') }}"></script>
 <script src="{{ url_for('static', filename='js/yilbasi_gorunum.js') }}"></script>
 <script src="{{ url_for('static', filename='js/yilbasi_agac.js') }}"></script>

@@ -35,7 +35,7 @@
     </div></div>
     <form class="yb-kart" id="kur">
         <h1>{{ 'Ağacını düzenle' if benim else 'Ağacını kur' }}</h1>
-        <p>{{ 'Asılan dilekler yerinde kalır.' if benim else 'Seç, adını koy, linkini paylaş. Hepsi bu.' }}</p>
+        <p>{{ 'Asılan dilekler yerinde kalır.' if benim else 'Seç, adını koy, linkini paylaş. Yıl bitince bütün dilekleri 2026’dan Son Mektup adlı PDF’te saklarsın.' }}</p>
         <label class="yb-alan">Ağacının adı<input name="ad" required minlength="2" maxlength="40" value="{{ benim.ad if benim else onerilen }}"></label>
         <div class="yb-alan">Renk<fieldset class="secim">
             {% for k, t in temalar.items() %}<label><input type="radio" name="tema" value="{{ k }}" {{ 'checked' if k == tema }}><i style="--r: linear-gradient(135deg, rgb{{ t[1][2] }}, rgb{{ t[1][0] }})"></i>{{ t[0] }}</label>{% endfor %}
