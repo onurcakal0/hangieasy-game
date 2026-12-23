@@ -118,3 +118,9 @@ class Onbellek:
             raise
         finally:
             self._kilit.release()
+
+    def sil(self, anahtar):
+        self._veri.pop(anahtar, None)
+
+    def temizle(self):
+        self._veri.clear()

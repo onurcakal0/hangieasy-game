@@ -1,0 +1,15 @@
+{% extends 'ozellik/temel.html' %}
+{% block baslik %}Soru hataları{% endblock %}
+{% block genislik %}genis{% endblock %}
+{% block ust %}<a href="/god-mode">← Yönetim</a>{% endblock %}
+{% block icerik %}
+<div class="oz-giris"><h1>Soru hataları</h1><p>Açık: {{ satirlar|rejectattr('cozuldu')|list|length }}</p></div>
+{% for s in satirlar %}
+<div class="oz-kart" {% if s.cozuldu %}style="opacity:.55"{% endif %}>
+    <h3>{{ nedenler.get(s.neden, s.neden) }}</h3>
+    {% if s.konu %}<p><b>{{ s.konu }}</b></p>{% endif %}{% if s.aciklama %}<p>{{ s.aciklama }}</p>{% endif %}
+    <p class="oz-kucuk">{% if s.oyun_id %}<a href="/oyun/{{ s.oyun_id }}">{{ oyunlar.get(s.oyun_id, 'Silinmiş test') }}</a> · {% endif %}{{ s.tarih.strftime('%d.%m.%Y') }}</p>
+    <form method="POST" action="{{ url_for('admin_hata_cozuldu', hata_id=s.id) }}" style="margin-top:10px"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="oz-btn ikincil kucuk">{{ 'Yeniden aç' if s.cozuldu else 'Çözüldü' }}</button></form>
+</div>
+{% else %}<p class="oz-bos">Bildirim yok.</p>{% endfor %}
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends 'ozellik/temel.html' %}
+{% block baslik %}{{ t.isim }}: Beni ne kadar tanıyorsun?{% endblock %}
+{% block meta %}{% set seo_aciklama_hazir = true %}<meta name="description" content="{{ t.isim }} hakkında {{ sorular|length }} soru. Onu ne kadar tanıyorsun?"><meta property="og:title" content="{{ t.isim }}: Beni ne kadar tanıyorsun?"><meta property="og:description" content="{{ sorular|length }} soru. Üyelik yok, hemen çöz.">{% endblock %}
+{% block icerik %}
+<div class="oz-giris"><h1>{{ t.isim }} seni sınıyor</h1><p>Onu ne kadar tanıyorsun? {{ sorular|length }} soru.</p></div>
+<div class="oz-kart" id="alan"></div>
+<div class="oz-kart" id="liste-kap" hidden><h2>En iyi tanıyanlar</h2><ol class="oz-liste" id="liste"></ol></div>
+<p class="oz-orta"><a class="oz-btn" href="/beni-ne-kadar-taniyorsun">Sen de kendi testini hazırla</a></p>
+{% endblock %}
+{% block js %}<script>
+const KOD = {{ t.kod|tojson }}, SAHIP = {{ t.isim|tojson }}, SORULAR = {{ sorular|tojson }}, LINK = {{ link|tojson }}, alan = $('#alan');
+const COZDU = {{ ({'id': cozdu.id, 'dogru': cozdu.dogru, 'toplam': sorular|length, 'liste': liste} if cozdu else none)|tojson }};
+let sira = 0, cevaplar = [], isim = '';
+function giris() {
+    alan.innerHTML = `<label class="oz-alan"><span>Adın</span><input class="oz-girdi" id="isim" maxlength="24" value="${kacis({{ adim|tojson }} || depo.al('heMeydanIsim') || '')}" autocomplete="nickname"></label><button class="oz-btn tam" id="basla">Başla</button>`;
+    $('#basla').onclick = () => { isim = $('#isim').value.trim(); if (isim.length < 2) return bilgi('Adını yaz.'); depo.yaz('heMeydanIsim', isim); soru(); };
+}
+function soru() {
+    alan.innerHTML = `<div class="oz-ustbilgi"><span>${sira + 1} / ${SORULAR.length}</span></div><br>` + soruHtml(SORULAR[sira]);
+    $$('.oz-sik', alan).forEach(b => b.onclick = () => { cevaplar[sira] = +b.dataset.i; b.classList.add('secili'); $$('.oz-sik', alan).forEach(x => x.disabled = true); setTimeout(() => { sira++; sira < SORULAR.length ? soru() : gonder(); }, 220); });
+}
+async function gonder() {
+    alan.innerHTML = '<p class="oz-bos">Sonucun hesaplanıyor…</p>';
+    try { bitti(await yolla(`/api/tani/${KOD}/cevap`, { isim, cevaplar })); }
+    catch (h) { alan.innerHTML = `<p class="oz-bos">${kacis(h.message)}</p><button class="oz-btn tam">Tekrar gönder</button>`; $('.oz-btn', alan).onclick = gonder; }
+}
+function bitti(v) {
+    const y = v.dogru / v.toplam;
+    alan.innerHTML = `<div class="oz-buyuk">${v.dogru}/${v.toplam}</div><br><p class="oz-orta">${y >= .9 ? 'Ruh ikizi olabilirsiniz.' : y >= .6 ? 'Onu iyi tanıyorsun.' : y >= .3 ? 'Daha çok görüşün.' : 'Siz gerçekten tanışıyor musunuz?'}</p>${paylasDugmeleri()}` +
+        (v.dogrular ? SORULAR.map((s, i) => `<p style="margin-top:10px">${cevaplar[i] === v.dogrular[i] ? '✅' : '❌'} ${kacis(s.soru)} <b>${kacis(s.secenekler[v.dogrular[i]])}</b></p>`).join('') : '');
+    paylasBagla(alan, () => ({ metin: `${SAHIP} testinde ${v.dogru}/${v.toplam} yaptım. Sen onu ne kadar tanıyorsun?`, url: LINK }));
+    $('#liste-kap').hidden = false; $('#liste').innerHTML = v.liste.map((c, i) => `<li class="${c.id === v.id ? 'ben' : ''}"><span class="s">${i + 1}</span><span class="i">${kacis(c.isim)}</span><span class="p">${c.dogru}/${v.toplam}</span></li>`).join('');
+}
+COZDU ? bitti(COZDU) : giris();
+</script>{% endblock %}

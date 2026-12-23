@@ -1,0 +1,75 @@
+{#- "Soruda hata var" düğmesi + yanlışların listesi (heYanlislar). Test sayfalarının altında, test_hakkinda içinden gelir. -#}
+{% if oyun is defined and oyun and not he_embed() %}
+<style>
+    .hb-ac { display: inline-flex; gap: 8px; align-items: center; min-height: 42px; margin: 0 0 18px; padding: 9px 16px; border-radius: 999px; cursor: pointer; font: 700 14px/1.2 inherit; font-family: inherit; color: #c9bbe6; background: #261847; border: 1px solid #4a3580; }
+    .hb-ac:hover { border-color: #ff9f1c; color: #fff4ec; }
+    .hb-pencere { border: 1px solid #4a3580; border-radius: 20px; background: #261847; color: #fff4ec; width: min(440px, calc(100vw - 24px)); padding: 20px; margin: auto; }
+    .hb-pencere::backdrop { background: rgba(10, 5, 25, .75); }
+    .hb-pencere h3 { margin: 0 0 12px; font-size: 20px; }
+    .hb-pencere label { display: block; font-weight: 700; font-size: 14px; margin-bottom: 12px; text-align: left; }
+    .hb-pencere select, .hb-pencere textarea { display: block; width: 100%; box-sizing: border-box; margin-top: 6px; padding: 11px 12px; border-radius: 12px; font: 500 16px/1.4 inherit; font-family: inherit; color: #fff4ec; background: #150d2b; border: 1px solid #4a3580; }
+    .hb-alt { display: flex; gap: 10px; }
+    .hb-alt button { flex: 1; min-height: 46px; border-radius: 12px; border: 0; cursor: pointer; font: 800 15px/1 inherit; font-family: inherit; color: #2a1300; background: #ff9f1c; }
+    .hb-alt button.vazgec { color: #fff4ec; background: #150d2b; border: 1px solid #4a3580; }
+    .hb-not { min-height: 20px; margin: 10px 0 0; font-size: 14px; color: #c9bbe6; }
+    .hb-yanlis { text-align: left; margin-top: 20px; padding-top: 16px; border-top: 1px solid #4a3580; }
+    .hb-yanlis h3 { font-size: 17px; margin: 0 0 8px; }
+    .hb-yanlis ul { list-style: none; margin: 0; padding: 0; }
+    .hb-yanlis li { display: flex; gap: 10px; justify-content: space-between; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid #3a2766; font-size: 14.5px; line-height: 1.45; color: #c9bbe6; }
+    .hb-yanlis li b { color: #3ddc97; display: block; }
+    .hb-yanlis li button { flex-shrink: 0; min-width: 40px; min-height: 40px; border-radius: 10px; border: 1px solid #4a3580; background: transparent; cursor: pointer; font-size: 15px; }
+    .hb-yanlis a { color: #3de0ff; font-weight: 800; }
+</style>
+<button type="button" class="hb-ac" onclick="heHataAc()">⚠️ {{ L('Soruda hata var', 'Report a mistake') }}</button>
+<dialog class="hb-pencere" id="hb-pencere" aria-labelledby="hb-baslik">
+    <h3 id="hb-baslik">{{ L('Hatayı bildir', 'Report a mistake') }}</h3>
+    <form method="dialog" id="hb-form">
+        <label id="hb-soru-kap">{{ L('Hangi soru?', 'Which question?') }}<select id="hb-soru"></select></label>
+        <label>{{ L('Sorun ne?', 'What is wrong?') }}<select id="hb-neden">{% for k, ad in HATA_NEDENLERI.items() %}<option value="{{ k }}">{{ L(ad, HATA_NEDENLERI_EN[k]) }}</option>{% endfor %}</select></label>
+        <label>{{ L('Açıklama', 'Details') }}<textarea id="hb-aciklama" rows="3" maxlength="500" placeholder="{{ L('Doğrusu ne olmalı?', 'What should it be?') }}"></textarea></label>
+        <div class="hb-alt"><button type="button" class="vazgec" onclick="document.getElementById('hb-pencere').close()">{{ L('Vazgeç', 'Cancel') }}</button><button type="submit">{{ L('Gönder', 'Send') }}</button></div>
+        <p class="hb-not" id="hb-not" role="status"></p>
+    </form>
+</dialog>
+<script>
+(function () {
+    const EN = {{ (he_dil() == 'en')|tojson }}, T = (tr, en) => EN ? en : tr, ID = {{ oyun.id }}, MOD = {{ oyun.oyun_modu|tojson }};
+    const CSRF = {{ csrf_token()|tojson }}, UYE = {{ (session.get('kullanici_adi') is not none and not session.get('kullanici_adi', '').startswith('Misafir_'))|tojson }};
+    const YANLIS_MODU = {{ (oyun.oyun_modu in YANLIS_MODLARI)|tojson }}, p = document.getElementById('hb-pencere'), k = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+    const yolla = (u, v) => fetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF }, body: JSON.stringify(v) }).then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.hata || (r.status === 429 ? T('Çok sık denedin, biraz bekle.', 'Too many tries, wait a little.') : T('Gönderilemedi, tekrar dene.', 'Could not send, try again.'))); return j; });
+    // Soru metinleri: içerikli modlarda ICERIK.sorular, eskilerde SORULAR
+    function konular() {
+        const l = typeof ICERIK !== 'undefined' && ICERIK.sorular ? ICERIK.sorular : typeof SORULAR !== 'undefined' && Array.isArray(SORULAR) ? SORULAR : [];
+        return l.map((s, i) => { const m = s.soru || s.metin || s.emoji || (MOD === 'klasik_test' && s.resim_url) || s.secenekler; return `${i + 1}. ${Array.isArray(m) ? m.join(' / ') : m || T('Soru', 'Question')}`.slice(0, 280); });
+    }
+    window.heHataAc = function (secili) {
+        const l = konular(), s = document.getElementById('hb-soru');
+        document.getElementById('hb-soru-kap').hidden = !l.length; document.getElementById('hb-soru-kap').style.display = l.length ? '' : 'none';
+        s.innerHTML = `<option value="">${T('Testin geneli', 'The whole quiz')}</option>` + l.map(x => `<option>${k(x)}</option>`).join('');
+        if (secili !== undefined && l[secili]) s.selectedIndex = secili + 1;
+        document.getElementById('hb-not').textContent = ''; p.showModal();
+    };
+    document.getElementById('hb-form').addEventListener('submit', async e => {
+        e.preventDefault(); const n = document.getElementById('hb-not'), b = e.submitter || p.querySelector('[type=submit]');
+        b.disabled = true; n.textContent = T('Gönderiliyor…', 'Sending…');
+        try {
+            await yolla('/api/hata-bildir', { oyun_id: ID, konu: document.getElementById('hb-soru').value, neden: document.getElementById('hb-neden').value, not: document.getElementById('hb-aciklama').value || (document.getElementById('hb-soru').value ? '' : T('Testin geneli', 'The whole quiz')) });
+            n.textContent = T('Teşekkürler, inceleyeceğiz.', 'Thank you, we will check it.'); document.getElementById('hb-aciklama').value = ''; setTimeout(() => p.close(), 1300);
+        } catch (h) { n.textContent = h.message; }
+        b.disabled = false;
+    });
+    p.addEventListener('click', e => { if (e.target === p) p.close(); });
+    /* Oyun bitince: sonuclar = [{no: sorunun testteki yeri, kimlik: sunucudaki kimlik, bildi}], kutu: sonuç ekranı.
+       Yanlışları gösterir, üyeyse Yanlışlarım'a kaydeder. */
+    window.heYanlislar = function (sonuclar, kutu, satir) {
+        const y = sonuclar.filter(s => !s.bildi);
+        if (YANLIS_MODU && UYE) yolla('/api/yanlislar', { oyun_id: ID, yanlis: y.map(s => String(s.kimlik)), dogru: sonuclar.filter(s => s.bildi).map(s => String(s.kimlik)) }).catch(() => {});
+        if (!kutu || !y.length) return;
+        const d = document.createElement('div'); d.className = 'hb-yanlis';
+        d.innerHTML = `<h3>${T('Yanlış bildiklerin', 'What you missed')}</h3><ul>${y.map(s => { const x = satir(s); return `<li><span>${k(x.soru)}<b>${k(x.dogru)}</b>${x.not ? k(x.not) : ''}</span><button type="button" data-no="${s.no}" title="${T('Soruda hata var', 'Report a mistake')}" aria-label="${T('Soruda hata var', 'Report a mistake')}">⚠️</button></li>`; }).join('')}</ul>` +
+            (YANLIS_MODU && !EN ? `<p style="margin-top:12px">${UYE ? '<a href="/yanlislarim">Yanlışlarımı tekrar çöz →</a>' : '<a href="/kayit">Üye ol</a>, yanlışların biriksin, sonra tekrar çöz.'}</p>` : '');
+        d.querySelectorAll('button').forEach(b => b.onclick = () => heHataAc(+b.dataset.no)); kutu.appendChild(d);
+    };
+})();
+</script>
+{% endif %}

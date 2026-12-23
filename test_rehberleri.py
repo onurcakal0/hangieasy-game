@@ -360,6 +360,8 @@ from goodbye_2026 import BOLUMLER as _GOODBYE_BOLUMLER
 BOLUMLER.update(_GOODBYE_BOLUMLER)
 from resimli_testler import BOLUMLER as _RESIMLI_BOLUMLER
 BOLUMLER.update(_RESIMLI_BOLUMLER)
+from ingilizce_testler import BOLUMLER as _INGILIZCE_BOLUMLER
+BOLUMLER.update(_INGILIZCE_BOLUMLER)
 from hangi_yer import BOLUMLER as _YER_BOLUMLERI
 BOLUMLER.update(_YER_BOLUMLERI)
 
@@ -380,7 +382,7 @@ def cevap_anahtari(mod, sorular, icerik, en=False):
         if satirlar and all(r['resim'] for r in satirlar):    # fotoğraflı test: soru metni yerine fotoğrafın kendisi
             for r in satirlar:
                 r['soru'] = ''
-            return dict(tur='soru', baslik='Cevaplar ve açıklamalar', satirlar=satirlar)
+            return dict(tur='soru', baslik=('Answers and explanations' if en else 'Cevaplar ve açıklamalar'), satirlar=satirlar)
         # Hep aynı soru metni (ör. "Bu bayrak hangi ülkeye ait?"): yalnızca cevapları listele
         if satirlar and len({r['soru'] for r in satirlar}) == 1:
             return dict(tur='liste', baslik=('Answers in this quiz' if en else 'Bu testteki cevaplar'),

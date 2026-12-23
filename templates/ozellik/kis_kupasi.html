@@ -1,0 +1,23 @@
+{% extends 'ozellik/temel.html' %}
+{% from 'ozellik/_parca.html' import oyuncu with context %}
+{% block baslik %}Kış Kupası 2027{% endblock %}
+{% block stil %}<style>
+.oz { background: radial-gradient(80% 45% at 50% 0%, #1d5f86, transparent 70%), #101a3a; }
+.kk-g { display: flex; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid #3a2766; } .kk-g:last-child { border: 0; }
+.kk-g em { font-style: normal; font-size: 28px; width: 40px; text-align: center; } .kk-g div { flex: 1; min-width: 0; } .kk-g b { display: block; } .kk-g .oz-cubuk { margin: 6px 0 0; } .kk-g.bitti b { color: #3ddc97; }
+.kk-o { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; } .kk-o div { text-align: center; padding: 16px 10px; background: #1a1033; border-radius: 16px; border: 1px solid #3a2766; } .kk-o em { font-style: normal; font-size: 38px; display: block; } .kk-o p { margin: 6px 0 10px; font-weight: 700; }
+</style>{% endblock %}
+{% block icerik %}
+<div class="oz-giris"><h1>❄️ Kış Kupası</h1><p>{% if durum == 'sonra' %}Kupa bitti. Ödüllerini almadıysan hâlâ alabilirsin.{% else %}1–31 Ocak. 8 görevi bitir, bir daha satılmayacak kış ödüllerini kap.{% endif %}</p></div>
+{% if durum != 'sonra' %}<div class="oz-kart oz-orta"><p>{{ 'Başlamasına' if durum == 'once' else 'Bitmesine' }}</p><div class="oz-buyuk" id="sayac" style="font-size:clamp(30px,9vw,52px)">–</div></div>{% endif %}
+{% if not girisli %}<div class="oz-kart oz-orta"><p>Görevlerin sayılması için üye olman gerekir.</p><br><div class="oz-sira"><a class="oz-btn" href="/kayit">Kayıt ol</a><a class="oz-btn ikincil" href="/giris">Giriş yap</a></div></div>{% endif %}
+<div class="oz-kart"><h2>Görevler{% if girisli and durum != 'once' %} · {{ biten }}/8{% endif %}</h2>
+    {% for g in gorevler %}<div class="kk-g {{ 'bitti' if g.bitti }}"><em>{{ g.emoji }}</em><div><b>{{ g.ad }}{{ ' ✓' if g.bitti }}</b><span class="oz-kucuk">{{ g.aciklama }}</span><div class="oz-cubuk"><i style="width:{{ 100 * g.n // g.hedef }}%"></i></div></div><span class="oz-kucuk">{{ g.n }}/{{ g.hedef }}</span></div>{% endfor %}</div>
+<div class="oz-kart"><h2>Ödüller</h2><div class="kk-o">{% for o in oduller %}<div><em>{{ o.emoji }}</em><p>{{ o.ad }}</p>{% if o.alindi %}<span class="oz-kucuk">Alındı ✓</span>{% elif o.hazir and girisli %}<button class="oz-btn kucuk" data-odul="{{ o.kod }}">Ödülü al</button>{% else %}<span class="oz-kucuk">{{ o.esik }} görev</span>{% endif %}</div>{% endfor %}</div></div>
+{% if durum != 'once' %}<div class="oz-kart"><h2>Ocak sıralaması (XP)</h2>{% if liderler %}<ol class="oz-liste">{% for l in liderler %}<li class="{{ 'ben' if l.isim == session.get('kullanici_adi') }}"><span class="s">{{ l.sira }}</span>{{ oyuncu(l) }}<span class="p">{{ l.xp }} XP</span></li>{% endfor %}</ol>{% else %}<p class="oz-bos">Henüz kimse XP toplamadı.</p>{% endif %}</div>{% endif %}
+{% endblock %}
+{% block js %}<script>
+const HEDEF = {{ bas if durum == 'once' else son }};
+if ($('#sayac')) { const t = () => { const k = (HEDEF - Date.now()) / 1000; if (k <= 0) return location.reload(); $('#sayac').textContent = sureYaz(k); }; if (HEDEF > Date.now()) { t(); setInterval(t, 1000); } }
+$$('[data-odul]').forEach(b => b.onclick = async () => { b.disabled = true; try { await yolla('/api/kis-kupasi/odul', { odul: b.dataset.odul }); location.reload(); } catch (h) { bilgi(h.message); b.disabled = false; } });
+</script>{% endblock %}

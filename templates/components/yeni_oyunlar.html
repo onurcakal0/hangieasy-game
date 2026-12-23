@@ -1,0 +1,46 @@
+{# Ana sayfa (TR ve EN): Hype Saati geri sayımı ya da Günün Şampiyonu + yeni oyunların kartları. he_dil() ile iki dilli. #}
+{% set _h = hype_bilgi() %}{% set _k = kis_kupasi_durum() if he_dil() == 'tr' else None %}
+<section class="yo" aria-label="{{ L('Canlı yarış ve yeni oyunlar', 'Live race and new games') }}">
+    {% if _h.sampiyon %}<p class="yo-sampiyon">👑 {{ L('Günün Şampiyonu', 'Champion of the Day') }}: <b>{{ _h.sampiyon.isim }}</b> {{ bayrak(_h.sampiyon.ulke) }} <span>{{ L('%d kişi arasında son kalan'|format(_h.sampiyon.oyuncu), 'last one standing of %d'|format(_h.sampiyon.oyuncu)) }}</span></p>{% endif %}
+    <a class="yo-hype" href="{{ L('/hype-saati', '/en/hype-hour') }}" data-bas="{{ _h.bas }}" data-lobi="{{ _h.lobi }}" data-durum="{{ _h.durum }}">
+        <div><small>{{ L('HER AKŞAM 21.00', 'EVERY EVENING, 21:00 TÜRKİYE TIME') }}</small><h2>⚡ {{ L('Hype Saati', 'Hype Hour') }}</h2><p>{{ L('Herkes aynı soruda. Yanlış bilen elenir, yavaş kalan da. Son kalan 24 saat burada yazar.', 'Everyone on the same question. Wrong answers are out, slow ones too. The last one gets their name here for 24 hours.') }}</p></div>
+        <div class="yo-sag"><b class="yo-sayac">{{ L('CANLI', 'LIVE') if _h.durum == 'canli' else '–' }}</b><span class="yo-btn">{{ L('İzle', 'Watch') if _h.durum == 'canli' else L('Yarışa gir', 'Join') }}</span></div>
+    </a>
+    <div class="yo-kartlar">
+        <a href="{{ L('/gunun-global-oyunu', '/en/global-daily') }}" style="--c:#3de0ff"><em>🌍</em><b>{{ L('Günün Global Oyunu', 'Global Daily') }}</b><small>{{ L('Herkese aynı 5 bulanık foto', 'Same 5 blurry photos for all') }}</small></a>
+        <a href="{{ L('/rank', '/en/rank') }}" style="--c:#ffcf5a"><em>🏅</em><b>Rank</b><small>{{ L('Bronz’dan Efsane’ye', 'Bronze to Legend') }}</small></a>
+        <a href="{{ L('/all-in', '/en/all-in') }}" style="--c:#ff4d8d"><em>🎯</em><b>All-In</b><small>{{ L('Puanını konuya yatır', 'Stake points on a topic') }}</small></a>
+        <a href="{{ L('/canli-oda', '/en/live-room') }}" style="--c:#ff9f1c"><em>📺</em><b>{{ L('Canlı Oda', 'Live Room') }}</b><small>{{ L('İzleyicilerinle oyna', 'Play with your viewers') }}</small></a>
+        {% if yapay_zeka_acik() %}<a href="{{ L('/oyun-kur', '/en/quiz-maker') }}" style="--c:#b388ff"><em>✨</em><b>{{ L('Oyununu kur', 'Quiz maker') }}</b><small>{{ L('Konuyu yaz, gerisi hazır', 'Type a topic, done') }}</small></a>{% endif %}
+        {% if he_dil() == 'tr' %}<a href="/beni-ne-kadar-taniyorsun" style="--c:#3ddc97"><em>💛</em><b>Beni ne kadar tanıyorsun?</b><small>Arkadaşlarını sına</small></a>
+        <a href="/sinif" style="--c:#8fb8ff"><em>🎓</em><b>Sınıf modu</b><small>Öğretmenler için</small></a>{% endif %}
+    </div>
+    {% if _k %}<a class="yo-kis" href="/kis-kupasi"><em>❄️</em><span><b>Kış Kupası</b>{{ '1 Ocak’ta başlıyor' if _k == 'once' else 'Ocak boyunca 8 görev' }}, Kar Fırtınası çerçevesi yalnızca bu ay.</span></a>{% endif %}
+</section>
+<style>
+    .yo { max-width: 1200px; margin: 28px auto 0; padding: 0 5%; box-sizing: border-box; font-family: 'Instrument Sans', system-ui, sans-serif; }
+    main .yo { padding: 0; }
+    .yo *, .yo { text-decoration: none; } .yo h2, .yo p { margin: 0; }
+    .yo-sampiyon { padding: 12px 18px; margin-bottom: 12px !important; border-radius: 16px; background: #3d2a08; border: 1px solid #ffcf5a; color: #ffe9b0; text-align: center; font-size: 15px; overflow-wrap: anywhere; }
+    .yo-sampiyon b { font-size: 18px; color: #ffcf5a; } .yo-sampiyon span { font-size: 13px; }
+    .yo-hype { display: flex; align-items: center; justify-content: space-between; gap: 22px; padding: 22px 26px; border-radius: 22px; color: #fff4ec; background: linear-gradient(100deg, #5a1245, #2c1460); border: 1px solid #ff4d8d; }
+    .yo-hype small { color: #ff9fc4; font-weight: 800; letter-spacing: .08em; font-size: 12px; } .yo-hype h2 { font: 900 clamp(24px, 3.4vw, 36px)/1.1 'Archivo', sans-serif; color: #fff4ec; margin: 5px 0 7px; } .yo-hype p { color: #e3cdec; font-size: 15px; line-height: 1.5; max-width: 54ch; }
+    .yo-sag { flex-shrink: 0; text-align: center; } .yo-sayac { display: block; font: 900 clamp(28px, 4vw, 42px)/1 'Archivo', sans-serif; font-variant-numeric: tabular-nums; color: #ffcf5a; margin-bottom: 12px; }
+    .yo-btn { display: inline-block; padding: 11px 22px; border-radius: 999px; font-weight: 800; font-size: 15px; color: #1a1033; background: #ff9f1c; }
+    .yo-kartlar { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-top: 12px; }
+    .yo-kartlar a { padding: 15px 14px; border-radius: 16px; background: #261847; border: 1px solid #3a2766; color: #fff4ec; transition: transform .2s, border-color .2s; }
+    .yo-kartlar a:hover { transform: translateY(-3px); border-color: var(--c); } .yo-kartlar em { font-style: normal; font-size: 24px; display: block; margin-bottom: 7px; } .yo-kartlar b { display: block; font-size: 15px; line-height: 1.25; } .yo-kartlar small { color: #c9bbe6; font-size: 13px; line-height: 1.35; }
+    .yo-kis { display: flex; align-items: center; gap: 14px; margin-top: 12px; padding: 14px 18px; border-radius: 16px; color: #dff1ff; background: #14335c; border: 1px solid #5aa9e6; font-size: 14.5px; line-height: 1.45; } .yo-kis em { font-style: normal; font-size: 26px; } .yo-kis b { display: block; font-size: 16px; }
+    @media (max-width: 640px) { .yo { padding: 0 16px; } .yo-hype { flex-direction: column; align-items: stretch; text-align: center; padding: 20px 16px; gap: 14px; } .yo-kartlar { grid-template-columns: 1fr 1fr; } }
+    @media (prefers-reduced-motion: reduce) { .yo-kartlar a { transition: none; } }
+</style>
+<script>
+(function () {
+    var a = document.querySelector('.yo-hype'), s = a.querySelector('.yo-sayac'); if (a.dataset.durum === 'canli') return;
+    (function t() {
+        var n = Math.max(0, Math.floor((a.dataset.bas - Date.now()) / 1000)), p = function (x) { return (x < 10 ? '0' : '') + x; };
+        s.textContent = n ? p(Math.floor(n / 3600)) + ':' + p(Math.floor(n % 3600 / 60)) + ':' + p(n % 60) : {{ L('CANLI', 'LIVE')|tojson }};
+        if (n) setTimeout(t, 1000);
+    })();
+})();
+</script>

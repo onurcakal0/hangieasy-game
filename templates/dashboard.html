@@ -653,6 +653,9 @@
 
             <div class="sb-blok" style="--i:3">
                 <div class="sb-baslik">Keşfet</div>
+                <a href="/hype-saati" class="sb-satir"><em>⚡</em><span>Hype Saati<small>Her akşam 21.00, canlı eleme</small></span><i class="sb-yeni">YENİ</i></a>
+                <a href="/gunun-global-oyunu" class="sb-satir"><em>🌍</em><span>Günün Global Oyunu</span><i class="sb-yeni">YENİ</i></a>
+                <a href="/rank" class="sb-satir"><em>🏅</em><span>Rank<small>Bronz’dan Efsane’ye</small></span><i class="sb-yeni">YENİ</i></a>
                 <a href="/lig" class="sb-satir"><em>🏆</em><span>Haftalık lig<small>XP topla, Elmas'a yüksel</small></span><i class="sb-yeni">YENİ</i></a>
                 <a href="/parti-oyunlari" class="sb-satir"><em>🎉</em><span>Parti oyunları<small>Tombala, sessiz sinema…</small></span><i class="sb-yeni">YENİ</i></a>
                 <a href="/oyun-secenekleri" class="sb-satir"><em>🎲</em><span>Oyun seçeneklerimiz</span></a>
@@ -679,6 +682,12 @@
 
             <div class="sb-blok" style="--i:5">
                 <div class="sb-baslik">Özel oyunlar</div>
+                <a href="/all-in" class="sb-satir"><em>🎯</em><span>All-In<small>Puanını konuya yatır</small></span><i class="sb-yeni">YENİ</i></a>
+                <a href="/canli-oda" class="sb-satir"><em>📺</em><span>Canlı oda<small>İzleyicilerinle oyna</small></span><i class="sb-yeni">YENİ</i></a>
+                {% if yapay_zeka_acik() %}<a href="/oyun-kur" class="sb-satir"><em>✨</em><span>Yapay zekâyla oyun kur</span><i class="sb-yeni">YENİ</i></a>{% endif %}
+                <a href="/beni-ne-kadar-taniyorsun" class="sb-satir"><em>💛</em><span>Beni ne kadar tanıyorsun?</span><i class="sb-yeni">YENİ</i></a>
+                <a href="/sinif" class="sb-satir"><em>🎓</em><span>Sınıf modu<small>Öğretmenler için</small></span></a>
+                {% if session.get('kullanici_adi') and not session.get('kullanici_adi').startswith('Misafir_') %}<a href="/yanlislarim" class="sb-satir"><em>📒</em><span>Yanlışlarım</span></a>{% endif %}
                 <a href="/hangi-yer" class="sb-satir"><em>📍</em><span>Hangi Yer?<small>Fotoğrafı haritada bul</small></span><i class="sb-yeni">YENİ</i></a>
                 <a href="/guess-valorant" class="sb-satir"><em>🔫</em><span>Valorant ajanını bil</span></a>
                 <a href="/guess-lol" class="sb-satir"><em>⚔️</em><span>LoL şampiyonunu bil</span></a>
@@ -825,6 +834,7 @@
 
 
     {% include 'components/yilbasi_serit.html' %}
+    {% include 'components/yeni_oyunlar.html' %}
 
     <!-- PARTİ OYUNLARI: masa kur, telefondan oyna -->
     {% include 'components/parti_sira.html' %}

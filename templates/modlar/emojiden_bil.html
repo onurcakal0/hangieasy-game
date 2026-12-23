@@ -28,10 +28,10 @@
 {% block mod_js %}
 <script>
 (function () {
-    const sorular = heKaristir(ICERIK.sorular || []), SURE = 15;
+    const sorular = heKaristir((ICERIK.sorular || []).map((s, i) => Object.assign({ no: i }, s))), SURE = 15;
     const tumCevaplar = [...new Set([...(ICERIK.sorular || []).map(s => s.cevap), ...(ICERIK.yedek || [])])];
     const alan = document.getElementById('eb-alan');
-    let sira = 0, skor = 0, dogruSayi = 0, sayac = null, baslangic = 0, kilit = false, izgara = [];
+    let sira = 0, skor = 0, dogruSayi = 0, sayac = null, baslangic = 0, kilit = false, izgara = [], sureMs = 0, sonuclar = [];
 
     function soru() {
         const s = sorular[sira];
@@ -57,6 +57,7 @@
         if (kilit) return; kilit = true; clearInterval(sayac);
         const s = sorular[sira];
         const dogru = buton && buton.dataset.c === s.cevap;
+        sureMs += Math.min(SURE * 1000, Date.now() - baslangic); sonuclar.push({ no: s.no, kimlik: s.no, bildi: !!dogru });
         alan.querySelectorAll('.eb-secenek').forEach(b => { if (b.dataset.c === s.cevap) b.classList.add('dogru'); });
         if (dogru) {
             const kazanc = 50 + Math.round(Math.max(0, SURE - (Date.now() - baslangic) / 1000) / SURE * 50);
@@ -83,8 +84,9 @@
                     <button class="md-btn ikincil" onclick="location.reload()">↻ ${L('Tekrar oyna', 'Play again')}</button>
                 </div>
             </div>`;
+        if (window.heYanlislar) heYanlislar(sonuclar, alan.querySelector('.eb-son'), s => ({ soru: ICERIK.sorular[s.no].emoji, dogru: ICERIK.sorular[s.no].cevap }));
         heOdulAl(10);
-        if (typeof heSonuc === 'function') heSonuc({ skor, dogru: dogruSayi, toplam: sorular.length, izgara: izgara.map((e, i) => (i && i % 10 === 0 ? '\n' : '') + e).join('') });
+        if (typeof heSonuc === 'function') heSonuc({ skor, dogru: dogruSayi, toplam: sorular.length, sure: sureMs, izgara: izgara.map((e, i) => (i && i % 10 === 0 ? '\n' : '') + e).join('') });
     }
 
     if (sorular.length) {

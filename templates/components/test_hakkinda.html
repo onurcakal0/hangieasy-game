@@ -129,10 +129,10 @@
     {% if tb.foto_kaynaklari %}
     <div class="th-kart">
         <details class="th-cevaplar">
-            <summary><h3>Fotoğraf kaynakları</h3><span>Göster (cevapları içerir)</span></summary>
-            <p>Fotoğraflar Wikimedia Commons'tan alındı, boyutları küçültüldü, bazıları kırpıldı.</p>
+            <summary><h3>{{ L('Fotoğraf kaynakları', 'Photo credits') }}</h3><span>{{ L('Göster (cevapları içerir)', 'Show (contains answers)') }}</span></summary>
+            <p>{{ L("Fotoğraflar Wikimedia Commons'tan alındı, boyutları küçültüldü, bazıları kırpıldı.", 'Photos are from Wikimedia Commons, resized and in some cases cropped.') }}</p>
             <ul class="th-liste th-kaynak">
-                {% for f in tb.foto_kaynaklari %}<li><b>{{ f.ad }}</b> · {{ f.kredi }} · {{ f.lisans }} · <a href="{{ f.kaynak }}" target="_blank" rel="noopener nofollow">Commons sayfası</a></li>{% endfor %}
+                {% for f in tb.foto_kaynaklari %}<li><b>{{ f.ad }}</b> · {{ f.kredi }} · {{ f.lisans }} · <a href="{{ f.kaynak }}" target="_blank" rel="noopener nofollow">{{ L('Commons sayfası', 'Commons page') }}</a></li>{% endfor %}
             </ul>
         </details>
     </div>
@@ -160,6 +160,7 @@
     </div>
     {% endif %}
 
+    {% include 'components/hata_bildir.html' %}
     {% include 'components/yorumlar.html' %}
 
     {% if tb.benzerler %}

@@ -179,6 +179,7 @@
         <a href="/" class="logo">HangiEasy</a>
         <span class="rozet-admin">YÖNETİM</span>
         <div class="ust-sag">
+            <a href="{{ url_for('admin_hatalar') }}" class="ust-btn">⚠️ <span class="yazi">Soru hataları</span> {{ acik_hata_sayisi() }}</a>
             <a href="{{ url_for('admin_analiz') }}" class="ust-btn ana">📈 <span class="yazi">Analiz paneli</span></a>
             <a href="/" class="ust-btn">← <span class="yazi">Siteye dön</span></a>
         </div>

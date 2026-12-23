@@ -114,7 +114,10 @@ def rotalari_kur(app, db, Kullanici, OyunSonuc, MilyonerSonuc, LigUye, LigHafta,
     # ------------------------------------------------------------------ XP
     def haftalik_xp(hafta):
         """{kullanici_id: xp} — o haftanın etkinliğinden hesaplanır."""
-        bas, son = hafta_gunleri(hafta)
+        return aralik_xp(*hafta_gunleri(hafta))
+
+    def aralik_xp(bas, son):
+        """[bas, son) günleri arasındaki XP (Kış Kupası da kullanır)."""
         bas_utc, son_utc = gun_utc(bas), gun_utc(son)
         gunluk_xp = {}       # (kid, gun) -> xp
 
@@ -293,4 +296,4 @@ def rotalari_kur(app, db, Kullanici, OyunSonuc, MilyonerSonuc, LigUye, LigHafta,
             db.session.commit()
         return jsonify(tamam=True)
 
-    return dict(dondurucu_ekle=dondurucu_ekle, durum=durum, hafta_kapat=hafta_kapat, haftalik_xp=haftalik_xp)
+    return dict(dondurucu_ekle=dondurucu_ekle, durum=durum, hafta_kapat=hafta_kapat, haftalik_xp=haftalik_xp, aralik_xp=aralik_xp)

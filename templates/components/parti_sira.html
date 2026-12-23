@@ -1,4 +1,4 @@
-{# Altı parti oyunu yan yana. Ana sayfa ve yılbaşı sayfası kullanır; stiller css/parti.css'te. #}
+{# Parti oyunları yan yana. Ana sayfa ve yılbaşı sayfası kullanır; stiller css/parti.css'te. #}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/parti.css') }}">
 <section class="pg-bolum" id="parti-oyunlari" aria-labelledby="pg-baslik">
     <div class="pg-ust"><div><h2 id="pg-baslik">{{ parti_baslik|default('Parti Oyunları') }}</h2><p>Masanı kur, linkini gönder. Aynı odada da oynanır, uzaktan da.</p></div><a href="/parti-oyunlari">Masa kur</a></div>

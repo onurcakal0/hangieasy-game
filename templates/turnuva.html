@@ -175,7 +175,7 @@
     </div>
 
     <script>
-        const OYUN_ID = "{{ aktif_oyun }}";
+        const OYUN_ID = {{ aktif_oyun|int }};
         const AKTIF_DIL = "{{ aktif_dil }}"; 
 
         const SOZLUK = {
@@ -344,11 +344,11 @@
             }
 
             // Arka planda şampiyonu veritabanına yaz
-            fetch('/api/kazandi', {
+            fetch('/api/turnuva-oy', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ oyun_id: OYUN_ID, kazanan: sampiyon.isim })
-            });
+            }).catch(() => {});
 
             // VİRAL BÜYÜME MOTORU
             let oyunLink = window.location.href;

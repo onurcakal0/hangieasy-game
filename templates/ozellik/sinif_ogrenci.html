@@ -1,0 +1,31 @@
+{% extends 'ozellik/temel.html' %}
+{% block baslik %}{{ s.ad or s.test }}{% endblock %}
+{% block ust %}{% endblock %}
+{% block icerik %}
+<div class="oz-giris"><h1>{{ s.ad or s.test }}</h1><p>{{ s.test }} · {{ n }} soru</p></div>
+<div class="oz-kart" id="alan"></div>
+{% endblock %}
+{% block js %}<script>
+const KOD = {{ s.kod|tojson }}, ACIK = {{ s.acik|tojson }}, GIRDI = {{ (o is not none)|tojson }}, BITTI = {{ (o is not none and o.dogru is not none)|tojson }}, SORULAR = {{ sorular|tojson }}, alan = $('#alan'), A = 'sinif:' + KOD + ':' + {{ (o.id if o else 0)|tojson }};
+let c = []; try { c = JSON.parse(depo.al(A) || '[]'); } catch (e) {}
+function giris() {
+    alan.innerHTML = `<label class="oz-alan"><span>Adın</span><input class="oz-girdi" id="isim" maxlength="30" autocomplete="off"><small>Soyadını yazma; adın ya da numaran yeter. Adını öğretmenin görür.</small></label><button class="oz-btn tam" id="gir">Başla</button>`;
+    const gir = async () => { try { await yolla(`/api/sinif/${KOD}/gir`, { isim: $('#isim').value }); location.reload(); } catch (h) { bilgi(h.message); } };
+    $('#gir').onclick = gir; $('#isim').onkeydown = e => { if (e.key === 'Enter') gir(); };
+}
+function soru() {
+    const i = c.length; if (i >= SORULAR.length) return bitir();
+    alan.innerHTML = `<div class="oz-ustbilgi"><span>${i + 1} / ${SORULAR.length}</span></div><div class="oz-cubuk"><i style="width:${i / SORULAR.length * 100}%"></i></div>` + soruHtml(SORULAR[i], '<p class="oz-not"><button class="oz-btn ikincil kucuk" id="bos">Bilmiyorum, geç</button></p>');
+    const yaz = x => { c.push(x); depo.yaz(A, JSON.stringify(c)); setTimeout(soru, x === null ? 0 : 220); };
+    $$('.oz-sik', alan).forEach(b => b.onclick = () => { $$('.oz-sik, #bos', alan).forEach(x => x.disabled = true); b.classList.add('secili'); yaz(SORULAR[i].secenekler[+b.dataset.i]); });
+    $('#bos').onclick = () => yaz(null);
+}
+async function bitir() {
+    alan.innerHTML = '<p class="oz-bos">Gönderiliyor…</p>';
+    try {
+        const v = await yolla(`/api/sinif/${KOD}/bitir`, { cevaplar: c }); depo.sil(A);
+        alan.innerHTML = `<div class="oz-buyuk">${v.dogru}/${v.toplam}</div><br><p class="oz-orta">Bitti. Sonucun öğretmenine ulaştı.</p>` + v.cevaplar.map(x => `<p style="margin-top:12px">${x.bildi ? '✅' : '❌'} ${kacis(x.soru)} <b>${kacis(x.dogru)}</b>${x.aciklama ? '<br><span class="oz-kucuk">' + kacis(x.aciklama) + '</span>' : ''}</p>`).join('');
+    } catch (h) { alan.innerHTML = `<p class="oz-bos">${kacis(h.message)}</p><button class="oz-btn tam">Tekrar gönder</button>`; $('.oz-btn', alan).onclick = bitir; }
+}
+BITTI ? bitir() : !ACIK ? alan.innerHTML = '<p class="oz-bos">Öğretmenin bu sınıfı kapattı.</p>' : GIRDI ? soru() : giris();
+</script>{% endblock %}

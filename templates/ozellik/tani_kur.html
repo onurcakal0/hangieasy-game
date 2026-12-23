@@ -1,0 +1,59 @@
+{% extends 'ozellik/temel.html' %}
+{% block baslik %}Beni Ne Kadar Tanıyorsun? Testi Hazırla{% endblock %}
+{% block stil %}<style>
+.tk-sik { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.tk-sik label { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 12px; background: #1a1033; border: 1.5px solid #4a3580; min-height: 48px; }
+.tk-sik label:has(input:checked) { border-color: #3ddc97; background: #14503a; }
+.tk-sik input[type=radio] { accent-color: #3ddc97; width: 20px; height: 20px; flex-shrink: 0; margin: 0; }
+.tk-sik input[type=text], .tk-soru { width: 100%; min-width: 0; background: transparent; border: 0; color: #fff4ec; font: 600 16px 'Instrument Sans', sans-serif; outline: none; padding: 4px 0; }
+.tk-soru { font-weight: 800; border-bottom: 1px dashed #4a3580; }
+.tk-ust { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+@media (max-width: 520px) { .tk-sik { grid-template-columns: 1fr; } }
+</style>{% endblock %}
+{% block icerik %}
+<div class="oz-giris"><h1>Beni ne kadar tanıyorsun?</h1><p>Kendin hakkında 10 soru cevapla, linki at. Arkadaşların çözsün, seni en iyi kim tanıyor gör.</p></div>
+<div id="kur">
+    <div class="oz-kart"><label class="oz-alan" style="margin:0"><span>Adın</span><input class="oz-girdi" id="isim" maxlength="24" value="{{ isim }}" placeholder="Arkadaşların bu adı görecek" autocomplete="nickname"></label></div>
+    <div id="sorular"></div>
+    <div class="oz-sira"><button class="oz-btn ikincil" id="ekle">+ Kendi sorunu ekle</button><button class="oz-btn" id="bitir">Testi hazırla</button></div>
+    <p class="oz-not oz-kucuk">Adres, telefon gibi özel bilgileri yazma: linki olan herkes görebilir.</p>
+</div>
+<div id="hazir" class="oz-kart oz-orta" hidden></div>
+{% if benim %}<div class="oz-kart"><h2>Testlerim</h2><ul class="oz-liste">{% for t in benim %}<li><a class="i" href="/tani/{{ t.kod }}/sonuclar">{{ t.isim }} · {{ t.tarih.strftime('%d.%m.%Y') }}</a><span class="p">Sonuçlar</span></li>{% endfor %}</ul></div>{% endif %}
+<div class="oz-kart" id="yerel" hidden><h2>Bu cihazda hazırladıkların</h2><ul class="oz-liste"></ul></div>
+<div class="oz-kart"><h2>Nasıl çalışır?</h2><ol><li>Hazır soruları cevapla ya da değiştir. Yeşil işaretli şık doğru cevaptır.</li><li>Linki WhatsApp grubuna at. Çözmek için üyelik gerekmez.</li><li>Sonuç sayfasında kimin kaç bildiğini gör, istersen testi sil.</li></ol></div>
+{% endblock %}
+{% block js %}<script>
+const BANKA = {{ bankam|tojson }}, kap = $('#sorular');
+let sirada = [];
+function kart(q) {
+    const d = document.createElement('div'); d.className = 'oz-kart'; const ad = 's' + Math.random().toString(36).slice(2);
+    d.innerHTML = `<div class="tk-ust"><span class="oz-kucuk no"></span><span><button type="button" class="oz-btn ikincil kucuk degis">Başka soru</button> <button type="button" class="oz-btn ikincil kucuk sil" aria-label="Soruyu çıkar">✕</button></span></div>
+        <input class="tk-soru" type="text" maxlength="120" value="${kacis(q.o)}" placeholder="Sorunu yaz" aria-label="Soru"><div class="tk-sik">${[0, 1, 2, 3].map(i => `<label><input type="radio" name="${ad}" value="${i}" aria-label="Doğru cevap"><input type="text" maxlength="50" value="${kacis(q.s[i] || '')}" placeholder="${i + 1}. şık" aria-label="${i + 1}. şık"></label>`).join('')}</div>`;
+    d.querySelector('.degis').onclick = () => { if (!sirada.length) sirada = karistir(BANKA); d.replaceWith(kart(sirada.pop())); no(); };
+    d.querySelector('.sil').onclick = () => { if (kap.children.length <= 5) return bilgi('En az 5 soru gerekli.'); d.remove(); no(); };
+    return d;
+}
+function no() { [...kap.children].forEach((d, i) => d.querySelector('.no').textContent = `Soru ${i + 1} / ${kap.children.length}`); $('#ekle').disabled = kap.children.length >= 15; }
+sirada = karistir(BANKA); for (let i = 0; i < 10; i++) kap.append(kart(sirada.pop())); no();
+$('#ekle').onclick = () => { const d = kart({ o: '', s: [] }); kap.append(d); no(); d.querySelector('.tk-soru').focus(); };
+$('#bitir').onclick = async e => {
+    const isim = $('#isim').value.trim(); if (isim.length < 2) { $('#isim').focus(); return bilgi('Adını yaz.'); }
+    const sorular = [];
+    for (const d of kap.children) {
+        const soru = d.querySelector('.tk-soru').value.trim(), r = d.querySelector('input:checked');
+        const hepsi = [...d.querySelectorAll('.tk-sik input[type=text]')].map(x => x.value.trim()), dolu = hepsi.filter(Boolean);
+        if (!soru || !r || dolu.length < 2 || !hepsi[+r.value]) { d.scrollIntoView({ behavior: 'smooth', block: 'center' }); return bilgi(!r ? 'Bu soruda doğru cevabını işaretle.' : 'Bu soruyu tamamla.'); }
+        sorular.push({ soru, secenekler: dolu, dogru: hepsi.slice(0, +r.value).filter(Boolean).length });
+    }
+    e.target.disabled = true;
+    try {
+        const v = await yolla('/api/tani/kur', { isim, sorular }), sonuc = `/tani/${v.kod}/sonuclar?a=${encodeURIComponent(v.anahtar)}`;
+        const l = JSON.parse(depo.al('heTani') || '[]'); l.unshift({ isim, sonuc }); depo.yaz('heTani', JSON.stringify(l.slice(0, 10)));
+        $('#kur').hidden = true; const h = $('#hazir'); h.hidden = false;
+        h.innerHTML = `<h2>Testin hazır!</h2><p>Linki arkadaşlarına gönder:</p><br><input class="oz-girdi" readonly value="${kacis(v.link)}" onclick="this.select()">${paylasDugmeleri()}<a class="oz-btn ikincil tam" href="${sonuc}">Sonuçları gör</a><br><br><p class="oz-kucuk">Üye değilsen sonuç sayfasını kaydet: yalnızca bu adresten görebilirsin.</p>`;
+        paylasBagla(h, () => ({ metin: 'Beni ne kadar tanıyorsun? Testimi çöz, görelim 👀', url: v.link })); scrollTo(0, 0);
+    } catch (h) { bilgi(h.message); e.target.disabled = false; }
+};
+try { const l = JSON.parse(depo.al('heTani') || '[]'); if (l.length && !HE_UYE) { $('#yerel').hidden = false; $('#yerel ul').innerHTML = l.map(t => `<li><a class="i" href="${kacis(t.sonuc)}">${kacis(t.isim)}</a><span class="p">Sonuçlar</span></li>`).join(''); } } catch (e) {}
+</script>{% endblock %}

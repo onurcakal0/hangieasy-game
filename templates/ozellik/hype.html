@@ -1,0 +1,23 @@
+{% extends 'ozellik/temel.html' %}
+{% block baslik %}{{ L('Hype Saati: Her Akşam 21.00’de Canlı Eleme', 'Hype Hour: Live Knockout Quiz Every Evening') }}{% endblock %}
+{% block icerik %}
+<div class="oz-giris"><h1>⚡ {{ L('Hype Saati', 'Hype Hour') }}</h1><p>{{ L('Her akşam 21.00’de herkes aynı soruyu aynı anda görür. Yanlış bilen elenir, doğru bilenlerin en yavaş %20’si de elenir. Tek kişi kalana kadar.', 'Every evening at 21:00 Türkiye time everyone gets the same question at once. A wrong answer knocks you out, and so does being in the slowest 20% of the correct ones. Until one is left.') }}</p></div>
+<div id="alan">
+{% if hype.durum == 'canli' %}<div class="oz-kart oz-orta"><h2>{{ L('Yarış sürüyor', 'The race is on') }}</h2><p>{{ L('Bugün artık katılamazsın ama izleyebilirsin.', 'You can no longer join today, but you can watch.') }}</p><br><button class="oz-btn" id="gir">{{ L('İzle', 'Watch') }}</button></div>
+{% elif hype.durum == 'lobi' %}<div class="oz-kart oz-orta"><h2>{{ L('Lobi açık', 'The lobby is open') }}</h2><div class="oz-buyuk" id="sayac">–</div><br><button class="oz-btn" id="gir">{{ L('Yarışa gir', 'Join the race') }}</button></div>
+{% else %}<div class="oz-kart oz-orta"><p>{{ L('Sıradaki yarışa', 'Next race in') }}</p><div class="oz-buyuk" id="sayac" style="font-size:clamp(36px,11vw,64px)">–</div><p id="yerel"></p><br><p>{{ L('Lobi 10 dakika önce açılır. Bu sayfa açık kalırsa seni kendiliğinden içeri alır.', 'The lobby opens 10 minutes early. Leave this page open and it will let you in.') }}</p></div>{% endif %}
+</div>
+{% if hype.sampiyon %}<div class="oz-kart oz-orta"><p>{{ L('Günün Şampiyonu', 'Champion of the Day') }}</p><h2 style="font-size:28px">👑 {% if hype.sampiyon.uye %}<a href="/profil/{{ hype.sampiyon.isim }}">{{ hype.sampiyon.isim }}</a>{% else %}{{ hype.sampiyon.isim }}{% endif %} {{ bayrak(hype.sampiyon.ulke) }}</h2></div>{% endif %}
+<div class="oz-kart"><h2>{{ L('Ödül', 'Prize') }}</h2><p>{{ L('Son kalanın adı 24 saat ana sayfada görünür. Üyeyse %d HE-Coin de kazanır.'|format(odul), 'The winner’s name stays on the home page for 24 hours. Members also get %d HE-Coin.'|format(odul)) }}</p></div>
+<div class="oz-kart"><h2>{{ L('Son şampiyonlar', 'Recent champions') }}</h2>{% if hype.liste %}<ol class="oz-liste">{% for s in hype.liste %}<li><span class="s">👑</span><span class="i">{{ bayrak(s.ulke) }} {{ s.isim }}</span><span class="oz-kucuk">{{ s.oyuncu }} {{ L('oyuncu', 'players') }}</span><span class="p">{{ s.tarih.strftime('%d.%m') }}</span></li>{% endfor %}</ol>{% else %}<p class="oz-bos">{{ L('Henüz şampiyon yok. İlk sen ol.', 'No champions yet. Be the first.') }}</p>{% endif %}</div>
+{% endblock %}
+{% block js %}<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.5.4/socket.io.js"></script><script src="{{ url_for('static', filename='js/canli.js') }}"></script><script>
+const HYPE = {{ dict(durum=hype.durum, lobi=hype.lobi, bas=hype.bas)|tojson }}, oda = CanliOda({ kod: 'hype', alan: $('#alan'), sahip: false, link: {{ url|tojson }} });
+if ($('#yerel')) $('#yerel').textContent = L('Senin saatinle ', 'Your time: ') + new Date(HYPE.bas).toLocaleTimeString(HE_EN ? 'en-US' : 'tr-TR', { hour: '2-digit', minute: '2-digit' });
+if ($('#gir')) $('#gir').onclick = () => oda.baslat();
+if ($('#sayac')) (function t() {
+    if (!$('#sayac')) return; const s = (HYPE.bas - Date.now()) / 1000; $('#sayac').textContent = sureYaz(s);
+    if (HYPE.durum === 'once' && Date.now() >= HYPE.lobi) return setTimeout(() => oda.baslat(), Math.random() * 4000);   // herkes aynı anda yüklenmesin
+    if (s > 0) setTimeout(t, 1000);
+})();
+</script>{% endblock %}

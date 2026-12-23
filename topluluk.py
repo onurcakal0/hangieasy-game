@@ -40,6 +40,13 @@ def modelleri_tanimla(db):
         gomulu = db.Column(db.Boolean, default=False)     # başka siteye gömülü oynandı mı
         tarih = db.Column(db.DateTime, default=datetime.utcnow, index=True)
 
+    class OyunSure(db.Model):                             # toplam cevap süresi; ayrı tabloda, çünkü oyun_sonuc'a sonradan eklendi
+        __tablename__ = 'oyun_sure'
+        sonuc_id = db.Column(db.Integer, primary_key=True, autoincrement=False)
+        oyun_id = db.Column(db.Integer, nullable=False, index=True)
+        sure_ms = db.Column(db.Integer, nullable=False)
+    OyunSonuc.Sure = OyunSure
+
     class Yorum(db.Model):
         __tablename__ = 'yorum'
         id = db.Column(db.Integer, primary_key=True)
@@ -108,11 +115,18 @@ def rotalari_kur(app, db, csrf, limiter, Kullanici, Oyun, OyunSonuc, Yorum, Bege
             except Exception as e:
                 db.session.rollback()
                 print(f"⚠️ Rozet özeti alınamadı: {e!r}")
-        db.session.add(OyunSonuc(oyun_id=oyun_id, kullanici_id=kullanici.id if kullanici else None,
-                                 skor=skor, dogru=dogru, toplam=toplam or None, birim=birim,
-                                 metin=metin, gomulu=bool(v.get('gomulu'))))
+        sonuc = OyunSonuc(oyun_id=oyun_id, kullanici_id=kullanici.id if kullanici else None,
+                          skor=skor, dogru=dogru, toplam=toplam or None, birim=birim,
+                          metin=metin, gomulu=bool(v.get('gomulu')))
+        db.session.add(sonuc)
+        sure = sayi(v.get('sure'), 36 * 10 ** 5)
+        if sure and toplam and sure >= toplam * 150:       # soru başına 0,15 saniyenin altı gerçek olamaz
+            db.session.flush()
+            db.session.add(OyunSonuc.Sure(sonuc_id=sonuc.id, oyun_id=oyun_id, sure_ms=sure))
+        else:
+            sure = None
         db.session.commit()
-        cevap = dict(tamam=True, yuzdelik=yuzdelik_hesapla(oyun_id, birim, skor, dogru, toplam, metin))
+        cevap = dict(tamam=True, yuzdelik=yuzdelik_hesapla(oyun_id, birim, skor, dogru, toplam, metin, sure))
         if once is not None:
             try:
                 ozet = gunluk.kullanici_ozeti(kullanici.id, Oyun, g.get('he_dil') or 'tr')
@@ -133,9 +147,10 @@ def rotalari_kur(app, db, csrf, limiter, Kullanici, Oyun, OyunSonuc, Yorum, Bege
         return jsonify(yuzdelik=yuzdelik_hesapla(oyun_id, birim, a.get('skor', 0, type=int), a.get('dogru', type=int),
                                                  toplam if toplam and toplam > 0 else None, (a.get('metin') or '')[:40]))
 
-    def yuzdelik_hesapla(oyun_id, birim, skor, dogru, toplam, metin):
+    def yuzdelik_hesapla(oyun_id, birim, skor, dogru, toplam, metin, sure=None):
         """Oyuncunun bu testteki yeri. Yeterli veri yoksa None.
-        skor/oran: {'tur': 'skor', 'ust': ilk %X, 'gecti': geçtiği oyuncu %, 'n': oyuncu sayısı}
+        skor/oran: {'tur': 'skor', 'ust': ilk %X, 'gecti': geçtiği oyuncu %, 'n': oyuncu sayısı, 'sira', 'hizli': yavaş kalanların %}
+                   az veri varsa {'tur': 'sira', 'sira', 'n'}
         kişilik:   {'tur': 'sonuc', 'oran': aynı sonucu alanların %, 'n': ...}"""
         oyun = db.session.get(Oyun, oyun_id)
         if not oyun:
@@ -155,10 +170,17 @@ def rotalari_kur(app, db, csrf, limiter, Kullanici, Oyun, OyunSonuc, Yorum, Bege
         else:
             ust_kosul, alt_kosul = OyunSonuc.skor > skor, OyunSonuc.skor < skor
         n = q.count()
-        if n < YUZDELIK_ALT_SINIR:
-            return None
         daha_iyi, daha_kotu = q.filter(ust_kosul).count(), q.filter(alt_kosul).count()
-        return {'tur': 'skor', 'ust': max(1, -(-100 * (daha_iyi + 1) // n)), 'gecti': round(100 * daha_kotu / n), 'n': n}
+        S, sira, hizli = OyunSonuc.Sure, daha_iyi + 1, None
+        if sure:
+            sureli = q.join(S, S.sonuc_id == OyunSonuc.id)
+            sira += sureli.filter(~ust_kosul, ~alt_kosul, S.sure_ms < sure).count()      # eşit doğruda hızlı olan önde
+            sureli_n = sureli.count()
+            if sureli_n >= YUZDELIK_ALT_SINIR:
+                hizli = round(100 * sureli.filter(S.sure_ms > sure).count() / sureli_n)
+        if n < YUZDELIK_ALT_SINIR:
+            return {'tur': 'sira', 'sira': sira, 'n': n} if n > 1 else None
+        return {'tur': 'skor', 'sira': sira, 'hizli': hizli, 'ust': max(1, -(-100 * (daha_iyi + 1) // n)), 'gecti': round(100 * daha_kotu / n), 'n': n}
 
     # ---------------------------------------------------------------- istatistik
     @app.route('/test/<int:oyun_id>/istatistik')

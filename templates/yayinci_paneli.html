@@ -263,8 +263,8 @@
                 const sinif = i===0?'top1':i===1?'top2':i===2?'top3':'';
                 listeDiv.innerHTML += `
                     <div class="izleyici-kart ${sinif}">
-                        <div class="izleyici-isim">#${i+1} ${isim}</div>
-                        <div class="izleyici-puan">${puan} ${isKapisma ? 'oy' : 'puan'}</div>
+                        <div class="izleyici-isim">#${i+1} ${String(isim).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';')}</div>
+                        <div class="izleyici-puan">${Number(puan) || 0} ${isKapisma ? 'oy' : 'puan'}</div>
                     </div>`;
             });
         }

@@ -110,7 +110,7 @@
         {% if not _uye %}
         <input class="mo-isim" id="mo-isim" type="text" maxlength="20" placeholder="{{ L('Adın (kartta ve linkte görünür)', 'Your name (shown on the card and link)') }}" autocomplete="nickname">
         {% endif %}
-        <button type="button" class="mo-btn ana" onclick="heMeydanPaylas('genel')">⚔️ {{ L('Arkadaşına meydan oku', 'Challenge a friend') }}</button>
+        <button type="button" class="mo-btn ana" onclick="heMeydanPaylas('genel')">⚔️ {{ L('Bu skoru arkadaşına gönder, geçmeye çalışsın', 'Send this score to a friend and dare them to beat it') }}</button>
         <div class="mo-satir">
             <button type="button" class="mo-btn ikincil wa" onclick="heMeydanPaylas('whatsapp')">WhatsApp</button>
             <button type="button" class="mo-btn ikincil x" onclick="heMeydanPaylas('x')">X</button>
@@ -154,6 +154,13 @@
                 : { durum: 'farkli', metin: T('Farklı çıktınız! 👀', 'Different results! 👀'), detay };
         }
         const ben = kiyasDegeri(sonuc), o = kiyasDegeri(MEYDAN);
+        // Doğru sayısı eşitse hızlı olan kazanır
+        if (ben === o && sonuc.toplam && sonuc.sure && MEYDAN.sure && sonuc.sure !== MEYDAN.sure) {
+            const fark = (Math.abs(sonuc.sure - MEYDAN.sure) / 1000).toLocaleString(YEREL, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+            return sonuc.sure < MEYDAN.sure
+                ? { durum: 'gecti', metin: T('Kazandın! 🏆', 'You won! 🏆'), detay: T(`${MEYDAN.isim} ile aynı doğru, ama ${fark} saniye daha hızlısın`, `Same score as ${MEYDAN.isim}, but you were ${fark} seconds faster`) }
+                : { durum: 'geride', metin: T('Az kaldı! 😤', 'So close! 😤'), detay: T(`${MEYDAN.isim} ile aynı doğru, ama ${fark} saniye daha yavaşsın`, `Same score as ${MEYDAN.isim}, but you were ${fark} seconds slower`) };
+        }
         if (ben > o) return { durum: 'gecti', metin: T('Kazandın! 🏆', 'You won! 🏆'), detay };
         if (ben === o) return { durum: 'esit', metin: T('Berabere! 🤝', 'It’s a tie! 🤝'), detay };
         return { durum: 'geride', metin: T('Az kaldı! 😤', 'So close! 😤'), detay };
@@ -163,11 +170,14 @@
     function yuzdeMetni(kisa) {
         const y = sonuc && sonuc.yuzdelik;
         if (!y) return '';
+        if (y.tur === 'sira') return kisa ? '' : T(`🌍 Bu testte ${y.n} oyuncu arasında ${y.sira}. sıradasın.`, `🌍 You are #${y.sira} of ${y.n} players in this quiz.`);
+        const hiz = y.hizli >= 50 ? T(` ⚡ Oyuncuların %${y.hizli} kadarından hızlısın.`, ` ⚡ Faster than ${y.hizli}% of players.`) : '';
+        const sirasi = y.sira ? T(` 🌍 Genel sıralama: #${y.sira.toLocaleString(YEREL)}`, ` 🌍 Global rank: #${y.sira.toLocaleString(YEREL)}`) : '';
         if (y.tur === 'sonuc') return kisa ? T(`Oyuncuların %${y.oran} kadarı`, `${y.oran}% of players`)
                                            : T(`✨ Oyuncuların %${y.oran} kadarı da bunu çıkardı`, `✨ ${y.oran}% of players got this too`);
         if (y.ust <= 50) return kisa ? T(`İlk %${y.ust} içinde`, `Top ${y.ust}%`)
-                                     : T(`🔥 İlk %${y.ust} içindesin! Oyuncuların %${y.gecti} kadarını geçtin.`, `🔥 Top ${y.ust}%! You beat ${y.gecti}% of players.`);
-        return kisa ? '' : T(`📊 Oyuncuların %${y.gecti} kadarını geçtin. Tekrar dene, ilk %50'ye gir!`, `📊 You beat ${y.gecti}% of players. Try again to reach the top half!`);
+                                     : T(`🔥 İlk %${y.ust} içindesin! Oyuncuların %${y.gecti} kadarını geçtin.`, `🔥 Top ${y.ust}%! You beat ${y.gecti}% of players.`) + hiz + sirasi;
+        return kisa ? '' : T(`📊 Oyuncuların %${y.gecti} kadarını geçtin. Tekrar dene, ilk %50'ye gir!`, `📊 You beat ${y.gecti}% of players. Try again to reach the top half!`) + hiz + sirasi;
     }
 
     function yuzdeGoster(v) {
@@ -336,7 +346,7 @@
         document.getElementById('mo-sonuc-alt').textContent = !k
             ? T('Arkadaşlarına meydan oku, bakalım seni geçebilecekler mi?', 'Challenge your friends and see if they can beat you.')
             : (k.durum === 'geride' ? T(`${k.detay}. Rövanş için tekrar oyna ya da başkasına meydan oku.`, `${k.detay}. Play again for a rematch or challenge someone else.`)
-                                    : T(`${k.detay}. Şimdi sen başkasına meydan oku!`, `${k.detay}. Now challenge someone else!`));
+                                    : T(`${k.detay}. Şimdi sen ona meydan oku!`, `${k.detay}. Now challenge them back!`));
         kartCiz();
         document.getElementById('mo-perde').classList.add('acik');
         document.getElementById('mo-ac-btn').classList.remove('acik');
@@ -351,7 +361,7 @@
         if (!s || sonuc) return;
         const sayi = (v) => (v === undefined || v === null || isNaN(v)) ? null : Math.max(0, Math.round(Number(v)));
         const birim = ['seri', 'sonuc', 'metin'].includes(s.birim) ? s.birim : 'puan';
-        sonuc = { skor: sayi(s.skor) || 0, dogru: sayi(s.dogru), toplam: sayi(s.toplam), birim,
+        sonuc = { sure: sayi(s.sure), skor: sayi(s.skor) || 0, dogru: sayi(s.dogru), toplam: sayi(s.toplam), birim,
                   metin: String(s.metin || '').slice(0, 40), etiket: s.etiket ? String(s.etiket).slice(0, 40) : '',
                   izgara: s.izgara ? String(s.izgara).slice(0, 200) : '' };
         if (!sonuc.toplam) { sonuc.toplam = null; sonuc.dogru = null; }

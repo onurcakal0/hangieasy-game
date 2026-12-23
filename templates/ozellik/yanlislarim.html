@@ -1,0 +1,45 @@
+{% extends 'ozellik/temel.html' %}
+{% block baslik %}Yanlışlarım{% endblock %}
+{% block icerik %}
+<div class="oz-giris"><h1>Yanlışlarım</h1><p>Testlerde bilemediğin sorular burada birikir. Doğru bilince listeden çıkar.</p></div>
+{% if not girisli %}
+<div class="oz-kart oz-orta"><h2>Üye ol, yanlışların kaybolmasın</h2><p>Sorular hesabına kaydedilir, istediğin zaman tekrar çözersin.</p><br>
+    <div class="oz-sira"><a class="oz-btn" href="/kayit">Kayıt ol</a><a class="oz-btn ikincil" href="/giris">Giriş yap</a></div></div>
+{% elif not toplam %}
+<div class="oz-kart oz-orta"><h2>Bekleyen yanlışın yok 🎉</h2><p>Bir test çöz; bilemediğin sorular buraya gelir.</p><br><a class="oz-btn" href="/oyun-secenekleri">Test seç</a></div>
+{% else %}
+<div class="oz-kart" id="alan"><p class="oz-orta"><b>{{ toplam }}</b> soru bekliyor.</p><br><button class="oz-btn tam" id="basla">Tekrar çöz ({{ sorular|length }} soru)</button></div>
+{% if konular|length > 1 or request.args.get('test') %}
+<div class="oz-kart"><h2>Testlere göre</h2><ul class="oz-liste">
+    {% for t in konular %}<li><a class="i" href="/yanlislarim?test={{ t.id }}">{{ t.baslik }}</a><span class="p">{{ t.n }}</span></li>{% endfor %}</ul>
+    {% if request.args.get('test') %}<br><a href="/yanlislarim">Hepsini göster</a>{% endif %}</div>
+{% endif %}
+<p class="oz-orta"><button class="oz-btn tehlike kucuk" id="temizle">Listeyi boşalt</button></p>
+{% endif %}
+{% endblock %}
+{% block js %}<script>
+const SORULAR = {{ sorular|tojson }}, alan = $('#alan');
+let sira = 0, bilinen = 0, kalan = {{ toplam }};
+function ciz() {
+    const s = SORULAR[sira];
+    if (!s) {
+        alan.innerHTML = `<div class="oz-buyuk">${bilinen}/${SORULAR.length}</div><br><p class="oz-orta">${kalan ? kalan + ' soru kaldı.' : 'Hepsini temizledin!'}</p><br>
+            <div class="oz-sira">${kalan ? '<button class="oz-btn" onclick="location.reload()">Devam et</button>' : ''}<a class="oz-btn ikincil" href="/">Yeni test çöz</a></div>`;
+        return;
+    }
+    alan.innerHTML = `<div class="oz-ustbilgi"><span>${sira + 1} / ${SORULAR.length}</span><span>${kacis(s.test)}</span></div><br>` + soruHtml(s, '<p class="oz-not" id="not"></p>');
+    $$('.oz-sik', alan).forEach(b => b.onclick = () => sec(+b.dataset.i));
+}
+async function sec(i) {
+    const s = SORULAR[sira]; $$('.oz-sik', alan).forEach(b => b.disabled = true);
+    try {
+        const v = await yolla('/api/yanlis-cevap', { id: s.id, secim: s.secenekler[i] });
+        kalan = v.kalan; if (v.bildi) bilinen++;
+        sikBoya(alan, i, s.secenekler.indexOf(v.dogru));
+        $('#not').innerHTML = `${v.bildi ? 'Doğru, listeden çıktı.' : 'Yanlış, listede kaldı.'} ${kacis(v.aciklama || '')}<br><br><button class="oz-btn" id="ileri">Devam</button>`;
+    } catch (h) { $('#not').innerHTML = `${kacis(h.message)}<br><br><button class="oz-btn" id="ileri">Devam</button>`; }
+    $('#ileri').onclick = () => { sira++; ciz(); }; $('#ileri').focus();
+}
+if ($('#basla')) $('#basla').onclick = ciz;
+if ($('#temizle')) $('#temizle').onclick = async () => { if (!confirm('Bekleyen bütün sorular silinsin mi? Bu geri alınamaz.')) return; try { await yolla('/api/yanlis-sil', { hepsi: true }); location.href = '/yanlislarim'; } catch (h) { bilgi(h.message); } };
+</script>{% endblock %}

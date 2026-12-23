@@ -1,0 +1,30 @@
+{% extends 'ozellik/temel.html' %}{% import 'ozellik/_parca.html' as p with context %}
+{% block baslik %}{{ L('Günün Global Oyunu: Bulanık Fotoğrafı Bil', 'Global Daily: Guess the Blurry Photo') }}{% endblock %}
+{% block stil %}<style>.gg-foto { overflow: hidden; } .kosu-soru { overflow: hidden; } .gg-kart { font-size: 34px; letter-spacing: 4px; text-align: center; line-height: 1.3; }</style>{% endblock %}
+{% block icerik %}
+<div class="oz-giris"><h1>🌍 {{ L('Günün Global Oyunu', 'Global Daily') }} #{{ numara }}</h1><p>{{ L('Bugün dünyadaki herkes aynı 5 fotoğrafı görüyor. Fotoğraf netleşmeden bilirsen daha çok puan alırsın.', 'Today everyone in the world gets the same 5 photos. Guess before the picture clears to score more.') }}</p></div>
+<div class="oz-kart" id="alan">
+    <div class="oz-orta"><p>{{ L('Günde bir hakkın var. Soru başına 15 saniye.', 'One try a day. 15 seconds per photo.') }}{% if oynayan %} {{ L('Bugün %d kişi oynadı.'|format(oynayan), '%d played today.'|format(oynayan)) }}{% endif %}</p><br>
+    <button class="oz-btn" id="basla" style="min-width:200px">{{ L('Sonucumu gör', 'See my result') if bitti else L('Başla', 'Start') }}</button></div></div>
+<div id="isim"></div>
+<div class="oz-kart"><h2>{{ L('Bugünün dünya sıralaması', 'World ranking today') }}</h2><div id="tablo">{{ p.tablo_liste(tablo) }}</div></div>
+{% endblock %}
+{% block js %}<script src="{{ url_for('static', filename='js/kosu.js') }}"></script><script>
+const NO = {{ numara }}, SON = {{ son }}, URL_ = {{ url|tojson }}, alan = $('#alan');
+const kare = c => !c.d ? '🟥' : c.p >= 160 ? '🟩' : c.p >= 125 ? '🟨' : '🟧';
+const oyun = Kosu({
+    tur: 'global', alan, kart: (k, sor) => sor(),
+    resimStil(f, g) { const b = Math.max(0, 26 * (1 - g * 1.15)); f.style.filter = `blur(${b}px)`; f.style.transform = `scale(${1 + b / 200})`; },
+    bitti(v) {
+        const kareler = v.cevaplar.map(kare).join(''), bilinen = v.cevaplar.filter(c => c.d).length;
+        alan.innerHTML = `<div class="oz-orta"><div class="gg-kart" aria-label="${bilinen}/5">${kareler}</div><div class="oz-buyuk">${sayiYaz(v.puan)}</div><p>${bilinen}/5 · ${saniye(v.sure)} ${L('sn', 's')}</p></div><br>${yerHtml(v.yer)}${paylasDugmeleri()}<p class="oz-orta oz-kucuk">${L('Yeni oyun', 'Next game in')}: <b id="kalan"></b></p>`;
+        paylasBagla(alan, () => ({ metin: `HangiEasy Global #${NO} ${sayiYaz(v.puan)}\n${kareler} ${saniye(v.sure)}${L('sn', 's')}\n${v.yer.gecti != null ? L(`Oyuncuların %${v.yer.gecti} kadarını geçtim`, `Beat ${v.yer.gecti}% of players`) : L(`Dünya sıralaması #${v.yer.sira}`, `World rank #${v.yer.sira}`)}`, url: URL_ }));
+        const t = () => { if (!$('#kalan')) return; const s = (SON - Date.now()) / 1000; if (s <= 0) return location.reload(); $('#kalan').textContent = sureYaz(s); setTimeout(t, 1000); }; t();
+        if (!v.isimli) isimKutusu($('#isim'), v.kod, tb => $('#tablo').innerHTML = tabloHtml(tb));
+        else fetch('/api/kosu/tablo/global').then(r => r.json()).then(tb => $('#tablo').innerHTML = tabloHtml(tb)).catch(() => {});
+        scrollTo({ top: 0, behavior: 'smooth' });
+    }
+});
+$('#basla').onclick = () => oyun.basla();
+{% if bitti %}oyun.basla();{% endif %}
+</script>{% endblock %}

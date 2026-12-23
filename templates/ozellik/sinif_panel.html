@@ -1,0 +1,28 @@
+{% extends 'ozellik/temel.html' %}
+{% block baslik %}{{ s.ad or s.test }} paneli{% endblock %}
+{% block genislik %}genis{% endblock %}
+{% block ust %}<a href="/sinif">← Sınıflarım</a>{% endblock %}
+{% block icerik %}
+<div class="oz-kart oz-orta"><p>hangieasy.com/sinif adresine gir, kodu yaz:</p><br><div class="oz-kod">{{ s.kod }}</div><br><p>{{ s.ad }}{{ ' · ' if s.ad }}{{ s.test }}</p>
+    <div class="oz-paylas"><button class="oz-btn" id="ac"></button><a class="oz-btn ikincil" href="/sinif/{{ s.kod }}/indir">Tabloyu indir</a><button class="oz-btn ikincil" onclick="kopyala(location.origin + '/sinif/{{ s.kod }}')">Linki kopyala</button></div></div>
+<div class="oz-sayilar" id="ozet"></div>
+<div class="oz-kart"><h2>Öğrenciler</h2><div class="oz-tablo" id="tablo"></div></div>
+<div class="oz-kart"><h2>Sorular (en çok yanlış yapılan üstte)</h2><ul class="oz-liste" id="sorular"></ul></div>
+<p class="oz-orta oz-kucuk">Bu sınıf {{ silinme.strftime('%d.%m.%Y') }} tarihinde kendiliğinden silinir.</p><br>
+<p class="oz-orta"><button class="oz-btn tehlike kucuk" id="sil">Sınıfı şimdi sil</button></p>
+{% endblock %}
+{% block js %}<script>
+let V = {{ veri|tojson }}; const API = '/api/sinif/{{ s.kod }}';
+function ciz() {
+    $('#ac').textContent = V.acik ? 'Sınıfı kapat' : 'Yeniden aç';
+    $('#ozet').innerHTML = [[V.ogrenciler.length, 'katıldı'], [V.biten, 'bitirdi'], [V.ortalama === null ? '–' : V.ortalama + ' / ' + V.toplam, 'ortalama']].map(x => `<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+    $('#tablo').innerHTML = V.ogrenciler.length ? `<table><thead><tr><th>Öğrenci</th><th>Doğru</th><th>Sorular</th><th>Süre</th><th></th></tr></thead><tbody>${V.ogrenciler.map(o => `<tr><td>${kacis(o.isim)}</td><td>${o.dogru === null ? 'çözüyor' : o.dogru + ' / ' + V.toplam}</td><td>${[...o.isaretler].map((i, n) => `<span class="oz-canli ${i === '1' ? 'd' : i === '0' ? 'y' : ''}" title="Soru ${n + 1}: ${i === '1' ? 'doğru' : i === '0' ? 'yanlış' : 'boş'}"></span>`).join('')}</td><td>${o.sure === null ? '' : sureYaz(o.sure)}</td><td><button class="oz-btn ikincil kucuk" data-sil="${o.id}" aria-label="${kacis(o.isim)} adlı öğrenciyi çıkar">✕</button></td></tr>`).join('')}</tbody></table>` : '<p class="oz-bos">Öğrenciler bekleniyor. Liste kendiliğinden yenilenir.</p>';
+    $('#sorular').innerHTML = V.sorular.map((q, i) => ({ ...q, no: i + 1 })).sort((a, b) => (a.oran ?? 101) - (b.oran ?? 101)).map(q => `<li><span class="s">${q.no}</span><span class="i" style="white-space:normal">${kacis(q.soru)}<br><small class="oz-kucuk">Cevap: ${kacis(q.dogru)}</small></span><span class="p">${q.oran === null ? '–' : '%' + q.oran}</span></li>`).join('');
+    $$('[data-sil]').forEach(b => b.onclick = () => { if (confirm('Bu öğrencinin sonucu silinsin mi?')) ayar({ ogrenci_sil: +b.dataset.sil }); });
+}
+async function yenile() { try { const r = await fetch(API + '/durum'); if (r.ok) { V = await r.json(); ciz(); } } catch (e) {} }
+async function ayar(v) { try { await yolla(API + '/ayar', v); if (v.sil) location.href = '/sinif'; else yenile(); } catch (h) { bilgi(h.message); } }
+$('#ac').onclick = () => ayar({ acik: !V.acik });
+$('#sil').onclick = () => { if (confirm('Sınıf ve bütün sonuçlar silinsin mi? Bu geri alınamaz.')) ayar({ sil: true }); };
+ciz(); setInterval(() => { if (!document.hidden) yenile(); }, 4000);
+</script>{% endblock %}

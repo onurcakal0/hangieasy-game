@@ -21,6 +21,10 @@ CERCEVELER = [
     ('frame-galaxy', 'Galaksi', 6000, 'Mor ve pembe yıldız tozuyla dönen kozmik halka.', '🌌'),
 ]
 
+# Mağazada satılmaz, etkinlik ödülü olarak verilir
+OZEL_CERCEVELER = [('frame-kis', 'Kar Fırtınası', 0, 'Kış Kupası 2027 görevlerinin hepsini bitirenlere özel.', '🌨️')]
+OZEL_UNVANLAR = [('Kış Şampiyonu', 0, 'efsanevi', '❄️')]
+
 # nadirlik: (ad, renk)
 NADIRLIK = {
     'siradan': ('Sıradan', '#c9bbe6'),
@@ -69,8 +73,8 @@ UNVANLAR = [
     ('HangiEasy Efsanesi', 30000, 'efsanevi', '🏆'),
 ]
 
-_CERCEVE = {c[0]: c for c in CERCEVELER}
-_UNVAN = {u[0]: u for u in UNVANLAR}
+_CERCEVE = {c[0]: c for c in CERCEVELER + OZEL_CERCEVELER}
+_UNVAN = {u[0]: u for u in UNVANLAR + OZEL_UNVANLAR}
 
 
 def magaza_fiyatlari():
@@ -110,9 +114,9 @@ def kimlik(k):
 
 def envanter(k):
     sahip_c, sahip_u = set(_liste(k.sahip_olunan_cerceveler)), set(_liste(k.sahip_olunan_unvanlar))
-    cerceveler = [dict(id=c[0], ad=c[1], emoji=c[4]) for c in CERCEVELER if c[0] in sahip_c]
+    cerceveler = [dict(id=c[0], ad=c[1], emoji=c[4]) for c in CERCEVELER + OZEL_CERCEVELER if c[0] in sahip_c]
     unvanlar = [dict(unvan_bilgi(u), id=u) for u in sahip_u]
-    sira = {u[0]: i for i, u in enumerate(UNVANLAR)}
+    sira = {u[0]: i for i, u in enumerate(UNVANLAR + OZEL_UNVANLAR)}
     unvanlar.sort(key=lambda x: sira.get(x['id'], -1), reverse=True)
     return dict(cerceveler=cerceveler, unvanlar=unvanlar,
                 aktif_cerceve=gecerli_cerceve(k), aktif_unvan=getattr(k, 'aktif_unvan', None))

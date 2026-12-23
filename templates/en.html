@@ -71,6 +71,8 @@
         {% set gunlukler = oyunlar|selectattr('oyun_modu', 'in', ['kariyer_yolu', 'dortlu_gruplar', 'gunun_ulkesi'])|list %}
         {% set digerleri = oyunlar|rejectattr('oyun_modu', 'in', ['kariyer_yolu', 'dortlu_gruplar', 'gunun_ulkesi'])|list %}
 
+        {% include 'components/yeni_oyunlar.html' %}
+
         {% if gunlukler %}
         <h2>📅 Daily games <small>new every day at midnight (UTC+3)</small></h2>
         <div class="izgara">

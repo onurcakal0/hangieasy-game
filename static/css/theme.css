@@ -226,6 +226,7 @@ input::placeholder, textarea::placeholder { color: var(--he-ink-3); opacity: 1; 
 .cerceve-frame-gold { border-color: #ffd166 !important; box-shadow: 0 0 14px #ffb703, inset 0 0 8px #ffe8a3; animation: heCerNabiz 2.2s ease-in-out infinite alternate; }
 .cerceve-frame-rainbow { border-color: #ff3d6e !important; box-shadow: 0 0 14px #ff3d6e; animation: heCerRenk 4s linear infinite; }
 .cerceve-frame-galaxy { border-color: #b07cff !important; box-shadow: 0 0 16px #8b5cf6, 0 0 26px rgba(255, 0, 122, .45), inset 0 0 8px #ff7ad9; animation: heCerNabiz 2.4s ease-in-out infinite alternate; }
+.cerceve-frame-kis { border-color: #dff6ff !important; border-style: double !important; box-shadow: 0 0 10px #ffffff, 0 0 24px rgba(61, 224, 255, .8), inset 0 0 10px #9be8ff; animation: heCerNabiz 1.8s ease-in-out infinite alternate; }
 @keyframes heCerNabiz { from { filter: brightness(.85); } to { filter: brightness(1.25); } }
 @keyframes heCerDon { to { transform: rotate(360deg); } }
 @keyframes heCerRenk { to { filter: hue-rotate(360deg); } }

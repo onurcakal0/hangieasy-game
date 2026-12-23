@@ -1078,6 +1078,10 @@ VARSAYILAN_TESTLER += _GOODBYE_TESTLER
 from resimli_testler import TESTLER as _RESIMLI_TESTLER
 VARSAYILAN_TESTLER += _RESIMLI_TESTLER
 
+# Fotoğraflı testlerin İngilizceleri (/en)
+from ingilizce_testler import TESTLER as _INGILIZCE_TESTLER
+VARSAYILAN_TESTLER += _INGILIZCE_TESTLER
+
 # Hangi Yer? fotoğraf paketleri (/hangi-yer)
 import hangi_yer
 VARSAYILAN_TESTLER += hangi_yer.TESTLER

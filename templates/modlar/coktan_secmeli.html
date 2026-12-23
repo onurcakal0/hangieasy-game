@@ -35,9 +35,9 @@
 <script>
 (function () {
     // ICERIK: { sure: saniye, sorular: [{ soru, resim, secenekler: [4], dogru: "metin" }] }
-    const sorular = heKaristir(ICERIK.sorular || []), SURE = Math.max(5, +(ICERIK.sure || 20));
+    const sorular = heKaristir((ICERIK.sorular || []).map((s, i) => Object.assign({ no: i }, s))), SURE = Math.max(5, +(ICERIK.sure || 20));
     const alan = document.getElementById('cs-alan'), KAPAK = {{ (oyun.resim_url if oyun else '')|tojson }};
-    let sira = 0, skor = 0, dogruSayi = 0, sayac = null, baslangic = 0, kilit = false, izgara = [];
+    let sira = 0, skor = 0, dogruSayi = 0, sayac = null, baslangic = 0, kilit = false, izgara = [], sureMs = 0, sonuclar = [];
 
     function soru() {
         const s = sorular[sira];
@@ -79,6 +79,7 @@
         if (kilit) return; kilit = true; clearInterval(sayac);
         const s = sorular[sira];
         const dogru = buton && buton.dataset.c === s.dogru;
+        sureMs += Math.min(SURE * 1000, Date.now() - baslangic); sonuclar.push({ no: s.no, kimlik: s.no, bildi: !!dogru });
         alan.querySelectorAll('.cs-secenek').forEach(b => { if (b.dataset.c === s.dogru) b.classList.add('dogru'); });
         if (dogru) {
             const kazanc = 100 + Math.round(Math.max(0, SURE - (Date.now() - baslangic) / 1000) / SURE * 100);
@@ -105,8 +106,9 @@
                     <button class="md-btn ikincil" onclick="location.reload()">↻ ${L('Tekrar oyna', 'Play again')}</button>
                 </div>
             </div>`;
+        if (window.heYanlislar) heYanlislar(sonuclar, alan.querySelector('.cs-son'), s => { const q = ICERIK.sorular[s.no]; return { soru: q.soru, dogru: q.dogru, not: q.not }; });
         heOdulAl(10);
-        if (typeof heSonuc === 'function') heSonuc({ skor, dogru: dogruSayi, toplam: sorular.length, izgara: izgara.map((e, i) => (i && i % 10 === 0 ? '\n' : '') + e).join('') });
+        if (typeof heSonuc === 'function') heSonuc({ skor, dogru: dogruSayi, toplam: sorular.length, sure: sureMs, izgara: izgara.map((e, i) => (i && i % 10 === 0 ? '\n' : '') + e).join('') });
     }
 
     if (sorular.length) {

@@ -1,0 +1,8 @@
+{% extends 'ozellik/temel.html' %}
+{% block baslik %}{{ L('Canlı Oda ' ~ kod, 'Live Room ' ~ kod) }}{% endblock %}
+{% block meta %}{% set seo_aciklama_hazir = true %}<meta property="og:title" content="{{ L(sahip_ad ~ ' canlı yarışa çağırıyor. Kod: ' ~ kod, sahip_ad ~ ' invites you to a live quiz. Code: ' ~ kod) }}"><meta property="og:description" content="{{ oda_baslik }}">{% endblock %}
+{% block ust %}<a href="{{ L('/', '/en') }}">{{ L('Çık', 'Leave') }}</a>{% endblock %}
+{% block icerik %}<h1 class="oz-orta" style="font-size:20px;margin-bottom:14px">{{ L('Canlı oda', 'Live room') }} {{ kod }}</h1><div id="alan"><p class="oz-bos">{{ L('Bağlanıyor…', 'Connecting…') }}</p></div>{% endblock %}
+{% block js %}<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.5.4/socket.io.js"></script><script src="{{ url_for('static', filename='js/canli.js') }}"></script><script>
+CanliOda({ kod: {{ kod|tojson }}, alan: $('#alan'), sahip: {{ sahip|tojson }}, sahipJeton: {{ sahip_jeton|tojson }}, link: {{ (site ~ '/canli/' ~ kod)|tojson }} }).baslat();
+</script>{% endblock %}

@@ -235,6 +235,7 @@
                 document.getElementById('oyun-alani').innerHTML = "<h3 style='color:red;'>API Bağlantı Hatası!</h3>";
             });
 
+        let soruBasi = Date.now(), sureMs = 0;
         function soruyuGetir() {
             if (aktifIndex >= SORULAR.length) return oyunuBitir();
 
@@ -261,6 +262,7 @@
                 }
             });
 
+            soruBasi = Date.now();
             // Ekranı Çiz
             alan.className = "oyun-kutusu"; // Animasyonu sıfırlamak için
             
@@ -288,6 +290,7 @@
             kilitli = true;
 
             yapayZekaSecimleri.push(secim);
+            sureMs += Date.now() - soruBasi;
             let dogruCevap = (SORULAR[aktifIndex].dogru_cevap || "").trim();
 
             if (secim === dogruCevap) {
@@ -316,7 +319,7 @@
 
         function oyunuBitir() {
             // Paylaşılabilir sonuç kartı + meydan okuma linki
-            if (typeof heSonuc === 'function') heSonuc({ skor: skor, dogru: benimCevaplar.filter(Boolean).length, toplam: SORULAR.length, izgara: benimCevaplar.map((b, i) => (i && i % 10 === 0 ? '\n' : '') + (b ? '🟩' : '🟥')).join('') });
+            if (typeof heSonuc === 'function') heSonuc({ skor: skor, dogru: benimCevaplar.filter(Boolean).length, toplam: SORULAR.length, sure: sureMs, izgara: benimCevaplar.map((b, i) => (i && i % 10 === 0 ? '\n' : '') + (b ? '🟩' : '🟥')).join('') });
             let alan = document.getElementById('oyun-alani');
             
             alan.innerHTML = `
@@ -356,6 +359,10 @@
                 body: JSON.stringify({ miktar: 10 }) 
             }).catch(err => console.log("Coin Hatası:", err));
             
+            if (window.heYanlislar) {
+                heYanlislar(SORULAR.map((s, i) => ({ no: i, kimlik: s.id, bildi: !!benimCevaplar[i] })), alan.firstElementChild,
+                    s => ({ soru: SORULAR[s.no].resim_url, dogru: SORULAR[s.no].dogru_cevap }));
+            }
             // Yanıt dökümü
             if(typeof renderYanitDokumu === 'function') {
                 renderYanitDokumu(SORULAR, benimCevaplar);

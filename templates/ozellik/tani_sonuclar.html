@@ -1,0 +1,16 @@
+{% extends 'ozellik/temel.html' %}
+{% block baslik %}Sonuçlar{% endblock %}
+{% block icerik %}
+<div class="oz-giris"><h1>Seni kim tanıyor?</h1><p>{{ liste|length }} kişi çözdü.</p></div>
+<div class="oz-kart"><p>Testinin linki:</p><br><input class="oz-girdi" readonly value="{{ link }}" onclick="this.select()"><div id="pay"></div></div>
+<div class="oz-kart"><h2>Sıralama</h2>{% if liste %}<ol class="oz-liste">{% for c in liste %}<li><span class="s">{{ loop.index }}</span><span class="i">{{ c.isim }}</span><span class="p">{{ c.dogru }}/{{ toplam }}</span><button class="oz-btn ikincil kucuk" data-sil="{{ c.id }}" aria-label="{{ c.isim }} sonucunu sil">✕</button></li>{% endfor %}</ol>{% else %}<p class="oz-bos">Henüz kimse çözmedi. Linki paylaş.</p>{% endif %}</div>
+<details class="oz-kart"><summary>Sorularım ve cevaplarım</summary>{% for s in sorular %}<p style="margin-top:10px">{{ s.soru }} <b>{{ s.secenekler[s.dogru] }}</b></p>{% endfor %}</details>
+<p class="oz-orta"><button class="oz-btn tehlike kucuk" data-sil="">Testi ve sonuçları sil</button></p>
+{% endblock %}
+{% block js %}<script>
+$('#pay').innerHTML = paylasDugmeleri(); paylasBagla($('#pay'), () => ({ metin: 'Beni ne kadar tanıyorsun? Testimi çöz, görelim 👀', url: {{ link|tojson }} }));
+$$('[data-sil]').forEach(b => b.onclick = async () => {
+    const id = b.dataset.sil; if (!confirm(id ? 'Bu sonuç silinsin mi?' : 'Test ve bütün sonuçlar silinsin mi? Bu geri alınamaz.')) return;
+    try { await yolla('/api/tani/{{ t.kod }}/sil', Object.assign({ a: {{ a|tojson }} }, id ? { cevap_id: +id } : {})); id ? location.reload() : location.href = '/beni-ne-kadar-taniyorsun'; } catch (h) { bilgi(h.message); }
+});
+</script>{% endblock %}

@@ -1,0 +1,42 @@
+{% extends 'ozellik/temel.html' %}
+{% block baslik %}{{ L('Yapay Zekâ ile Kendi Oyununu Kur', 'Make Your Own Quiz with AI') }}{% endblock %}
+{% block stil %}<style>
+.ok-o { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 14px; }
+.ok-o button { min-height: 42px; padding: 9px 14px; border-radius: 99px; border: 1px solid #4a3580; background: #1a1033; color: #c9bbe6; font: 700 14px 'Instrument Sans', sans-serif; cursor: pointer; }
+.ok-o button:hover { border-color: #ff9f1c; color: #fff4ec; }
+.ok-d { width: 54px; height: 54px; margin: 6px auto 14px; border-radius: 50%; border: 6px solid #3a2766; border-top-color: #ff9f1c; animation: okd 1s linear infinite; }
+@keyframes okd { to { transform: rotate(1turn); } }
+</style>{% endblock %}
+{% block icerik %}
+<div class="oz-giris"><h1>✨ {{ L('Kendi oyununu kur', 'Make your own quiz') }}</h1><p>{{ L('Bir konu yaz. Yapay zekâ 8 soruluk testini hazırlasın, linkini arkadaşlarına gönder.', 'Type any topic. AI writes an 8-question quiz, and you send the link to your friends.') }}</p></div>
+<div class="oz-kart" id="alan">
+{% if not acik %}<p class="oz-bos">{{ L('Oyun kurma şu anda kapalı. Kısa süre içinde açılacak.', 'The quiz maker is closed right now. It will open soon.') }}</p>
+{% else %}<form id="form"><label class="oz-alan"><span>{{ L('Konu', 'Topic') }}</span><input class="oz-girdi" id="konu" maxlength="60" minlength="2" required autocomplete="off" placeholder="{{ L('Örneğin: 90’lar çizgi filmleri', 'For example: 90s cartoons') }}"></label><button class="oz-btn tam" id="kur">{{ L('Oyunu kur', 'Make the quiz') }}</button>
+<p class="oz-orta oz-kucuk" style="margin-top:10px">{{ L('Bugün %d hakkın kaldı.'|format(kalan), 'You have %d left today.'|format(kalan)) }}{% if not girisli %} <a href="/kayit">{{ L('Üye ol, günde %d test kur.'|format(uye_sinir), 'Sign up for %d a day.'|format(uye_sinir)) }}</a>{% endif %}</p></form>
+<div class="ok-o">{% for o in L(['Osmanlı padişahları', 'Kahve kültürü', 'Uzay yolculuğu', 'Köpek ırkları', 'Dünya mutfağı'], ['Space travel', 'Coffee', 'Dog breeds', 'Ancient Egypt', 'World food']) %}<button type="button" data-konu="{{ o }}">{{ o }}</button>{% endfor %}</div>{% endif %}
+</div>
+<p class="oz-orta oz-kucuk">{{ L('Soruları yapay zekâ (Claude, Anthropic) yazar ve hata yapabilir. Yazdığın konu soruları hazırlaması için Anthropic’e gönderilir; kişisel bilgi yazma.', 'Questions are written by AI (Claude, by Anthropic) and can be wrong. Your topic is sent to Anthropic to write them, so do not enter personal information.') }}</p>
+{% if benim %}<br><div class="oz-kart"><h2>{{ L('Kurduğun oyunlar', 'Your quizzes') }}</h2><ul class="oz-liste">{% for o in benim %}<li><a class="i" href="{{ url_for('oyun_sayfasi', oyun_id=o.id) }}">{{ o.baslik }}</a><span class="oz-kucuk">{{ o.oynanma_sayisi or 0 }} {{ L('oynanma', 'plays') }}</span></li>{% endfor %}</ul></div>{% endif %}
+{% endblock %}
+{% block js %}<script>
+const alan = $('#alan'), ilk = alan.innerHTML, SITE = {{ site|tojson }};
+function bagla() {
+    const f = $('#form'); if (!f) return;
+    $$('[data-konu]').forEach(b => b.onclick = () => { $('#konu').value = b.dataset.konu; $('#konu').focus(); });
+    f.onsubmit = async e => {
+        e.preventDefault(); const konu = $('#konu').value.trim(), yaziliyor = L('Sorular yazılıyor…', 'Writing questions…');
+        alan.innerHTML = `<div class="oz-orta" role="status"><div class="ok-d"></div><h2>${kacis(konu)}</h2><p id="sn">${yaziliyor}</p></div>`;
+        const bas = Date.now(), z = setInterval(() => { if ($('#sn')) $('#sn').textContent = yaziliyor + ' ' + Math.round((Date.now() - bas) / 1000) + L(' sn', ' s'); }, 1000);
+        try {
+            const v = await yolla('/api/oyun-kur', { konu, dil: HE_EN ? 'en' : 'tr' });
+            alan.innerHTML = `<div class="oz-orta"><h2 style="font-size:24px">${kacis(v.baslik)}</h2><p>${kacis(v.aciklama)}</p><br><div class="oz-sira"><a class="oz-btn" href="${kacis(v.url)}">${L('Oyna', 'Play')}</a><a class="oz-btn ikincil" href="${L('/canli-oda', '/en/live-room')}?test=${v.url.split('/').pop()}">${L('Canlı odada oyna', 'Play in a live room')}</a></div>${paylasDugmeleri()}</div>`;
+            paylasBagla(alan, () => ({ metin: L(`HangiEasy’de bir oyun kurdum: ${v.baslik}. Kaç bilirsin?`, `I made a quiz on HangiEasy: ${v.baslik}. How many can you get?`), url: SITE + v.url }));
+        } catch (h) {
+            alan.innerHTML = ilk; $('#konu').value = konu; bagla();
+            const p = document.createElement('p'); p.className = 'oz-uyari'; p.setAttribute('role', 'alert'); p.textContent = h.message; alan.prepend(p);
+        }
+        clearInterval(z);
+    };
+}
+bagla();
+</script>{% endblock %}

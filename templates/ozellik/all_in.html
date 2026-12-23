@@ -1,0 +1,37 @@
+{% extends 'ozellik/temel.html' %}{% import 'ozellik/_parca.html' as p with context %}
+{% block baslik %}{{ L('All-In: Bilgine Puan Yatır', 'All-In: Bet on What You Know') }}{% endblock %}
+{% block stil %}<style>
+.ai-konu { text-align: center; padding: 22px 10px; border-radius: 18px; background: #1a1033; border: 1px solid #4a3580; margin: 14px 0; } .ai-konu b { display: block; font: 900 clamp(24px, 6vw, 34px)/1.15 'Archivo', sans-serif; }
+.ai-z { display: inline-block; margin-top: 10px; padding: 6px 14px; border-radius: 99px; font-weight: 800; background: #43260f; color: #ffcf5a; } .ai-z.z1 { background: #14503a; color: #b9f7da; } .ai-z.z3 { background: #5a1a32; color: #ffc2cf; }
+.ai-bahis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; } .ai-bahis button { flex-direction: column; padding: 14px 6px; } .ai-bahis small { font-weight: 700; opacity: .85; }
+.ai-bahis .hepsi { background: linear-gradient(120deg, #ff3d6e, #ff007a); color: #fff; }
+</style>{% endblock %}
+{% block icerik %}
+<div class="oz-giris"><h1>🎯 All-In</h1><p>{{ L('%d puanla başla. Soruyu görmeden konusuna ve zorluğuna bak, puanını yatır. Bilirsen yatırdığın kadar kazanırsın, bilemezsen kaybedersin.'|format(bas), 'Start with %d points. You see only the topic and difficulty, then place your stake. Get it right and you win your stake; get it wrong and you lose it.'|format(bas)) }}</p></div>
+<div class="oz-kart" id="alan"><div class="oz-orta"><p>{{ L('10 soru, soru başına 15 saniye. Sorular ilerledikçe zorlaşır. Puanlar oyun içindir, gerçek para ya da coin değildir.', '10 questions, 15 seconds each. They get harder as you go. Points are only for this game, not real money or coins.') }}</p><br><button class="oz-btn" id="basla" style="min-width:200px">{{ L('Başla', 'Start') }}</button></div></div>
+<div id="isim"></div>
+<div class="oz-kart"><h2>{{ L('Bugünün en iyileri', 'Best today') }}</h2><div id="tablo">{{ p.tablo_liste(tablo) }}</div></div>
+{% endblock %}
+{% block js %}<script src="{{ url_for('static', filename='js/kosu.js') }}"></script><script>
+const alan = $('#alan'), URL_ = {{ url|tojson }}, BAS = {{ bas }};
+const oyun = Kosu({
+    tur: 'allin', alan,
+    kart(k, sor) {
+        const b = o => o === 100 ? k.puan : Math.max(1, Math.floor(k.puan * o / 100));
+        alan.innerHTML = `<div class="oz-ustbilgi"><span>${k.no + 1} / ${k.toplam}</span><span>${L('Kasan', 'Your bank')}: <b>${sayiYaz(k.puan)}</b></span></div><div class="ai-konu"><span class="oz-kucuk">${L('Sıradaki konu', 'Next topic')}</span><b>${kacis(k.kategori)}</b><span class="ai-z z${k.zorluk}">${kacis(k.zorluk_ad)}</span></div>
+            <div class="ai-bahis">${[25, 50, 100].map(o => `<button type="button" class="oz-btn ${o === 100 ? 'hepsi' : 'ikincil'}" data-o="${o}">${o === 100 ? 'ALL-IN' : '%' + o}<small>${sayiYaz(b(o))}</small></button>`).join('')}</div>`;
+        $$('[data-o]', alan).forEach(d => d.onclick = () => { $$('[data-o]', alan).forEach(x => x.disabled = true); sor(+d.dataset.o); });
+    },
+    soruAcildi(s) { $('#kosu-ek').innerHTML = `${L('Yatırılan', 'Stake')}: <b>${sayiYaz(s.bahis)}</b>`; },
+    sonucYazi: (v, i) => (v.bildi ? L('Doğru', 'Correct') + ' +' : (i == null ? L('Süre doldu', 'Time is up') : L('Yanlış', 'Wrong')) + ' −') + sayiYaz(Math.abs(v.puan)) + ' · ' + L('Kasan', 'Bank') + ': ' + sayiYaz(v.toplam_puan),
+    bitti(v) {
+        const batti = v.puan <= 0, kareler = v.cevaplar.map(c => c.d ? '🟩' : '🟥').join('');
+        alan.innerHTML = `<div class="oz-orta"><div class="oz-buyuk">${batti ? '💥' : sayiYaz(v.puan)}</div><h2>${batti ? L(`${v.cevaplar.length}. soruda battin`, `Bust on question ${v.cevaplar.length}`) : v.puan >= BAS ? L(`Kasanı ${(v.puan / BAS).toLocaleString('tr-TR', { maximumFractionDigits: 1 })} katına çıkardın`, `You turned ${sayiYaz(BAS)} into ${sayiYaz(v.puan)}`) : L('Kasan eridi ama ayaktasın', 'Down, but not out')}</h2><p style="letter-spacing:3px;font-size:22px">${kareler}</p></div><br>${yerHtml(v.yer)}${paylasDugmeleri()}<div class="oz-sira"><button class="oz-btn" id="yine">${L('Tekrar oyna', 'Play again')}</button></div>`;
+        paylasBagla(alan, () => ({ metin: batti ? L(`HangiEasy All-In: ${v.cevaplar.length}. soruda battim 💥 ${kareler}\nSen kaç puan çıkarırsın?`, `HangiEasy All-In: bust on question ${v.cevaplar.length} 💥 ${kareler}\nHow far can you go?`) : L(`HangiEasy All-In: ${sayiYaz(BAS)} puanı ${sayiYaz(v.puan)} yaptım ${kareler}\nGeçebilir misin?`, `HangiEasy All-In: turned ${sayiYaz(BAS)} into ${sayiYaz(v.puan)} ${kareler}\nCan you beat me?`), url: URL_ }));
+        $('#yine').onclick = () => { $('#isim').innerHTML = ''; oyun.basla(); };
+        if (!v.isimli && !batti) isimKutusu($('#isim'), v.kod, tb => $('#tablo').innerHTML = tabloHtml(tb));
+        else fetch('/api/kosu/tablo/allin').then(r => r.json()).then(tb => $('#tablo').innerHTML = tabloHtml(tb)).catch(() => {});
+    }
+});
+$('#basla').onclick = () => oyun.basla();
+</script>{% endblock %}

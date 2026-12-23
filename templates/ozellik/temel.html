@@ -1,0 +1,39 @@
+{#- Tekil özellik sayfalarının iskeleti (Yanlışlarım, Sınıf, Rank, Canlı oda…).
+    Bloklar: baslik, aciklama, stil, icerik, js. Dil: he_dil(). -#}
+<!DOCTYPE html>
+<html lang="{{ he_dil() }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>{% block baslik %}{% endblock %} | HangiEasy</title>
+    {% block meta %}{% endblock %}
+    {% include 'components/seo_head.html' %}
+    <script src="{{ url_for('static', filename='js/csrf.js') }}"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ozellik.css') }}">
+    {% include 'components/pwa_head.html' %}
+    {% block stil %}{% endblock %}
+</head>
+<body class="oz">
+    <header class="oz-ust">
+        <a href="{{ L('/', '/en') }}" class="oz-logo">HangiEasy</a>
+        <nav>{% block ust %}<a href="{{ L('/', '/en') }}">← {{ L('Ana sayfa', 'Home') }}</a>{% endblock %}</nav>
+    </header>
+    <main class="oz-ana {% block genislik %}{% endblock %}">
+        {% for tur, mesaj in get_flashed_messages(with_categories=true) %}<p class="oz-uyari" role="alert">{{ mesaj }}</p>{% endfor %}
+        {% block icerik %}{% endblock %}
+    </main>
+    <div class="oz-bilgi" id="oz-bilgi" role="status"></div>
+    <script>
+        const HE_EN = {{ (he_dil() == 'en')|tojson }}, HE_UYE = {{ (session.get('kullanici_adi') or '' if not (session.get('kullanici_adi') or '').startswith('Misafir_') else '')|tojson }};
+    </script>
+    <script src="{{ url_for('static', filename='js/ozellik.js') }}"></script>
+    {% block js %}{% endblock %}
+    {% include 'components/pwa.html' %}
+</body>
+</html>

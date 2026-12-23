@@ -1,0 +1,20 @@
+{% extends 'ozellik/temel.html' %}
+{% block baslik %}Sınıf Modu: Öğrencilerinle Canlı Test{% endblock %}
+{% block icerik %}
+<div class="oz-giris"><h1>Sınıf modu</h1><p>Öğretmen test seçer, kodu tahtaya yazar. Öğrenciler üye olmadan çözer, sonuçlar tabloya düşer.</p></div>
+<form class="oz-kart" action="/sinif/gir" method="POST"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="oz-alan"><span>Öğrenciysen: sınıf kodu</span><input class="oz-girdi" name="kod" inputmode="numeric" maxlength="7" placeholder="6 haneli kod" required></label><button class="oz-btn tam">Sınıfa gir</button></form>
+{% if girisli %}
+<form class="oz-kart" action="/sinif/ac" method="POST"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><h2>Yeni sınıf aç</h2>
+    <label class="oz-alan"><span>Test</span><select class="oz-girdi" name="test" required><option value="">Seç…</option>
+        {% if testler|selectattr('olusturan_id', 'equalto', benim_id)|list %}<optgroup label="Benim testlerim">{% for t in testler if t.olusturan_id == benim_id %}<option value="{{ t.id }}" {{ 'selected' if t.id == secili }}>{{ t.baslik }}</option>{% endfor %}</optgroup>{% endif %}
+        {% for kat, grup in testler|rejectattr('olusturan_id', 'equalto', benim_id)|groupby(attribute='kategori', default='Diğer') %}<optgroup label="{{ kat }}">{% for t in grup %}<option value="{{ t.id }}" {{ 'selected' if t.id == secili }}>{{ t.baslik }}</option>{% endfor %}</optgroup>{% endfor %}</select></label>
+    <label class="oz-alan"><span>Sınıf adı</span><input class="oz-girdi" name="ad" maxlength="40" placeholder="Örn. 7-B Fen"></label>
+    <label class="oz-alan"><span>Soru sayısı</span><select class="oz-girdi" name="sayi"><option value="5">5</option><option value="10" selected>10</option><option value="15">15</option><option value="50">Hepsi</option></select></label>
+    <label class="oz-onay"><input type="checkbox" name="cevap_goster" checked><span>Bitirince öğrenciye doğru cevapları göster</span></label>
+    <button class="oz-btn tam">Sınıfı aç</button></form>
+{% if siniflar %}<div class="oz-kart"><h2>Sınıflarım</h2><ul class="oz-liste">{% for s in siniflar %}<li><a class="i" href="/sinif/{{ s.kod }}/panel">{{ s.ad }}</a><span class="oz-kucuk">{{ s.n }} öğrenci{{ '' if s.acik else ' · kapalı' }}</span><span class="p">{{ s.kod }}</span></li>{% endfor %}</ul></div>{% endif %}
+{% else %}<div class="oz-kart oz-orta"><h2>Öğretmenler için</h2><p>Sınıf açmak için ücretsiz üye ol. Öğrencilerin üye olması gerekmez.</p><br><div class="oz-sira"><a class="oz-btn" href="/kayit">Kayıt ol</a><a class="oz-btn ikincil" href="/giris">Giriş yap</a></div></div>{% endif %}
+<div class="oz-kart"><h2>Nasıl kullanılır?</h2><ol><li>Hazır testlerden birini seç ya da <a href="/test-olustur">kendi testini oluştur</a>.</li><li>Kodu tahtaya yaz. Öğrenciler hangieasy.com/sinif adresine girip kodu yazar.</li><li>Paneli açık bırak: kim bitirdi, kaç doğru yaptı, en çok hangi soru yanlış yapıldı anında görünür.</li><li>Tabloyu indir; Excel ve Google E-Tablolar açar.</li></ol><br>
+    <p class="oz-kucuk">Öğrenciler soyadını yazmamalı: ad ya da okul numarası yeter. Sınıflar ve sonuçlar {{ saklama }} gün sonra kendiliğinden silinir.</p></div>
+{% endblock %}

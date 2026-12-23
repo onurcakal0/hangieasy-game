@@ -1,0 +1,57 @@
+{% extends 'ozellik/temel.html' %}{% import 'ozellik/_parca.html' as p with context %}
+{% block baslik %}{{ L('Rank: Dünya ve Ülke Ligi', 'Rank: World and Country Ladder') }}{% endblock %}
+{% block stil %}<style>
+.rk-ben { display: flex; align-items: center; gap: 16px; } .rk-ben em { font-style: normal; font-size: 54px; } .rk-ben b { font: 900 34px/1 'Archivo', sans-serif; color: #ffcf5a; } .rk-ben h2 { margin: 0 0 4px; }
+.rk-yol { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; text-align: center; font-size: 12.5px; font-weight: 700; color: #a897cc; } .rk-yol div { padding: 8px 2px; border-radius: 12px; border: 1px solid #3a2766; } .rk-yol em { display: block; font-style: normal; font-size: 22px; } .rk-yol .simdi { background: #43260f; border-color: #ff9f1c; color: #fff4ec; }
+.rk-vs { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; text-align: center; font-weight: 800; } .rk-vs i { font: 900 22px 'Archivo', sans-serif; color: #ff9f1c; font-style: normal; } .rk-vs p { word-break: break-word; } .rk-nokta { min-height: 18px; }
+.rk-sek { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; } .rk-sek a { padding: 9px 15px; border-radius: 99px; border: 1px solid #4a3580; color: #c9bbe6 !important; text-decoration: none; font-size: 14px; } .rk-sek .on { background: #43260f; border-color: #ff9f1c; color: #fff4ec !important; }
+@media (max-width: 480px) { .rk-yol { grid-template-columns: repeat(3, 1fr); } }
+</style>{% endblock %}
+{% block icerik %}
+<div class="oz-giris"><h1>⚔️ Rank</h1><p>{{ L('Kendi seviyenden bir oyuncunun kayıtlı maçına karşı 7 soru. Kazandıkça Bronz’dan Efsane’ye çıkarsın. Sezon her pazartesi sıfırlanır.', '7 questions against the recorded match of a player at your level. Win to climb from Bronze to Legend. The season resets every Monday.') }}</p></div>
+{% if odul %}<div class="oz-kart oz-orta"><h2>{{ odul.kademe[4] }} {{ L('Geçen sezonu %s bitirdin'|format(odul.kademe[2]), 'You finished last season in %s'|format(odul.kademe[3])) }}</h2><button class="oz-btn" id="odul">{{ odul.coin }} HE-Coin {{ L('al', '– claim') }}</button></div>{% endif %}
+<div class="oz-kart" id="alan">
+    {% if girisli %}<div class="rk-ben"><em>{{ benim_kademe[4] }}</em><div style="flex:1"><h2>{{ L(benim_kademe[2], benim_kademe[3]) }}</h2><b>{{ r.elo if r else elo_bas }}</b> <span class="oz-kucuk">{% if r and r.mac %}{{ L('%d maç, %d galibiyet'|format(r.mac, r.galibiyet), '%d matches, %d wins'|format(r.mac, r.galibiyet)) }}{% if sira %} · {{ L('Dünya', 'World') }} #{{ sira }}{% endif %}{% else %}{{ L('Bu sezon ilk maçın', 'Your first match this season') }}{% endif %}</span></div></div><br>
+    <button class="oz-btn tam" id="basla">{{ L('Rakip bul', 'Find an opponent') }}</button>
+    {% else %}<div class="oz-orta"><h2>{{ L('Puanın kaybolmasın', 'Keep your rating') }}</h2><p>{{ L('Rank puanı hesaba bağlıdır, bu yüzden üyelik gerekir. Üye olmadan Günün Global Oyunu ve All-In oynayabilirsin.', 'Your rating is tied to an account. Without one you can still play Global Daily and All-In.') }}</p><br><div class="oz-sira"><a class="oz-btn" href="/kayit">{{ L('Kayıt ol', 'Sign up') }}</a><a class="oz-btn ikincil" href="/giris">{{ L('Giriş yap', 'Sign in') }}</a></div></div>{% endif %}
+</div>
+<div class="oz-kart"><div class="rk-yol">{% for k in kademeler|reverse %}<div class="{{ 'simdi' if girisli and k[1] == benim_kademe[1] }}"><em>{{ k[4] }}</em>{{ L(k[2], k[3]) }}<br>{{ k[0] or '–' }}</div>{% endfor %}</div><br><p class="oz-orta oz-kucuk">{{ L('Sezonun bitmesine', 'Season ends in') }} <b id="kalan"></b></p></div>
+<div class="oz-kart"><h2>{{ L('Bu haftanın ligi', 'This week’s ladder') }}</h2>
+    <div class="rk-sek"><a href="?" class="{{ 'on' if not secili }}">🌍 {{ L('Dünya', 'World') }}</a>{% if benim_ulke %}<a href="?ulke={{ benim_ulke }}" class="{{ 'on' if secili == benim_ulke }}">{{ bayrak(benim_ulke) }} <span data-ulke="{{ benim_ulke }}">{{ benim_ulke }}</span></a>{% endif %}{% if secili and secili != benim_ulke %}<a href="?ulke={{ secili }}" class="on">{{ bayrak(secili) }} <span data-ulke="{{ secili }}">{{ secili }}</span></a>{% endif %}</div>
+    {% if liste %}<ol class="oz-liste">{% for l in liste %}<li class="{{ 'ben' if l.isim == session.get('kullanici_adi') }}"><span class="s">{{ loop.index }}</span>{{ p.oyuncu(l) }}<span>{{ bayrak(l.ulke) }}</span><span class="p">{{ l.kademe[4] }} {{ l.elo }}</span></li>{% endfor %}</ol>{% else %}<p class="oz-bos">{{ L('Bu ligde bu hafta henüz maç yok. İlk sen başla.', 'No matches here yet this week. Be the first.') }}</p>{% endif %}
+    {% if girisli %}<p class="oz-kucuk" style="margin-top:12px"><label>{{ L('Ülkem', 'My country') }}: <select id="ulke" class="oz-girdi" style="width:auto;display:inline-block;max-width:100%"></select></label></p>{% endif %}</div>
+{% if ulkeler %}<div class="oz-kart"><h2>{{ L('Ülkeler', 'Countries') }}</h2><p class="oz-kucuk">{{ L('En iyi 10 oyuncunun ortalaması', 'Average of the top 10 players') }}</p><ol class="oz-liste">{% for u in ulkeler %}<li><span class="s">{{ loop.index }}</span><a class="i" href="?ulke={{ u.ulke }}">{{ bayrak(u.ulke) }} <span data-ulke="{{ u.ulke }}">{{ u.ulke }}</span></a><span class="oz-kucuk">{{ u.n }} {{ L('oyuncu', 'players') }}</span><span class="p">{{ u.ort }}</span></li>{% endfor %}</ol></div>{% endif %}
+{% endblock %}
+{% block js %}<script src="{{ url_for('static', filename='js/kosu.js') }}"></script><script>
+const alan = $('#alan'), URL_ = {{ url|tojson }}, KADEME = {{ dict_kademe|tojson }}, SON = Date.now() + {{ kalan }} * 1000, ULKEM = {{ (benim_ulke or '')|tojson }};
+$$('[data-ulke]').forEach(e => e.textContent = ulkeAdi(e.dataset.ulke));
+(function t() { const s = (SON - Date.now()) / 1000; $('#kalan').textContent = sureYaz(s); if (s > 0) setTimeout(t, 1000); })();
+if ($('#ulke')) {
+    const K = 'AF AL DZ AD AO AR AM AU AT AZ BS BH BD BB BY BE BZ BJ BT BO BA BW BR BN BG BF BI KH CM CA CV CF TD CL CN CO KM CG CD CR CI HR CU CY CZ DK DJ DM DO EC EG SV GQ ER EE SZ ET FJ FI FR GA GM GE DE GH GR GD GT GN GW GY HT HN HK HU IS IN ID IR IQ IE IL IT JM JP JO KZ KE KI KW KG LA LV LB LS LR LY LI LT LU MG MW MY MV ML MT MR MU MX MD MC MN ME MA MZ MM NA NP NL NZ NI NE NG KP MK NO OM PK PW PS PA PG PY PE PH PL PT PR QA RO RU RW SA SN RS SC SL SG SK SI SO ZA KR SS ES LK SD SR SE CH SY TW TJ TZ TH TL TG TT TN TR TM UG UA AE GB US UY UZ VU VE VN XK YE ZM ZW'.split(' ').map(k => [k, ulkeAdi(k)]).sort((a, b) => a[1].localeCompare(b[1]));
+    $('#ulke').innerHTML = (ULKEM ? '' : `<option value="">${L('Seç', 'Choose')}</option>`) + K.map(([k, ad]) => `<option value="${k}" ${k === ULKEM ? 'selected' : ''}>${kacis(ad)}</option>`).join('');
+    $('#ulke').onchange = async e => { try { await yolla('/api/rank/ulke', { ulke: e.target.value }); location.href = '?ulke=' + e.target.value; } catch (h) { bilgi(h.message); } };
+}
+if ($('#odul')) $('#odul').onclick = async e => { e.target.disabled = true; try { const v = await yolla('/api/rank/odul'); bilgi(`+${v.coin} HE-Coin`); e.target.closest('.oz-kart').remove(); } catch (h) { bilgi(h.message); } };
+let ben = [];
+const noktalar = d => d.map(c => `<i class="oz-canli ${c.d ? 'd' : 'y'}"></i>`).join('');
+const topla = d => d.reduce((t, c) => t + c.p, 0);
+const vs = r => `<div class="rk-vs"><div><p>${kacis(HE_UYE)}</p><b>${topla(ben)}</b><div class="rk-nokta">${noktalar(ben)}</div></div><i>VS</i><div><p>${bayrak(r.ulke)} ${kacis(r.isim)} <small>(${r.elo})</small></p><b>${topla(r.cevaplar)}</b><div class="rk-nokta">${noktalar(r.cevaplar)}</div></div></div>`;
+const oyun = Kosu({
+    tur: 'rank', alan, basladi(v) { ben = v.cevaplar; },
+    kart(k, sor) {
+        if (k.no) { this.rakip = k.rakip; return sor(); }
+        this.rakip = k.rakip;
+        alan.innerHTML = `${vs(k.rakip)}<br><p class="oz-orta">${k.rakip.bot ? L('Seviyende kayıtlı maç yok, bu maç botla. Botla maçta daha az puan kazanırsın.', 'No recorded match at your level yet, so this one is against a bot. Bot matches move your rating less.') : L('Aynı 7 soruyu çözdü. Doğru ve hızlı olan kazanır.', 'They answered the same 7 questions. Accuracy and speed win.')}</p><br><button class="oz-btn tam" id="gir">${L('Maça başla', 'Start the match')}</button>`;
+        $('#gir').onclick = () => sor();
+    },
+    soruAcildi() { const d = document.createElement('div'); d.id = 'vs'; d.style.marginBottom = '14px'; d.innerHTML = vs(this.rakip); alan.prepend(d); },
+    cevaplandi(v) { ben.push({ d: v.bildi, p: v.puan }); this.rakip.cevaplar = this.rakip.cevaplar.concat([v.rakip]); $('#vs').innerHTML = vs(this.rakip); },
+    bitti(v) {
+        ben = v.cevaplar; const k = KADEME[v.kademe], ata = v.fark > 0 && v.kademe !== v.eski_kademe;
+        alan.innerHTML = `${vs(v.rakip)}<br><div class="oz-orta"><h2>${v.durum === 'gecti' ? L('Kazandın! 🏆', 'You won! 🏆') : v.durum === 'esit' ? L('Berabere', 'Draw') : L('Kaybettin', 'You lost')}</h2><div class="oz-buyuk">${v.elo}</div><p><b>${v.fark >= 0 ? '+' : ''}${v.fark}</b> · ${k[1]} ${k[0]}${ata ? ' ' + L('kademesine çıktın!', 'reached!') : ''}</p></div>${paylasDugmeleri()}<div class="oz-sira"><button class="oz-btn" id="yine">${L('Yeni maç', 'New match')}</button><a class="oz-btn ikincil" href="${location.pathname}">${L('Ligi gör', 'See the ladder')}</a></div>`;
+        paylasBagla(alan, () => ({ metin: L(`HangiEasy Rank’ta ${k[1]} ${k[0]} oldum (${v.elo}). Karşıma çıkar mısın?`, `I am ${k[1]} ${k[0]} on HangiEasy Rank (${v.elo}). Think you can beat me?`), url: URL_ }));
+        $('#yine').onclick = () => oyun.basla();
+    }
+});
+if ($('#basla')) $('#basla').onclick = () => oyun.basla();
+</script>{% endblock %}
