@@ -25,7 +25,6 @@ from flask_socketio import emit
 
 import kosu
 import parti_icerik as icerik
-import yapay_zeka
 
 AD_ALANI = '/parti'
 EN_COK_OYUNCU = 20
@@ -65,13 +64,7 @@ OYUNLAR = {
         'ad': 'Sabotaj', 'yol': '/sabotaj', 'kisa': 'Üç doğru üst üste yap, rakibinin ekranını boz', 'en_az': 2,
         'ayar': {'tur': ('Soru', [('8', '8'), ('12', '12'), ('16', '16')], '12'),
                  'sure': ('Süre', [('10', '10 sn'), ('15', '15 sn'), ('20', '20 sn')], '15')}},
-    'tersine-turing': {
-        'ad': 'Tersine Turing', 'yol': '/tersine-turing', 'kisa': 'Aranızda bir yapay zekâ var, cevabından yakala', 'en_az': 3,
-        'ayar': {'tur': ('Tur', [('3', '3'), ('5', '5'), ('7', '7')], '5'),
-                 'sure': ('Yazma süresi', [('15', '15 sn'), ('30', '30 sn'), ('45', '45 sn')], '15')}},
 }
-if not yapay_zeka.acik():       # anahtar yoksa gizli oyuncu gelemez: oyun hiç görünmez
-    del OYUNLAR['tersine-turing']
 BASLIKLAR = ['İsim', 'Şehir', 'Hayvan', 'Bitki', 'Eşya', 'Ülke', 'Yemek']
 HARFLER = 'ABCÇDEFGHIİKLMNOÖPRSŞTUÜVYZ'
 
@@ -637,127 +630,6 @@ class BenKimim:
                 'gecmis': o['gecmis'].get(p['id'], [])}
 
 
-# ---------------------------------------------------------------------- Tersine Turing
-AI = 'ai'
-AI_ISTE = None              # rotalari_kur bağlar: (kod, el, sorular) -> cevapları arka planda ister
-
-
-class Turing:
-    """Her turda herkes aynı soruya yazar; gizli yapay zekânın cevabı da aralarındadır. Cevaplar kod adıyla görünür."""
-
-    @staticmethod
-    def basla(oda):
-        cikan = oda['cikan'].setdefault('tersine-turing', [])
-        n = int(oda['ayar']['tur'])
-        kalan = [i for i in range(len(icerik.TURING)) if i not in cikan]
-        if len(kalan) < n:
-            cikan.clear()
-            kalan = list(range(len(icerik.TURING)))
-        secilen = random.sample(kalan, n)
-        cikan += secilen
-        oda['o'] = {'sorular': [icerik.TURING[i] for i in secilen], 'ai': None, 'tur': 0, 'cevap': {}, 'oy': {}, 'ad': {}, 'sira': [],
-                    'ai_puan': 0, 'sonuc': None, 'is': secrets.token_hex(4)}
-        evre(oda, 'bekle', 25)
-        AI_ISTE(oda['kod'], oda['o']['is'], oda['o']['sorular'])
-
-    @staticmethod
-    def ai_geldi(oda, cevaplar):
-        """Arka plandaki istek bitti. cevaplar None ise oyun lobiye döner."""
-        if not cevaplar:
-            lobiye_don(oda)
-            oda['duyuru'] = 'Yapay zekâ masaya gelemedi. Biraz sonra yeniden başlatın.'
-            return
-        oda['o']['ai'] = cevaplar
-        Turing.yeni_tur(oda)
-
-    @staticmethod
-    def yeni_tur(oda):
-        o = oda['o']
-        o['tur'] += 1
-        o.update(cevap={}, oy={}, sonuc=None)
-        evre(oda, 'yaz', int(oda['ayar']['sure']))
-
-    @staticmethod
-    def oylamaya_gec(oda):
-        """Sıra ve kod adları her tur yeniden karışır, kimse yazışma tarzından önce adından tanınmasın."""
-        o = oda['o']
-        yazan = [p['id'] for p in oda['oyuncular'] if o['cevap'].get(p['id'])]
-        if len(yazan) < 2:           # iki insan cevabı bile yoksa oylamanın anlamı yok
-            o['sonuc'] = {'bos': True}
-            evre(oda, 'sonuc', 6)
-            return
-        o['cevap'][AI] = o['ai'][o['tur'] - 1]
-        o['sira'] = random.sample(yazan + [AI], len(yazan) + 1)
-        o['ad'] = dict(zip(o['sira'], random.sample(icerik.KOD_ADLARI, len(o['sira']))))
-        evre(oda, 'oyla', 40)
-
-    @staticmethod
-    def say(oda):
-        o = oda['o']
-        oy = Counter(v for k, v in o['oy'].items() if bul(oda, k))
-        en_cok = max(oy.values(), default=0)
-        yakalandi = oy[AI] > 0 and oy[AI] == en_cok and sum(v == en_cok for v in oy.values()) == 1
-        kazanc = {}
-        for p in oda['oyuncular']:
-            pid = p['id']
-            kazanc[pid] = (2 if o['oy'].get(pid) == AI else 0) + (oy[pid] if pid in o['sira'] else 0)
-            p['puan'] += kazanc[pid]
-        o['ai_puan'] += not yakalandi
-        o['sonuc'] = {'yakalandi': yakalandi, 'kazanc': kazanc}
-        evre(oda, 'sonuc', 12)
-
-    @staticmethod
-    def sure(oda):
-        o = oda['o']
-        if oda['evre'] == 'bekle':
-            Turing.ai_geldi(oda, None)
-        elif oda['evre'] == 'yaz':
-            Turing.oylamaya_gec(oda)
-        elif oda['evre'] == 'oyla':
-            Turing.say(oda)
-        elif o['tur'] >= len(o['sorular']):
-            bitir(oda)
-        else:
-            Turing.yeni_tur(oda)
-
-    @staticmethod
-    def hamle(oda, p, tur, veri):
-        o, pid = oda['o'], p['id']
-        if tur == 'cevap' and oda['evre'] == 'yaz':
-            c = metin(veri.get('metin'), 80)
-            if not c:
-                return 'yok'
-            o['cevap'][pid] = c
-            if all(q['id'] in o['cevap'] for q in bagli(oda)):
-                Turing.oylamaya_gec(oda)
-            return 'tamam'
-        if tur == 'suphe' and oda['evre'] == 'oyla':
-            hedef = next((k for k, ad in o['ad'].items() if ad == veri.get('ad') and k in o['sira']), None)
-            if not hedef or hedef == pid:
-                return 'yok'
-            o['oy'][pid] = hedef
-            if all(q['id'] in o['oy'] for q in bagli(oda)):
-                Turing.say(oda)
-            return 'tamam'
-        if tur == 'devam' and oda['evre'] == 'sonuc' and pid == oda['sahip']:
-            Turing.sure(oda)
-            return 'tamam'
-        return 'yok'
-
-    @staticmethod
-    def gorunum(oda, p):
-        o, pid = oda['o'], p['id']
-        d = {'tur': o['tur'], 'toplam': len(o['sorular']), 'soru': o['sorular'][max(0, o['tur'] - 1)] if oda['evre'] != 'bekle' else None,
-             'ben_yazdim': o['cevap'].get(pid), 'yazan': [k for k in o['cevap'] if k != AI], 'oylayan': list(o['oy']), 'ai_puan': o['ai_puan']}
-        if oda['evre'] == 'oyla':        # kimin hangi cevabı yazdığı oylama bitene kadar gizlidir
-            d.update(cevaplar=[[o['ad'][k], o['cevap'][k], k == pid] for k in o['sira']], oyum=o['ad'].get(o['oy'].get(pid)))
-        elif oda['evre'] in ('sonuc', 'son') and o['sonuc'] and not o['sonuc'].get('bos'):
-            d.update(cevaplar=[[o['ad'][k], o['cevap'][k], k, [x for x, h in o['oy'].items() if h == k]] for k in o['sira']], sonuc=o['sonuc'])
-        elif o['sonuc']:
-            d['sonuc'] = o['sonuc']
-        return d
-
-
 # ---------------------------------------------------------------------- Sabotaj
 SABOTAJLAR = ('bulanik', 'karistir', 'yari')
 
@@ -854,7 +726,7 @@ class Sabotaj:
         return d
 
 
-MOTOR = {'sabotaj': Sabotaj, 'tersine-turing': Turing, 'tombala': Tombala, 'isim-sehir': IsimSehir, 'sessiz-sinema': Anlat, 'yasakli-kelime': Anlat,
+MOTOR = {'sabotaj': Sabotaj, 'tombala': Tombala, 'isim-sehir': IsimSehir, 'sessiz-sinema': Anlat, 'yasakli-kelime': Anlat,
          'bes-saniye': BesSaniye, 'ben-kimim': BenKimim}
 
 
@@ -864,8 +736,6 @@ def ornek_kartlar(oyun):
         return 'Desteden örnek kelimeler', [(x, v[0]) for v in icerik.SESSIZ.values() for x in v[1][3:11]]
     if oyun == 'yasakli-kelime':
         return 'Desteden örnek kartlar', [(k, ', '.join(y)) for k, y in icerik.YASAKLI['hepsi'][1][::9]]
-    if oyun == 'tersine-turing':
-        return 'Örnek sorular', [(x, 'Tek cümleyle cevapla') for x in icerik.TURING[::7][:8]]
     if oyun == 'bes-saniye':
         return 'Örnek kartlar: üç tane say', [(x[0].replace('i', 'İ').upper() + x[1:], v[0]) for v in icerik.BES_SANIYE.values() for x in v[1][2:8]]
 
@@ -892,7 +762,6 @@ def gorunum(oda, p):
     return {
         'kod': oda['kod'], 'oyun': oda['oyun'], 'evre': oda['evre'], 'sahip': oda['sahip'], 'ben': p['id'], 'el': oda['el'],
         'kalan': None if oda['bitis'] is None else max(0, round((oda['bitis'] - simdi) * 1000)), 'ayar': oda['ayar'],
-        'duyuru': oda.get('duyuru') if oda['evre'] == 'lobi' else None,
         'oyuncular': [{k: q[k] for k in ('id', 'ad', 'renk', 'takim', 'puan', 'gece', 'bagli', 'kazanc')} for q in oda['oyuncular']],
         'o': MOTOR[oda['oyun']].gorunum(oda, p) if oda['o'] else None}
 
@@ -1033,21 +902,6 @@ class Masalar:
 
 def rotalari_kur(app, db, socketio, limiter, PartiOdasi, kanonik, kod_dolu=lambda kod: False):
     masalar = Masalar(app, db, socketio, PartiOdasi)
-
-    def ai_iste(kod, is_no, sorular):
-        def calis():
-            try:
-                cevaplar = yapay_zeka.turing_cevaplari(sorular)
-            except (yapay_zeka.Kapali, yapay_zeka.Uygunsuz):
-                cevaplar = None
-            with masalar.kilit:
-                oda = masalar.odalar.get(kod)
-                if oda and oda['oyun'] == 'tersine-turing' and oda['evre'] == 'bekle' and oda['o'].get('is') == is_no:
-                    Turing.ai_geldi(oda, cevaplar)
-                    masalar.yay(oda)
-        socketio.start_background_task(calis)
-    global AI_ISTE
-    AI_ISTE = ai_iste
     app.jinja_env.globals['PARTI_OYUNLARI'] = OYUNLAR
 
     def uye_adi():
@@ -1194,7 +1048,6 @@ def rotalari_kur(app, db, socketio, limiter, PartiOdasi, kanonik, kod_dolu=lambd
                 if engel:
                     return {'hata': engel}
                 lobiye_don(oda)
-                oda.pop('duyuru', None)
                 motor.basla(oda)
             elif tur == 'lobi':
                 lobiye_don(oda)

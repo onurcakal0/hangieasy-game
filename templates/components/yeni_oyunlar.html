@@ -11,7 +11,6 @@
         <a href="{{ L('/rank', '/en/rank') }}" style="--c:#ffcf5a"><em>🏅</em><b>Rank</b><small>{{ L('Bronz’dan Efsane’ye', 'Bronze to Legend') }}</small></a>
         <a href="{{ L('/all-in', '/en/all-in') }}" style="--c:#ff4d8d"><em>🎯</em><b>All-In</b><small>{{ L('Puanını konuya yatır', 'Stake points on a topic') }}</small></a>
         <a href="{{ L('/canli-oda', '/en/live-room') }}" style="--c:#ff9f1c"><em>📺</em><b>{{ L('Canlı Oda', 'Live Room') }}</b><small>{{ L('İzleyicilerinle oyna', 'Play with your viewers') }}</small></a>
-        {% if yapay_zeka_acik() %}<a href="{{ L('/oyun-kur', '/en/quiz-maker') }}" style="--c:#b388ff"><em>✨</em><b>{{ L('Oyununu kur', 'Quiz maker') }}</b><small>{{ L('Konuyu yaz, gerisi hazır', 'Type a topic, done') }}</small></a>{% endif %}
         {% if he_dil() == 'tr' %}<a href="/beni-ne-kadar-taniyorsun" style="--c:#3ddc97"><em>💛</em><b>Beni ne kadar tanıyorsun?</b><small>Arkadaşlarını sına</small></a>
         <a href="/sinif" style="--c:#8fb8ff"><em>🎓</em><b>Sınıf modu</b><small>Öğretmenler için</small></a>{% endif %}
     </div>

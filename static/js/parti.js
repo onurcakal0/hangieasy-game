@@ -89,7 +89,6 @@
         h += '<section class="po-davet"><div><small>Masa kodu</small><b class="po-kod">' + D.kod.slice(0, 2) + ' ' + D.kod.slice(2) + '</b></div><div class="po-davet-d">' +
             '<a class="po-btn wa" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(B.ad + ' masası kurdum, gel oyna: ' + M.link) + '">WhatsApp’tan çağır</a>' +
             '<button type="button" class="po-btn iki" data-is="paylas">Linki paylaş</button></div></section>';
-        if (D.duyuru) h += '<p class="po-uyari" role="alert">' + k(D.duyuru) + '</p>';
         h += '<section class="po-kutu"><h2>Oyun</h2><div class="po-secim" role="group" aria-label="Oyun seç">' + Object.keys(M.oyunlar).map(function (o) {
             return '<button type="button" data-t="oyun_sec" data-v=\'{"oyun":"' + o + '"}\' aria-pressed="' + (o === D.oyun) + '"' + (s ? '' : ' disabled') + '><img src="' + M.oyunlar[o].img + '" alt="" width="72" height="72"><span>' + k(M.oyunlar[o].ad) + '</span></button>';
         }).join('') + '</div><div class="po-ayarlar">' + B.ayar.map(function (y) {
@@ -245,32 +244,6 @@
         return h;
     }
 
-    // ---------------------------------------------------------------- Tersine Turing
-    function turing() {
-        var o = D.o, h = '<div class="po-ust-satir"><span>' + (o.tur ? 'Tur ' + o.tur + ' / ' + o.toplam : 'Hazırlanıyor') + '</span>' + (D.evre === 'yaz' || D.evre === 'oyla' ? sure() : '') + '</div>';
-        if (D.evre === 'bekle') return h + '<div class="po-sahne"><h2>Yapay zekâ masaya oturuyor</h2><p>Birazdan aranızda olacak. Onu yazdıklarından bulacaksınız.</p></div>' + serit(puanli);
-        h += '<div class="po-soru" data-k="q' + o.tur + '"><small>Tek cümleyle cevapla</small><b>' + k(o.soru) + '</b></div>';
-        if (D.evre === 'yaz') {
-            h += '<form class="po-form" data-k="f' + o.tur + '" data-is="turing" autocomplete="off"><label><span>' + (o.ben_yazdim ? 'Cevabın gitti, süre bitene kadar değiştirebilirsin' : 'Cevabın') + '</span><input name="metin" maxlength="80" enterkeyhint="send" placeholder="Aklına ilk geleni yaz"></label><button class="po-btn buyuk" type="submit">' + (o.ben_yazdim ? 'Değiştir' : 'Gönder') + '</button></form>' +
-                '<p class="po-ipucu">' + o.yazan.length + ' kişi yazdı.</p>';
-            return h + serit(puanli, function (p) { return o.yazan.indexOf(p.id) > -1 ? 'simdi' : ''; });
-        }
-        if (D.evre === 'oyla') {
-            h += '<p class="po-ipucu">Hangisi yapay zekâ? ' + o.oylayan.length + ' oy geldi.</p><div class="po-cvp">' + o.cevaplar.map(function (c) {
-                return '<button type="button" data-k="' + k(c[0]) + '" data-t="suphe" data-v="' + k(JSON.stringify({ ad: c[0] })) + '" aria-pressed="' + (o.oyum === c[0]) + '"' + (c[2] ? ' disabled' : '') + '><small>' + k(c[0]) + (c[2] ? ' (sen)' : '') + '</small><b>' + k(c[1]) + '</b></button>';
-            }).join('') + '</div>';
-            return h + serit(puanli, function (p) { return o.oylayan.indexOf(p.id) > -1 ? 'simdi' : ''; });
-        }
-        if (!o.cevaplar) h += '<div class="po-karar"><b>Bu tur boş geçti</b><span>Oylama için en az iki kişi yazmalı.</span></div>';
-        else {
-            var kz = o.sonuc.kazanc[D.ben] || 0;
-            h += '<div class="po-karar ' + (o.sonuc.yakalandi ? 'iyi' : 'kotu') + '" data-k="s' + o.tur + '"><b>' + (o.sonuc.yakalandi ? 'Yakalandı!' : 'Yapay zekâ saklandı') + '</b><span>Sen: +' + kz + ' puan</span></div><div class="po-cvp">' + o.cevaplar.map(function (c) {
-                return '<div class="' + (c[2] === 'ai' ? 'ai' : '') + '" data-k="' + k(c[0]) + '"><small>' + (c[2] === 'ai' ? 'Yapay zekâ' : adi(c[2])) + '</small><b>' + k(c[1]) + '</b>' + (c[3].length ? '<em>Şüphelenen: ' + c[3].map(adi).join(', ') + '</em>' : '') + '</div>';
-            }).join('') + '</div>';
-        }
-        return h + (sahip() ? dugme(o.tur < o.toplam ? 'Sıradaki soru' : 'Sonucu gör', 'devam', null, 'buyuk') : '') + serit(puanli);
-    }
-
     // ---------------------------------------------------------------- Sabotaj
     var SBT = { bulanik: ['Bulandır', 'ekranını 5 saniye bulandırdı'], karistir: ['Karıştır', 'şıklarını karıştırıyor'], yari: ['Süreyi yarıla', 'süreni yarıya indirdi'] }, sbtSira = [0, 1, 2, 3], sbtSoru = '', sbtBas = 0;
     function sabotaj() {
@@ -312,14 +285,13 @@
         var berabere = l.filter(function (p) { return p.puan === ust.puan; });
         var baslik = takim ? (D.o.takim[0] === D.o.takim[1] ? 'Berabere!' : TAKIM[D.o.takim[0] > D.o.takim[1] ? 0 : 1] + ' kazandı!') : !ust || ust.puan <= 0 ? 'El bitti' : berabere.length > 1 ? 'Berabere: ' + berabere.map(function (p) { return k(p.ad); }).join(' ve ') : (ust.id === D.ben ? 'Kazandın!' : k(ust.ad) + ' kazandı!');
         h += '<div class="po-son"><img src="' + M.oyunlar[D.oyun].img + '" alt="" width="96" height="96"><h1>' + baslik + '</h1>' + (takim ? '<p class="po-son-skor">' + D.o.takim[0] + ' – ' + D.o.takim[1] + '</p>' : '') + '</div>';
-        if (D.oyun === 'tersine-turing' && D.o) h += '<p class="po-ipucu">Yapay zekâ ' + D.o.toplam + ' turun ' + D.o.ai_puan + ' tanesinde saklandı. ' + (D.o.ai_puan * 2 > D.o.toplam ? 'Bu el onun.' : 'İnsanlık kazandı.') + '</p>';
         h += '<ol class="po-tablo">' + l.map(function (p, i) { return '<li data-k="' + p.id + '" style="--i:' + i + '"' + (p.id === D.ben ? ' class="ben"' : '') + '><em>' + (l.findIndex(function (q) { return q.puan === p.puan; }) + 1) + '</em>' + yuz(p) + '<span>' + k(p.ad) + (D.oyun === 'ben-kimim' && D.o && D.o.kimlik[p.id] ? '<small>' + k(D.o.kimlik[p.id]) + '</small>' : '') + '</span><b>' + p.puan + ' puan</b></li>'; }).join('') + '</ol>';
         h += '<section class="po-kutu"><h2>Gecenin sıralaması</h2><p class="po-ipucu sol">Aynı masada oynadığınız bütün oyunların puanı burada birikir.</p><div class="po-gece">' + D.oyuncular.slice().sort(function (a, b) { return b.gece - a.gece; }).map(function (p) { return '<div data-k="' + p.id + '">' + yuz(p, 'mini') + '<span>' + k(p.ad) + '</span>' + (p.kazanc ? '<em>+' + p.kazanc + '</em>' : '') + '<b>' + p.gece + '</b></div>'; }).join('') + '</div></section>';
         h += '<div class="po-alt">' + (sahip() ? '<div class="po-ikili">' + dugme('Başka oyun seç', 'lobi', null, 'iki') + dugme('Bir el daha', 'basla') + '</div>' : '<p class="po-bekle">' + k(kisi(D.sahip).ad) + ' yeni eli başlatabilir ya da başka oyun seçebilir.</p>') + '</div>';
         return h;
     }
 
-    var CIZ = { 'tombala': tombala, 'isim-sehir': isimSehir, 'sessiz-sinema': anlat, 'yasakli-kelime': anlat, 'bes-saniye': besSaniye, 'ben-kimim': benKimim, 'sabotaj': sabotaj, 'tersine-turing': turing };
+    var CIZ = { 'tombala': tombala, 'isim-sehir': isimSehir, 'sessiz-sinema': anlat, 'yasakli-kelime': anlat, 'bes-saniye': besSaniye, 'ben-kimim': benKimim, 'sabotaj': sabotaj };
     function goster() {
         document.body.className = 'po po-masa po-oda o-' + D.oyun + ' e-' + D.evre;
         document.title = M.oyunlar[D.oyun].ad + ' · Masa ' + D.kod + ' | HangiEasy';
@@ -339,7 +311,7 @@
             if (D.evre === 'son') { SES.iyi(); konfeti(90); }
             else if (/oyla|sonuc/.test(D.evre) && /yaz|anlat|say/.test(e.evre)) SES.bitti();
             else if (D.evre === 'cevap' && o.sonuc) { o.sonuc[D.ben] && o.sonuc[D.ben].d ? SES.iyi() : SES.kotu(); if (o.sonuc[D.ben] && o.sonuc[D.ben].kart) konfeti(40); }
-            else if (D.evre === 'sonuc') o.sonuc && o.sonuc.yakalandi !== false ? SES.iyi() : SES.kotu();
+            else if (D.evre === 'sonuc') o.sonuc ? SES.iyi() : SES.kotu();
             else if (D.evre === 'cevap') { /evet|bildi/.test(o.cevap) ? SES.iyi() : SES.kotu(); if (o.cevap === 'bildi') konfeti(50); }
             else if (/harf|hazir|sira/.test(D.evre)) SES.gel();
             if (navigator.vibrate && o && (o.anlatan === D.ben && D.evre === 'hazir' || o.oynayan === D.ben && D.evre === 'hazir' || o.aktif === D.ben && D.evre === 'sira')) navigator.vibrate(120);
@@ -397,7 +369,6 @@
         var f = e.target; if (!f.closest('.po-masa')) return;
         e.preventDefault();
         if (f.id === 'po-gir') { var ad = f.ad.value.trim(); if (!ad) return f.ad.focus(); depo('parti:ad', ad); katil(ad); return; }
-        if (f.dataset.is === 'turing') { if (!f.metin.value.trim()) return f.metin.focus(); f.metin.blur(); return yolla('cevap', { metin: f.metin.value }); }
         if (f.dataset.is === 'sor') return yolla('sor', { soru: f.soru.value });
         if (f.dataset.is === 'tahmin') { if (f.ad.value.trim().length < 2) return f.ad.focus(); return yolla('tahmin', { ad: f.ad.value }); }
         clearTimeout(yaz);

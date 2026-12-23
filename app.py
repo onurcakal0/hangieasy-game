@@ -392,14 +392,10 @@ import google_giris
 GoogleHesap = google_giris.modelleri_tanimla(db)
 import kosu
 import tanima
-import yapay_zeka
 import canli
 TaniTest, TaniCevap = tanima.modelleri_tanimla(db)
 Kosu, SoruOran, RankPuan = kosu.modelleri_tanimla(db)
-AiTest = yapay_zeka.modelleri_tanimla(db)
 HypeSonuc = canli.modelleri_tanimla(db)
-# Yapay zekâ testleri linkle oynanır; vitrin listelerine ve sitemap'e girmez
-VITRINDE = db.or_(Oyun.kategori.is_(None), Oyun.kategori != yapay_zeka.KATEGORI)
 import sinif
 Sinif, SinifOgrenci = sinif.modelleri_tanimla(db)
 import kis_kupasi
@@ -690,8 +686,6 @@ def noindex_basligi(response):
 
 
 SEO_ACIKLAMALARI = {
-    'oyun_kur': "Bir konu yaz, yapay zekâ 8 soruluk bilgi yarışmanı hazırlasın. Üye olmadan kur, linkini arkadaşlarına gönder, kimin kaç bildiğini gör.",
-    'quiz_maker': "Type any topic and AI writes an 8-question quiz for you. Free, no sign-up. Share the link and see how many your friends get right.",
     'hype_saati': "Hype Saati: her akşam 21.00'de canlı eleme yarışı. Herkes aynı soruda; yanlış bilen ve yavaş kalan elenir, son kalan Günün Şampiyonu olur.",
     'hype_hour': "Hype Hour: a live knockout quiz every evening at 21:00 Türkiye time. Wrong or slow and you are out. The last one is Champion of the Day.",
     'canli_oda': "Yayıncılar için canlı bilgi yarışması: 4 haneli kodla oda kur, izleyicilerin telefondan katılsın, aynı soruyu hep birlikte çözün. Üyelik gerekmez.",
@@ -731,7 +725,6 @@ SEO_ACIKLAMALARI = {
     'parti_sessiz_sinema': "Sessiz sinema kelimeleri hazır: film, deyim ve yılbaşı desteleriyle takım kurun, telefondan oynayın. "
                            "Ücretsiz, üyeliksiz.",
     'parti_sabotaj': "Sabotaj: arkadaşlarınla canlı fotoğraflı bilgi yarışı. Üç doğru üst üste yap, rakibinin ekranını bulandır, şıklarını karıştır ya da süresini yarıla.",
-    'parti_tersine_turing': "Tersine Turing: masada siz ve gizli bir yapay zekâ. Aynı soruya herkes yazar, cevabından yapay zekâyı bulmaya çalışırsınız.",
     'parti_bes_saniye': "5 Saniye oyunu: kart açılır, beş saniyede üç tane sayarsın, masa karar verir. Kolay, zor ve komik "
                         "kartlarla ücretsiz oyna.",
     'parti_ben_kimim': "Ben Kimim oyunu: alnındaki ismi herkes görür, bir tek sen göremezsin. Evet hayır sorularıyla bul. "
@@ -786,7 +779,6 @@ def _gunluk_esler():
 IKI_DILLI_SAYFALAR = {}
 for _tr, _en, _yollar in (('gunun_global_oyunu', 'global_daily', ('/gunun-global-oyunu', '/en/global-daily')),
                           ('all_in', 'all_in_en', ('/all-in', '/en/all-in')), ('rank', 'rank_en', ('/rank', '/en/rank')),
-                          ('oyun_kur', 'quiz_maker', ('/oyun-kur', '/en/quiz-maker')),
                           ('hype_saati', 'hype_hour', ('/hype-saati', '/en/hype-hour')), ('canli_oda', 'live_room', ('/canli-oda', '/en/live-room'))):
     IKI_DILLI_SAYFALAR[_tr] = IKI_DILLI_SAYFALAR[_en] = _yollar
 
@@ -1364,7 +1356,7 @@ def _ana_sayfa_verisi():
         # En popüler üstte; İngilizce testler /en'de
         oyunlar = []
         for o in (Oyun.query.options(db.joinedload(Oyun.olusturan))
-                  .filter(db.or_(Oyun.dil.is_(None), Oyun.dil != 'en'), VITRINDE).order_by(Oyun.oynanma_sayisi.desc()).all()):
+                  .filter(db.or_(Oyun.dil.is_(None), Oyun.dil != 'en')).order_by(Oyun.oynanma_sayisi.desc()).all()):
             k = kopya(o)
             k.olusturan = SimpleNamespace(kullanici_adi=o.olusturan.kullanici_adi) if o.olusturan else None
             oyunlar.append(k)
@@ -1390,7 +1382,7 @@ def dashboard():
 def ingilizce_ana_sayfa():
     """English landing page: yalnızca dil='en' testler."""
     g.he_dil = 'en'
-    oyunlar = Oyun.query.filter(Oyun.dil == 'en', VITRINDE).order_by(Oyun.id).all()
+    oyunlar = Oyun.query.filter(Oyun.dil == 'en').order_by(Oyun.id).all()
     return render_template('en.html', oyunlar=oyunlar)
 
 
@@ -2078,7 +2070,6 @@ def oyun_sayfasi(oyun_id):
     oyun.oynanma_sayisi = db.func.coalesce(Oyun.oynanma_sayisi, 0) + 1   # sayımı veritabanı yapar: aynı anda girenler kaybolmaz
     db.session.commit()
     g.he_dil = oyun.dil or 'tr'
-    g.ai_test = oyun.kategori == yapay_zeka.KATEGORI
     icerik = _oyun_icerigi(oyun)
     if oyun.oyun_modu == hangi_yer.MOD:      # cevaplar (konum, yıl) sayfaya yazılmaz
         icerik = hangi_yer.sayfa_icerigi(icerik)
@@ -2191,7 +2182,6 @@ SINIF = sinif.rotalari_kur(app, db, limiter, Sinif, SinifOgrenci, Oyun, Soru, _o
 kis_kupasi.rotalari_kur(app, db, EtkinlikOdul, Kullanici, Oyun, OyunSonuc, MilyonerSonuc, aktif_kullanici_getir,
                         LIG['aralik_xp'], lig.gun_utc)
 KOSU = kosu.rotalari_kur(app, db, limiter, Kosu, SoruOran, RankPuan, Kullanici, aktif_kullanici_getir, KANONIK_SITE)
-yapay_zeka.rotalari_kur(app, db, limiter, AiTest, Oyun, aktif_kullanici_getir, istemci_ip, KANONIK_SITE)
 CANLI = canli.rotalari_kur(app, db, socketio, limiter, HypeSonuc, Kullanici, Oyun, Soru, _oyun_icerigi, aktif_kullanici_getir, istemci_ip, KANONIK_SITE)
 import hangisi_tasi
 with app.app_context():
@@ -2407,7 +2397,7 @@ def _test_bilgisi(oyun, mod=None):
         icerik = _oyun_icerigi(oyun)
         sorular = Soru.query.filter_by(oyun_id=oyun.id).all()
         en = (oyun.dil or 'tr') == 'en'
-        ayni_dil = db.and_(VITRINDE, (Oyun.dil == 'en') if en else db.or_(Oyun.dil.is_(None), Oyun.dil != 'en'))
+        ayni_dil = (Oyun.dil == 'en') if en else db.or_(Oyun.dil.is_(None), Oyun.dil != 'en')
         benzerler = (Oyun.query.filter(Oyun.kategori == oyun.kategori, Oyun.id != oyun.id, ayni_dil)
                      .order_by(Oyun.oynanma_sayisi.desc()).limit(6).all())
         if len(benzerler) < 4:
@@ -2424,7 +2414,7 @@ def _test_bilgisi(oyun, mod=None):
             'adaylar': ([a['ad'] for a in icerik.get('adaylar', [])] if mod == 'turnuva_agaci'
                         else adaylari_cikar(mod, sorular)),
             'benzerler': benzerler,
-            'hazirlayan': oyun.olusturan.kullanici_adi if getattr(oyun, 'olusturan', None) else L('Bir ziyaretçi ve yapay zekâ', 'A visitor, with AI') if oyun.kategori == yapay_zeka.KATEGORI else 'HangiEasy',
+            'hazirlayan': oyun.olusturan.kullanici_adi if getattr(oyun, 'olusturan', None) else 'HangiEasy',
             # Teste özel elle yazılmış bilgi bölümleri ve testin kendi verisinden cevap/açıklama listesi
             'bolumler': [] if en else test_rehberleri.BOLUMLER.get((oyun.baslik or '').strip(), []),
             'cevaplar': test_rehberleri.cevap_anahtari(mod, sorular, icerik, en=en),
@@ -3233,14 +3223,14 @@ def serve_sitemap_xml():
     """Veritabanındaki tüm testler, Hangisi oyunları ve blog yazılarıyla güncel sitemap."""
     from xml.sax.saxutils import escape as xml_escape
     sabit = ['/', '/en', '/passaparola', '/guess-valorant', '/guess-lol', '/guess-turkey',
-             '/guess-world', '/guess-word', '/hangi-yer', '/oyun-secenekleri', '/goodbye-2026', '/world-cup-2026', '/kim-he-coiner-olmak-ister', '/yilbasi', '/beni-ne-kadar-taniyorsun', '/sinif', '/kis-kupasi', '/gunun-global-oyunu', '/en/global-daily', '/all-in', '/en/all-in', '/rank', '/en/rank', '/hype-saati', '/en/hype-hour', '/canli-oda', '/en/live-room', *(['/oyun-kur', '/en/quiz-maker'] if yapay_zeka.acik() else []), '/blog', '/parti-oyunlari',
-             '/tombala', '/isim-sehir-hayvan', '/sessiz-sinema', '/5-saniye', '/ben-kimim', '/yasakli-kelime', '/sabotaj', *(['/tersine-turing'] if yapay_zeka.acik() else []),
+             '/guess-world', '/guess-word', '/hangi-yer', '/oyun-secenekleri', '/goodbye-2026', '/world-cup-2026', '/kim-he-coiner-olmak-ister', '/yilbasi', '/beni-ne-kadar-taniyorsun', '/sinif', '/kis-kupasi', '/gunun-global-oyunu', '/en/global-daily', '/all-in', '/en/all-in', '/rank', '/en/rank', '/hype-saati', '/en/hype-hour', '/canli-oda', '/en/live-room', '/blog', '/parti-oyunlari',
+             '/tombala', '/isim-sehir-hayvan', '/sessiz-sinema', '/5-saniye', '/ben-kimim', '/yasakli-kelime', '/sabotaj',
              '/turkiye-ne-kadar-biliyor', '/en/how-much-do-people-know',
              '/hangi-hikaye', '/komplike-futbol', '/hakkimizda', '/iletisim',
              '/veri-gizlilik', '/kullanici-sozlesmesi', '/aydinlatma-metni']
     adresler = [(yol, datetime(2026, 12, 22) if yol in ('/yilbasi', '/goodbye-2026', '/hangi-yer', '/oyun-secenekleri', '/parti-oyunlari') or yol in PARTI['yollar'] else None) for yol in sabit]
     adresler += [('/oyun/%d' % o.id, o.gundem_tarihi if o.gundem else None) for o in
-                 Oyun.query.filter(VITRINDE).with_entities(Oyun.id, Oyun.gundem, Oyun.gundem_tarihi).order_by(Oyun.id).all()]
+                 Oyun.query.with_entities(Oyun.id, Oyun.gundem, Oyun.gundem_tarihi).order_by(Oyun.id).all()]
     # Otomatik üretilen ince sayfalar (günün cevabı, web hikâyeleri, arşivler) noindex: sitemap'e girmez.
     adresler += [('/blog/%s' % m.slug, m.tarih) for m in BlogMakale.query.all() if m.yeterli]
     satirlar = ['<?xml version="1.0" encoding="UTF-8"?>',
@@ -3277,7 +3267,7 @@ def _kullaniciyi_tamamen_sil(kullanici):
     gunluk.GunlukSonuc.query.filter_by(kullanici_id=kullanici.id).delete()
     BildirimAbonelik.query.filter_by(kullanici_id=kullanici.id).delete()
     SoruHata.query.filter_by(kullanici_id=kullanici.id).update({'kullanici_id': None})
-    for model in (Yorum, Begeni, YanlisSoru, GoogleHesap, EtkinlikOdul, AiTest):
+    for model in (Yorum, Begeni, YanlisSoru, GoogleHesap, EtkinlikOdul):
         model.query.filter_by(kullanici_id=kullanici.id).delete()
     OyunSonuc.query.filter_by(kullanici_id=kullanici.id).update({'kullanici_id': None})
     for oyun in Oyun.query.filter_by(olusturan_id=kullanici.id).all():

@@ -103,7 +103,7 @@ def rotalari_kur(app, db, csrf, Oyun, admin_gerekli, cevap_adresleri):
             return jsonify(hata='Yetkisiz.'), 403
         if not indexnow_anahtari():
             return jsonify(hata='INDEXNOW_KEY tanımlı değil.'), 503
-        yeni = [o.id for o in Oyun.query.filter(db.or_(Oyun.kategori.is_(None), Oyun.kategori != 'Topluluk')).with_entities(Oyun.id).order_by(Oyun.id.desc()).limit(20).all()]
+        yeni = [o.id for o in Oyun.query.with_entities(Oyun.id).order_by(Oyun.id.desc()).limit(20).all()]
         yollar = (cevap_adresleri() + ['/', '/en', '/gundem', '/gunun-cevabi', '/en/daily-answers',
                                        '/turkiye-ne-kadar-biliyor', '/en/how-much-do-people-know']
                   + ['/oyun/%d' % i for i in yeni] + ['/oyun/%d' % o.id for o in gundem_sorgusu('tr').all()])

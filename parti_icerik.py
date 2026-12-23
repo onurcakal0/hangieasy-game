@@ -164,20 +164,3 @@ Zürafa|Penguen|Ahtapot|Kanguru|Kirpi|Deve|Papağan|Timsah|Koala|Kaplumbağa|Bay
 Yılbaşı ağacı=çam ağacı|Kardan adam|Kar küresi|Uçurtma|Nazar boncuğu|Bisiklet|Vapur|Kız Kulesi|Eyfel Kulesi|Galata Kulesi|Peribacası
 """)),
 }
-
-
-# Tersine Turing: herkesin kendi hayatından tek cümleyle cevaplayabileceği açık uçlu sorular
-TURING = _liste("""
-Sabah ilk iş ne yaparsın?|En son ne zaman yalan söyledin?|Issız adaya bir şey götürsen ne olurdu?|Buzdolabında şu an ne var?|Seni en çok ne sinirlendirir?
-Çocukken en çok neden korkardın?|Piyango çıksa ilk ne alırdın?|En saçma huyun ne?|Telefonunun şarjı %1, ne yaparsın?|Pazar günü nasıl geçer?
-En son neye güldün?|Hangi yemeği asla yemezsin?|Okulda en sevmediğin ders neydi?|Arabada müziği kim seçmeli?|Gece ikide aklına ne gelir?
-Komşunun en garip huyu ne?|Bir günlüğüne görünmez olsan ne yapardın?|En son hangi filme ağladın?|Otobüste yanına biri oturunca ne yaparsın?|Kahve mi çay mı, neden?
-Annenin en çok kurduğu cümle ne?|Hayatındaki en kötü saç kesimi nasıldı?|Misafir gitmiyorsa ne yaparsın?|En gereksiz satın aldığın şey ne?|Yağmurda şemsiyen yoksa ne yaparsın?
-Bir süper gücün olsa ne olurdu?|Uçakta mı otobüste mi yolculuk, neden?|En son kime kızdın?|Hangi hayvan senin karakterin?|Zaman makinesi olsa nereye giderdin?
-Kahvaltıda olmazsa olmazın ne?|Alarmı kaç kere ertelersin?|En iyi yaptığın yemek ne?|Asansörde biri konuşmaya başlarsa ne yaparsın?|Bugün canını ne sıktı?
-En sevdiğin mevsim hangisi, neden?|Kaybettiğin en değerli şey neydi?|İlk işinde ne kadar kazandın?|Evde tek kalınca ne yaparsın?|Hangi şarkı modunu hemen değiştirir?
-Toplu taşımada seni en çok ne rahatsız eder?|Doğum gününde ne istersin?|Rüyanda en son ne gördün?|Bir kuralı kaldırsan hangisi olurdu?|Sınavdan önce ne yaparsın?
-Bayramda en sevdiğin şey ne?|Diyet yaparken ilk neyi bozarsın?|Trafikte ne yaparsın?|En utandığın an neydi?|Tatil: deniz mi dağ mı, neden?
-""")
-KOD_ADLARI = ['Tilki', 'Baykuş', 'Kirpi', 'Yunus', 'Panda', 'Kartal', 'Kaplumbağa', 'Zürafa', 'Koala', 'Penguen', 'Sincap', 'Kurt', 'Flamingo', 'Ahtapot',
-              'Bukalemun', 'Kunduz', 'Leylek', 'Vaşak', 'Porsuk', 'Ceylan', 'Lama', 'Serçe', 'Fok', 'Tapir']

@@ -105,8 +105,7 @@ def rotalari_kur(app, db, Oyun):
                                poster=mutlak(poster(oyun)))
 
     def hikayeli_oyunlar(dil=None):
-        q = Oyun.query.filter(Oyun.oyun_modu.in_(HIKAYE_MODLARI), Oyun.icerik.isnot(None),
-                              db.or_(Oyun.kategori.is_(None), Oyun.kategori != 'Topluluk'))
+        q = Oyun.query.filter(Oyun.oyun_modu.in_(HIKAYE_MODLARI), Oyun.icerik.isnot(None))
         return [o for o in q.order_by(Oyun.id.desc()).all() if sayfalari_uret(o, o.dil == 'en')]
 
     @app.route('/hikayeler')

@@ -684,7 +684,6 @@
                 <div class="sb-baslik">Özel oyunlar</div>
                 <a href="/all-in" class="sb-satir"><em>🎯</em><span>All-In<small>Puanını konuya yatır</small></span><i class="sb-yeni">YENİ</i></a>
                 <a href="/canli-oda" class="sb-satir"><em>📺</em><span>Canlı oda<small>İzleyicilerinle oyna</small></span><i class="sb-yeni">YENİ</i></a>
-                {% if yapay_zeka_acik() %}<a href="/oyun-kur" class="sb-satir"><em>✨</em><span>Yapay zekâyla oyun kur</span><i class="sb-yeni">YENİ</i></a>{% endif %}
                 <a href="/beni-ne-kadar-taniyorsun" class="sb-satir"><em>💛</em><span>Beni ne kadar tanıyorsun?</span><i class="sb-yeni">YENİ</i></a>
                 <a href="/sinif" class="sb-satir"><em>🎓</em><span>Sınıf modu<small>Öğretmenler için</small></span></a>
                 {% if session.get('kullanici_adi') and not session.get('kullanici_adi').startswith('Misafir_') %}<a href="/yanlislarim" class="sb-satir"><em>📒</em><span>Yanlışlarım</span></a>{% endif %}

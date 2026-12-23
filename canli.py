@@ -337,7 +337,7 @@ def rotalari_kur(app, db, socketio, limiter, HypeSonuc, Kullanici, Oyun, Soru, o
         dil, k = dil_ayarla(), aktif_kullanici_getir()
 
         def testler():
-            q = Oyun.query.filter(Oyun.oyun_modu.in_(soru_havuzu.MODLAR), db.or_(Oyun.kategori.is_(None), Oyun.kategori != 'Topluluk'), Oyun.olusturan_id.is_(None))
+            q = Oyun.query.filter(Oyun.oyun_modu.in_(soru_havuzu.MODLAR), Oyun.olusturan_id.is_(None))
             q = q.filter(Oyun.dil == 'en') if dil == 'en' else q.filter(db.or_(Oyun.dil.is_(None), Oyun.dil != 'en'))
             return [(o.kategori or 'Diğer', o.id, o.baslik) for o in q.with_entities(Oyun.id, Oyun.baslik, Oyun.kategori).order_by(Oyun.kategori, Oyun.baslik).all()]
         secili = db.session.get(Oyun, request.args.get('test', type=int) or 0)

@@ -1,0 +1,28 @@
+name: Sunucu ayarları
+
+# Yalnızca elle başlatılır: Actions > Sunucu ayarları > Run workflow
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ayar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Google anahtarlarını yaz, WebSocket'i aç
+        uses: appleboy/ssh-action@master
+        env:
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          envs: GOOGLE_CLIENT_ID,GOOGLE_CLIENT_SECRET
+          script: |
+            set -e
+            cd ~/hangieasy-game
+            python3 scripts/sunucu_ayar.py env
+            sudo systemctl restart hangieasy
+            sudo python3 scripts/sunucu_ayar.py nginx

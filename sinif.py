@@ -95,7 +95,7 @@ def rotalari_kur(app, db, limiter, Sinif, SinifOgrenci, Oyun, Soru, oyun_icerigi
             sayilar = dict(db.session.query(SinifOgrenci.sinif_id, db.func.count(SinifOgrenci.id)).group_by(SinifOgrenci.sinif_id).all())
             siniflar = [dict(kod=s.kod, ad=s.ad or s.test, test=s.test, acik=s.acik, n=sayilar.get(s.id, 0), tarih=s.tarih)
                         for s in Sinif.query.filter_by(ogretmen_id=k.id).order_by(Sinif.id.desc()).all()]
-            testler = (Oyun.query.filter(Oyun.oyun_modu.in_(soru_havuzu.MODLAR), db.or_(Oyun.kategori.is_(None), Oyun.kategori != 'Topluluk', Oyun.olusturan_id == k.id))
+            testler = (Oyun.query.filter(Oyun.oyun_modu.in_(soru_havuzu.MODLAR))
                        .with_entities(Oyun.id, Oyun.baslik, Oyun.kategori, Oyun.olusturan_id)
                        .order_by(Oyun.kategori, Oyun.baslik).all())
             testler = [dict(id=o.id, baslik=o.baslik, kategori=o.kategori or 'Diğer', olusturan_id=o.olusturan_id) for o in testler]
