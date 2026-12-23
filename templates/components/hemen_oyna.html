@@ -1,0 +1,26 @@
+{# Ana sayfanın en üstü: tek tıkla ilk soruya giden üç test (buyume.VITRIN) #}
+{% set _v = vitrin_testleri(he_dil()) %}
+{% if _v %}
+<section class="ho" aria-label="{{ L('Hemen oyna', 'Play now') }}">
+    <h2>{{ L('Hangisinde 10/10 yaparsın?', 'Which one can you ace?') }}</h2>
+    <p>{{ L('Dokun, soru hemen başlasın. Üyelik gerekmez.', 'Tap a card and the first question starts right away. No sign-up.') }}</p>
+    <div class="ho-kartlar">
+        {% for t in _v %}<a href="/oyun/{{ t.id }}#basla"><img src="{{ t.resim }}" alt="" width="360" height="200" {{ 'fetchpriority="high"' if loop.first }}><span><b>{{ t.baslik }}</b><small>{{ t.cagri }}</small></span><i>▶ {{ L('Oyna', 'Play') }}</i></a>
+        {% endfor %}
+    </div>
+</section>
+<style>
+    main .ho { padding: 0; }
+    .ho { max-width: 1200px; margin: 22px auto 0; padding: 0 5%; box-sizing: border-box; font-family: 'Instrument Sans', system-ui, sans-serif; }
+    .ho h2 { margin: 0; color: #fff4ec; font: 900 clamp(24px, 3.6vw, 38px)/1.1 'Archivo', sans-serif; } .ho > p { margin: 6px 0 14px; color: #c9bbe6; font-size: 15px; }
+    .ho-kartlar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .ho-kartlar a { display: flex; flex-direction: column; border-radius: 18px; overflow: hidden; background: #261847; border: 1px solid #4a3580; color: #fff4ec; text-decoration: none; transition: transform .2s, border-color .2s; }
+    .ho-kartlar a:hover { transform: translateY(-3px); border-color: #ff9f1c; }
+    .ho-kartlar img { width: 100%; height: 170px; object-fit: cover; display: block; } .ho-kartlar span { padding: 13px 16px 4px; flex: 1; }
+    .ho-kartlar b { display: block; font-size: 17px; line-height: 1.25; } .ho-kartlar small { display: block; margin-top: 4px; color: #c9bbe6; font-size: 14px; }
+    .ho-kartlar i { font-style: normal; margin: 10px 16px 16px; padding: 12px; text-align: center; border-radius: 12px; background: #ff9f1c; color: #2a1300; font-weight: 800; }
+    @media (max-width: 700px) { .ho { padding: 0 16px; } .ho-kartlar { grid-template-columns: 1fr; gap: 10px; }
+        .ho-kartlar a { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; align-items: center; } .ho-kartlar img { height: 100%; min-height: 80px; } .ho-kartlar span { padding: 10px 12px; } .ho-kartlar b { font-size: 15.5px; } .ho-kartlar small { font-size: 13px; } .ho-kartlar i { margin: 0 12px 0 0; padding: 10px 12px; font-size: 14px; } }
+    @media (prefers-reduced-motion: reduce) { .ho-kartlar a { transition: none; } }
+</style>
+{% endif %}

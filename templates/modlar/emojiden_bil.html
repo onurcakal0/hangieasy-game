@@ -44,7 +44,29 @@
             <div class="eb-secenekler">${secenekler.map(c => `<button class="eb-secenek" data-c="${heKacis(c)}">${heKacis(c)}</button>`).join('')}</div>
             <div class="eb-puan" id="eb-puan"></div>`;
         alan.querySelectorAll('.eb-secenek').forEach(b => b.addEventListener('click', () => cevap(b)));
-        kilit = false; baslangic = Date.now();
+        kilit = false;
+        {% if odullu_reklam() %}ipucuSun();{% endif %}
+        sureBaslat();
+    }
+
+    {% if odullu_reklam() %}
+    // Testte bir kez: reklam izleyen oyuncu için iki yanlış şık elenir; reklam boyunca süre durur
+    let ipucuBitti = false, durus = 0;
+    function ipucuSun() {
+        if (ipucuBitti || sorular.length - sira < 2) return;
+        const buSoru = sira;
+        heReklamDugmesi('ipucu', alan.querySelector('.eb-secenekler'), L('🎬 Reklam izle: iki yanlış şıkkı ele', '🎬 Watch an ad: remove two wrong answers'), {
+            duraklat() { clearInterval(sayac); durus = Date.now(); },
+            devam() { if (!kilit && sira === buSoru) sureBaslat(baslangic + Date.now() - durus); },
+            odul() {
+                ipucuBitti = true;
+                heKaristir([...alan.querySelectorAll('.eb-secenek')].filter(b => b.dataset.c !== sorular[sira].cevap)).slice(0, 2).forEach(b => { b.disabled = true; b.style.opacity = .25; b.style.pointerEvents = 'none'; });
+            }
+        });
+    }
+    {% endif %}
+    function sureBaslat(bas) {
+        baslangic = bas || Date.now();
         clearInterval(sayac);
         sayac = setInterval(() => {
             const gecen = (Date.now() - baslangic) / 1000;

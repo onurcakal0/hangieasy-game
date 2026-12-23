@@ -1,13 +1,13 @@
 {% extends 'ozellik/temel.html' %}
-{% block baslik %}Üyeliğini tamamla{% endblock %}
+{% block baslik %}{{ L('Üyeliğini tamamla', 'Finish signing up') }}{% endblock %}
 {% block icerik %}
-<div class="oz-giris"><h1>Son bir adım</h1><p><b>{{ yeni.eposta }}</b> ile üye oluyorsun.</p></div>
+<div class="oz-giris"><h1>{{ L('Son bir adım', 'One last step') }}</h1><p>{% if he_dil() == 'en' %}You are signing up with <b>{{ yeni.eposta }}</b>.{% else %}<b>{{ yeni.eposta }}</b> ile üye oluyorsun.{% endif %}</p></div>
 {% if hata %}<p class="oz-uyari" role="alert">{{ hata }}</p>{% endif %}
 <form class="oz-kart" method="POST">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <label class="oz-alan"><span>Kullanıcı adı</span><input class="oz-girdi" name="kullanici_adi" value="{{ kadi }}" minlength="3" maxlength="20" required autocomplete="username"><small>Sıralamalarda bu ad görünür.</small></label>
-    <label class="oz-alan"><span>Doğum tarihi</span><input class="oz-girdi" type="date" name="dogum_tarihi" value="{{ request.form.get('dogum_tarihi', '') }}" required style="min-width:0;-webkit-appearance:none"></label>
-    <label class="oz-onay"><input type="checkbox" name="sartlar_kabul" required><span><a href="/kullanici-sozlesmesi" target="_blank">Kullanıcı sözleşmesini</a> ve <a href="/aydinlatma-metni" target="_blank">aydınlatma metnini</a> okudum, kabul ediyorum.</span></label>
-    <button class="oz-btn tam">Üyeliği tamamla</button>
+    <label class="oz-alan"><span>{{ L('Kullanıcı adı', 'Username') }}</span><input class="oz-girdi" name="kullanici_adi" value="{{ kadi }}" minlength="3" maxlength="20" required autocomplete="username"><small>{{ L('Sıralamalarda bu ad görünür.', 'This is the name shown on leaderboards.') }}</small></label>
+    <label class="oz-alan"><span>{{ L('Doğum tarihi', 'Date of birth') }}</span><input class="oz-girdi" type="date" name="dogum_tarihi" value="{{ request.form.get('dogum_tarihi', '') }}" required style="min-width:0;-webkit-appearance:none"></label>
+    <label class="oz-onay"><input type="checkbox" name="sartlar_kabul" required><span>{% if he_dil() == 'en' %}I have read and accept the <a href="/kullanici-sozlesmesi" target="_blank">terms of use</a> and the <a href="/aydinlatma-metni" target="_blank">data notice</a> (in Turkish).{% else %}<a href="/kullanici-sozlesmesi" target="_blank">Kullanıcı sözleşmesini</a> ve <a href="/aydinlatma-metni" target="_blank">aydınlatma metnini</a> okudum, kabul ediyorum.{% endif %}</span></label>
+    <button class="oz-btn tam">{{ L('Üyeliği tamamla', 'Create my account') }}</button>
 </form>
 {% endblock %}

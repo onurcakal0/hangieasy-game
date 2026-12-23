@@ -126,6 +126,8 @@ def rotalari_kur(app, db, csrf, limiter, Kullanici, Oyun, OyunSonuc, Yorum, Bege
         else:
             sure = None
         db.session.commit()
+        if not kullanici and not sonuc.gomulu:        # giriş yaparsa hesabına yazılır (buyume.misafir_skorunu_sahiplen)
+            session['misafir_sonuc'] = (session.get('misafir_sonuc') or [])[-19:] + [sonuc.id]
         cevap = dict(tamam=True, yuzdelik=yuzdelik_hesapla(oyun_id, birim, skor, dogru, toplam, metin, sure))
         if once is not None:
             try:
@@ -335,9 +337,6 @@ def rotalari_kur(app, db, csrf, limiter, Kullanici, Oyun, OyunSonuc, Yorum, Bege
         populer7 = (db.session.query(Oyun, db.func.count(OyunSonuc.id).label('n'))
                     .join(OyunSonuc, OyunSonuc.oyun_id == Oyun.id).filter(OyunSonuc.tarih >= sinir7)
                     .group_by(Oyun.id).order_by(db.desc('n')).limit(10).all())
-        bitis = dict(db.session.query(OyunSonuc.oyun_id, db.func.count(OyunSonuc.id)).group_by(OyunSonuc.oyun_id).all())
-        terk = sorted(((o, bitis.get(o.id, 0)) for o in Oyun.query.filter(Oyun.oynanma_sayisi >= 30).all()),
-                      key=lambda x: x[1] / (x[0].oynanma_sayisi or 1))[:10]
         begenilen = (db.session.query(Oyun, db.func.count(Begeni.id).label('n'))
                      .join(Begeni, Begeni.oyun_id == Oyun.id).group_by(Oyun.id).order_by(db.desc('n')).limit(10).all())
         veri = {
@@ -356,7 +355,7 @@ def rotalari_kur(app, db, csrf, limiter, Kullanici, Oyun, OyunSonuc, Yorum, Bege
             'gunluk_bulmaca_bugun': GunlukSonuc.query.filter(GunlukSonuc.tarih >= sinir1).count(),
             'oyun_gunluk': _gunluk_seri(oyun_gunluk, 30),
             'aktif_gunluk': _gunluk_seri(aktif_gunluk, 30),
-            'populer7': populer7, 'terk': terk, 'begenilen': begenilen,
+            'populer7': populer7, 'olcum': ek_modeller['olcum_ozeti'](), 'begenilen': begenilen,
         }
         return render_template('admin_analiz.html', v=veri)
 

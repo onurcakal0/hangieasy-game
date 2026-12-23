@@ -14,7 +14,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4362078981934571" crossorigin="anonymous"></script>
+    <script async{% if odullu_reklam() %} data-ad-frequency-hint="60s"{% if odullu_reklam() == 'test' %} data-adbreak-test="on"{% endif %}{% endif %} src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4362078981934571" crossorigin="anonymous"></script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -68,6 +68,8 @@
             border: 1px solid var(--he-line-2, #4a3580);
         }
         .md-girdi:focus { border-color: var(--he-accent, #ff9f1c); }
+        .md-reklam { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 46px; margin-top: 12px; padding: 11px 16px; border-radius: 12px; cursor: pointer; font: 800 14.5px/1.25 var(--he-f-body, sans-serif); color: #fff4ec; background: #14503a; border: 1px solid #3ddc97; }
+        .md-reklam:disabled { opacity: .6; cursor: default; }
         .md-sallan { animation: mdSallan .35s; }
         @keyframes mdSallan { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
         @media (max-width: 600px) { .md-kart { padding: 16px; } .md-ust { padding: 12px 14px; } }
@@ -203,10 +205,36 @@
         function heGunNo() { return HE_ARSIV_GUN !== null ? HE_ARSIV_GUN : heBugunNo(); }
         const HE_GIRISLI = {{ 'true' if session.get('kullanici_adi') and not session.get('kullanici_adi', '').startswith('Misafir_') else 'false' }};
         function heOdulAl(miktar) {
+            if (!HE_GIRISLI) return;
             fetch('/api/odul_al', { method: 'POST', headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ miktar: miktar || 10 }) }).catch(() => {});
+            {% if odullu_reklam() %}
+            const yer = document.querySelector('.md-sahne .butonlar');
+            if (yer) heReklamDugmesi('cift_coin', yer, L(`🎬 Reklam izle: +${miktar || 10} HE-Coin daha`, `🎬 Watch an ad: +${miktar || 10} more HE-Coin`), {
+                odul() {
+                    fetch('/api/reklam-odulu', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ miktar: miktar || 10 }) })
+                        .then(r => r.json()).then(v => yer.insertAdjacentHTML('afterend', `<p style="margin-top:12px;font-weight:800;color:#3ddc97">${v.kazanc ? `+${v.kazanc} HE-Coin 🪙` : L('Bugünkü reklam ödüllerini bitirdin.', 'No more ad rewards today.')}</p>`)).catch(() => {});
+                }
+            });
+            {% endif %}
         }
+        {% if odullu_reklam() %}
+        // yer'in arkasına "reklam izle" düğmesi koyar; reklam yoksa hiçbir şey görünmez
+        function heReklamDugmesi(ad, yer, yazi, s) {
+            let b = null;
+            heOdullu(ad, Object.assign({
+                goster(izle) {
+                    if (!yer.isConnected) return;
+                    b = document.createElement('button'); b.type = 'button'; b.className = 'md-reklam'; b.textContent = yazi;
+                    b.addEventListener('click', () => { b.disabled = true; izle(); });
+                    yer.insertAdjacentElement('afterend', b);
+                },
+                gizle() { if (b) b.remove(); }
+            }, s));
+        }
+        {% endif %}
     </script>
+    {% if odullu_reklam() %}<script src="{{ url_for('static', filename='js/odullu.js') }}"></script>{% endif %}
     {% if oyun.oyun_modu in ('kariyer_yolu', 'dortlu_gruplar', 'gunun_ulkesi') %}
     <script>
     /* Günlük bulmaca: süre, yerel seri, sunucuya sonuç, sıralama paneli */
@@ -307,6 +335,13 @@
     </script>
     {% endif %}
     {% block mod_js %}{% endblock %}
+    <script>
+    // Adresin sonunda #basla varsa giriş ekranı atlanır, ilk soru hemen gelir
+    if (location.hash === '#basla') document.addEventListener('DOMContentLoaded', () => {
+        const b = document.querySelector('#cs-basla, #eb-basla, #sp-basla, #lt-basla, #hy-basla');
+        if (b) b.click();
+    });
+    </script>
 
     {% include 'components/meydan_okuma.html' %}
     {% include 'components/test_hakkinda.html' %}

@@ -55,6 +55,27 @@ def _kisilik(baslik, kapak, aciklama, tanitim, sonuclar, sorular, bolum, paragra
 
 
 # ---------------------------------------------------------------------------
+# SPOR
+# ---------------------------------------------------------------------------
+_secmeli('Türk Futbol Tarihi: 10/10 Zor', 'Spor', 'turk_futbol',
+         'Süper Lig, Avrupa geceleri ve millî takım: 10 soruda Türk futbolunun hafızası sınanıyor.',
+         'Kulüplerin ve millî takımın unutulmaz anlarından seçilmiş, taraftar hafızası isteyen 10 soru.', '''
+Hakan Şükür 2002 Dünya Kupası üçüncülük maçında golünü kaçıncı saniyede attı? | 11. saniye | 25. saniye | 38. saniye | 52. saniye | Güney Kore'ye atılan bu gol, Dünya Kupası tarihinin en hızlı golüdür.
+Galatasaray 2000 UEFA Kupası'nı hangi şehirde kaldırdı? | Kopenhag | Monako | Rotterdam | Lizbon | Arsenal'i penaltılarda 4-1 yendi.
+Galatasaray'ın 2000 Süper Kupa finalinde Real Madrid'e attığı iki golün sahibi kim? | Mário Jardel | Hakan Şükür | Gheorghe Hagi | Ümit Davala | İkinci gol altın goldü ve maçı 2-1 bitirdi.
+Beşiktaş hangi sezonda ligi hiç yenilmeden şampiyon bitirdi? | 1991-92 | 1989-90 | 1994-95 | 2002-03 | Takımın başında İngiliz teknik direktör Gordon Milne vardı.
+Bursaspor 2009-10 sezonunda şampiyon olurken takımı kim çalıştırıyordu? | Ertuğrul Sağlam | Samet Aybaba | Bülent Korkmaz | Hikmet Karaman | Bursaspor, şampiyon olan beşinci kulüp oldu.
+Süper Lig'de bir sezonda 39 gol atarak rekor kıran futbolcu kim? | Tanju Çolak | Metin Oktay | Hakan Şükür | Mario Gomez | Rekor 1987-88 sezonunda Galatasaray formasıyla geldi.
+Euro 2008 çeyrek finalinde Hırvatistan'a 120+2. dakikada golü kim attı? | Semih Şentürk | Nihat Kahveci | Arda Turan | Tuncay Şanlı | Maç 1-1 bitti, Türkiye penaltılarla yarı finale çıktı.
+2002 Dünya Kupası çeyrek finalinde Senegal'e altın golü kim attı? | İlhan Mansız | Hasan Şaş | Ümit Davala | Emre Belözoğlu | Gol 94. dakikada geldi ve Türkiye yarı finale yükseldi.
+Fenerbahçe 2007-08 Şampiyonlar Ligi'nde son 16 turunda kimi eledi? | Sevilla | Chelsea | Inter | PSV Eindhoven | Sevilla'yı deplasmanda penaltılarla eledi; çeyrek finalde Chelsea'ye elendi.
+Trabzonspor ilk lig şampiyonluğunu hangi sezonda kazandı? | 1975-76 | 1971-72 | 1979-80 | 1983-84 | Şampiyonluğu İstanbul dışına götüren ilk takım oldu.
+''', 'Türk futbolunun dönüm noktaları', [
+             "Türk futbolunun en parlak dönemi 2000'lerin başıdır. Galatasaray 2000'de UEFA Kupası'nı ve Süper Kupa'yı kazandı, millî takım da iki yıl sonra Dünya Kupası üçüncüsü oldu.",
+             "Ligde şampiyonluk uzun süre İstanbul'da kaldı. Trabzonspor 1976'da bu düzeni bozdu; Bursaspor 2010'da, Başakşehir 2020'de şampiyonlar listesine katıldı."])
+
+
+# ---------------------------------------------------------------------------
 # ARABA & MOTOR SPORLARI
 # ---------------------------------------------------------------------------
 ARABA = 'Araba & Motor Sporları'

@@ -3,6 +3,12 @@ name: Sunucu ayarları
 # Yalnızca elle başlatılır: Actions > Sunucu ayarları > Run workflow
 on:
   workflow_dispatch:
+    inputs:
+      odullu_reklam:
+        description: Ödüllü reklam (acik yalnızca Google onayından sonra)
+        type: choice
+        options: [degistirme, kapali, test, acik]
+        default: degistirme
 
 permissions: {}
 
@@ -15,11 +21,12 @@ jobs:
         env:
           GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
           GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          ODULLU_REKLAM: ${{ inputs.odullu_reklam }}
         with:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
-          envs: GOOGLE_CLIENT_ID,GOOGLE_CLIENT_SECRET
+          envs: GOOGLE_CLIENT_ID,GOOGLE_CLIENT_SECRET,ODULLU_REKLAM
           script: |
             set -e
             cd ~/hangieasy-game

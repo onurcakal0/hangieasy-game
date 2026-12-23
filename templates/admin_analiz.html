@@ -17,6 +17,27 @@
         <h1>Analiz paneli</h1>
         <p class="alt">Aktif kullanıcı: o dönemde en az bir test bitiren ya da günlük bulmaca çözen giriş yapmış üye. Bitirme verisi bu özellik eklendiği günden itibaren toplanıyor.</p>
 
+        <div class="bolum">
+            <h2>🧍 Gerçek insanlar (son 14 gün)</h2>
+            <p class="alt" style="margin-bottom:14px">Yalnızca sayfaya dokunan ya da kaydıran ziyaretçiler sayılır; botlar ayrı durur. Bu ölçüm 24 Aralık 2026'da başladı.</p>
+            <div class="kartlar">
+                {% set o = v.olcum.toplam %}
+                <div class="k"><b>{{ o.insan }}</b><span>Günlük ziyaretçilerin toplamı</span></div>
+                <div class="k mavi"><b>{{ o.test }}</b><span>Test sayfasında etkileşim</span></div>
+                <div class="k mavi"><b>{{ o.oyna }}</b><span>Oynamaya başlayan</span></div>
+                <div class="k yesil"><b>{{ o.bitir }}</b><span>Bitiren</span></div>
+                <div class="k pembe"><b>{{ o.paylas }}</b><span>Skorunu paylaşan</span></div>
+                <div class="k pembe"><b>{{ o.google }}</b><span>Google düğmesine basan</span></div>
+                <div class="k"><b>{{ o.bot }}</b><span>Botların test açması</span></div>
+            </div>
+            <div class="iki">
+                <div style="overflow-x:auto"><table><tr><th>Gün</th><th class="sag">İnsan</th><th class="sag">Test</th><th class="sag">Oynayan</th><th class="sag">Bitiren</th><th class="sag">Bot</th></tr>
+                {% for g in v.olcum.gunler %}<tr><td>{{ g.gun }}</td><td class="sag">{{ g.insan }}</td><td class="sag">{{ g.test }}</td><td class="sag">{{ g.oyna }}</td><td class="sag">{{ g.bitir }}</td><td class="sag">{{ g.bot }}</td></tr>{% endfor %}</table></div>
+                <div style="overflow-x:auto"><table><tr><th>Nereden geldi</th><th class="sag">İnsan</th><th class="sag">Oynayan</th><th class="sag">Bitiren</th></tr>
+                {% for ad, k in v.olcum.kaynaklar %}<tr><td>{{ ad }}</td><td class="sag">{{ k.insan }}</td><td class="sag">{{ k.oyna }}</td><td class="sag">{{ k.bitir }}</td></tr>{% endfor %}</table></div>
+            </div>
+        </div>
+
         <div class="kartlar">
             <div class="k"><b>{{ v.gau }}</b><span>Günlük aktif üye (24 sa)</span></div>
             <div class="k mavi"><b>{{ v.hau }}</b><span>Haftalık aktif üye</span></div>
@@ -24,7 +45,7 @@
             <div class="k pembe"><b>{{ v.gunluk_bulmaca_bugun }}</b><span>Günlük bulmaca (24 sa)</span></div>
             <div class="k"><b>{{ '{:,}'.format(v.kullanici) }}</b><span>Toplam üye</span></div>
             <div class="k mavi"><b>{{ '{:,}'.format(v.test) }}</b><span>Test ({{ v.kullanici_testi }} üye testi)</span></div>
-            <div class="k"><b>{{ '{:,}'.format(v.oynanma) }}</b><span>Toplam açılma</span></div>
+            <div class="k"><b>{{ '{:,}'.format(v.oynanma) }}</b><span>Eski sayaç (24 Aralık öncesi botlar dahil)</span></div>
             <div class="k yesil"><b>{{ '{:,}'.format(v.bitirme) }}</b><span>Kayıtlı bitirme</span></div>
             <div class="k mavi"><b>{{ v.gomulu }}</b><span>Gömülü oynanma</span></div>
             <div class="k pembe"><b>{{ v.begeni }}</b><span>Beğeni</span></div>
@@ -56,10 +77,10 @@
                 {% else %}<p class="bos">Henüz veri yok.</p>{% endif %}
             </div>
             <div class="bolum">
-                <h2>🚪 En çok yarıda bırakılanlar <small style="color:#9584b8;font-weight:600">(≥30 açılma)</small></h2>
-                {% if v.terk %}
-                <table><tr><th>Test</th><th class="sag">Açılma</th><th class="sag">Bitirme</th></tr>
-                {% for o, n in v.terk %}<tr><td><a href="{{ url_for('test_istatistik', oyun_id=o.id) }}">{{ o.baslik }}</a></td><td class="sag">{{ o.oynanma_sayisi }}</td><td class="sag">{{ n }}</td></tr>{% endfor %}
+                <h2>🚪 Testlerde nerede bırakıyorlar? <small style="color:#9584b8;font-weight:600">(14 gün)</small></h2>
+                {% if v.olcum.testler %}
+                <table><tr><th>Test</th><th class="sag">Giren</th><th class="sag">Oynayan</th><th class="sag">Bitiren</th></tr>
+                {% for t in v.olcum.testler %}<tr><td><a href="{{ url_for('test_istatistik', oyun_id=t.id) }}">{{ t.ad }}</a></td><td class="sag">{{ t.test }}</td><td class="sag">{{ t.oyna }}</td><td class="sag">{{ t.bitir }}</td></tr>{% endfor %}
                 </table>
                 {% else %}<p class="bos">Henüz veri yok.</p>{% endif %}
             </div>

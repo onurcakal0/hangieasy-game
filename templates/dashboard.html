@@ -583,6 +583,9 @@
             letter-spacing: 0.5px;
         }
             .kart-link { color: inherit; text-decoration: none; }
+            .oyun-karti { position: relative; }
+            .kart-detay { position: absolute; top: 10px; right: 10px; z-index: 3; width: 40px; height: 40px; border-radius: 50%; border: 0; cursor: pointer; font: 900 20px/1 sans-serif; color: #fff4ec; background: rgba(26, 16, 51, .82); }
+            .kart-detay:hover { background: #ff9f1c; color: #2a1300; }
 </style>
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4362078981934571" crossorigin="anonymous"></script>
@@ -832,6 +835,7 @@
 
 
 
+    {% include 'components/hemen_oyna.html' %}
     {% include 'components/yilbasi_serit.html' %}
     {% include 'components/yeni_oyunlar.html' %}
 
@@ -875,12 +879,13 @@
                                  data-link-vs="{{ url_for('duello_kur', oyun_id=oyun.id) }}"
                                  data-link-yayin="{{ url_for('yayin_baslat', oyun_id=oyun.id) }}"
                                  data-oyun-modu="{{ oyun.oyun_modu }}"
-                                 onclick="modalAc(this)">
+                                 onclick="kartaTikla(event, this)">
                                  
                                 <img src="{{ oyun.resim_url }}" alt="{{ oyun.baslik }}" class="oyun-resmi" loading="lazy">
+                                <button type="button" class="kart-detay" aria-label="{{ oyun.baslik }}: ayrıntılar ve diğer oynama seçenekleri">⋯</button>
                                 <div class="kart-icerik">
                                     <div class="kategori-etiketi">{{ oyun.kategori }} • {{ oyun.oyun_modu|upper }}</div>
-                                    <h3 class="kart-baslik"><a class="kart-link" href="{{ url_for('oyun_sayfasi', oyun_id=oyun.id) }}" onclick="event.preventDefault()">{{ oyun.baslik }}</a></h3>
+                                    <h3 class="kart-baslik"><a class="kart-link" href="{{ url_for('oyun_sayfasi', oyun_id=oyun.id) }}">{{ oyun.baslik }}</a></h3>
                                     <p class="kart-aciklama">{{ oyun.aciklama }}</p>
                                 </div>
                             </div>
@@ -1022,6 +1027,14 @@
         });
 
         // --- MODAL (ÖNİZLEME) MOTORU ---
+        // Karta dokununca doğrudan ilk soru; ⋯ düğmesi ayrıntı penceresini açar
+        function kartaTikla(e, kart) {
+            if (e.target.closest('.kart-detay')) return modalAc(kart);
+            const adres = kart.dataset.linkTek + '#basla', link = e.target.closest('a');
+            if (link) { link.href = adres; return; }     // yeni sekmede açma kısayolları çalışsın
+            location.href = adres;
+        }
+
         function modalAc(element) {
             document.getElementById('modal-baslik').innerText = element.getAttribute('data-baslik');
             document.getElementById('modal-aciklama').innerText = element.getAttribute('data-aciklama');

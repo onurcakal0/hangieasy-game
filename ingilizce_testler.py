@@ -129,11 +129,55 @@ CEVIRI = {
         ['It is known for its cone shape.', 'It has a wide mouth and a pouring lip.', 'It is used to grow bacteria.', 'Adjusting the air hole changes the heat of the flame.', 'It enlarges the image with lenses.', 'It releases liquid drop by drop in a titration.', 'It is used to measure the volume of liquids.', 'It is used to crush solids into powder.', 'It separates two liquids that do not mix.', 'It spins fast to separate mixtures by density.', 'It measures volumes as small as a millionth of a litre.', 'It withstands very high temperatures.']),
 }
 
+# Yalnızca /en testleri: IKI_DILLI'ye girmez, çünkü o havuzun değişmesi günün Global Oyunu ile Hype Saati sorularını gün ortasında değiştirir
+EK_CEVIRI = {
+    'Bu Köpeğin Irkı Ne?': ('What Breed Is This Dog?', 'Animals', 'From corgis to Kangals: name the breed in each real photo.',
+        'What breed is the dog in the photo?',
+        ('How to tell breeds apart', 'Look at the ears, the tail and the length of the legs before the colour. Spitz breeds such as the Shiba Inu and Akita curl their tails over the back, while herding and hunting breeds usually carry them low.'),
+        'Kangal|Shiba İnu=Shiba Inu|Beagle|Rottweiler|Golden Retriever|Alman çoban köpeği=German Shepherd|Pembroke Welsh Corgi|Sibirya kurdu=Siberian Husky|Border Collie|Pug|Akita|Doberman|Dachshund|Dalmaçyalı=Dalmatian|Chihuahua',
+        ['It is named after the Kangal district of Sivas, Turkey.', 'It was bred to bring back birds shot by hunters.', 'Bred to pull sleds, it can have eyes of two different colours.', 'It was the dog of Chinese emperors.', 'It was the favourite breed of Queen Elizabeth II.', 'Its name means badger dog in German.', 'It is considered one of the most intelligent breeds.', 'Its spots appear after birth.', 'It is the smallest dog breed in the world.', 'It works in police and search and rescue teams.', 'It is the face of the famous Doge meme.', 'Its sense of smell earns it jobs at airports.']),
+    'İlginç Hayvanlar: Bu Hayvanın Adı Ne?': ('Name This Unusual Animal', 'Animals', 'Axolotls, okapis and pangolins: do you know their names?',
+        'What is this animal called?',
+        ('Strange looks, good reasons', 'Unusual features usually solve a problem. Big ears release heat in the desert, scales protect against bites and fins shaped like ears steer in the deep sea. Think about where the animal lives and the name often follows.'),
+        'Aksolotl=Axolotl|Fennek tilkisi=Fennec fox|Vombat=Wombat|Dumbo ahtapotu=Dumbo octopus|Kapibara=Capybara|Pangolin|Quokka|Çizgili sırtlan=Striped hyena|Ornitorenk=Platypus|Koala|Kızıl panda=Red panda|Okapi|Tapir|Mirket=Meerkat|Narval=Narwhal',
+        ['It can regrow a lost leg.', 'It is the largest rodent in the world.', 'It rolls into a ball when in danger.', 'The smallest fox species, it lives in the Sahara.', 'It is not a close relative of the giant panda.', 'Famous for a face that seems to smile, it lives in Australia.', 'It is one of the few mammals that lay eggs.', 'It looks like a zebra but is related to the giraffe.', 'Its long horn is really a tooth.', 'One member of the group always stands guard.', 'It ranges from North Africa to India.', 'It swims in the deep sea with fins that look like ears.']),
+    'Bu Ünlü Tabloyu Kim Yaptı?': ('Who Painted This Famous Painting?', 'Culture', 'Twelve famous paintings, one question: whose brush was it?',
+        'Who painted this?',
+        ('Recognising a hand', 'Painters repeat themselves. Vermeer lights his rooms from a window on the left, Klimt uses real gold, Seurat builds everything from dots and van Gogh lets the brushstrokes swirl.'),
+        "Leonardo da Vinci|Johannes Vermeer|Caravaggio|Eugène Delacroix|Vincent van Gogh|Katsushika Hokusai|Osman Hamdi Bey|Edvard Munch|Rembrandt|Raffaello=Raphael|Caspar David Friedrich|Gustav Klimt|Sandro Botticelli|Claude Monet|Georges Seurat",
+        ['It became world famous when it was stolen from the Louvre in 1911.', 'The Starry Night was painted at Saint-Rémy, where the artist was being treated.', 'There is more than one version of The Scream.', 'Girl with a Pearl Earring hangs in the Mauritshuis in The Hague.', 'Real gold leaf was used in The Kiss.', 'The Birth of Venus is in the Uffizi Gallery in Florence.', 'The first version of The Tortoise Trainer, from 1906, is in the Pera Museum in Istanbul.', 'The Great Wave is a woodblock print with Mount Fuji in the background.', 'Liberty Leading the People is about the July Revolution of 1830.', 'Wanderer above the Sea of Fog is a symbol of Romanticism.', 'It is made of thousands of small dots, a technique called pointillism.', 'Plato and Aristotle walk side by side in the centre of The School of Athens.']),
+    'Egzotik Meyveleri Tanı': ('Name This Exotic Fruit', 'Food', 'Durian, rambutan, kiwano: how many can you name?',
+        'What is this fruit called?',
+        ('Peel first', 'The skin is the best clue. Hairy, spiky, scaly or smooth already separates most tropical fruits, and a cut surface settles the rest: a star shape can only be one fruit.'),
+        'Rambutan|Guava|Ejder meyvesi=Dragon fruit|Kumkuat=Kumquat|Durian|Çarkıfelek meyvesi=Passion fruit|Papaya|Liçi=Lychee|Longan|Demirhindi=Tamarind|Karambola=Star fruit|Mangostan=Mangosteen|Kivano=Kiwano|Guanabana=Soursop|Jak meyvesi=Jackfruit',
+        ['Its name comes from the Malay word for hair.', 'Its smell gets it banned from many hotels and trains.', 'It is the fruit of a cactus.', 'Cut across, it forms a star.', 'White segments hide inside a thick purple rind.', 'It has a rough pinkish red skin.', 'Its tart, seedy pulp is eaten with a spoon.', 'Its enzyme papain is used to tenderise meat.', 'It has more vitamin C than an orange.', 'It is the largest fruit that grows on a tree.', 'It is a spiky orange melon.', 'Ottoman cooks made a cold drink from it.']),
+    'Efsane Arabaları Tanı': ('Name That Classic Car', 'Cars', 'Beetle, Mini, Countach: name the classic in each photo.',
+        'Which car model is this?',
+        ('Shape over badge', 'Classic cars were drawn by hand, so the outline is as good as a signature. Look at the doors, the headlights and where the engine sits: gullwing doors, round eyes or a long bonnet narrow it down fast.'),
+        'Ford Model T|Mini|Jaguar E-Type|Porsche 911|Volkswagen Beetle|Trabant|Citroën 2CV|Toyota Corolla|Fiat 500|Ford Mustang|Lada Niva|Ferrari F40|Mercedes-Benz 300 SL|Lamborghini Countach|Chevrolet Corvette',
+        ['More than 15 million were built.', 'More than 21 million were built, with the engine in the back.', 'Mounting the engine sideways freed up space inside.', 'The small Italian dates from 1957.', 'It was designed to cross a field without breaking a basket of eggs.', 'It was a symbol of East Germany.', 'Enzo Ferrari is said to have called it the most beautiful car ever made.', 'Its shape has changed very little since 1963.', 'Its doors open upwards like scissors.', 'It was a huge hit when it came out in 1964.', 'It is famous for its gullwing doors.', 'It is America’s most famous sports car.']),
+    'Bu Yarış Pisti Hangi Ülkede?': ('Which Country Is This Race Track In?', 'Sports', 'Spa, Suzuka, Interlagos: match each circuit to its country.',
+        'Which country is this race track in?',
+        ('Reading a circuit', 'Look past the asphalt. Dunes, forests, harbours and skyscrapers give the location away, and so do the kerb colours, which often match the national flag.'),
+        'İtalya=Italy|Macaristan=Hungary|Birleşik Krallık=United Kingdom|Singapur=Singapore|ABD=United States|Meksika=Mexico|Belçika=Belgium|Almanya=Germany|Japonya=Japan|Hollanda=Netherlands|Monaco|Birleşik Arap Emirlikleri=United Arab Emirates|Brezilya=Brazil|Türkiye=Turkey|Kanada=Canada',
+        ['Opened in 1922, it is known as the Temple of Speed.', 'The first Formula 1 World Championship race was held here in 1950.', 'It is famous for the Eau Rouge corner.', 'It is a figure of eight that crosses over itself.', 'It is set up on the city streets.', 'It is officially named after the Brazilian driver José Carlos Pace.', 'Its first Formula 1 race was in 2005.', 'Its old layout is called the Green Hell.', 'It lies among the dunes and has banked corners.', 'It hosted the first night race in 2008.', 'It hosts the last race of the season.', 'The track in Austin starts with a steep climb.']),
+    'Bu Enstrümanın Adı Ne?': ('Name This Musical Instrument', 'Music', 'Oboe or bassoon? Name the instrument in each photo.',
+        'What is this instrument called?',
+        ('Find where the sound starts', 'Every instrument is a string, a column of air or a surface being struck. Work out which one it is, then compare size: within a family, bigger almost always means lower.'),
+        'Obua=Oboe|Arp=Harp|Timpani|Saksafon=Saxophone|Fagot=Bassoon|Viyola=Viola|Akordeon=Accordion|Ksilofon=Xylophone|Çello=Cello|Banjo|Klarnet=Clarinet|Tuba|Trompet=Trumpet|Trombon=Trombone|Korno=French horn',
+        ['Orchestras usually tune to the A played by the oboe.', 'Unfolded, its tube would be about two and a half metres long.', 'It has four strings and is played sitting down.', 'A concert harp has 47 strings and seven pedals.', 'It has the lowest voice of the brass family.', 'Notes are changed by moving the slide.', 'Adolphe Sax invented it in the 1840s. It is made of brass but counts as a woodwind.', 'The right hand stays inside the bell while playing.', 'Air from the bellows makes metal reeds vibrate.', 'Its wooden bars are struck with mallets.', 'Its body is covered with a tight skin, like a drum.', 'These large copper drums can be tuned to specific notes.']),
+    '2026 Dünya Kupası Stadyumlarını Tanı': ('Name That 2026 World Cup Stadium', 'Sports', 'Twelve stadiums from the 2026 World Cup, seen from outside and above.',
+        'Which 2026 World Cup stadium is this?',
+        ('Look at the roof', 'Most of these stadiums give themselves away from the top: a cable roof in Vancouver, eight sliding petals in Atlanta, a translucent canopy in Los Angeles and a grassy volcano in Guadalajara.'),
+        'MetLife Stadyumu=MetLife Stadium|Soldier Field|BBVA Stadyumu=Estadio BBVA|AT&T Stadyumu=AT&T Stadium|SoFi Stadyumu=SoFi Stadium|Lumen Field|Akron Stadyumu=Estadio Akron|BMO Field|Mercedes-Benz Stadyumu=Mercedes-Benz Stadium|Azteca Stadyumu=Estadio Azteca|BC Place|Rose Bowl|Arrowhead Stadyumu=Arrowhead Stadium|Hard Rock Stadyumu=Hard Rock Stadium',
+        ['The final was played here on 19 July 2026.', 'Opened in 2020, its translucent roof also covers the plaza next to the pitch.', 'It is known for its retractable roof and the giant screen hanging over the pitch.', 'The finals of 1970 and 1986 were played here, and so was the opening match of 2026.', 'The roof of this Vancouver stadium hangs from cables.', 'The Seattle stadium is famous for its noisy crowd.', 'The roof of this Atlanta stadium is made of eight pieces.', 'A canopy on four masts covers the stands of this stadium near Miami.', 'In Kansas City, it holds the noise record for open-air stadiums at 142.2 decibels.', 'This stadium near Guadalajara sits on a grassy hill that looks like a volcano.', 'In Monterrey, the Cerro de la Silla mountain can be seen from the stands.', 'The Toronto stadium was enlarged with temporary stands for the tournament.']),
+}
+
 TESTLER, BOLUMLER, IKI_DILLI = [], {}, []
 for _p in _r._PAKETLER:
-    if _p['baslik'] not in CEVIRI:
+    if _p['baslik'] not in CEVIRI and _p['baslik'] not in EK_CEVIRI:
         continue
-    _ad, _kat, _ac, _soru, _bolum, _soz, _notlar = CEVIRI[_p['baslik']]
+    _ad, _kat, _ac, _soru, _bolum, _soz, _notlar = CEVIRI.get(_p['baslik']) or EK_CEVIRI[_p['baslik']]
     _soz = _s(_soz)
     _sorular = _p['icerik']['sorular']
     assert len(_notlar) == len(_sorular), (_p['baslik'], len(_notlar), len(_sorular))
@@ -142,5 +186,7 @@ for _p in _r._PAKETLER:
     TESTLER.append(dict(baslik=_ad, oyun_modu='coktan_secmeli', kategori=_kat, aciklama=_ac, resim=_p['resim'], dil='en',
                         icerik=dict({k: v for k, v in _p['icerik'].items() if k not in ('sorular', 'tanitim')}, sorular=_en)))
     BOLUMLER[_ad] = [(_bolum[0], [_bolum[1]])]
+    if _p['baslik'] in EK_CEVIRI:
+        continue
     IKI_DILLI += [dict(tr=a, en=b, resim=a['resim'], test=_p['baslik'], test_en=_ad, kategori=_p['kategori'], kategori_en=_kat)
                   for a, b in zip(_sorular, _en)]

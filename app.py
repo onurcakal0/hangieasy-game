@@ -376,6 +376,8 @@ BildirimAbonelik = bildirim.modelleri_tanimla(db)
 import topluluk
 OyunSonuc, Yorum, Begeni = topluluk.modelleri_tanimla(db)
 OyunSure = OyunSonuc.Sure
+import buyume
+OlcumSayac = buyume.modelleri_tanimla(db)
 import milyoner
 MilyonerSonuc, MilyonerAktif = milyoner.modelleri_tanimla(db)
 import lig
@@ -651,6 +653,7 @@ NOINDEX_ENDPOINTLER = {
     'admin_analiz', 'cevrimdisi', 'hangi_yer_kaynaklar', 'haftalik_eposta_iptal', 'haftalik_eposta_onizleme',
     'parti_masasi', 'parti_gir', 'yanlislarim', 'google_giris', 'google_donus', 'google_tamamla', 'tani_coz', 'tani_sonuclar',
     'sinif_ogrenci', 'sinif_panel', 'sinif_indir', 'admin_hatalar', 'canli_sayfa', 'canli_gir',
+    'video_adresi', 'video_adresi_en', 'oyun_siralama',
 }
 
 
@@ -2067,8 +2070,11 @@ def oyun_sayfasi(oyun_id):
         'turnuva_agaci': 'modlar/turnuva_agaci.html',
         'hangi_yer': 'modlar/hangi_yer.html',
     }
-    oyun.oynanma_sayisi = db.func.coalesce(Oyun.oynanma_sayisi, 0) + 1   # sayımı veritabanı yapar: aynı anda girenler kaybolmaz
-    db.session.commit()
+    if buyume.bot_mu():
+        BUYUME['say']('bot')          # botlar oynanma sayısına girmez
+    else:
+        oyun.oynanma_sayisi = db.func.coalesce(Oyun.oynanma_sayisi, 0) + 1   # sayımı veritabanı yapar: aynı anda girenler kaybolmaz
+        db.session.commit()
     g.he_dil = oyun.dil or 'tr'
     icerik = _oyun_icerigi(oyun)
     if oyun.oyun_modu == hangi_yer.MOD:      # cevaplar (konum, yıl) sayfaya yazılmaz
@@ -2152,9 +2158,10 @@ def _gunluk_oyun_listesi(dil):
 
 
 bildirim.rotalari_kur(app, db, BildirimAbonelik, limiter, csrf, _gunluk_bildirim_url, _gunluk_oyun_listesi)
+BUYUME = buyume.rotalari_kur(app, db, csrf, limiter, ADMIN_KULLANICI, ODUL_UST_SINIR, OlcumSayac, Oyun, OyunSonuc, Kullanici, aktif_kullanici_getir)
 TOPLULUK = topluluk.rotalari_kur(app, db, csrf, limiter, Kullanici, Oyun, OyunSonuc, Yorum, Begeni,
                                  aktif_kullanici_getir, admin_gerekli, ADMIN_KULLANICI, oyun_sayfasi,
-                                 {'GunlukSonuc': gunluk.GunlukSonuc, 'BildirimAbonelik': BildirimAbonelik})
+                                 {'GunlukSonuc': gunluk.GunlukSonuc, 'BildirimAbonelik': BildirimAbonelik, 'olcum_ozeti': BUYUME['ozet']})
 import haftalik
 haftalik.rotalari_kur(app, db, csrf, limiter, Kullanici, Oyun, OyunSonuc, gunluk.GunlukSonuc, gunluk.kullanici_ozeti,
                       aktif_kullanici_getir, send_email_via_resend)
@@ -2670,6 +2677,7 @@ def _oyunu_tamamen_sil(oyun):
     Soru.query.filter_by(oyun_id=oyun.id).delete()
     Istatistik.query.filter_by(oyun_id=oyun.id).delete()
     gunluk.GunlukSonuc.query.filter_by(oyun_id=oyun.id).delete()
+    OlcumSayac.query.filter_by(oyun_id=oyun.id).delete(synchronize_session=False)
     for model in (OyunSure, OyunSonuc, Yorum, Begeni, YanlisSoru):
         model.query.filter_by(oyun_id=oyun.id).delete()
     DuelloOdasi.query.filter_by(oyun_id=oyun.id).delete()
@@ -2679,7 +2687,7 @@ def _oyunu_tamamen_sil(oyun):
 def _sonraki_sayfa():
     """Girişten önce açılmak istenen sayfa (oturumda saklanır). Yalnızca bilinen iç adresler kabul edilir."""
     adres = session.pop('sonra', None)
-    return adres if adres == '/yilbasi/kur' else None
+    return adres if adres and re.fullmatch(r'/yilbasi/kur|/oyun/\d{1,9}/siralama', adres) else None
 
 
 @app.route('/kayit', methods=['GET', 'POST'])

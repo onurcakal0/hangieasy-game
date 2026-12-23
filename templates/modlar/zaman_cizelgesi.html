@@ -87,13 +87,36 @@
         siradaki();
     }
 
+    {% if odullu_reklam() %}
+    // Son can kalınca reklam hazırlanır; canlar bitince oyuncu isterse reklam izleyip bir can alır (oyunda bir kez)
+    let canReklami = null, canKullanildi = false, canIstendi = false, canVerildi = false;
+    function canHazirla() {
+        if (canIstendi) return; canIstendi = true;
+        heOdullu('ek_can', { goster(izle) { canReklami = izle; }, odul() { canVerildi = true; },
+            gizle() { canReklami = null; if (!canKullanildi) return; if (canVerildi) { can = 1; aktif = deste.shift(); ciz(); } else bitir(); } });
+    }
+    function canTeklifi() {
+        canKullanildi = true; ciz();
+        document.querySelectorAll('.zc-yuva').forEach(b => b.remove());
+        document.getElementById('zc-ust-alan').innerHTML = `<div class="zc-son"><h2 style="font-size:24px">${L('Canların bitti', 'Out of lives')}</h2>
+            <button type="button" class="md-reklam" id="zc-izle">${L('🎬 Reklam izle: +1 can', '🎬 Watch an ad: +1 life')}</button>
+            <div class="butonlar"><button type="button" class="md-btn ikincil" id="zc-bitir">${L('Oyunu bitir', 'Finish the game')}</button></div></div>`;
+        document.getElementById('zc-izle').addEventListener('click', e => { e.target.disabled = true; canReklami(); });
+        document.getElementById('zc-bitir').addEventListener('click', bitir);
+    }
+    {% endif %}
     function siradaki() {
+        {% if odullu_reklam() %}
+        if (can === 1) canHazirla();
+        if (can <= 0 && deste.length && canReklami && !canKullanildi) return canTeklifi();
+        {% endif %}
         if (can <= 0 || !deste.length) return bitir();
         aktif = deste.shift();
         ciz();
     }
 
     function bitir() {
+        if (bitti) return;
         bitti = true;
         ciz();
         document.getElementById('zc-ust-alan').innerHTML = `

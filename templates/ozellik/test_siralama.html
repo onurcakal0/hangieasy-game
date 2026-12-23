@@ -1,0 +1,21 @@
+{% extends 'ozellik/temel.html' %}
+{% block baslik %}{{ oyun.baslik }}: {{ L('Sıralama', 'Leaderboard') }}{% endblock %}
+{% block stil %}<style>
+    .ts-liste { list-style: none; display: grid; gap: 6px; }
+    .ts-liste li { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto auto; gap: 12px; align-items: center; padding: 11px 14px; border-radius: 12px; background: #150d2b; color: #fff4ec; }
+    .ts-liste li.ben { outline: 2px solid #ff9f1c; }
+    .ts-liste i { font-style: normal; font-weight: 900; color: #c9bbe6; } .ts-liste li:nth-child(1) i { color: #ffcf5a; }
+    .ts-liste a { color: #fff4ec !important; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ts-liste span { color: #c9bbe6; font-size: 14px; font-variant-numeric: tabular-nums; } .ts-liste b { font-variant-numeric: tabular-nums; }
+</style>{% endblock %}
+{% block icerik %}
+<div class="oz-giris"><h1>🏆 {{ oyun.baslik }}</h1>
+    <p>{% if benim %}{{ L('Skorun kaydedildi: %d kişi arasında %d. sıradasın.'|format(n, benim.sira), 'Your score is saved: you are #%d of %d.'|format(benim.sira, n)) }}{% else %}{{ L('Her üyenin en iyi sonucu. Doğrusu çok olan önde, eşitlikte puanı yüksek olan.', 'Best result of each member. Most correct answers first, then highest score.') }}{% endif %}</p></div>
+<section class="oz-kart">
+    {% if liste %}<ol class="ts-liste">{% for s in liste %}
+        <li class="{{ 'ben' if s.ben }}"><i>{{ s.sira }}</i><a href="/profil/{{ s.ad }}">{{ s.ad }}{{ L(' (sen)', ' (you)') if s.ben }}</a><span>{% if s.toplam %}{{ s.dogru }}/{{ s.toplam }}{% endif %}</span><b>{{ s.skor }}</b></li>{% endfor %}
+    </ol>{% else %}<p style="text-align:center">{{ L('Sıralama henüz boş. İlk sıra seni bekliyor.', 'No one here yet. The top spot is yours to take.') }}</p>{% endif %}
+</section>
+<div class="oz-sira"><a class="oz-btn" href="/oyun/{{ oyun.id }}#basla">▶ {{ L('Tekrar oyna' if benim else 'Testi çöz', 'Play again' if benim else 'Play') }}</a>
+    {% if not benim and google_giris_acik() and not session.get('kullanici_adi') %}<a class="oz-btn ikincil" href="/giris/google?oyun={{ oyun.id }}">{{ L('Google ile bağlan', 'Continue with Google') }}</a>{% endif %}</div>
+{% endblock %}

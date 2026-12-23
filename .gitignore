@@ -17,3 +17,5 @@ ENV/
 static/uploads/*
 !static/uploads/.gitkeep
 .env
+# Üretilen kısa videolar (scripts/video_uret.py)
+videolar/

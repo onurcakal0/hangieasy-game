@@ -65,6 +65,11 @@
         display: none; margin: -4px auto 12px; padding: 8px 14px; border-radius: 999px; width: fit-content; max-width: 100%;
         font-weight: 800; font-size: 14px; color: #3ddc97; background: rgba(61, 220, 151, .1); border: 1px solid rgba(61, 220, 151, .4);
     }
+    .mo-kaydet { margin: 4px 0 12px; padding: 12px; border-radius: 14px; background: var(--he-bg-2, #150d2b); border: 1px solid var(--he-line-2, #4a3580); }
+    .mo-kaydet[hidden], .mo-kucuk[hidden] { display: none; }
+    .mo-kaydet p { margin: 0 0 10px; font-weight: 800; font-size: 15px; }
+    .mo-google { background: #fff; color: #1f1f1f; box-sizing: border-box; }
+    .mo-kucuk { display: block; margin-top: 10px; font-size: 13.5px; font-weight: 700; color: var(--he-chalk, #3de0ff); text-decoration: none; }
     .mo-rozetler { display: flex; flex-direction: column; gap: 6px; margin: -4px 0 12px; }
     .mo-rozetler:empty { display: none; }
     .mo-rozet { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 14px; text-align: left;
@@ -105,6 +110,13 @@
         <div class="mo-sonuc-baslik" id="mo-sonuc-baslik">{{ L('Sonucun hazır!', 'Your result is ready!') }}</div>
         <p class="mo-sonuc-alt" id="mo-sonuc-alt">{{ L('Arkadaşlarına meydan oku, bakalım seni geçebilecekler mi?', 'Challenge your friends and see if they can beat you.') }}</p>
         <p class="mo-yuzde" id="mo-yuzde" role="status"></p>
+        {% if not _uye and not he_embed() %}
+        <div class="mo-kaydet" id="mo-kaydet" hidden>
+            <p>🏆 {{ L('Skorun sıralamada görünsün mü?', 'Want your score on the leaderboard?') }}</p>
+            {% if google_giris_acik() %}<a href="/giris/google?oyun={{ oyun.id }}" class="mo-btn mo-google"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.2 5.500-4.700 7.200l7.600 5.900c4.400-4.100 6.900-10.100 6.900-17.600z"/><path fill="#FBBC05" d="M10.500 28.600a14.500 14.500 0 0 1 0-9.200l-7.900-6.200a24 24 0 0 0 0 21.600l7.900-6.200z"/><path fill="#34A853" d="M24 48c6.500 0 11.900-2.100 15.900-5.800l-7.600-5.900c-2.100 1.400-4.900 2.300-8.300 2.300-6.300 0-11.600-4.200-13.500-9.900l-7.900 6.200C6.500 42.600 14.600 48 24 48z"/></svg> {{ L('Google ile bağlan ve kaydet', 'Save it with Google') }}</a>{% endif %}
+            {% if he_dil() == 'tr' or not google_giris_acik() %}<a href="/kayit?oyun={{ oyun.id }}" class="mo-kucuk">{{ L('E-posta ile üye ol', 'Sign up with email') }}</a>{% endif %}
+        </div>
+        {% endif %}
         <div class="mo-rozetler" id="mo-rozetler" role="status"></div>
         <canvas id="mo-kart" width="1080" height="1350" aria-label="{{ L('Sonuç kartı', 'Result card') }}"></canvas>
         {% if not _uye %}
@@ -116,6 +128,7 @@
             <button type="button" class="mo-btn ikincil x" onclick="heMeydanPaylas('x')">X</button>
             <button type="button" class="mo-btn ikincil gorsel" onclick="heGorselPaylas()">📸 {{ L('Görsel', 'Image') }}</button>
         </div>
+        <a class="mo-kucuk" id="mo-sira" href="/oyun/{{ oyun.id }}/siralama" hidden>🏆 {{ L('Testin sıralamasını gör', 'See the leaderboard') }}</a>
         <p class="mo-not" id="mo-not"></p>
     </div>
 </div>
@@ -303,6 +316,7 @@
 
     window.heMeydanPaylas = async function (kanal) {
         if (!sonuc) return;
+        if (window.heOlc) heOlc('paylas');
         yaz(T('Link hazırlanıyor…', 'Preparing link…'));
         let url;
         try { url = await linkAl(); } catch (e) { yaz(T('Link oluşturulamadı, tekrar dene.', 'Could not create the link, try again.')); return; }
@@ -323,6 +337,7 @@
     };
 
     window.heGorselPaylas = function () {
+        if (window.heOlc) heOlc('paylas');
         kartCiz();
         const c = document.getElementById('mo-kart');
         c.toBlob(async (blob) => {
@@ -365,6 +380,9 @@
                   metin: String(s.metin || '').slice(0, 40), etiket: s.etiket ? String(s.etiket).slice(0, 40) : '',
                   izgara: s.izgara ? String(s.izgara).slice(0, 200) : '' };
         if (!sonuc.toplam) { sonuc.toplam = null; sonuc.dogru = null; }
+        const siralanir = birim !== 'sonuc' && birim !== 'metin' && !s.sessiz && !{{ 'true' if oyun.oyun_modu in ('kariyer_yolu', 'dortlu_gruplar', 'gunun_ulkesi') else 'false' }};
+        ['mo-kaydet', 'mo-sira'].forEach(id => { const e = document.getElementById(id); if (e) e.hidden = !siralanir; });
+        if (window.heOlc && !s.sessiz) heOlc('bitir');
         // İstatistik için bitirme kaydı (sessiz: önceden kaydedilmiş günlük sonuç, tekrar sayılmaz)
         if (!s.sessiz) {
             try {
@@ -385,6 +403,8 @@
         else hazir.then(() => setTimeout(window.heSonucAc, 1100));
     };
 
+    const googleDugme = document.querySelector('.mo-google');
+    if (googleDugme) googleDugme.addEventListener('click', () => window.heOlc && heOlc('google'));
     const isimKutusu = document.getElementById('mo-isim');
     if (isimKutusu) {
         try { isimKutusu.value = localStorage.getItem('heMeydanIsim') || ''; } catch (e) {}

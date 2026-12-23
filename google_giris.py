@@ -16,7 +16,7 @@ from datetime import date, datetime
 from urllib.parse import urlencode
 
 import requests
-from flask import flash, redirect, render_template, request, session, url_for
+from flask import flash, g, redirect, render_template, request, session, url_for
 from sqlalchemy.exc import IntegrityError
 from werkzeug.security import generate_password_hash
 
@@ -117,6 +117,8 @@ def rotalari_kur(app, db, limiter, Kullanici, GoogleHesap, kanonik_site, sonraki
         yeni = session.get('google_yeni')
         if not yeni:
             return redirect(url_for('giris'))
+        g.he_dil = 'en' if session.get('giris_dil') == 'en' else 'tr'
+        L = lambda tr, en: en if g.he_dil == 'en' else tr
         hata, kadi = None, (request.form.get('kullanici_adi') or '').strip()
         if request.method == 'POST':
             try:
@@ -125,13 +127,13 @@ def rotalari_kur(app, db, limiter, Kullanici, GoogleHesap, kanonik_site, sonraki
                 dogum = None
             bugun = date.today()
             if not KADI.match(kadi) or kadi.lower().startswith('misafir_'):
-                hata = 'Kullanıcı adı 3-20 karakter olmalı; harf, rakam, nokta ve alt çizgi kullanabilirsin.'
+                hata = L('Kullanıcı adı 3-20 karakter olmalı; harf, rakam, nokta ve alt çizgi kullanabilirsin.', 'Use 3-20 characters: letters, numbers, dots and underscores.')
             elif not dogum or dogum.year < 1900 or bugun.year - dogum.year - ((bugun.month, bugun.day) < (dogum.month, dogum.day)) < 13:
-                hata = 'Üye olmak için en az 13 yaşında olmalısın.'
+                hata = L('Üye olmak için en az 13 yaşında olmalısın.', 'You must be at least 13 to sign up.')
             elif not request.form.get('sartlar_kabul'):
-                hata = 'Devam etmek için sözleşmeyi onaylamalısın.'
+                hata = L('Devam etmek için sözleşmeyi onaylamalısın.', 'Please accept the terms to continue.')
             elif Kullanici.query.filter(db.func.lower(Kullanici.kullanici_adi) == kadi.lower()).first():
-                hata = 'Bu kullanıcı adı alınmış. Başka bir tane dene.'
+                hata = L('Bu kullanıcı adı alınmış. Başka bir tane dene.', 'That username is taken. Try another one.')
             else:
                 k = Kullanici(ad_soyad=yeni['ad'] or kadi, kullanici_adi=kadi, eposta=yeni['eposta'], dogum_tarihi=dogum.isoformat(),
                               sifre_hash=generate_password_hash(secrets.token_urlsafe(32), method='pbkdf2:sha256'),
@@ -144,5 +146,5 @@ def rotalari_kur(app, db, limiter, Kullanici, GoogleHesap, kanonik_site, sonraki
                     return oturum_ac(k)
                 except IntegrityError:
                     db.session.rollback()
-                    hata = 'Bu e-posta ya da kullanıcı adı az önce alındı. Tekrar dene.'
+                    hata = L('Bu e-posta ya da kullanıcı adı az önce alındı. Tekrar dene.', 'That email or username was just taken. Try again.')
         return render_template('ozellik/google_tamamla.html', yeni=yeni, hata=hata, kadi=kadi)

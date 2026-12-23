@@ -26,6 +26,8 @@ def env_yaz(yol, degerler):
     satirlar = open(yol, encoding='utf8').read().splitlines()      # dosya yoksa burada durur, yenisini açmaz
     satirlar = [s for s in satirlar if not re.match(r'\s*(export\s+)?(%s)\s*=' % '|'.join(ANAHTARLAR), s)]
     satirlar += [f'{ad}={degerler[ad].strip()}' for ad in ANAHTARLAR]
+    if degerler.get('ODULLU_REKLAM') in ('kapali', 'test', 'acik'):          # verilmezse eski değer kalır
+        satirlar = [s for s in satirlar if not re.match(r'\s*(export\s+)?ODULLU_REKLAM\s*=', s)] + ['ODULLU_REKLAM=' + degerler['ODULLU_REKLAM']]
     gecici = yol + '.yeni'
     shutil.copy2(yol, gecici)                                       # izinler aynı kalsın
     with open(gecici, 'w', encoding='utf8') as f:

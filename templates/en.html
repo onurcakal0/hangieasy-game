@@ -71,6 +71,7 @@
         {% set gunlukler = oyunlar|selectattr('oyun_modu', 'in', ['kariyer_yolu', 'dortlu_gruplar', 'gunun_ulkesi'])|list %}
         {% set digerleri = oyunlar|rejectattr('oyun_modu', 'in', ['kariyer_yolu', 'dortlu_gruplar', 'gunun_ulkesi'])|list %}
 
+        {% include 'components/hemen_oyna.html' %}
         {% include 'components/yeni_oyunlar.html' %}
 
         {% if gunlukler %}
@@ -89,7 +90,7 @@
         {% if digerleri %}
         <div class="izgara">
             {% for o in digerleri %}
-            <a class="kart" href="{{ url_for('oyun_sayfasi', oyun_id=o.id) }}">
+            <a class="kart" href="{{ url_for('oyun_sayfasi', oyun_id=o.id) }}#basla">
                 {% if o.resim_url %}<img src="{{ o.resim_url }}" alt="{{ o.baslik }}" loading="lazy">{% endif %}
                 <div class="ic"><b>{{ o.baslik }}</b><span>{{ o.aciklama }}</span><em>{{ (o.kategori or '')|upper }}</em></div>
             </a>
