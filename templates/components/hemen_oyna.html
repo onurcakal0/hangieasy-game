@@ -1,11 +1,11 @@
-{# Ana sayfanın en üstü: tek tıkla ilk soruya giden üç test (buyume.VITRIN) #}
+{# Ana sayfada yılbaşı ağacının altında, /en'de en üstte: tek tıkla ilk soruya giden üç test (buyume.VITRIN) #}
 {% set _v = vitrin_testleri(he_dil()) %}
 {% if _v %}
 <section class="ho" aria-label="{{ L('Hemen oyna', 'Play now') }}">
     <h2>{{ L('Hangisinde 10/10 yaparsın?', 'Which one can you ace?') }}</h2>
     <p>{{ L('Dokun, soru hemen başlasın. Üyelik gerekmez.', 'Tap a card and the first question starts right away. No sign-up.') }}</p>
     <div class="ho-kartlar">
-        {% for t in _v %}<a href="/oyun/{{ t.id }}#basla"><img src="{{ t.resim }}" alt="" width="360" height="200" {{ 'fetchpriority="high"' if loop.first }}><span><b>{{ t.baslik }}</b><small>{{ t.cagri }}</small></span><i>▶ {{ L('Oyna', 'Play') }}</i></a>
+        {% for t in _v %}<a href="/oyun/{{ t.id }}#basla"><img src="{{ t.resim }}" alt="" width="360" height="200" {{ 'fetchpriority="high"' if loop.first and he_dil() == 'en' }}><span><b>{{ t.baslik }}</b><small>{{ t.cagri }}</small></span><i>▶ {{ L('Oyna', 'Play') }}</i></a>
         {% endfor %}
     </div>
 </section>
