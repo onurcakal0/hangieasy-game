@@ -25,7 +25,7 @@ from markupsafe import Markup
 CEREZ = 'he_tema'
 ZEMIN_ORNEK = (233, 224, 246)      # yazı kontrastı bu zemine göre hesaplanır (en koyu açık yüzey)
 # Kendi markası / tam ekran görsel deneyimi olan sayfalar koyu kalır
-HARIC_UC = {'komplike_futbol', 'hangi_hikaye', 'web_hikaye'}
+HARIC_UC = {'komplike_futbol', 'hangi_hikaye', 'web_hikaye', 'kiraathane_masasi'}
 HARIC_YOL = ('/komplike', '/eposta')
 # Rengi çizimin kendisi olan kurallar: hiç dokunulmaz
 KORU_SECICI = re.compile(r'cerceve-(?:frame|siber|cehennem)|he-av-harf|\.ya-|\.yt-|\.yb-(?:zarf|yazi|isimlik|havai|sahne)|'

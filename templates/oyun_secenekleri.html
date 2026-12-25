@@ -54,12 +54,13 @@
     <main class="os">
         <section class="os-giris"><h1>Oyun Seçeneklerimiz</h1><p>Kendini tanı, listeyi tamamla, tarihi sıraya diz ya da bir fotoğrafın yerini haritada bul. Bir mod seç, ilk oyununa başla.</p></section>
         <nav class="os-gez" aria-label="Oyun modları">
-            {% for b in bolumler %}<a href="#{{ b.kod }}">{{ b.emoji }} {{ b.ad }}</a>{% endfor %}<a href="#parti-oyunlari">🎉 Parti oyunları</a><a href="#ozel">🎯 Özel oyunlar</a>
+            {% for b in bolumler %}<a href="#{{ b.kod }}">{{ b.emoji }} {{ b.ad }}</a>{% endfor %}<a href="#kiraathane">🃏 Ev Kıraathanesi</a><a href="#parti-oyunlari">🎉 Parti oyunları</a><a href="#ozel">🎯 Özel oyunlar</a>
         </nav>
         {% for b in bolumler %}
         <section class="os-bolum" id="{{ b.kod }}"><h2>{{ b.emoji }} {{ b.ad }}</h2><p>{{ b.yazi }}</p>
             <div class="mk-grid">{% for o in b.oyunlar %}{{ mk_karti(o) }}{% endfor %}</div></section>
         {% endfor %}
+        <div class="os-ozel">{% include 'components/kiraathane_serit.html' %}</div>
         <div class="os-ozel">{% include 'components/parti_sira.html' %}</div>
         <div class="os-ozel" id="ozel">{% include 'components/ozel_oyunlar.html' %}</div>
     </main>

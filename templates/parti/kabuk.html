@@ -22,8 +22,10 @@
 <script>
 (function () {
     var a = document.querySelector('input[name=ad]'), k = document.querySelector('.pt-kod input');
-    try { a.value = localStorage.getItem('parti:ad') || a.value; } catch (e) {}
-    a.form.addEventListener('submit', function () { try { localStorage.setItem('parti:ad', a.value.trim()); } catch (e) {} });
+    if (a) {
+        try { a.value = localStorage.getItem('parti:ad') || a.value; } catch (e) {}
+        a.form.addEventListener('submit', function () { try { localStorage.setItem('parti:ad', a.value.trim()); } catch (e) {} });
+    }
     k.addEventListener('input', function () { var s = k.value.replace(/\D/g, '').slice(0, 5); k.value = s.length > 2 ? s.slice(0, 2) + ' ' + s.slice(2) : s; });
 })();
 </script>

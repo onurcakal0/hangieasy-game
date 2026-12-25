@@ -1,0 +1,29 @@
+{% extends 'parti/kabuk.html' %}
+{% block baslik %}Ev Kıraathanesi: Online Pişti ve 101 Okey{% endblock %}
+{% block meta %}
+    <meta property="og:title" content="Ev Kıraathanesi: online Pişti ve 101 Okey">
+    <meta property="og:image" content="{{ kanonik }}/static/img/kiraathane/pisti.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/kiraathane.css') }}">
+{% endblock %}
+{% block sinif %}kr{% endblock %}
+{% block geri %}/{% endblock %}{% block geri_ad %}Ana sayfa{% endblock %}
+{% block icerik %}
+    <section class="kr-giris"><h1>Ev Kıraathanesi</h1><p class="giris">Çaylar demli, masa hazır. Botlara karşı otur ya da oda kurup linkini arkadaşlarına gönder.</p></section>
+    <section class="kr-masalar">
+        {% for oyun_kodu, b in KIRAATHANE_OYUNLARI.items() %}<article>
+            <a href="{{ b.yol }}"><img src="{{ url_for('static', filename='img/kiraathane/' ~ oyun_kodu ~ '.jpg') }}" alt="{{ b.ad }} masası" width="1200" height="630"></a>
+            <div><h2><a href="{{ b.yol }}">{{ b.ad }}</a></h2><p>{{ b.kisa }}. {{ b.kisi }}.</p>{% include 'kiraathane/kur.html' %}</div></article>{% endfor %}
+    </section>
+    <section class="kr-kod">{% include 'kiraathane/kod.html' %}</section>
+    <section><h2>Arkadaşlarla nasıl oynanır?</h2><ol class="pt-adim"><li>Özel oda kur. Sana beş haneli bir kod ve link verilir.</li><li>Linki WhatsApp’tan at. Tıklayan adını yazıp oturur, üyelik gerekmez.</li><li>Boş kalan sandalyelere Elif, Kemal ve Murat oturur. İki kişi bile olsanız 101 dönebilirsiniz.</li></ol></section>
+    <section><h2>Kahvenin âdetleri</h2><ul class="pt-liste">
+        <li><b>Kazanan marka alır.</b> Markayla kantinden çay, simit, tost söylersin; masana nazar boncuğu ya da semaver koyarsın. Gerçek para yoktur, satın alınamaz.</li>
+        <li><b>Rakipler laf atar.</b> Botlar sesli konuşur, arada kahve argosu kaçar. Hoşuna gitmezse ayarlardan argoyu ya da sesi kapat.</li>
+        <li><b>Masa senin zevkin.</b> Çuhanın, ahşabın ve kartların rengini kendin seçersin; seçimin yalnızca sende görünür.</li></ul></section>
+    <section><h2>Merak edilenler</h2>
+        <details open><summary>Ücretli mi, üyelik gerekiyor mu?</summary><p>Hayır. İki oyun da ücretsiz, tarayıcıda açılır. Üye olmadan oda kurabilir, arkadaşının odasına oturabilirsin.</p></details>
+        <details><summary>Bağlantım koparsa ne olur?</summary><p>Yirmi saniye beklenir, sonra dönene kadar yerine bot oynar. Aynı linki yeniden açınca elini kaldığı yerden geri alırsın.</p></details>
+        <details><summary>Sırası gelen çok beklerse?</summary><p>Özel odada Pişti’de otuz, 101’de yetmiş beş saniye süre vardır. Süre dolunca o tur için bot oynar. Tek başına oynarken süre yoktur.</p></details>
+        <details><summary>Telefondan oynanır mı?</summary><p>Evet. Telefonu yan çevirirsen masa ve ıstaka daha rahat görünür.</p></details></section>
+{% endblock %}

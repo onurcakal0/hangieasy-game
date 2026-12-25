@@ -1,0 +1,40 @@
+{% extends 'parti/kabuk.html' %}
+{% set M = {
+    'pisti': {'baslik': 'Online Pişti Oyna: Tek Başına ya da Arkadaşlarla', 'giris': 'Kart masaya baam diye iner. İki ya da dört kişi, 51’den 201’e kadar istediğiniz puanda biter.',
+        'nasil': ['Ortaya dört kart açılır, herkese dörder kart dağıtılır.', 'Elindeki kart yerdeki en üst kartla aynıysa ya da vale atarsan yerdekilerin hepsini alırsın.', 'Yerde tek kart varken aynısını atarsan pişti olur. Kart sayısı ve değerli kartlar el sonunda yazboza yazılır.'],
+        'puanlar': [('Pişti', 'Yerdeki tek kartı aynısıyla almak', '10'), ('Valeli pişti', 'Tek valeyi valeyle almak', '20'), ('En çok kart', 'Eşitlikte kimseye yazılmaz', '3'), ('Karo onlu', 'Alana', '3'), ('Sinek ikili', 'Alana', '2'), ('As ve vale', 'Her biri', '1')],
+        'sss': [('Pişti kaç kişiyle oynanır?', 'İki ya da dört kişiyle. Dört kişilik oyunda herkes kendine oynar. Eksik kişinin yerine bot oturur.'),
+                ('Valeyle tek kart almak pişti sayılır mı?', 'Hayır. Vale her şeyi alır ama pişti için kartların aynı olması gerekir. Yerdeki tek kart da vale ise valeli pişti olur.'),
+                ('Oyun ne zaman biter?', 'El sonunda seçtiğiniz puana ulaşan kazanır. İki kişi aynı puanda tepedeyse bir el daha oynanır.')]},
+    'okey': {'baslik': 'Online 101 Okey Oyna: Özel Oda Kur, Arkadaşlarını Çağır', 'giris': 'Istaka önünde, taş sesi kulağında. Tekli ya da eşli, katlamalı ya da katlamasız.',
+        'nasil': ['Herkese 21, başlayana 22 taş dağıtılır. Göstergenin bir üstü okeydir, her taşın yerine geçer.', 'Perlerinin toplamı 101’i bulunca ya da beş çiftin olunca elini açarsın. Açtıktan sonra yerdeki perlere taş işleyebilirsin.', 'Elindeki bütün taşları bitiren eli kazanır. Seçtiğiniz kadar el sonunda cezası en az olan oyunu alır.'],
+        'puanlar': [('Eli bitirmek', 'Elden, okeyle ya da çiftten biterse her biri ikiye katlar', '−101'), ('Açamamak', 'El bittiğinde hiç açmamış olan', '+202'), ('Elde kalanlar', 'Açmış oyuncunun taşlarının toplamı, çift açtıysa iki katı', '+toplam'), ('İşlek taş atmak', 'Yerdeki bir pere uyan taşı atmak', '+101'), ('Okey atmak ya da elde tutmak', 'Her okey için', '+101')],
+        'sss': [('Kaç kişi gerekir?', '101 dört kişiyle oynanır ama tek başına da oturabilirsin. Boş sandalyelere botlar oturur, arkadaşın sonradan gelirse botun yerini alır.'),
+                ('Yardımlı oyun nedir?', 'Istakandaki perler sayılır, işlek taşlar renklenir, seri ve çift dizme düğmeleri çıkar, cezalı hamlede önce uyarılırsın. Yardımsızda bunların hiçbiri yoktur.'),
+                ('Katlamalı ne demek?', 'Biri elini açınca baraj onun açtığı sayının bir üstüne çıkar. Sonraki oyuncu daha yüksekle açmak zorundadır.'),
+                ('Yandan aldığım taşı kullanamazsam?', 'Geri koyarsın, 101 ceza yersin ve ortadan çekersin.')]}
+} %}
+{% set m = M[kod] %}
+{% block baslik %}{{ m.baslik }}{% endblock %}
+{% block meta %}
+    <meta property="og:title" content="{{ m.baslik }}">
+    <meta property="og:image" content="{{ kanonik }}/static/img/kiraathane/{{ kod }}.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/kiraathane.css') }}">
+    <script type="application/ld+json">{{ {"@context": "https://schema.org", "@type": "WebApplication", "name": bilgi.ad, "url": kanonik ~ bilgi.yol, "applicationCategory": "GameApplication", "operatingSystem": "Web", "inLanguage": "tr", "description": bilgi.kisa, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "publisher": {"@type": "Organization", "name": "HangiEasy", "url": kanonik}}|tojson }}</script>
+{% endblock %}
+{% block sinif %}kr{% endblock %}
+{% block geri %}/kiraathane{% endblock %}{% block geri_ad %}Ev Kıraathanesi{% endblock %}
+{% block icerik %}
+    <section class="pt-ilk kr-ilk">
+        <div><h1>{{ bilgi.ad }}</h1><p class="giris">{{ m.giris }}</p>{% with oyun_kodu = kod %}{% include 'kiraathane/kur.html' %}{% endwith %}{% include 'kiraathane/kod.html' %}</div>
+        <img src="{{ url_for('static', filename='img/kiraathane/' ~ kod ~ '.jpg') }}" alt="{{ bilgi.ad }} masasından görüntü" width="1200" height="630">
+    </section>
+    <section><h2>Nasıl oynanır?</h2><ol class="pt-adim">{% for x in m.nasil %}<li>{{ x }}</li>{% endfor %}</ol></section>
+    <section><h2>{{ 'Puanlar' if kod == 'pisti' else 'Cezalar' }}</h2><table class="pt-puan">{% for a, b, c in m.puanlar %}<tr><td>{{ a }}</td><td>{{ b }}</td><td>{{ c }}</td></tr>{% endfor %}</table></section>
+    <section><h2>Merak edilenler</h2>{% for s, c in m.sss %}<details {{ 'open' if loop.first }}><summary>{{ s }}</summary><p>{{ c }}</p></details>{% endfor %}
+        <details><summary>Ücretli mi?</summary><p>Hayır. Oyun ücretsizdir, üyelik ve indirme gerekmez. Oyundaki marka gerçek para değildir, yalnızca kazanınca gelir.</p></details></section>
+    {% for k, b in KIRAATHANE_OYUNLARI.items() if k != kod %}<section class="kr-masalar tek"><article>
+        <a href="{{ b.yol }}"><img src="{{ url_for('static', filename='img/kiraathane/' ~ k ~ '.jpg') }}" alt="{{ b.ad }} masası" width="1200" height="630" loading="lazy"></a>
+        <div><h2><a href="{{ b.yol }}">{{ b.ad }}</a></h2><p>{{ b.kisa }}. {{ b.kisi }}.</p>{% with oyun_kodu = k %}{% include 'kiraathane/kur.html' %}{% endwith %}</div></article></section>{% endfor %}
+{% endblock %}

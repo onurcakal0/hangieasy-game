@@ -1,0 +1,19 @@
+/* Ev Kıraathanesi: tanıtım sayfaları ve ana sayfa şeridi. Oyunun kendi stili static/kiraathane/style.css. */
+.kr { --c: #edc466; }
+.kr .giris { margin: 14px 0 0; max-width: 620px; font-size: 18px; line-height: 1.55; color: #dccff3; }
+.kr .kr-giris { padding-top: 44px; } .kr-giris h1 { font-size: clamp(42px, 7.4vw, 78px); line-height: .98; font-weight: 900; letter-spacing: -.03em; }
+.kr .kr-masalar { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding-top: 30px; } .kr .kr-masalar.tek { grid-template-columns: minmax(0, 540px); padding-top: 54px; }
+.kr-masalar article { overflow: hidden; border-radius: 20px; background: #261847; border: 1px solid #3a2766; }
+.kr-masalar img, .kr-serit img { display: block; width: 100%; height: auto; }
+.kr-masalar article > div { padding: 18px 20px 24px; } .kr .kr-masalar h2 { font-size: 28px; margin-bottom: 4px; } .kr-masalar h2 a { text-decoration: none; } .kr-masalar p { color: #c9bbe6; }
+.kr-kur { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; } .kr-kur .po-btn { flex: 1 1 180px; }
+.kr .kr-kod { padding-top: 34px; } .kr .po-uyari { max-width: 460px; margin-bottom: 14px; }
+.kr .kr-ilk { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); } .kr-ilk > img { width: 100%; height: auto; border-radius: 20px; border: 1px solid #3a2766; } .kr-ilk .pt-form { margin-top: 26px; }
+.kr-serit { position: relative; z-index: 10; max-width: 1200px; margin: 0 auto; padding: 30px 5% 26px; box-sizing: border-box; }
+.kr-serit-ust { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px; margin-bottom: 18px; } .kr-serit h2 { margin: 0; font-size: 28px; font-weight: 800; color: #fff4ec; } .kr-serit p { margin: 5px 0 0; color: #c9bbe6; }
+.kr-serit-ust > a { padding: 11px 18px; border-radius: 12px; background: #ff9f1c; color: #2a1300; font-weight: 800; font-size: 15px; text-decoration: none; }
+.kr-serit-iki { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; } .kr-serit-iki a { overflow: hidden; border-radius: 18px; background: #261847; border: 1px solid #3a2766; color: #fff4ec; text-decoration: none; transition: transform .2s, border-color .2s; } .kr-serit-iki a:hover { transform: translateY(-3px); border-color: #edc466; }
+.kr-serit-iki span { display: block; padding: 13px 16px 16px; } .kr-serit-iki b { display: block; font-size: 20px; } .kr-serit-iki small { color: #c9bbe6; font-size: 14px; }
+@media (max-width: 860px) { .kr .kr-ilk { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) { .kr .kr-masalar { grid-template-columns: minmax(0, 1fr); } .kr-serit { padding: 24px 16px 18px; } .kr-serit-iki { gap: 10px; } .kr-serit-iki span { padding: 10px 11px 13px; } .kr-serit-iki b { font-size: 16.5px; } .kr-serit-iki small { font-size: 12.5px; } }
+@media (prefers-reduced-motion: reduce) { .kr-serit-iki a { transition: none; } }

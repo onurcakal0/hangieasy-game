@@ -1,0 +1,13 @@
+Ev Kıraathanesi (web)
+
+Three.js          MIT lisansı, https://threejs.org
+Yazı tipleri      Tinos, Playfair Display, Caveat; SIL Open Font License 1.1
+Rakip sesleri     ElevenLabs ile üretildi (yapay ses), https://elevenlabs.io
+
+Taş sesleri gerçek kayıtlardan kesildi (sert plastik domino taşları, ahşap masa).
+Her ikisi de Creative Commons 0 (kamu malı) lisanslıdır; atıf zorunlu değildir.
+
+tas1-tas5.wav           "domino shuffle.WAV", Millavsb
+                        https://freesound.org/people/Millavsb/sounds/197868/
+tas6.wav, karistirma.wav "Shuffling Dominos", RobertWulfman
+                        https://freesound.org/people/RobertWulfman/sounds/220839/

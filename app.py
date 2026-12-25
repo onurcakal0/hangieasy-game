@@ -386,6 +386,8 @@ import yilbasi as yilbasi_modulu
 YilbasiAgac, YilbasiDilek = yilbasi_modulu.modelleri_tanimla(db)
 import parti
 PartiOdasi = parti.modelleri_tanimla(db)
+import kiraathane
+KiraathaneMasasi = kiraathane.modelleri_tanimla(db)
 import hata_bildir
 SoruHata = hata_bildir.modelleri_tanimla(db)
 import yanlislar
@@ -651,7 +653,7 @@ NOINDEX_ENDPOINTLER = {
     'baska_profil', 'duello_kur', 'duello_lobisi', 'canli_yayin_izle', 'yayin_baslat',
     'yayinci_odasi', 'istatistikler_sayfasi', 'gizli_oda', 'cikis', 'oyun_gom', 'test_istatistik',
     'admin_analiz', 'cevrimdisi', 'hangi_yer_kaynaklar', 'haftalik_eposta_iptal', 'haftalik_eposta_onizleme',
-    'parti_masasi', 'parti_gir', 'yanlislarim', 'google_giris', 'google_donus', 'google_tamamla', 'tani_coz', 'tani_sonuclar',
+    'parti_masasi', 'parti_gir', 'kiraathane_masasi', 'kiraathane_gir', 'yanlislarim', 'google_giris', 'google_donus', 'google_tamamla', 'tani_coz', 'tani_sonuclar',
     'sinif_ogrenci', 'sinif_panel', 'sinif_indir', 'admin_hatalar', 'canli_sayfa', 'canli_gir',
     'video_adresi', 'video_adresi_en', 'oyun_siralama',
 }
@@ -719,6 +721,12 @@ SEO_ACIKLAMALARI = {
     'oyun_secenekleri': "HangiEasy oyun modları: Hangi Yer?, günlük bulmacalar, kişilik testleri, listeyi tamamla, zaman çizelgesi, "
                         "emojiden bil, turnuva ağacı ve daha fazlası.",
     'hangi_yer_kaynaklar': "Hangi Yer? oyunundaki fotoğrafların kaynakları, fotoğrafçıları ve lisansları.",
+    'kiraathane': "Ev Kıraathanesi: online Pişti ve 101 Okey. Tek başına botlara karşı ya da özel oda kurup arkadaşlarınla oyna. "
+                  "3D masa, sesli rakipler, kantin. Ücretsiz, üyeliksiz.",
+    'kiraathane_pisti': "Online Pişti oyna: 3D masada tek başına ya da linkini gönderip arkadaşlarınla, 2 veya 4 kişi. "
+                        "Ücretsiz, üyeliksiz, indirmeden.",
+    'kiraathane_okey': "Online 101 Okey oyna: arkadaşlarınla özel oda kur ya da botlara karşı otur. Eşli, katlamalı, yardımlı "
+                       "seçenekleri var. Ücretsiz, üyeliksiz.",
     'parti_oyunlari': "Tombala, İsim Şehir Hayvan, Sessiz Sinema, 5 Saniye, Ben Kimim ve Yasaklı Kelime: masanı kur, linkini gönder, "
                       "herkes kendi telefonundan oynasın. Ücretsiz, üyeliksiz.",
     'parti_tombala': "Online tombala: masanı kur, linkini gönder, 20 kişiye kadar telefondan oynayın. Kartlar ve sayılar hazır. "
@@ -1093,6 +1101,9 @@ def odaya_katil():
     # 🎉 3. PARTİ MASASI MI?
     if PARTI['masalar'].getir(oda_kodu):
         return redirect('/parti/' + oda_kodu)
+    masa = KIRAATHANE['masalar'].getir(oda_kodu)
+    if masa and not masa['tek']:
+        return redirect('/kiraathane/' + oda_kodu)
 
     # 📺 4. CANLI ODA MI?
     if CANLI['oda_var'](oda_kodu):
@@ -2181,6 +2192,8 @@ YILBASI = yilbasi_modulu.rotalari_kur(app, db, csrf, limiter, Kullanici, Bildiri
                                       YilbasiAgac, YilbasiDilek, aktif_kullanici_getir, KANONIK_SITE)
 PARTI = parti.rotalari_kur(app, db, socketio, limiter, PartiOdasi, KANONIK_SITE,
                            kod_dolu=lambda kod: DuelloOdasi.query.filter_by(oda_kodu=kod).first() is not None)
+KIRAATHANE = kiraathane.rotalari_kur(app, db, socketio, limiter, KiraathaneMasasi, KANONIK_SITE, kod_dolu=lambda kod: (
+    PARTI['masalar'].getir(kod) is not None or DuelloOdasi.query.filter_by(oda_kodu=kod).first() is not None))
 hata_bildir.rotalari_kur(app, db, limiter, SoruHata, Oyun, aktif_kullanici_getir, admin_gerekli)
 yanlislar.rotalari_kur(app, db, limiter, YanlisSoru, Oyun, Soru, _oyun_icerigi, aktif_kullanici_getir)
 google_giris.rotalari_kur(app, db, limiter, Kullanici, GoogleHesap, KANONIK_SITE, lambda: _sonraki_sayfa())
@@ -3231,12 +3244,13 @@ def serve_sitemap_xml():
     """Veritabanındaki tüm testler, Hangisi oyunları ve blog yazılarıyla güncel sitemap."""
     from xml.sax.saxutils import escape as xml_escape
     sabit = ['/', '/en', '/passaparola', '/guess-valorant', '/guess-lol', '/guess-turkey',
-             '/guess-world', '/guess-word', '/hangi-yer', '/oyun-secenekleri', '/goodbye-2026', '/world-cup-2026', '/kim-he-coiner-olmak-ister', '/yilbasi', '/beni-ne-kadar-taniyorsun', '/sinif', '/kis-kupasi', '/gunun-global-oyunu', '/en/global-daily', '/all-in', '/en/all-in', '/rank', '/en/rank', '/hype-saati', '/en/hype-hour', '/canli-oda', '/en/live-room', '/blog', '/parti-oyunlari',
+             '/guess-world', '/guess-word', '/hangi-yer', '/oyun-secenekleri', '/goodbye-2026', '/world-cup-2026', '/kim-he-coiner-olmak-ister', '/yilbasi', '/beni-ne-kadar-taniyorsun', '/sinif', '/kis-kupasi', '/gunun-global-oyunu', '/en/global-daily', '/all-in', '/en/all-in', '/rank', '/en/rank', '/hype-saati', '/en/hype-hour', '/canli-oda', '/en/live-room', '/blog', '/kiraathane', '/pisti', '/101-okey', '/parti-oyunlari',
              '/tombala', '/isim-sehir-hayvan', '/sessiz-sinema', '/5-saniye', '/ben-kimim', '/yasakli-kelime', '/sabotaj',
              '/turkiye-ne-kadar-biliyor', '/en/how-much-do-people-know',
              '/hangi-hikaye', '/komplike-futbol', '/hakkimizda', '/iletisim',
              '/veri-gizlilik', '/kullanici-sozlesmesi', '/aydinlatma-metni']
-    adresler = [(yol, datetime(2026, 12, 22) if yol in ('/yilbasi', '/goodbye-2026', '/hangi-yer', '/oyun-secenekleri', '/parti-oyunlari') or yol in PARTI['yollar'] else None) for yol in sabit]
+    adresler = [(yol, datetime(2026, 12, 22) if yol in ('/yilbasi', '/goodbye-2026', '/hangi-yer', '/oyun-secenekleri', '/parti-oyunlari') or yol in PARTI['yollar']
+                       else datetime(2026, 12, 25) if yol in KIRAATHANE['yollar'] else None) for yol in sabit]
     adresler += [('/oyun/%d' % o.id, o.gundem_tarihi if o.gundem else None) for o in
                  Oyun.query.with_entities(Oyun.id, Oyun.gundem, Oyun.gundem_tarihi).order_by(Oyun.id).all()]
     # Otomatik üretilen ince sayfalar (günün cevabı, web hikâyeleri, arşivler) noindex: sitemap'e girmez.
@@ -3397,6 +3411,7 @@ def robots_txt():
         "Disallow: /yayin-baslat/\n"
         "Disallow: /canli-izle/\n"
         "Disallow: /parti/gir\n"
+        "Disallow: /kiraathane/gir\n"
         "\n"
         "Sitemap: " + KANONIK_SITE + "/sitemap.xml\n"
     )

@@ -1,0 +1,3 @@
+{# Bir oyuna oturma düğmeleri: tek başına ya da arkadaşlarla. `oyun_kodu` verilir. #}
+<form class="kr-kur" action="/kiraathane/kur" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="oyun" value="{{ oyun_kodu }}">
+    <button class="po-btn" type="submit" name="tur" value="oda">Özel oda kur</button><button class="po-btn iki" type="submit" name="tur" value="tek">Tek başına oyna</button></form>

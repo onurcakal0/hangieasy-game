@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#120a07">
+    <title>{{ bilgi.ad }}{% if not tek %} · Masa {{ kod }}{% endif %} | HangiEasy</title>
+    <meta name="description" content="Ev Kıraathanesi'nde {{ bilgi.ad }}. Üye olmadan, tarayıcından otur.">
+    <meta property="og:title" content="{{ (sahip ~ ' seni ' ~ bilgi.ad ~ ' masasına çağırıyor') if sahip else (bilgi.ad ~ ' masasına gel') }}">
+    <meta property="og:description" content="Ev Kıraathanesi: 3D masa, sıcak çay. Üye olmadan, tarayıcından otur.">
+    <meta property="og:image" content="{{ kanonik }}/static/img/kiraathane/{{ oyun_kodu }}.jpg">
+    <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+    <meta property="og:site_name" content="HangiEasy">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='kiraathane/style.css') }}">
+</head>
+<body>
+    <main id="table" aria-label="{{ bilgi.ad }} masası"></main>
+    <div id="ui"></div>
+    <script>
+        window.KIRAATHANE = { kod: {{ kod|tojson }}, oyun: {{ oyun_kodu|tojson }}, tek: {{ tek|tojson }}, sahip: {{ sahip|tojson }}, uye: {{ uye_adi|tojson }},
+            kuran: {{ (request.args.get('kuran') == '1')|tojson }} };
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
+    <script src="{{ url_for('static', filename='kiraathane/main.js') }}"></script>
+</body>
+</html>

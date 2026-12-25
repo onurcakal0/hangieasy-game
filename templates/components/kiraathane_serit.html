@@ -1,0 +1,6 @@
+{# Ev Kıraathanesi: Pişti ve 101 Okey. Ana sayfa ve oyun seçenekleri sayfası kullanır. #}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/kiraathane.css') }}">
+<section class="kr-serit" id="kiraathane" aria-labelledby="kr-baslik">
+    <div class="kr-serit-ust"><div><h2 id="kr-baslik">Ev Kıraathanesi</h2><p>Botlara karşı otur ya da oda kur, linkini arkadaşlarına gönder.</p></div><a href="/kiraathane">Masaya otur</a></div>
+    <div class="kr-serit-iki">{% for k, b in KIRAATHANE_OYUNLARI.items() %}<a href="{{ b.yol }}"><img src="{{ url_for('static', filename='img/kiraathane/' ~ k ~ '.jpg') }}" alt="" width="1200" height="630" loading="lazy"><span><b>{{ b.ad }}</b><small>{{ b.kisa }}</small></span></a>{% endfor %}</div>
+</section>
