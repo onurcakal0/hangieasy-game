@@ -20,7 +20,7 @@ jobs:
           envs: KOMPLIKE_WORKER_TOKEN
           script: |
             cd ~/hangieasy-game
-            git pull
+            git pull --ff-only || (git fetch origin main && git reset --keep origin/main) || exit 1
             if [ -n "$KOMPLIKE_WORKER_TOKEN" ]; then
               touch .env
               sed -i -e '$a\' .env
